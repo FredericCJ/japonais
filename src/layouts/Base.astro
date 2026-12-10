@@ -1,0 +1,41 @@
+---
+/* Socle commun de toutes les pages du site : écran cible, polices, style (style.css puis atelier.css,
+   tous deux inclus dans la page pour qu'elle reste un fichier HTML autonome et téléchargeable),
+   lien d'évitement, et comportement de la barre de thèmes (atelier.js) chargé en dernier. */
+import style from "../styles/style.css?raw";
+import atelier from "../styles/atelier.css?raw";
+import atelierJs from "../moteur/atelier.js?raw";
+
+interface Props {
+  titre: string;            // <title>
+  description: string;      // <meta name="description"> et claude:search
+  stylePropre?: string;     // CSS propre à la page (couleurs de thème d'une page historique…)
+  classeBody?: string;
+  comportement?: boolean;   // barre de thèmes active et progression de lecture (pages d'entraînement)
+}
+const { titre, description, stylePropre = "", classeBody = "", comportement = true } = Astro.props;
+const ecran = `(function(){var d=window.devicePixelRatio||1,a=Math.round(Math.max(screen.width,screen.height)*d),b=Math.round(Math.min(screen.width,screen.height)*d),
+e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(e)document.documentElement.setAttribute("data-ecran",e);})();`;
+---
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Écran cible (définition physique, sans mise à l'échelle) → taille de base, voir style.css -->
+<script is:inline set:html={ecran}></script>
+<title>{titre}</title>
+<meta name="description" content={description}>
+<meta name="claude:search" content={description}>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style is:inline set:html={style}></style>
+<style is:inline set:html={atelier}></style>
+{stylePropre && <style is:inline set:html={stylePropre}></style>}
+</head>
+<body class={classeBody || undefined}>
+<a class="skip-link" href="#lesson">Aller directement à la leçon</a>
+<slot />
+{comportement && <script is:inline set:html={atelierJs}></script>}
+</body>
+</html>

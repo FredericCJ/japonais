@@ -1,0 +1,272 @@
+---
+/* Page d'entraînement historique « Conjugaison : godan, ない, て, passé (N5) ».
+   Elle garde son propre moteur (src/lecons/conjugaison-n5/app.js) mais partage le socle, le style atelier,
+   le haut de page, le tableau de bord, le mur et le pied de page des autres pages. */
+import Base from "../layouts/Base.astro";
+import EnTete from "../components/EnTete.astro";
+import TableauDeBord from "../components/TableauDeBord.astro";
+import Mur from "../components/Mur.astro";
+import PiedDePage from "../components/PiedDePage.astro";
+import app from "../lecons/conjugaison-n5/app.js?raw";
+import { fiche } from "../catalogue.js";
+const f = fiche("conjugaison-n5");
+const titre = "Conjugaison : godan, ない, て, passé (N5)";
+const description = "Page d'entraînement de conjugaison japonaise niveau N5 en français : verbes godan par terminaison, faux ichidan en -iru/-eru (帰る, 入る, 走る, 知る, 切る), négation en ない, forme て et passé (た, なかった, ました, ませんでした). Leçon détaillée, exercices à remplir après chaque thème, grand mur d'exercices mélangés et carte de maîtrise par terminaison et par forme. Drill, quiz et cahier de conjugaison interactif.";
+// couleurs de thème (palette commune --c1 à --c8) et furigana au-delà du N5
+const stylePropre = `:root{--t-gd:var(--c1); --t-fx:var(--c4); --t-na:var(--c2); --t-te:var(--c3); --t-pa:var(--c5); --t-mx:var(--c8);}
+body.furi-n4 ruby.n5 rt{display:none}`;
+---
+<Base titre={titre} description={description} stylePropre={stylePropre} classeBody="furi-n4">
+  <EnTete niveau={f.niveau} sujet={f.sujet} titre={"Conjuguer sans hésiter : godan, ない, て, passé"}
+    chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux verbes et revient sur les terminaisons que tu rates. Ta progression est gardée d'un jour à l'autre."} debut="#godan">
+    <TableauDeBord furi="n4" niveau={f.niveau} libelleForme="Terminaison demandée"
+      resumeCarte="15 familles × 8 formes · clique une case pour lancer une série ciblée"
+      ariaCarte="Carte de maîtrise par terminaison et par forme" />
+  </EnTete>
+
+<nav class="bar" aria-label="Thèmes"><div class="wrap">
+  <a href="#godan" style="--c:var(--t-gd)">Godan</a>
+  <a href="#faux" style="--c:var(--t-fx)">Faux ichidan</a>
+  <a href="#negation" style="--c:var(--t-na)">Négation ない</a>
+  <a href="#te" style="--c:var(--t-te)">Forme て</a>
+  <a href="#passe" style="--c:var(--t-pa)">Passé</a>
+  <a href="#carte" style="--c:var(--t-mx)">Vue d'ensemble</a>
+  <a href="#mur" style="--c:var(--accent)">Le mur</a>
+</div></nav>
+
+<main class="wrap" id="lesson">
+
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>Comment t'en servir sur plusieurs jours</h2>
+  <ul>
+    <li><b>Dans l'ordre.</b> Les thèmes sont rangés pour se construire l'un sur l'autre : d'abord la mécanique des godan, puis les faux ichidan, puis ない, て et le passé, qui reposent tous sur les deux premiers.</li>
+    <li><b>Jours 1 à 3.</b> Lis un thème, fais sa série juste en dessous, relance la série tant que tu hésites. Garde « terminaison demandée : affichée ».</li>
+    <li><b>Jours suivants.</b> Va droit au mur. Fais 40 exercices, puis relance. Regarde la carte en haut : chaque case est une terminaison croisée avec une forme. Les cases rouges ou vides reviennent plus souvent, et un clic dessus lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Passe sur « masquée » : tu n'as plus que la description en français (« passé négatif poli »), à toi de retrouver la terminaison.</li>
+  </ul>
+  <p>Écris en japonais, en kana ou avec les kanji, les deux sont acceptés. Si tu te trompes, tu reçois un rappel ciblé sur ton erreur et un deuxième essai avant la réponse. Le bouton « Indice » donne la règle sans donner la réponse.</p>
+</section>
+
+<section id="godan" style="--c:var(--t-gd)">
+  <div class="kicker">Thème 1</div>
+  <h2>Les verbes godan, terminaison par terminaison</h2>
+  <p>Le japonais a trois familles de verbes. Les <b>godan</b> (五段, « cinq rangées », aussi appelés groupe 1 ou verbes en u) sont les plus nombreux. Les <b>ichidan</b> (一段, « une rangée », groupe 2, verbes en ru) se terminent tous par ‑iru ou ‑eru. Et il y a deux irréguliers : する et <span class="jp">[来|く]る</span>.</p>
+  <h3>Pourquoi «&nbsp;cinq rangées&nbsp;»</h3>
+  <p>Un godan garde son radical et fait varier sa dernière syllabe sur les cinq voyelles du tableau des kana : a, i, u, e, o. Chaque forme choisit sa rangée. Voici <span class="jp">[書|か]く</span> :</p>
+  <div class="tw"><table class="kana5">
+    <tr><th>Rangée</th><th>Syllabe</th><th>Forme</th><th>Exemple</th><th>Niveau</th></tr>
+    <tr><td>a</td><td>か</td><td>forme ない (négatif)</td><td class="jp">[書|か]<b>か</b>ない</td><td>N5, ici</td></tr>
+    <tr><td>i</td><td>き</td><td>forme ます (poli)</td><td class="jp">[書|か]<b>き</b>ます</td><td>N5, ici</td></tr>
+    <tr><td>u</td><td>く</td><td>forme du dictionnaire</td><td class="jp">[書|か]<b>く</b></td><td>N5, ici</td></tr>
+    <tr><td>e</td><td>け</td><td>potentiel, conditionnel en ば</td><td class="jp">[書|か]<b>け</b>る, [書|か]<b>け</b>ば</td><td>N4, à reconnaître</td></tr>
+    <tr><td>o</td><td>こ</td><td>volitif (« écrivons »)</td><td class="jp">[書|か]<b>こ</b>う</td><td>N4, à reconnaître</td></tr>
+  </table></div>
+  <p>La forme て et la forme た sont à part : elles ne suivent pas une rangée, elles changent selon la terminaison (voir le thème 4).</p>
+  <h3>Les neuf terminaisons sur les cinq rangées</h3>
+  <p>Un godan peut finir par neuf syllabes seulement. La rangée a de ない est en surbrillance, la rangée i de ます juste à côté.</p>
+  <div class="tw"><table class="kana5">
+    <tr><th>Fin</th><th>a (ない)</th><th>i (ます)</th><th>u</th><th>e</th><th>o</th><th>Exemple</th></tr>
+    <tr><td>う</td><td class="hl">わ</td><td class="hl">い</td><td>う</td><td>え</td><td>お</td><td class="jp">[買|か]う</td></tr>
+    <tr><td>つ</td><td class="hl">た</td><td class="hl">ち</td><td>つ</td><td>て</td><td>と</td><td class="jp">[待|ま]つ</td></tr>
+    <tr><td>る</td><td class="hl">ら</td><td class="hl">り</td><td>る</td><td>れ</td><td>ろ</td><td class="jp">[作|つく]る</td></tr>
+    <tr><td>む</td><td class="hl">ま</td><td class="hl">み</td><td>む</td><td>め</td><td>も</td><td class="jp">[飲|の]む</td></tr>
+    <tr><td>ぶ</td><td class="hl">ば</td><td class="hl">び</td><td>ぶ</td><td>べ</td><td>ぼ</td><td class="jp">[遊|あそ]ぶ</td></tr>
+    <tr><td>ぬ</td><td class="hl">な</td><td class="hl">に</td><td>ぬ</td><td>ね</td><td>の</td><td class="jp">[死|し]ぬ</td></tr>
+    <tr><td>く</td><td class="hl">か</td><td class="hl">き</td><td>く</td><td>け</td><td>こ</td><td class="jp">[書|か]く</td></tr>
+    <tr><td>ぐ</td><td class="hl">が</td><td class="hl">ぎ</td><td>ぐ</td><td>げ</td><td>ご</td><td class="jp">[泳|およ]ぐ</td></tr>
+    <tr><td>す</td><td class="hl">さ</td><td class="hl">し</td><td>す</td><td>せ</td><td>そ</td><td class="jp">[話|はな]す</td></tr>
+  </table></div>
+  <div class="note"><p><b>Le piège de う.</b> La rangée a de う devrait être あ, mais on dit わ : <span class="jp">[買|か]う → [買|か]わない</span>, jamais かあない. C'est la trace d'une ancienne prononciation.</p></div>
+  <h3>Le tableau complet, une ligne par terminaison</h3>
+  <div class="tw"><table>
+    <tr><th>Fin</th><th>Dictionnaire</th><th>ない</th><th>ます</th><th>て</th><th>た</th></tr>
+    <tr><td>う</td><td class="jp">[買|か]う</td><td class="jp">[買|か]わない</td><td class="jp">[買|か]います</td><td class="jp">[買|か]って</td><td class="jp">[買|か]った</td></tr>
+    <tr><td>つ</td><td class="jp">[待|ま]つ</td><td class="jp">[待|ま]たない</td><td class="jp">[待|ま]ちます</td><td class="jp">[待|ま]って</td><td class="jp">[待|ま]った</td></tr>
+    <tr><td>る</td><td class="jp">[作|つく]る</td><td class="jp">[作|つく]らない</td><td class="jp">[作|つく]ります</td><td class="jp">[作|つく]って</td><td class="jp">[作|つく]った</td></tr>
+    <tr><td>む</td><td class="jp">[飲|の]む</td><td class="jp">[飲|の]まない</td><td class="jp">[飲|の]みます</td><td class="jp">[飲|の]んで</td><td class="jp">[飲|の]んだ</td></tr>
+    <tr><td>ぶ</td><td class="jp">[遊|あそ]ぶ</td><td class="jp">[遊|あそ]ばない</td><td class="jp">[遊|あそ]びます</td><td class="jp">[遊|あそ]んで</td><td class="jp">[遊|あそ]んだ</td></tr>
+    <tr><td>ぬ</td><td class="jp">[死|し]ぬ</td><td class="jp">[死|し]なない</td><td class="jp">[死|し]にます</td><td class="jp">[死|し]んで</td><td class="jp">[死|し]んだ</td></tr>
+    <tr><td>く</td><td class="jp">[書|か]く</td><td class="jp">[書|か]かない</td><td class="jp">[書|か]きます</td><td class="jp">[書|か]いて</td><td class="jp">[書|か]いた</td></tr>
+    <tr><td>ぐ</td><td class="jp">[泳|およ]ぐ</td><td class="jp">[泳|およ]がない</td><td class="jp">[泳|およ]ぎます</td><td class="jp">[泳|およ]いで</td><td class="jp">[泳|およ]いだ</td></tr>
+    <tr><td>す</td><td class="jp">[話|はな]す</td><td class="jp">[話|はな]さない</td><td class="jp">[話|はな]します</td><td class="jp">[話|はな]して</td><td class="jp">[話|はな]した</td></tr>
+  </table></div>
+  <h3>Les autres familles, pour comparer</h3>
+  <div class="tw"><table>
+    <tr><th>Verbe</th><th>Famille</th><th>ない</th><th>ます</th><th>て</th><th>た</th></tr>
+    <tr><td class="jp">[食|た]べる</td><td>ichidan : on enlève る</td><td class="jp">[食|た]べない</td><td class="jp">[食|た]べます</td><td class="jp">[食|た]べて</td><td class="jp">[食|た]べた</td></tr>
+    <tr><td class="jp">[見|み]る</td><td>ichidan</td><td class="jp">[見|み]ない</td><td class="jp">[見|み]ます</td><td class="jp">[見|み]て</td><td class="jp">[見|み]た</td></tr>
+    <tr><td class="jp">する</td><td>irrégulier</td><td class="jp">しない</td><td class="jp">します</td><td class="jp">して</td><td class="jp">した</td></tr>
+    <tr><td class="jp">[来|く]る</td><td>irrégulier, le kanji change de lecture</td><td class="jp">[来|こ]ない</td><td class="jp">[来|き]ます</td><td class="jp">[来|き]て</td><td class="jp">[来|き]た</td></tr>
+    <tr><td class="jp">[行|い]く</td><td>godan en く, exception en て et た</td><td class="jp">[行|い]かない</td><td class="jp">[行|い]きます</td><td class="jp">[行|い]って</td><td class="jp">[行|い]った</td></tr>
+    <tr><td class="jp">ある</td><td>godan en る, exception en ない</td><td class="jp">ない</td><td class="jp">あります</td><td class="jp">あって</td><td class="jp">あった</td></tr>
+  </table></div>
+  <p>Les noms + する se conjuguent comme する : <span class="jp">[勉強|べんきょう]する → [勉強|べんきょう]しない, [勉強|べんきょう]します, [勉強|べんきょう]して</span>.</p>
+  <h3>Reconnaître la famille d'un verbe</h3>
+  <ul>
+    <li><b>Il ne finit pas par る</b> (う, つ, む, ぶ, ぬ, く, ぐ, す) : godan, toujours.</li>
+    <li><b>Il finit par ‑aru, ‑uru, ‑oru</b> : godan, toujours. <span class="jp">[分|わ]かる, [作|つく]る, [乗|の]る, [取|と]る, [終|お]わる</span>.</li>
+    <li><b>Il finit par ‑iru ou ‑eru</b> : en général ichidan (<span class="jp">[見|み]る, [起|お]きる, [食|た]べる, [寝|ね]る</span>), mais une petite liste de verbes très courants sont des godan déguisés. C'est le thème suivant.</li>
+    <li><b>La forme ます trahit la famille.</b> <span class="jp">〜ります</span> vient d'un godan en る, <span class="jp">〜ます</span> sans り d'un ichidan : <span class="jp">[帰|かえ]ります</span> (godan), <span class="jp">[食|た]べます</span> (ichidan).</li>
+  </ul>
+  <div class="note"><p><b>Un autre « dire ».</b> <span class="jp">[言|い]う</span> est un godan en う tout à fait régulier : <span class="jp">[言|い]わない, [言|い]います, [言|い]って</span>. On l'écrit いう mais on le prononce souvent « yuu ».</p></div>
+  <div class="drill" data-topic="gd" data-n="14" data-title="Application : les godan"></div>
+</section>
+
+<section id="faux" style="--c:var(--t-fx)">
+  <div class="kicker">Thème 2</div>
+  <h2>Les faux ichidan&nbsp;: ‑iru et ‑eru qui sont des godan</h2>
+  <p>Ces verbes ont la tête d'un ichidan (‑iru, ‑eru) mais se conjuguent comme <span class="jp">[作|つく]る</span> : る passe par ら, り, って. Il n'y a aucune règle pour les deviner, il faut les apprendre comme une liste. Bonne nouvelle : la liste des verbes courants est courte.</p>
+  <div class="tw"><table>
+    <tr><th>Verbe</th><th>Sens</th><th>ない</th><th>ます</th><th>て / た</th><th>Niveau</th></tr>
+    <tr><td class="jp">[帰|かえ]る</td><td>rentrer</td><td class="jp">[帰|かえ]らない</td><td class="jp">[帰|かえ]ります</td><td class="jp">[帰|かえ]って / [帰|かえ]った</td><td>N5</td></tr>
+    <tr><td class="jp">[入|はい]る</td><td>entrer</td><td class="jp">[入|はい]らない</td><td class="jp">[入|はい]ります</td><td class="jp">[入|はい]って / [入|はい]った</td><td>N5</td></tr>
+    <tr><td class="jp">[走|はし]る</td><td>courir</td><td class="jp">[走|はし]らない</td><td class="jp">[走|はし]ります</td><td class="jp">[走|はし]って / [走|はし]った</td><td>N5</td></tr>
+    <tr><td class="jp">[知|し]る</td><td>connaître, apprendre</td><td class="jp">[知|し]らない</td><td class="jp">[知|し]ります</td><td class="jp">[知|し]って / [知|し]った</td><td>N5</td></tr>
+    <tr><td class="jp">[切|き]る</td><td>couper</td><td class="jp">[切|き]らない</td><td class="jp">[切|き]ります</td><td class="jp">[切|き]って / [切|き]った</td><td>N5</td></tr>
+    <tr><td class="jp">[要|い]る</td><td>avoir besoin</td><td class="jp">[要|い]らない</td><td class="jp">[要|い]ります</td><td class="jp">[要|い]って / [要|い]った</td><td>N5</td></tr>
+    <tr><td class="jp">しゃべる</td><td>bavarder</td><td class="jp">しゃべらない</td><td class="jp">しゃべります</td><td class="jp">しゃべって / しゃべった</td><td>au-delà</td></tr>
+    <tr><td class="jp">[減|へ]る</td><td>diminuer</td><td class="jp">[減|へ]らない</td><td class="jp">[減|へ]ります</td><td class="jp">[減|へ]って / [減|へ]った</td><td>au-delà</td></tr>
+    <tr><td class="jp">[滑|すべ]る</td><td>glisser</td><td class="jp">[滑|すべ]らない</td><td class="jp">[滑|すべ]ります</td><td class="jp">[滑|すべ]って / [滑|すべ]った</td><td>au-delà</td></tr>
+    <tr><td class="jp">[参|まい]る</td><td>venir, aller (humble)</td><td class="jp">[参|まい]らない</td><td class="jp">[参|まい]ります</td><td class="jp">[参|まい]って / [参|まい]った</td><td>au-delà</td></tr>
+    <tr><td class="jp">[握|にぎ]る</td><td>serrer dans la main</td><td class="jp">[握|にぎ]らない</td><td class="jp">[握|にぎ]ります</td><td class="jp">[握|にぎ]って / [握|にぎ]った</td><td>au-delà</td></tr>
+    <tr><td class="jp">[散|ち]る</td><td>tomber (fleurs, feuilles)</td><td class="jp">[散|ち]らない</td><td class="jp">[散|ち]ります</td><td class="jp">[散|ち]って / [散|ち]った</td><td>au-delà</td></tr>
+    <tr><td class="jp">[蹴|け]る</td><td>donner un coup de pied</td><td class="jp">[蹴|け]らない</td><td class="jp">[蹴|け]ります</td><td class="jp">[蹴|け]って / [蹴|け]った</td><td>au-delà</td></tr>
+    <tr><td class="jp">[焦|あせ]る</td><td>s'affoler, se presser</td><td class="jp">[焦|あせ]らない</td><td class="jp">[焦|あせ]ります</td><td class="jp">[焦|あせ]って / [焦|あせ]った</td><td>au-delà</td></tr>
+    <tr><td class="jp">[照|て]る</td><td>briller (soleil)</td><td class="jp">[照|て]らない</td><td class="jp">[照|て]ります</td><td class="jp">[照|て]って / [照|て]った</td><td>au-delà</td></tr>
+  </table></div>
+  <p>Un moyen de retenir les six du N5 : « je <b>rentre</b> (<span class="jp">[帰|かえ]る</span>), j'<b>entre</b> (<span class="jp">[入|はい]る</span>) en <b>courant</b> (<span class="jp">[走|はし]る</span>), je <b>sais</b> (<span class="jp">[知|し]る</span>) qu'il me <b>faut</b> (<span class="jp">[要|い]る</span>) <b>couper</b> (<span class="jp">[切|き]る</span>) le pain ».</p>
+  <h3>Les paires qui se lisent pareil</h3>
+  <p>Plusieurs faux ichidan ont un jumeau ichidan qui se prononce exactement pareil. Seuls le kanji, le sens ou la forme conjuguée les séparent.</p>
+  <div class="tw"><table>
+    <tr><th>Lecture</th><th>Godan déguisé</th><th>Vrai ichidan</th></tr>
+    <tr><td class="jp">きる</td><td class="jp">[切|き]る, couper : [切|き]って, [切|き]ります</td><td class="jp">[着|き]る, mettre (un haut) : [着|き]て, [着|き]ます</td></tr>
+    <tr><td class="jp">かえる</td><td class="jp">[帰|かえ]る, rentrer : [帰|かえ]って, [帰|かえ]ります</td><td class="jp">[変|か]える, changer : [変|か]えて, [変|か]えます</td></tr>
+    <tr><td class="jp">いる</td><td class="jp">[要|い]る, avoir besoin : [要|い]らない, [要|い]ります</td><td class="jp">いる, être (animé) : いない, います</td></tr>
+    <tr><td class="jp">へる</td><td class="jp">[減|へ]る, diminuer : [減|へ]って</td><td class="jp">[経|へ]る, passer (le temps) : [経|へ]て</td></tr>
+  </table></div>
+  <div class="note"><p><b>À l'oral, écoute la forme ます.</b> <span class="jp">かえります</span> = je rentre, <span class="jp">かえます</span> = je change. <span class="jp">いりません</span> = je n'en ai pas besoin, <span class="jp">いません</span> = il n'y a personne. La syllabe り signale toujours un godan en る.</p></div>
+  <h3>Deux usages à connaître</h3>
+  <ul>
+    <li><b><span class="jp">[知|し]る</span> au quotidien.</b> « Je sais, je connais » se dit <span class="jp">[知|し]っています</span> (forme て + います). Mais « je ne sais pas » se dit <span class="jp">[知|し]りません</span> ou <span class="jp">[知|し]らない</span>, pas <span class="jp">[知|し]っていません</span>.</li>
+    <li><b><span class="jp">[要|い]る</span> s'écrit souvent en kana</b> : <span class="jp">いります, いりません</span>. À la caisse : <span class="jp">[袋|ふくろ]はいりません</span>, je n'ai pas besoin de sac.</li>
+  </ul>
+  <div class="note"><p><b>Dans un dictionnaire.</b> Le Kodansha et jisho.org marquent ces verbes « godan » ou « v5r ». Un ichidan est marqué « ichidan » ou « v1 ». Quand un verbe en ‑iru/‑eru te paraît douteux, vérifie la marque une fois, puis fais-en une carte Anki.</p></div>
+  <div class="drill" data-topic="fx" data-n="14" data-title="Application : godan déguisés ou vrais ichidan ?"></div>
+</section>
+
+<section id="negation" style="--c:var(--t-na)">
+  <div class="kicker">Thème 3</div>
+  <h2>La négation&nbsp;: ない et ません</h2>
+  <p>Deux registres. La forme <b>ない</b> est la négation neutre (entre amis, dans la tête, à l'écrit simple). La forme <b>ません</b> est la négation polie, construite sur le même radical que ます.</p>
+  <div class="tw"><table>
+    <tr><th>Famille</th><th>Règle pour ない</th><th>Exemples</th><th>Poli (ません)</th></tr>
+    <tr><td>godan</td><td>dernière syllabe → rangée a + ない</td><td class="jp">[書|か]く → [書|か]かない<br>[待|ま]つ → [待|ま]たない<br>[帰|かえ]る → [帰|かえ]らない</td><td class="jp">[書|か]きません<br>[待|ま]ちません<br>[帰|かえ]りません</td></tr>
+    <tr><td>godan en う</td><td>う → わ + ない</td><td class="jp">[買|か]う → [買|か]わない<br>[言|い]う → [言|い]わない</td><td class="jp">[買|か]いません<br>[言|い]いません</td></tr>
+    <tr><td>ichidan</td><td>enlève る + ない</td><td class="jp">[食|た]べる → [食|た]べない<br>[見|み]る → [見|み]ない</td><td class="jp">[食|た]べません<br>[見|み]ません</td></tr>
+    <tr><td>する</td><td>しない</td><td class="jp">[勉強|べんきょう]しない</td><td class="jp">しません</td></tr>
+    <tr><td><span class="jp">[来|く]る</span></td><td><span class="jp">[来|こ]ない</span>, lu こない</td><td class="jp">[明日|あした]は[来|こ]ない</td><td class="jp">[来|き]ません</td></tr>
+    <tr><td>ある</td><td>ない tout court</td><td class="jp">[時間|じかん]がない</td><td class="jp">ありません</td></tr>
+  </table></div>
+  <div class="note"><p><b>ない, la forme qui ne bouge pas.</b> Pour ない, la rangée est a. Pour ません, la rangée est i, comme ます. <span class="jp">[書|か]かない</span> mais <span class="jp">[書|か]きません</span>. Mélanger les deux (<span class="jp">[書|か]きない, [書|か]かません</span>) est l'erreur la plus fréquente.</p></div>
+  <h3>Nuances et variantes</h3>
+  <ul>
+    <li><b>ないです.</b> <span class="jp">[行|い]かないです</span> a le même sens que <span class="jp">[行|い]きません</span>. C'est poli mais plus parlé et un peu plus doux. Dans un mail ou face à un client, garde ません. Les deux sont acceptés quand la terminaison est masquée.</li>
+    <li><b>ある et いる.</b> « Il n'y a pas » : <span class="jp">[時間|じかん]がない</span> (choses), <span class="jp">[誰|だれ]もいない</span> (êtres vivants). Et attention au jumeau : <span class="jp">いらない</span> = pas besoin.</li>
+    <li><b>ない se conjugue comme un adjectif en い.</b> Son passé est なかった, sa forme て est なくて : <span class="jp">[食|た]べない → [食|た]べなかった</span>. Tu t'en serviras au thème 5.</li>
+    <li><b>Les adjectifs, pour mémoire.</b> <span class="jp">[高|たか]い → [高|たか]くない</span>, <span class="jp">[静|しず]か → [静|しず]かじゃない</span>, <span class="jp">[学生|がくせい] → [学生|がくせい]じゃない</span>. Pas d'exercice ici : cette page reste sur les verbes.</li>
+  </ul>
+  <div class="drill" data-topic="na" data-n="14" data-title="Application : la négation"></div>
+</section>
+
+<section id="te" style="--c:var(--t-te)">
+  <div class="kicker">Thème 4</div>
+  <h2>La forme て</h2>
+  <p>La forme て relie : elle enchaîne des actions, demande (<span class="jp">てください</span>), décrit une action en cours (<span class="jp">ています</span>), permet (<span class="jp">てもいい</span>), interdit (<span class="jp">てはいけない</span>). Elle ne dit rien du temps : c'est le dernier verbe de la phrase qui le fixe.</p>
+  <p>Pour les godan, elle dépend uniquement de la dernière syllabe du verbe. Il y a quatre groupes de terminaisons à retenir, plus す.</p>
+  <div class="tw"><table>
+    <tr><th>Fin du verbe</th><th>Forme て</th><th>Exemples</th></tr>
+    <tr><td>う, つ, る</td><td class="jp">って</td><td class="jp">[買|か]う → [買|か]って<br>[待|ま]つ → [待|ま]って<br>[帰|かえ]る → [帰|かえ]って</td></tr>
+    <tr><td>む, ぶ, ぬ</td><td class="jp">んで</td><td class="jp">[飲|の]む → [飲|の]んで<br>[遊|あそ]ぶ → [遊|あそ]んで<br>[死|し]ぬ → [死|し]んで</td></tr>
+    <tr><td>く</td><td class="jp">いて</td><td class="jp">[書|か]く → [書|か]いて<br>[聞|き]く → [聞|き]いて</td></tr>
+    <tr><td>ぐ</td><td class="jp">いで</td><td class="jp">[泳|およ]ぐ → [泳|およ]いで<br>[急|いそ]ぐ → [急|いそ]いで</td></tr>
+    <tr><td>す</td><td class="jp">して</td><td class="jp">[話|はな]す → [話|はな]して<br>[貸|か]す → [貸|か]して</td></tr>
+    <tr><td>ichidan</td><td>enlève る + て</td><td class="jp">[食|た]べる → [食|た]べて<br>[見|み]る → [見|み]て</td></tr>
+    <tr><td>irréguliers</td><td></td><td class="jp">する → して<br>[来|く]る → [来|き]て (lu きて)</td></tr>
+    <tr><td>exception</td><td></td><td class="jp">[行|い]く → [行|い]って (pas [行|い]いて)</td></tr>
+  </table></div>
+  <div class="note"><p><b>Pour le retenir.</b> Les terminaisons « dures » (う, つ, る) se doublent : っ. Les terminaisons « nasales ou sonores » (む, ぶ, ぬ) font ん et sonorisent て en で. く et ぐ tombent en い, et ぐ garde sa sonorisation : いで. す devient し. Récite <span class="jp">うつる って, むぶぬ んで, く いて, ぐ いで, す して</span> jusqu'à ce que ça vienne tout seul.</p></div>
+  <h3>Les pièges</h3>
+  <ul>
+    <li><b><span class="jp">[行|い]く</span></b> est le seul verbe en く qui fait って. Tous les autres font いて : <span class="jp">[書|か]いて, [歩|ある]いて, [働|はたら]いて</span>.</li>
+    <li><b>Les faux ichidan</b> font って : <span class="jp">[帰|かえ]って, [入|はい]って, [走|はし]って, [切|き]って</span>. Un vrai ichidan fait て tout court : <span class="jp">[着|き]て, [変|か]えて</span>.</li>
+    <li><b>す ne double jamais</b> : <span class="jp">[話|はな]して</span>, pas はなって.</li>
+    <li><b>La forme て est ambiguë à l'envers.</b> <span class="jp">かって</span> peut venir de <span class="jp">[買|か]う</span> (acheter), <span class="jp">[勝|か]つ</span> (gagner) ou <span class="jp">[刈|か]る</span> (tondre). Le kanji ou le contexte tranche.</li>
+  </ul>
+  <h3>Ce qu'on en fait (à reconnaître)</h3>
+  <div class="ex">
+    <div class="jp">[朝|あさ]ご[飯|はん]を[食|た]べて、[会社|かいしゃ]に[行|い]きます。</div><div class="fr">Je prends mon petit-déjeuner, puis je vais au bureau. (enchaînement)</div>
+    <div class="jp">ちょっと[待|ま]ってください。</div><div class="fr">Attendez un peu, s'il vous plaît. (demande)</div>
+    <div class="jp">[今|いま]、[雨|あめ]が[降|ふ]っています。</div><div class="fr">Il pleut en ce moment. (action en cours)</div>
+    <div class="jp">[田中|たなか]さんを[知|し]っていますか。</div><div class="fr">Tu connais M. Tanaka ? (état)</div>
+  </div>
+  <div class="drill" data-topic="te" data-n="14" data-title="Application : la forme て"></div>
+</section>
+
+<section id="passe" style="--c:var(--t-pa)">
+  <div class="kicker">Thème 5</div>
+  <h2>Le passé&nbsp;: た, なかった, ました, ませんでした</h2>
+  <p>Quatre formes, deux questions : positif ou négatif, neutre ou poli. Chaque forme se construit sur une base que tu connais déjà.</p>
+  <div class="tw"><table>
+    <tr><th></th><th>Neutre</th><th>Poli</th></tr>
+    <tr><td>Positif</td><td><b>forme た</b> = forme て avec a : て → た, で → だ<br><span class="jp">[飲|の]んで → [飲|の]んだ</span></td><td><b>rangée i + ました</b><br><span class="jp">[飲|の]みました</span></td></tr>
+    <tr><td>Négatif</td><td><b>forme ない → なかった</b><br><span class="jp">[飲|の]まない → [飲|の]まなかった</span></td><td><b>rangée i + ませんでした</b><br><span class="jp">[飲|の]みませんでした</span></td></tr>
+  </table></div>
+  <h3>Les quatre formes pour chaque famille</h3>
+  <div class="tw"><table>
+    <tr><th>Verbe</th><th>た</th><th>なかった</th><th>ました</th><th>ませんでした</th></tr>
+    <tr><td class="jp">[書|か]く</td><td class="jp">[書|か]いた</td><td class="jp">[書|か]かなかった</td><td class="jp">[書|か]きました</td><td class="jp">[書|か]きませんでした</td></tr>
+    <tr><td class="jp">[買|か]う</td><td class="jp">[買|か]った</td><td class="jp">[買|か]わなかった</td><td class="jp">[買|か]いました</td><td class="jp">[買|か]いませんでした</td></tr>
+    <tr><td class="jp">[帰|かえ]る</td><td class="jp">[帰|かえ]った</td><td class="jp">[帰|かえ]らなかった</td><td class="jp">[帰|かえ]りました</td><td class="jp">[帰|かえ]りませんでした</td></tr>
+    <tr><td class="jp">[食|た]べる</td><td class="jp">[食|た]べた</td><td class="jp">[食|た]べなかった</td><td class="jp">[食|た]べました</td><td class="jp">[食|た]べませんでした</td></tr>
+    <tr><td class="jp">[行|い]く</td><td class="jp">[行|い]った</td><td class="jp">[行|い]かなかった</td><td class="jp">[行|い]きました</td><td class="jp">[行|い]きませんでした</td></tr>
+    <tr><td class="jp">する</td><td class="jp">した</td><td class="jp">しなかった</td><td class="jp">しました</td><td class="jp">しませんでした</td></tr>
+    <tr><td class="jp">[来|く]る</td><td class="jp">[来|き]た</td><td class="jp">[来|こ]なかった</td><td class="jp">[来|き]ました</td><td class="jp">[来|き]ませんでした</td></tr>
+    <tr><td class="jp">ある</td><td class="jp">あった</td><td class="jp">なかった</td><td class="jp">ありました</td><td class="jp">ありませんでした</td></tr>
+  </table></div>
+  <h3>Nuances et pièges</h3>
+  <ul>
+    <li><b>なかったです.</b> <span class="jp">[行|い]かなかったです</span> = <span class="jp">[行|い]きませんでした</span>, en plus parlé. Accepté quand la terminaison est masquée.</li>
+    <li><b>Pas de ませんだった ni de ないでした.</b> Le passé de ません est ませんでした. Le passé de ない est なかった (ない → な + かった, comme un adjectif en い).</li>
+    <li><b>« Pas encore » n'est pas un passé négatif.</b> <span class="jp">もう[食|た]べましたか</span> (tu as déjà mangé ?) → « pas encore » se dit <span class="jp">まだ[食|た]べていません</span> ou <span class="jp">まだです</span>. <span class="jp">[食|た]べませんでした</span> voudrait dire « je n'ai pas mangé (et c'est fini) ».</li>
+    <li><b>Le passé dans la question.</b> <span class="jp">[昨日|きのう]、[何|なに]をしましたか</span> → <span class="jp">[映画|えいが]を[見|み]ました</span>. On répond dans le registre de la question.</li>
+  </ul>
+  <div class="drill" data-topic="pa" data-n="14" data-title="Application : le passé"></div>
+</section>
+
+<section id="carte" style="--c:var(--t-mx)">
+  <div class="kicker">Synthèse</div>
+  <h2>Vue d'ensemble&nbsp;: huit formes, dix verbes</h2>
+  <div class="tw"><table>
+    <tr><th>Verbe</th><th>て</th><th>た</th><th>ない</th><th>なかった</th><th>ます</th><th>ません</th><th>ました</th><th>ませんでした</th></tr>
+    <tr><td class="jp">[書|か]く</td><td class="jp">[書|か]いて</td><td class="jp">[書|か]いた</td><td class="jp">[書|か]かない</td><td class="jp">[書|か]かなかった</td><td class="jp">[書|か]きます</td><td class="jp">[書|か]きません</td><td class="jp">[書|か]きました</td><td class="jp">[書|か]きませんでした</td></tr>
+    <tr><td class="jp">[泳|およ]ぐ</td><td class="jp">[泳|およ]いで</td><td class="jp">[泳|およ]いだ</td><td class="jp">[泳|およ]がない</td><td class="jp">[泳|およ]がなかった</td><td class="jp">[泳|およ]ぎます</td><td class="jp">[泳|およ]ぎません</td><td class="jp">[泳|およ]ぎました</td><td class="jp">[泳|およ]ぎませんでした</td></tr>
+    <tr><td class="jp">[話|はな]す</td><td class="jp">[話|はな]して</td><td class="jp">[話|はな]した</td><td class="jp">[話|はな]さない</td><td class="jp">[話|はな]さなかった</td><td class="jp">[話|はな]します</td><td class="jp">[話|はな]しません</td><td class="jp">[話|はな]しました</td><td class="jp">[話|はな]しませんでした</td></tr>
+    <tr><td class="jp">[待|ま]つ</td><td class="jp">[待|ま]って</td><td class="jp">[待|ま]った</td><td class="jp">[待|ま]たない</td><td class="jp">[待|ま]たなかった</td><td class="jp">[待|ま]ちます</td><td class="jp">[待|ま]ちません</td><td class="jp">[待|ま]ちました</td><td class="jp">[待|ま]ちませんでした</td></tr>
+    <tr><td class="jp">[買|か]う</td><td class="jp">[買|か]って</td><td class="jp">[買|か]った</td><td class="jp">[買|か]わない</td><td class="jp">[買|か]わなかった</td><td class="jp">[買|か]います</td><td class="jp">[買|か]いません</td><td class="jp">[買|か]いました</td><td class="jp">[買|か]いませんでした</td></tr>
+    <tr><td class="jp">[飲|の]む</td><td class="jp">[飲|の]んで</td><td class="jp">[飲|の]んだ</td><td class="jp">[飲|の]まない</td><td class="jp">[飲|の]まなかった</td><td class="jp">[飲|の]みます</td><td class="jp">[飲|の]みません</td><td class="jp">[飲|の]みました</td><td class="jp">[飲|の]みませんでした</td></tr>
+    <tr><td class="jp">[帰|かえ]る</td><td class="jp">[帰|かえ]って</td><td class="jp">[帰|かえ]った</td><td class="jp">[帰|かえ]らない</td><td class="jp">[帰|かえ]らなかった</td><td class="jp">[帰|かえ]ります</td><td class="jp">[帰|かえ]りません</td><td class="jp">[帰|かえ]りました</td><td class="jp">[帰|かえ]りませんでした</td></tr>
+    <tr><td class="jp">[食|た]べる</td><td class="jp">[食|た]べて</td><td class="jp">[食|た]べた</td><td class="jp">[食|た]べない</td><td class="jp">[食|た]べなかった</td><td class="jp">[食|た]べます</td><td class="jp">[食|た]べません</td><td class="jp">[食|た]べました</td><td class="jp">[食|た]べませんでした</td></tr>
+    <tr><td class="jp">する</td><td class="jp">して</td><td class="jp">した</td><td class="jp">しない</td><td class="jp">しなかった</td><td class="jp">します</td><td class="jp">しません</td><td class="jp">しました</td><td class="jp">しませんでした</td></tr>
+    <tr><td class="jp">[来|く]る</td><td class="jp">[来|き]て</td><td class="jp">[来|き]た</td><td class="jp">[来|こ]ない</td><td class="jp">[来|こ]なかった</td><td class="jp">[来|き]ます</td><td class="jp">[来|き]ません</td><td class="jp">[来|き]ました</td><td class="jp">[来|き]ませんでした</td></tr>
+  </table></div>
+  <div class="note"><p><b>Trois réflexes.</b> Rangée a pour ない et なかった. Rangée i pour tout ce qui finit en ます. Les quatre groupes de terminaisons (って, んで, いて/いで, して) pour て et た, avec <span class="jp">[行|い]って</span> en exception et les faux ichidan dans la colonne って.</p></div>
+</section>
+
+<Mur nav={false}>
+  <p>Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur les cases de la carte que tu rates ou que tu n'as pas encore vues. Chaque erreur ajoute une variante à la fin du mur. Relance autant de fois que tu veux : les verbes, les phrases et les formes changent à chaque tirage.</p>
+</Mur>
+<PiedDePage id="conjugaison-n5">Les exercices à écrire acceptent les kana comme les kanji. La ponctuation et un よ ou un ね final ne comptent pas.</PiedDePage>
+</main>
+
+<script is:inline set:html={app}></script>
+</Base>

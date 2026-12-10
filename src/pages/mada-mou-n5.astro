@@ -1,0 +1,471 @@
+---
+/* Page d'entraînement « まだ et もう : encore, pas encore, déjà, ne plus (N5) ».
+   Texte de la leçon ci-dessous ; données et exercices : src/lecons/mada-mou-n5/donnees.js. */
+import PageEntrainement from "../layouts/PageEntrainement.astro";
+import donnees from "../lecons/mada-mou-n5/donnees.js?raw";
+---
+<PageEntrainement
+  id="mada-mou-n5"
+  titre={"まだ et もう : encore, pas encore, déjà, ne plus (N5)"}
+  description={"Page d'entraînement intensif de grammaire japonaise N5 en français : まだ et もう avec un verbe au non-passé affirmatif ou négatif (まだ〜ている, まだ〜ていない, まだ〜ない, もう〜た, もう〜る, もう〜ない, もう〜ていない), réponses まだです, politesse (〜ておりません, すでに), autres emplois (もう一度, もう少し, もうすぐ, まだまだ, もう結構です). Nuances et cas d'usage, exercices corrigés, mur d'exercices, carte de maîtrise."}
+  h1={"まだ et もう : encore, pas encore, déjà, ne plus"}
+  chapeau={"Deux petits adverbes, quatre sens selon que le verbe est affirmatif ou négatif. Leçon détaillée, nuances et cas d'usage, politesse, exercices après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux exercices et insiste sur ce que tu rates. Ta progression est gardée d'un jour à l'autre."}
+  debut="#principe"
+  donnees={donnees}
+>
+
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>Comment t'en servir sur plusieurs jours</h2>
+  <ul>
+    <li><b>Jour 1.</b> Lis «&nbsp;Le principe&nbsp;», puis les thèmes 1 et 2 (まだ). Fais chaque série d'application, lis l'encadré «&nbsp;Nuances et cas d'usage&nbsp;» et fais sa série de nuances.</li>
+    <li><b>Jour 2.</b> Thèmes 3 et 4 (もう). Le piège principal : <span class="jp">もう〜ない</span> veut dire «&nbsp;ne plus&nbsp;», jamais «&nbsp;pas encore&nbsp;».</li>
+    <li><b>Jour 3.</b> Thèmes 5 et 6 : répondre aux questions, être poli au travail et au restaurant, et les autres emplois (<span class="jp">もう[一度|いちど]</span>, <span class="jp">もうすぐ</span>, <span class="jp">まだまだ</span>).</li>
+    <li><b>Jours suivants.</b> Va droit au mur. Fais 40 exercices, puis relance. Les cases rouges ou vides de la carte reviennent plus souvent. Quand c'est facile, passe sur «&nbsp;forme demandée : masquée&nbsp;» : tu n'as plus que le sens et le registre.</li>
+  </ul>
+  <p>Dans les champs, écris en japonais, en kana ou avec les kanji. Le complément (<span class="jp">[水|みず]を</span>, <span class="jp">[家|いえ]に</span>…) est facultatif. Si tu te trompes, tu reçois un rappel ciblé et un deuxième essai avant la réponse. Le bouton «&nbsp;Indice&nbsp;» donne la construction sans donner la réponse.</p>
+</section>
+
+<section id="principe" data-nav="Le principe" style="--c:var(--c8)">
+  <div class="kicker">Avant de commencer</div>
+  <h2>Le principe&nbsp;: un seuil sur la ligne du temps</h2>
+  <p>Imagine un changement : passer de «&nbsp;pas mangé&nbsp;» à «&nbsp;mangé&nbsp;», ou de «&nbsp;je fume&nbsp;» à «&nbsp;je ne fume plus&nbsp;». Ce changement est un seuil.</p>
+  <ul>
+    <li><b>まだ</b> : on n'a <b>pas encore franchi</b> le seuil. L'état d'avant continue.</li>
+    <li><b>もう</b> : le seuil est <b>déjà franchi</b>. On est dans l'état d'après.</li>
+  </ul>
+  <p>Le verbe, affirmatif ou négatif, dit quel est cet état. Les quatre cases suivantes sont tout le cœur de la leçon.</p>
+  <div class="tw"><table>
+    <tr><th></th><th>Verbe affirmatif</th><th>Verbe négatif</th></tr>
+    <tr><th>まだ<br><small>seuil pas encore franchi</small></th><td><b>encore, toujours</b><br><span class="jp">まだ[食|た]べている</span><br>il mange encore</td><td><b>pas encore</b><br><span class="jp">まだ[食|た]べていない</span><br>il n'a pas encore mangé</td></tr>
+    <tr><th>もう<br><small>seuil déjà franchi</small></th><td><b>déjà, ça y est</b><br><span class="jp">もう[食|た]べた</span><br>il a déjà mangé</td><td><b>ne plus</b><br><span class="jp">もう[食|た]べない</span><br>il ne mange plus</td></tr>
+  </table></div>
+  <div class="note"><p><b>Astuce de lecture.</b> まだ et もう sont presque toujours un jugement par rapport à une attente : <span class="jp">まだ[寝|ね]ている</span> sous-entend «&nbsp;il devrait être levé&nbsp;», <span class="jp">もう[帰|かえ]った</span> sous-entend «&nbsp;plus tôt que prévu&nbsp;». C'est ce qui les distingue d'un simple constat.</p></div>
+</section>
+
+<section id="mada-affirmatif" data-t="ma">
+  <div class="kicker">Thème 1</div>
+  <h2>まだ + verbe affirmatif&nbsp;: encore, toujours</h2>
+  <div class="cours">
+    <p>まだ devant un verbe affirmatif dit que la situation n'a <b>pas encore changé</b> : l'action continue, il en reste, c'est toujours vrai.</p>
+    <h3>1. まだ + 〜ている&nbsp;: l'action est encore en cours</h3>
+    <p>C'est l'emploi le plus fréquent. Forme て + いる, avec まだ devant le verbe (ou devant le complément).</p>
+    <div class="tw"><table>
+      <tr><th>Registre</th><th>Forme</th><th>Exemple</th><th>Sens</th></tr>
+      <tr><td>familier</td><td class="jp">まだ〜てる</td><td class="jp">まだ[食|た]べてる。</td><td>Il mange encore.</td></tr>
+      <tr><td>neutre</td><td class="jp">まだ〜ている</td><td class="jp">まだ[食|た]べている。</td><td>Il mange encore.</td></tr>
+      <tr><td>poli</td><td class="jp">まだ〜ています</td><td class="jp">まだ[食|た]べています。</td><td>Il mange encore.</td></tr>
+    </table></div>
+    <h3>2. まだ + verbe au non-passé&nbsp;: je continue, je vais encore le faire</h3>
+    <p>Forme du dictionnaire ou forme ます, sans ている. On parle de ce qui va se passer : on continue, on n'a pas fini.</p>
+    <ul>
+      <li><span class="jp">まだ[飲|の]む？</span> Tu bois encore ? (tu en reprends ?)</li>
+      <li><span class="jp">これ、まだ[使|つか]う？</span> Tu vas encore t'en servir ? (avant de jeter)</li>
+      <li><span class="jp">まだ[働|はたら]きます。</span> Je continue à travailler (je ne pars pas).</li>
+    </ul>
+    <h3>3. まだ + ある / いる, adjectif, nom&nbsp;: il reste, c'est toujours vrai</h3>
+    <ul>
+      <li><span class="jp">まだ[時間|じかん]がある。</span> Il reste du temps.</li>
+      <li><span class="jp">まだ[会社|かいしゃ]にいます。</span> Je suis encore au bureau.</li>
+      <li><span class="jp">まだ[寒|さむ]いです。</span> Il fait encore froid.</li>
+      <li><span class="jp">まだ[学生|がくせい]です。</span> Je suis encore étudiant.</li>
+    </ul>
+    <div class="note"><p><b>Verbes de changement.</b> Avec <span class="jp">[起|お]きる</span>, <span class="jp">[来|く]る</span>, <span class="jp">[住|す]む</span>, <span class="jp">[覚|おぼ]える</span>, <span class="jp">[知|し]る</span>…, ている décrit un <b>état</b>, pas une action en cours. <span class="jp">まだ[起|お]きている</span> = il est encore debout (éveillé), pas «&nbsp;il est en train de se lever&nbsp;». <span class="jp">まだ[覚|おぼ]えている</span> = je m'en souviens encore.</p></div>
+    <div class="drill" data-topic="ma" data-n="12" data-title="Application : まだ + affirmatif"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Les formes et ce qu'elles disent</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Nuance</th><th>Exemple</th></tr>
+      <tr><td class="jp">まだ〜てる</td><td>familier, oral</td><td>action en cours ; ている perd son い à l'oral</td><td class="jp">まだ[寝|ね]てるよ。</td></tr>
+      <tr><td class="jp">まだ〜ている</td><td>neutre, écrit</td><td>action en cours, ou état qui dure</td><td class="jp">[弟|おとうと]はまだ[寝|ね]ている。</td></tr>
+      <tr><td class="jp">まだ〜ています</td><td>poli</td><td>au travail, avec un inconnu</td><td class="jp">[部長|ぶちょう]はまだ[会議|かいぎ]をしています。</td></tr>
+      <tr><td class="jp">まだ + dictionnaire</td><td>familier, neutre</td><td>je continue, je vais encore le faire (futur, décision)</td><td class="jp">まだ[食|た]べる？</td></tr>
+      <tr><td class="jp">まだ〜ます</td><td>poli</td><td>même sens, poli : on continue</td><td class="jp">まだ[使|つか]いますか。</td></tr>
+      <tr><td class="jp">いまだに〜ている</td><td>soutenu, écrit</td><td>«&nbsp;encore aujourd'hui&nbsp;», souvent avec étonnement ou reproche</td><td class="jp">いまだに[手紙|てがみ]を[書|か]いている。</td></tr>
+    </table></div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">これ、まだ[使|つか]ってる？</span><span class="fr">Tu t'en sers encore (en ce moment, d'habitude) ?</span></div>
+      <div><span class="jp">これ、まだ[使|つか]う？</span><span class="fr">Tu vas encore t'en servir ? (je peux le jeter ?)</span></div>
+    </div>
+    <p class="diff">Avec <b>ている</b>, on décrit ce qui se passe maintenant. Avec la <b>forme du dictionnaire</b>, on parle de la suite : c'est la question qu'on pose avant de jeter ou de ranger quelque chose.</p>
+    <div class="paire">
+      <div><span class="jp">まだ[寝|ね]ている。</span><span class="fr">Il dort encore.</span></div>
+      <div><span class="jp">まだ[起|お]きている。</span><span class="fr">Il est encore debout (pas couché).</span></div>
+    </div>
+    <p class="diff">Avec un verbe de changement comme 起きる, ている est un <b>état</b> : «&nbsp;être éveillé&nbsp;». Les deux phrases disent donc presque le contraire.</p>
+    <div class="paire">
+      <div><span class="jp">まだ[雨|あめ]が[降|ふ]っている。</span><span class="fr">Il pleut encore (on attendait que ça s'arrête).</span></div>
+      <div><span class="jp">ずっと[雨|あめ]が[降|ふ]っている。</span><span class="fr">Il pleut sans arrêt (depuis longtemps).</span></div>
+    </div>
+    <p class="diff"><b>まだ</b> regarde vers le changement attendu («&nbsp;ça ne s'est pas encore arrêté&nbsp;»). <b>ずっと</b> regarde la durée («&nbsp;tout le temps, sans interruption&nbsp;»).</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Ton chef t'appelle à 21 h</div><div class="dit">まだ[会社|かいしゃ]にいます。</div><div class="pourquoi">まだ + いる (être quelque part), forme polie. Pas de ている : いる suffit.</div></div>
+      <div class="sit"><div class="quand">Un ami t'appelle, tu es dans le train</div><div class="dit">ごめん、まだ[電車|でんしゃ]に[乗|の]ってる。</div><div class="pourquoi">乗っている = être dans le train (état). Contraction てる entre amis.</div></div>
+      <div class="sit"><div class="quand">Le serveur veut débarrasser ton assiette</div><div class="dit">あ、まだ[食|た]べています。</div><div class="pourquoi">Poli et clair. On dit aussi simplement すみません、まだです.</div></div>
+      <div class="sit"><div class="quand">Tu ranges avec ton colocataire</div><div class="dit">この[傘|かさ]、まだ[使|つか]う？</div><div class="pourquoi">Forme du dictionnaire : tu demandes s'il en aura encore besoin.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> まだ (avec le tenten : だ) veut dire «&nbsp;encore&nbsp;». また (sans tenten : た) veut dire «&nbsp;de nouveau&nbsp;» : <span class="jp">また[来|き]てください</span>, revenez. La contraction てる est orale : à l'écrit et dans un mail, garde ている ou ています.</p></div>
+
+    <div class="drill" data-topic="ma" data-mode="nuance" data-n="8" data-title="Nuances : encore en cours, je continue, état"></div>
+  </div>
+</section>
+
+<section id="mada-negatif" data-t="mn">
+  <div class="kicker">Thème 2</div>
+  <h2>まだ + verbe négatif&nbsp;: pas encore</h2>
+  <div class="cours">
+    <p>まだ devant un verbe négatif dit que l'action <b>n'a pas encore eu lieu</b>, mais qu'on s'attend à ce qu'elle arrive. Il y a deux constructions, et elles ne disent pas la même chose.</p>
+    <h3>1. まだ + 〜ていない&nbsp;: pas encore fait (constat)</h3>
+    <p>C'est le «&nbsp;je n'ai pas encore…&nbsp;» du français. Attention : le français utilise un passé composé, mais le japonais décrit un <b>état présent</b> qui dure jusqu'à maintenant. On utilise donc ている au négatif, jamais le passé.</p>
+    <div class="tw"><table>
+      <tr><th>Registre</th><th>Forme</th><th>Exemple</th></tr>
+      <tr><td>familier</td><td class="jp">まだ〜てない</td><td class="jp">まだ[食|た]べてない。</td></tr>
+      <tr><td>neutre</td><td class="jp">まだ〜ていない</td><td class="jp">まだ[食|た]べていない。</td></tr>
+      <tr><td>poli</td><td class="jp">まだ〜ていません</td><td class="jp">まだ[食|た]べていません。</td></tr>
+      <tr><td>très poli (travail, client)</td><td class="jp">まだ〜ておりません</td><td class="jp">まだ[届|とど]いておりません。</td></tr>
+      <tr><td>réponse courte</td><td class="jp">まだ / まだです</td><td class="jp">「もう[食|た]べた？」「ううん、まだ。」</td></tr>
+    </table></div>
+    <h3>2. まだ + 〜ない&nbsp;: pas encore, pas tout de suite (choix, prévision)</h3>
+    <p>Forme ない simple (ou ません), sans ている. On parle de ce qu'on <b>va faire ou ne pas faire</b> : «&nbsp;je ne rentre pas encore&nbsp;», «&nbsp;je ne me couche pas encore&nbsp;».</p>
+    <ul>
+      <li><span class="jp">まだ[帰|かえ]らない。</span> Je ne rentre pas encore (je reste).</li>
+      <li><span class="jp">まだ[寝|ね]ないの？</span> Tu ne te couches pas encore ?</li>
+      <li><span class="jp">まだ[帰|かえ]りません。</span> Je ne rentre pas encore (poli).</li>
+    </ul>
+    <h3>3. Avec ある, un adjectif, un nom</h3>
+    <ul>
+      <li><span class="jp">まだない。</span> Il n'y en a pas encore. <span class="jp">[答|こた]えはまだありません。</span> Pas encore de réponse.</li>
+      <li><span class="jp">まだ[上手|じょうず]じゃない。</span> Je ne suis pas encore doué.</li>
+      <li><span class="jp">まだ[寒|さむ]くない。</span> Il ne fait pas encore froid.</li>
+    </ul>
+    <div class="drill" data-topic="mn" data-n="12" data-title="Application : まだ + négatif"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>まだ〜ていない ou まだ〜ない&nbsp;?</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Ce qu'on dit</th><th>Question qu'on se pose</th><th>Exemple</th></tr>
+      <tr><td class="jp">まだ〜ていない</td><td>constat : ça n'a pas encore eu lieu</td><td>«&nbsp;Est-ce fait ?&nbsp;» Non, pas encore.</td><td class="jp">[父|ちち]はまだ[帰|かえ]っていない。<br><small>Mon père n'est pas encore rentré.</small></td></tr>
+      <tr><td class="jp">まだ〜ない</td><td>choix ou prévision : ça ne va pas se faire tout de suite</td><td>«&nbsp;Tu le fais maintenant ?&nbsp;» Non, pas encore.</td><td class="jp">[私|わたし]はまだ[帰|かえ]らない。<br><small>Moi, je ne rentre pas encore.</small></td></tr>
+      <tr><td class="jp">まだ〜ませんでした</td><td>récit au passé uniquement</td><td>Jamais pour répondre «&nbsp;pas encore&nbsp;»</td><td><small>À éviter à ton niveau.</small></td></tr>
+    </table></div>
+
+    <h3>Du plus familier au plus poli</h3>
+    <ol class="echelle">
+      <li><span class="jp">まだ。 / まだ[食|た]べてない。</span><small>amis, famille</small></li>
+      <li><span class="jp">まだ[食|た]べていない。</span><small>neutre, écrit simple</small></li>
+      <li><span class="jp">まだです。 / まだ[食|た]べていません。</span><small>poli, cas général</small></li>
+      <li><span class="jp">すみません、まだなんです。</span><small>poli, avec une petite excuse</small></li>
+      <li><span class="jp">まだ[届|とど]いておりません。</span><small>très poli : client, chef, téléphone pro</small></li>
+    </ol>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">まだ[読|よ]んでいません。</span><span class="fr">Je ne l'ai pas encore lu.</span></div>
+      <div><span class="jp">まだ[読|よ]みません。</span><span class="fr">Je ne vais pas le lire tout de suite.</span></div>
+    </div>
+    <p class="diff">La première répond à «&nbsp;tu l'as lu ?&nbsp;». La seconde annonce ce que tu comptes faire (ou ne pas faire) pour l'instant.</p>
+    <div class="paire">
+      <div><span class="jp">いいえ、まだ[食|た]べていません。</span><span class="fr">Non, pas encore (je vais manger plus tard).</span></div>
+      <div><span class="jp">いいえ、[食|た]べませんでした。</span><span class="fr">Non, je n'ai pas mangé (et c'est fini : j'ai sauté le repas).</span></div>
+    </div>
+    <p class="diff">Le passé négatif ferme la porte : le moment est passé. まだ〜ていません la laisse ouverte : ça va arriver.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Un collègue demande si tu as envoyé le mail</div><div class="dit">すみません、まだ[送|おく]っていません。すぐ[送|おく]ります。</div><div class="pourquoi">Constat poli, puis une solution. Au travail, まだ seul paraît sec.</div></div>
+      <div class="sit"><div class="quand">Un client demande si son colis est arrivé</div><div class="dit">[申|もう]し[訳|わけ]ございません、まだ[届|とど]いておりません。</div><div class="pourquoi">おります remplace います face à un client : très poli et humble.</div></div>
+      <div class="sit"><div class="quand">Un ami : «&nbsp;T'as mangé ?&nbsp;»</div><div class="dit">ううん、まだ。</div><div class="pourquoi">Entre amis, まだ tout seul suffit.</div></div>
+      <div class="sit"><div class="quand">18 h, ta collègue s'étonne que tu sois encore là</div><div class="dit">ええ、まだ[帰|かえ]りません。</div><div class="pourquoi">C'est ta décision de rester : まだ + ません, sans ている.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">まだ[食|た]べませんでした</span> ne veut pas dire «&nbsp;je n'ai pas encore mangé&nbsp;» : dis <span class="jp">まだ[食|た]べていません</span> ou <span class="jp">まだです</span>. Et <span class="jp">もう[食|た]べていない</span> veut dire «&nbsp;je n'en mange plus&nbsp;», pas «&nbsp;pas encore&nbsp;».</p></div>
+
+    <div class="drill" data-topic="mn" data-mode="nuance" data-n="8" data-title="Nuances : constat, choix, politesse"></div>
+  </div>
+</section>
+
+<section id="mou-affirmatif" data-t="mo">
+  <div class="kicker">Thème 3</div>
+  <h2>もう + verbe affirmatif&nbsp;: déjà, ça y est, maintenant</h2>
+  <div class="cours">
+    <p>もう devant un verbe affirmatif dit que le seuil est franchi : c'est fait, ou c'est le moment.</p>
+    <h3>1. もう + passé&nbsp;: déjà fait</h3>
+    <ul>
+      <li><span class="jp">もう[食|た]べた。</span> J'ai déjà mangé. <span class="jp">もう[食|た]べました。</span> (poli)</li>
+      <li><span class="jp">もう[食|た]べた？</span> Tu as déjà mangé ? <span class="jp">もう[食|た]べましたか。</span> (poli)</li>
+    </ul>
+    <h3>2. もう + non-passé&nbsp;: ça y est, c'est le moment</h3>
+    <p>Forme du dictionnaire ou ます. On annonce qu'on va le faire <b>maintenant</b>, souvent un peu plus tôt que prévu.</p>
+    <ul>
+      <li><span class="jp">もう[寝|ね]る。</span> Je vais me coucher (là, maintenant).</li>
+      <li><span class="jp">じゃ、もう[帰|かえ]ります。</span> Bon, je rentre.</li>
+      <li><span class="jp">え、もう[帰|かえ]るの？</span> Quoi, tu pars déjà ?</li>
+    </ul>
+    <h3>3. もう + 〜ている&nbsp;: déjà dans l'état</h3>
+    <ul>
+      <li><span class="jp">もう[始|はじ]まっている。</span> Ça a déjà commencé (et c'est en cours).</li>
+      <li><span class="jp">もう[来|き]ています。</span> Il est déjà là.</li>
+      <li><span class="jp">もう[知|し]っている。</span> Je le sais déjà.</li>
+    </ul>
+    <h3>4. もう + nom, heure, adjectif</h3>
+    <ul>
+      <li><span class="jp">もう12[時|じ]だ。</span> Il est déjà midi. <span class="jp">もう[大人|おとな]です。</span> C'est déjà un adulte.</li>
+      <li><span class="jp">もう[大丈夫|だいじょうぶ]です。</span> Ça va maintenant (c'est passé).</li>
+    </ul>
+    <div class="note"><p><b>À l'écrit.</b> <span class="jp">すでに</span> (<span class="jp">[既|すで]に</span>) veut dire «&nbsp;déjà&nbsp;», comme もう, mais dans un mail, un rapport, une annonce : <span class="jp">[資料|しりょう]はすでに[送|おく]りました。</span></p></div>
+    <div class="drill" data-topic="mo" data-n="12" data-title="Application : もう + affirmatif"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Les formes et leurs registres</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Nuance</th><th>Exemple</th></tr>
+      <tr><td class="jp">もう〜た</td><td>familier, neutre</td><td>déjà fait</td><td class="jp">もう[払|はら]ったよ。</td></tr>
+      <tr><td class="jp">もう〜ました</td><td>poli</td><td>déjà fait, cas général poli</td><td class="jp">もう[払|はら]いました。</td></tr>
+      <tr><td class="jp">すでに〜た</td><td>écrit</td><td>déjà fait, rapport, article</td><td class="jp">[工事|こうじ]はすでに[始|はじ]まった。</td></tr>
+      <tr><td class="jp">すでに〜ました</td><td>formel</td><td>mail pro, annonce, client</td><td class="jp">すでに[送|おく]りました。</td></tr>
+      <tr><td class="jp">もう + dictionnaire</td><td>familier, neutre</td><td>c'est le moment, je le fais maintenant</td><td class="jp">もう[行|い]くね。</td></tr>
+      <tr><td class="jp">もう〜ます</td><td>poli</td><td>même sens, poli</td><td class="jp">そろそろ、もう[帰|かえ]ります。</td></tr>
+      <tr><td class="jp">もう〜ている</td><td>tous</td><td>l'état est déjà atteint</td><td class="jp">もう[会議|かいぎ]が[始|はじ]まっていますよ。</td></tr>
+    </table></div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">もう[帰|かえ]った。</span><span class="fr">Il est déjà rentré (c'est fait).</span></div>
+      <div><span class="jp">もう[帰|かえ]る。</span><span class="fr">Je rentre (maintenant).</span></div>
+    </div>
+    <p class="diff">Passé = fait accompli. Non-passé = décision du moment : «&nbsp;ça y est, j'y vais&nbsp;».</p>
+    <div class="paire">
+      <div><span class="jp">もう3[時|じ]です。</span><span class="fr">Il est déjà 3 h (c'est tard).</span></div>
+      <div><span class="jp">まだ3[時|じ]です。</span><span class="fr">Il n'est que 3 h (on a le temps).</span></div>
+    </div>
+    <p class="diff">Même heure, deux jugements opposés : もう = plus tard que prévu, まだ = plus tôt que prévu.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Tu quittes une soirée entre amis</div><div class="dit">じゃ、もう[帰|かえ]るね。</div><div class="pourquoi">もう + dictionnaire : tu annonces ton départ, maintenant.</div></div>
+      <div class="sit"><div class="quand">Mail à un client</div><div class="dit">[資料|しりょう]はすでにお[送|おく]りしました。</div><div class="pourquoi">すでに est plus formel que もう à l'écrit (お〜しました : forme humble, niveau N4).</div></div>
+      <div class="sit"><div class="quand">Ton chef : «&nbsp;Vous avez déjà déjeuné ?&nbsp;»</div><div class="dit">もうお[昼|ひる][食|た]べましたか。</div><div class="pourquoi">Souvent une invitation déguisée : si tu réponds まだです, il te proposera peut-être de venir.</div></div>
+      <div class="sit"><div class="quand">Un collègue arrive en retard</div><div class="dit">もう[会議|かいぎ]、[始|はじ]まってますよ！</div><div class="pourquoi">ている : la réunion a commencé et elle est en cours.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> Pour «&nbsp;déjà fait&nbsp;», le verbe est au passé : <span class="jp">もう[食|た]べた</span>. <span class="jp">もう[食|た]べる</span> veut dire «&nbsp;je vais manger maintenant&nbsp;». Dans un mail professionnel, préfère <span class="jp">すでに〜ました</span> ; <span class="jp">もう〜た</span> sans ます y est trop familier.</p></div>
+
+    <div class="drill" data-topic="mo" data-mode="nuance" data-n="8" data-title="Nuances : déjà fait, maintenant, à l'écrit"></div>
+  </div>
+</section>
+
+<section id="mou-negatif" data-t="mx">
+  <div class="kicker">Thème 4</div>
+  <h2>もう + verbe négatif&nbsp;: ne plus</h2>
+  <div class="cours">
+    <p>もう devant un verbe négatif dit qu'on est passé dans l'état «&nbsp;ne plus&nbsp;» : c'est fini.</p>
+    <h3>1. もう + 〜ない&nbsp;: je ne le fais plus (décision, habitude, futur)</h3>
+    <ul>
+      <li><span class="jp">もうたばこは[吸|す]わない。</span> Je ne fume plus (j'ai arrêté, et je ne fumerai plus).</li>
+      <li><span class="jp">もうあの[店|みせ]には[行|い]きません。</span> Je n'irai plus dans ce magasin.</li>
+    </ul>
+    <h3>2. もう + 〜ていない&nbsp;: ce n'est plus le cas (constat actuel)</h3>
+    <ul>
+      <li><span class="jp">もう[雨|あめ]は[降|ふ]っていない。</span> Il ne pleut plus.</li>
+      <li><span class="jp">そのパソコンはもう[使|つか]っていません。</span> Je ne me sers plus de cet ordinateur.</li>
+    </ul>
+    <h3>3. もう + ない (ある), adjectif, nom</h3>
+    <ul>
+      <li><span class="jp">もうない。</span> Il n'y en a plus. <span class="jp">もう[時間|じかん]がありません。</span> Il n'y a plus de temps.</li>
+      <li><span class="jp">もう[痛|いた]くないです。</span> Ça ne fait plus mal.</li>
+      <li><span class="jp">もう[子|こ]どもじゃない。</span> Je ne suis plus un enfant.</li>
+    </ul>
+    <p>On met souvent は sur la chose dont on parle : <span class="jp">お[酒|さけ]<b>は</b>もう[飲|の]まない</span>, «&nbsp;l'alcool, je n'en bois plus&nbsp;».</p>
+    <div class="drill" data-topic="mx" data-n="12" data-title="Application : もう + négatif"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>もう〜ない, もう〜ていない, et leurs voisins</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Nuance</th><th>Exemple</th></tr>
+      <tr><td class="jp">もう〜ない</td><td>familier, neutre</td><td>décision ou habitude : je ne le fais plus, je ne le ferai plus</td><td class="jp">もう[飲|の]まない！</td></tr>
+      <tr><td class="jp">もう〜ません</td><td>poli</td><td>même sens, poli</td><td class="jp">もう[飲|の]みません。</td></tr>
+      <tr><td class="jp">もう〜てない</td><td>familier</td><td>constat : ce n'est plus le cas</td><td class="jp">もう[使|つか]ってない。</td></tr>
+      <tr><td class="jp">もう〜ていません</td><td>poli</td><td>constat poli ; au médecin, au travail</td><td class="jp">もう[吸|す]っていません。</td></tr>
+      <tr><td class="jp">もう〜ておりません</td><td>très poli</td><td>commerce : «&nbsp;nous ne… plus&nbsp;»</td><td class="jp">もう[売|う]っておりません。</td></tr>
+      <tr><td class="jp">もう[結構|けっこう]です</td><td>poli</td><td>refuser : «&nbsp;non merci, ça suffit&nbsp;»</td><td class="jp">いえ、もう[結構|けっこう]です。</td></tr>
+    </table></div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">まだ[食|た]べない。</span><span class="fr">Je ne mange pas encore (je mangerai plus tard).</span></div>
+      <div><span class="jp">もう[食|た]べない。</span><span class="fr">Je ne mange plus (j'ai fini, ou j'ai arrêté).</span></div>
+    </div>
+    <p class="diff">Le verbe est identique : seul l'adverbe dit de quel côté du seuil tu es.</p>
+    <div class="paire">
+      <div><span class="jp">もう[飲|の]まない。</span><span class="fr">Je n'en boirai plus (décision).</span></div>
+      <div><span class="jp">もう[飲|の]んでいない。</span><span class="fr">Je n'en bois plus (constat, depuis un moment).</span></div>
+    </div>
+    <p class="diff">もう〜ない annonce ou affirme une règle pour la suite. もう〜ていない décrit la situation actuelle.</p>
+    <div class="paire">
+      <div><span class="jp">もうない。</span><span class="fr">Il n'y en a plus.</span></div>
+      <div><span class="jp">まだない。</span><span class="fr">Il n'y en a pas encore.</span></div>
+    </div>
+    <p class="diff">Devant un rayon vide : もうない = tout est vendu ; まだない = pas encore arrivé.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Le médecin te demande si tu fumes</div><div class="dit">いいえ、もう[吸|す]っていません。</div><div class="pourquoi">Constat poli de ta situation actuelle.</div></div>
+      <div class="sit"><div class="quand">Lendemain de soirée, entre amis</div><div class="dit">もうお[酒|さけ]は[飲|の]まない！</div><div class="pourquoi">Résolution : もう〜ない, familier.</div></div>
+      <div class="sit"><div class="quand">Un vendeur parle d'un produit arrêté</div><div class="dit">[申|もう]し[訳|わけ]ございません、もう[売|う]っておりません。</div><div class="pourquoi">ておりません : registre du commerce, très poli.</div></div>
+      <div class="sit"><div class="quand">Ton hôte veut te resservir</div><div class="dit">いえ、もう[結構|けっこう]です。おなかいっぱいです。</div><div class="pourquoi">Refus poli et clair. もういい serait sec, voire agacé.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> もう + négatif ne veut jamais dire «&nbsp;pas encore&nbsp;». Avec un adjectif en い : <span class="jp">もう[痛|いた]くない</span>, pas <span class="jp">もう[痛|いた]いじゃない</span>. <span class="jp">もういい</span> peut vouloir dire «&nbsp;laisse tomber, ça suffit&nbsp;» : à éviter avec un supérieur.</p></div>
+
+    <div class="drill" data-topic="mx" data-mode="nuance" data-n="8" data-title="Nuances : ne plus, pas encore, refuser"></div>
+  </div>
+</section>
+
+<section id="questions" data-t="qr">
+  <div class="kicker">Thème 5</div>
+  <h2>Questions, réponses et politesse</h2>
+  <div class="cours">
+    <p>Dans la vie de tous les jours, まだ et もう servent surtout dans des questions et leurs réponses. Voici les quatre paires à connaître par cœur.</p>
+    <div class="tw"><table>
+      <tr><th>Question</th><th>Oui</th><th>Non</th></tr>
+      <tr><td class="jp">もう[食|た]べましたか。<br><small>Vous avez déjà mangé ?</small></td><td class="jp">はい、もう[食|た]べました。</td><td class="jp">いいえ、まだです。<br>いいえ、まだ[食|た]べていません。</td></tr>
+      <tr><td class="jp">まだ[働|はたら]いていますか。<br><small>Vous travaillez encore ?</small></td><td class="jp">はい、まだ[働|はたら]いています。</td><td class="jp">いいえ、もう[働|はたら]いていません。</td></tr>
+      <tr><td class="jp">もう[帰|かえ]りますか。<br><small>Vous rentrez déjà ?</small></td><td class="jp">はい、もう[帰|かえ]ります。</td><td class="jp">いいえ、まだ[帰|かえ]りません。</td></tr>
+      <tr><td class="jp">もう[食|た]べた？<br><small>(familier)</small></td><td class="jp">うん、[食|た]べた。</td><td class="jp">ううん、まだ。</td></tr>
+    </table></div>
+    <p>Retiens le mouvement : à une question en もう, le «&nbsp;non&nbsp;» passe en まだ ; à une question en まだ, le «&nbsp;non&nbsp;» passe en もう.</p>
+    <ul>
+      <li>Dans la réponse «&nbsp;oui&nbsp;», もう peut tomber : <span class="jp">はい、[食|た]べました</span> suffit.</li>
+      <li>Pour «&nbsp;non, pas encore&nbsp;», la réponse courte <span class="jp">まだです</span> est la plus naturelle à l'oral poli.</li>
+    </ul>
+    <div class="drill" data-topic="qr" data-n="12" data-title="Application : répondre avec まだ et もう"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Répondre «&nbsp;pas encore&nbsp;» selon la personne</h3>
+    <ol class="echelle">
+      <li><span class="jp">ううん、まだ。</span><small>amis, famille</small></li>
+      <li><span class="jp">いいえ、まだです。</span><small>poli, cas général</small></li>
+      <li><span class="jp">すみません、まだなんです。</span><small>poli, on s'excuse ou on explique</small></li>
+      <li><span class="jp">すみません、まだ[書|か]いていません。[今日中|きょうじゅう]に[出|だ]します。</span><small>au travail : constat + délai</small></li>
+      <li><span class="jp">[申|もう]し[訳|わけ]ございません、まだでございます。</span><small>très poli : client, accueil, téléphone</small></li>
+    </ol>
+
+    <h3>Au restaurant, au travail</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Le serveur : 「ご[注文|ちゅうもん]はお[決|き]まりですか。」</div><div class="dit">すみません、まだです。</div><div class="pourquoi">«&nbsp;Vous avez choisi ?&nbsp;» Pas encore. On peut ajouter もう[少|すこ]し[待|ま]ってください.</div></div>
+      <div class="sit"><div class="quand">Le serveur : 「お[下|さ]げしてもよろしいですか。」</div><div class="dit">あ、まだです。 / もう[大丈夫|だいじょうぶ]です。</div><div class="pourquoi">まだです = je n'ai pas fini. もう大丈夫です = vous pouvez débarrasser.</div></div>
+      <div class="sit"><div class="quand">Ton chef : 「[報告書|ほうこくしょ]、もう[書|か]いた？」</div><div class="dit">すみません、まだ[書|か]いていません。[明日|あした]までに[出|だ]します。</div><div class="pourquoi">Au travail, un まだ seul inquiète : donne un délai.</div></div>
+      <div class="sit"><div class="quand">Un collègue : 「もうお[昼|ひる][食|た]べました？」</div><div class="dit">いいえ、まだです。</div><div class="pourquoi">Souvent une invitation : il va probablement proposer d'aller manger ensemble.</div></div>
+    </div>
+
+    <h3>はい et いいえ avec une question négative</h3>
+    <div class="paire">
+      <div><span class="jp">「もう[食|た]べましたか。」「いいえ、まだです。」</span><span class="fr">«&nbsp;Vous avez déjà mangé ?&nbsp;» «&nbsp;Non, pas encore.&nbsp;»</span></div>
+      <div><span class="jp">「まだ[食|た]べていませんか。」「はい、まだです。」</span><span class="fr">«&nbsp;Vous n'avez pas encore mangé ?&nbsp;» «&nbsp;Non (c'est exact), pas encore.&nbsp;»</span></div>
+    </div>
+    <p class="diff">En japonais, はい veut dire «&nbsp;ce que vous dites est juste&nbsp;». Si la question est négative («&nbsp;pas encore ?&nbsp;») et que c'est vrai, on répond はい. Le français dirait «&nbsp;non&nbsp;».</p>
+    <div class="paire">
+      <div><span class="jp">まだです。</span><span class="fr">Pas encore (simple).</span></div>
+      <div><span class="jp">まだなんです。</span><span class="fr">C'est que… pas encore (j'explique, je m'excuse).</span></div>
+    </div>
+    <p class="diff">〜んです ajoute une explication ou une excuse implicite : plus doux avec un chef ou un client qui attend.</p>
+
+    <div class="note piege"><p><b>Pièges.</b> Jamais <span class="jp">はい、まだです</span> après <span class="jp">もう〜ましたか</span>. Jamais <span class="jp">いいえ、まだ[食|た]べませんでした</span> : dis <span class="jp">まだ[食|た]べていません</span>. Et <span class="jp">いいえ、[食|た]べませんでした</span> veut dire que tu as sauté le repas, pas que tu vas manger.</p></div>
+
+    <div class="drill" data-topic="qr" data-mode="nuance" data-n="8" data-title="Nuances : répondre juste et poliment"></div>
+  </div>
+</section>
+
+<section id="autres-emplois" data-t="ex">
+  <div class="kicker">Thème 6</div>
+  <h2>Autres emplois&nbsp;: もう[一度|いちど], もう[少|すこ]し, もうすぐ, まだまだ</h2>
+  <div class="cours">
+    <h3>もう + quantité&nbsp;: encore, en plus</h3>
+    <p>Devant une quantité, もう ne veut plus dire «&nbsp;déjà&nbsp;» mais «&nbsp;en plus, de plus&nbsp;».</p>
+    <ul>
+      <li><span class="jp">もう[一度|いちど][言|い]ってください。</span> Redites-le encore une fois.</li>
+      <li><span class="jp">もう[少|すこ]し[待|ま]ってください。</span> Attendez encore un peu.</li>
+      <li><span class="jp">もう[一|ひと]つください。</span> Un de plus, s'il vous plaît.</li>
+      <li><span class="jp">もう5[分|ふん]だけ。</span> Encore cinq minutes seulement.</li>
+    </ul>
+    <h3>まだ + quantité&nbsp;: il reste, seulement</h3>
+    <ul>
+      <li><span class="jp">まだ10[分|ぷん]あります。</span> Il reste encore dix minutes.</li>
+      <li><span class="jp">まだ3[時|じ]です。</span> Il n'est que 3 h.</li>
+    </ul>
+    <h3>Expressions toutes faites</h3>
+    <ul>
+      <li><span class="jp">もうすぐ</span> : bientôt. <span class="jp">もうすぐ[夏休|なつやす]みです。</span> Ce sont bientôt les vacances d'été.</li>
+      <li><span class="jp">そろそろ</span> : il est bientôt temps. <span class="jp">そろそろ[帰|かえ]ります。</span></li>
+      <li><span class="jp">まだまだ</span> : encore loin du compte (modestie). <span class="jp">いいえ、まだまだです。</span></li>
+      <li><span class="jp">もう！</span> : exaspération, «&nbsp;franchement !&nbsp;».</li>
+      <li><span class="jp">もういい</span> : ça suffit, laisse tomber (sec). <span class="jp">もう[結構|けっこう]です</span> : non merci (poli).</li>
+    </ul>
+    <div class="drill" data-topic="ex" data-n="12" data-title="Application : expressions avec もう et まだ"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Mots proches, sens différents</h3>
+    <div class="tw"><table>
+      <tr><th>Expression</th><th>Registre</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">もう[一度|いちど]</td><td>neutre, poli</td><td>une fois de plus, tout de suite</td><td class="jp">もう[一度|いちど]お[願|ねが]いします。</td></tr>
+      <tr><td class="jp">また</td><td>tous</td><td>de nouveau, une autre fois (plus tard)</td><td class="jp">また[来|き]てください。</td></tr>
+      <tr><td class="jp">もう[少|すこ]し / もうちょっと</td><td>poli / familier</td><td>encore un peu</td><td class="jp">もうちょっと[待|ま]って。</td></tr>
+      <tr><td class="jp">もうすぐ</td><td>tous</td><td>bientôt (l'événement approche)</td><td class="jp">もうすぐ[電車|でんしゃ]が[来|き]ます。</td></tr>
+      <tr><td class="jp">そろそろ</td><td>tous</td><td>il est bientôt temps (décision)</td><td class="jp">そろそろ[行|い]こうか。</td></tr>
+      <tr><td class="jp">まだまだ</td><td>tous</td><td>encore loin, pas du tout fini ; modestie</td><td class="jp">[日本語|にほんご]はまだまだです。</td></tr>
+      <tr><td class="jp">すでに / いまだに</td><td>écrit</td><td>déjà / encore, toujours pas</td><td class="jp">いまだに[返事|へんじ]がない。</td></tr>
+    </table></div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">もう[一度|いちど][言|い]ってください。</span><span class="fr">Répétez, s'il vous plaît (maintenant).</span></div>
+      <div><span class="jp">また[来|き]てください。</span><span class="fr">Revenez (une autre fois).</span></div>
+    </div>
+    <p class="diff">もう一度 = encore une fois, dans la foulée. また = de nouveau, plus tard.</p>
+    <div class="paire">
+      <div><span class="jp">もう5[分|ふん][待|ま]ってください。</span><span class="fr">Attendez encore cinq minutes.</span></div>
+      <div><span class="jp">もう5[分|ふん][待|ま]ちました。</span><span class="fr">J'ai déjà attendu cinq minutes.</span></div>
+    </div>
+    <p class="diff">Avec une quantité, もう peut vouloir dire «&nbsp;en plus&nbsp;» (demande, futur) ou «&nbsp;déjà&nbsp;» (passé). C'est le temps du verbe qui tranche.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">On te complimente sur ton japonais</div><div class="dit">いえいえ、まだまだです。</div><div class="pourquoi">La réponse modeste attendue au Japon. ありがとうございます、でもまだまだです aussi.</div></div>
+      <div class="sit"><div class="quand">Tu n'as pas compris au téléphone</div><div class="dit">すみません、もう[一度|いちど]お[願|ねが]いします。</div><div class="pourquoi">Poli et très courant. もう一回 est plus familier.</div></div>
+      <div class="sit"><div class="quand">Ton enfant renverse encore son verre</div><div class="dit">もう！</div><div class="pourquoi">Exaspération, entre proches uniquement.</div></div>
+      <div class="sit"><div class="quand">Fin de réunion, il est presque l'heure</div><div class="dit">そろそろ[終|お]わりましょう。</div><div class="pourquoi">そろそろ prépare la fin en douceur ; もうすぐ annoncerait juste «&nbsp;bientôt&nbsp;».</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">もういいです</span> peut sonner agacé («&nbsp;laissez tomber&nbsp;») ; pour refuser poliment, <span class="jp">もう[結構|けっこう]です</span> ou <span class="jp">[大丈夫|だいじょうぶ]です</span>. まだまだ n'est pas un double «&nbsp;encore&nbsp;» positif : c'est «&nbsp;encore loin du but&nbsp;».</p></div>
+
+    <div class="drill" data-topic="ex" data-mode="nuance" data-n="8" data-title="Nuances : expressions et politesse"></div>
+  </div>
+</section>
+
+<section id="synthese" data-nav="Vue d'ensemble" style="--c:var(--c8)">
+  <div class="kicker">Synthèse</div>
+  <h2>Vue d'ensemble&nbsp;: les sept sens avec <span class="jp">[働|はたら]く</span>, <span class="jp">[帰|かえ]る</span> et <span class="jp">[住|す]む</span></h2>
+  <div class="tw"><table>
+    <tr><th>Sens</th><th>Construction</th><th>Familier</th><th>Neutre</th><th>Poli</th></tr>
+    <tr><td>encore en cours</td><td>まだ + ている</td><td class="jp">まだ[働|はたら]いてる</td><td class="jp">まだ[働|はたら]いている</td><td class="jp">まだ[働|はたら]いています</td></tr>
+    <tr><td>je continue</td><td>まだ + dictionnaire</td><td class="jp">まだ[働|はたら]く？</td><td class="jp">まだ[働|はたら]く</td><td class="jp">まだ[働|はたら]きます</td></tr>
+    <tr><td>pas encore fait</td><td>まだ + ていない</td><td class="jp">まだ[帰|かえ]ってない<br>まだ</td><td class="jp">まだ[帰|かえ]っていない</td><td class="jp">まだ[帰|かえ]っていません<br>まだです<br>まだ[帰|かえ]っておりません</td></tr>
+    <tr><td>pas encore (choix)</td><td>まだ + ない</td><td class="jp">まだ[帰|かえ]らない</td><td class="jp">まだ[帰|かえ]らない</td><td class="jp">まだ[帰|かえ]りません</td></tr>
+    <tr><td>déjà fait</td><td>もう + た</td><td class="jp">もう[帰|かえ]った</td><td class="jp">もう[帰|かえ]った<br>すでに[帰|かえ]った <small>(écrit)</small></td><td class="jp">もう[帰|かえ]りました<br>すでに[帰|かえ]りました</td></tr>
+    <tr><td>maintenant, ça y est</td><td>もう + dictionnaire</td><td class="jp">もう[帰|かえ]る</td><td class="jp">もう[帰|かえ]る</td><td class="jp">もう[帰|かえ]ります</td></tr>
+    <tr><td>ne plus</td><td>もう + ない / ていない</td><td class="jp">もう[帰|かえ]らない<br>もう[住|す]んでない</td><td class="jp">もう[帰|かえ]らない<br>もう[住|す]んでいない</td><td class="jp">もう[帰|かえ]りません<br>もう[住|す]んでいません</td></tr>
+  </table></div>
+</section>
+
+</PageEntrainement>

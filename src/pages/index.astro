@@ -1,0 +1,35 @@
+---
+/* Accueil du site : liste des pages d'entraînement (src/catalogue.js). */
+import Base from "../layouts/Base.astro";
+import { PAGES } from "../catalogue.js";
+const base = import.meta.env.BASE_URL;
+const niveaux = [...new Set(PAGES.map((p) => p.niveau))].join(", ");
+---
+<Base titre="Entraînement au japonais" description="Pages d'entraînement au japonais de Fred : leçons de grammaire détaillées, nuances et cas d'usage, exercices corrigés, mur d'exercices et carte de maîtrise." classeBody="accueil" comportement={false}>
+<div class="wrap">
+<header class="top">
+  <div class="course-eyebrow" aria-label="Site"><span lang="ja">日本語</span><span>JLPT {niveaux}</span><span>{PAGES.length} pages</span></div>
+  <h1>Entraînement au japonais</h1>
+  <p class="lead">Une page par point de grammaire : leçon détaillée, nuances et cas d'usage, exercices corrigés après chaque thème, puis un grand mur d'exercices mélangés qui revient sur ce que tu rates. Ta progression est gardée dans ce navigateur, page par page.</p>
+</header>
+</div>
+<main class="wrap" id="lesson">
+<section id="pages" style="--c:var(--ink)">
+  <div class="kicker">Pages d'entraînement</div>
+  <h2>Choisis une leçon</h2>
+  <ul class="fiches">
+    {PAGES.map((p) => (
+      <li class="fiche" style={`--c:var(--c${p.couleur})`}>
+        <div class="meta"><span>JLPT {p.niveau}</span><span class="chip t">{p.sujet}</span></div>
+        <h3><a href={`${base}${p.id}/`}>{p.titre}</a></h3>
+        <p>{p.resume}</p>
+        <p class="ouvrir" aria-hidden="true">Ouvrir la page</p>
+      </li>
+    ))}
+  </ul>
+</section>
+<footer>
+  <p>Chaque page fonctionne aussi hors ligne : en bas de chaque page, « Télécharger cette page » donne un seul fichier HTML à ouvrir dans le navigateur.</p>
+</footer>
+</main>
+</Base>

@@ -1,0 +1,26 @@
+# Contrôle de chaque pull request : build Astro et vérification des pages au moteur commun.
+name: Vérifier
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Vérifier les données des pages
+        run: |
+          for f in src/lecons/*/donnees.js; do
+            node outils/verifier.cjs "$(basename "$(dirname "$f")")"
+          done

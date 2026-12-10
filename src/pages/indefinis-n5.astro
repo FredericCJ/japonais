@@ -1,0 +1,331 @@
+---
+/* Page d'entraînement « Quelqu'un, personne, n'importe qui : 誰か, 誰も, 何か, 何も, 誰でも (N5) ».
+   Texte de la leçon ci-dessous ; données et exercices : src/lecons/indefinis-n5/donnees.js. */
+import PageEntrainement from "../layouts/PageEntrainement.astro";
+import donnees from "../lecons/indefinis-n5/donnees.js?raw";
+---
+<PageEntrainement
+  id="indefinis-n5"
+  titre={"Quelqu'un, personne, n'importe qui : 誰か, 誰も, 何か, 何も, 誰でも (N5)"}
+  description={"Page d'entraînement de grammaire japonaise niveau N5 en français : mots interrogatifs + か (誰か, 何か, どこか, いつか, どれか, どちらか), + も avec négation (誰も, 何も, どこにも, どれも, どちらも), + でも (誰でも, 何でも, どこでも, いつでも), place des particules, réponses, politesse (どなたか, どちらか, ございます, 特に). Nuances et cas d'usage, exercices corrigés, grand mur d'exercices, carte de maîtrise."}
+  h1={"Quelqu'un, personne, n'importe qui"}
+  chapeau={"Un mot interrogatif (<span class=\"jp\">[誰|だれ]</span>, <span class=\"jp\">[何|なに]</span>, <span class=\"jp\">どこ</span>, <span class=\"jp\">いつ</span>, <span class=\"jp\">どれ</span>…) suivi de か, de も ou de でも change complètement de sens. Leçon détaillée, nuances et politesse, exercices après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouvelles phrases et insiste sur ce que tu rates."}
+  debut="#ka"
+  donnees={donnees}
+>
+
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>Comment t'en servir sur plusieurs jours</h2>
+  <ul>
+    <li><b>Jour 1.</b> Lis le thème 1 (か) et fais sa série, puis l'encadré « Nuances et cas d'usage ». Fais de même pour le thème 2 (も + négation). C'est le cœur de la page.</li>
+    <li><b>Jour 2.</b> Thème 3 (でも) et thème 4 (particules, réponses et politesse). Relis le grand tableau de la vue d'ensemble.</li>
+    <li><b>Jours suivants.</b> Va droit au mur. Fais 40 exercices, puis relance. Les cases rouges ou vides de la carte reviennent plus souvent, et un clic sur une case lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Passe sur « forme du verbe : masquée ». Tu n'as plus que le sens français et le registre.</li>
+  </ul>
+  <p>Dans les champs, écris en japonais, en kana ou avec les kanji : <span class="jp">なにか</span> et <span class="jp">[何|なに]か</span> sont acceptés tous les deux. Quand la phrase est déjà commencée devant le champ, n'écris que la suite. Si tu te trompes, tu reçois un rappel ciblé et un deuxième essai.</p>
+</section>
+
+<section id="ka" data-t="ka">
+  <div class="kicker">Thème 1</div>
+  <h2>〜か&nbsp;: quelqu'un, quelque chose, quelque part</h2>
+  <div class="cours">
+    <p>Colle <b>か</b> derrière un mot interrogatif et la question disparaît : le mot devient <b>indéfini</b>. « Qui ? » devient « quelqu'un », « quoi ? » devient « quelque chose ».</p>
+    <div class="tw"><table>
+      <tr><th>Interrogatif</th><th>+ か</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">[誰|だれ] qui ?</td><td class="jp">[誰|だれ]か</td><td>quelqu'un</td><td class="jp">[誰|だれ]か[来|き]ました。<br><span class="fr">Quelqu'un est venu.</span></td></tr>
+      <tr><td class="jp">[何|なに] quoi ?</td><td class="jp">[何|なに]か</td><td>quelque chose</td><td class="jp">[何|なに]か[飲|の]みますか。<br><span class="fr">Tu bois quelque chose ?</span></td></tr>
+      <tr><td class="jp">どこ où ?</td><td class="jp">どこか</td><td>quelque part</td><td class="jp">どこか[行|い]きたい。<br><span class="fr">J'ai envie d'aller quelque part.</span></td></tr>
+      <tr><td class="jp">いつ quand ?</td><td class="jp">いつか</td><td>un jour (futur ou passé, vague)</td><td class="jp">いつか[日本|にほん]に[住|す]みたい。<br><span class="fr">Un jour, je voudrais vivre au Japon.</span></td></tr>
+      <tr><td class="jp">どれ lequel ? (3 ou plus)</td><td class="jp">どれか</td><td>l'un d'entre eux</td><td class="jp">どれか[一|ひと]つ[選|えら]んでください。<br><span class="fr">Choisis-en un.</span></td></tr>
+      <tr><td class="jp">どちら lequel des deux ?</td><td class="jp">どちらか</td><td>l'un des deux</td><td class="jp">[月曜|げつよう]か[火曜|かよう]、どちらか[来|き]てください。<br><span class="fr">Viens lundi ou mardi, l'un des deux.</span></td></tr>
+      <tr><td class="jp">いくつ combien ?</td><td class="jp">いくつか</td><td>quelques-uns</td><td class="jp">[質問|しつもん]がいくつかあります。<br><span class="fr">J'ai quelques questions.</span></td></tr>
+    </table></div>
+
+    <h3>Les particules&nbsp;: が et を tombent, les autres restent derrière か</h3>
+    <ul>
+      <li><b>が et を disparaissent</b> en général : <span class="jp">[誰|だれ]か(が)[来|き]た</span>, <span class="jp">[何|なに]か(を)[食|た]べた</span>. Les garder n'est pas faux, juste plus lourd.</li>
+      <li><b>に, と, で, へ, から restent</b>, et se placent <b>après か</b> : <span class="jp">[誰|だれ]かに[聞|き]く</span> (demander à quelqu'un), <span class="jp">[誰|だれ]かと[行|い]く</span> (y aller avec quelqu'un), <span class="jp">どこかで[会|あ]った</span> (on s'est vus quelque part).</li>
+      <li>Avec un verbe de déplacement, le に de <span class="jp">どこかに[行|い]く</span> tombe souvent à l'oral : <span class="jp">どこか[行|い]く？</span></li>
+    </ul>
+
+    <h3>Question fermée, question ouverte</h3>
+    <p>Une question avec <b>か</b> attend « oui » ou « non ». Une question avec le mot interrogatif seul attend une information.</p>
+    <ul>
+      <li><span class="jp">[何|なに]か[食|た]べましたか。</span> Tu as mangé quelque chose ? → <span class="jp">はい、パンを[食|た]べました。</span></li>
+      <li><span class="jp">[何|なに]を[食|た]べましたか。</span> Qu'est-ce que tu as mangé ? → <span class="jp">パンを[食|た]べました。</span></li>
+    </ul>
+
+    <h3>Quelque chose de froid, quelque part de calme</h3>
+    <p>Pour qualifier, on ajoute un adjectif puis un nom vide : <span class="jp">[何|なに]か[冷|つめ]たいもの</span> (quelque chose de froid), <span class="jp">どこか[静|しず]かなところ</span> (un endroit calme, quelque part), <span class="jp">[誰|だれ]か[日本語|にほんご]が[分|わ]かる[人|ひと]</span> (quelqu'un qui comprend le japonais).</p>
+
+    <div class="note"><p><b>Lecture.</b> <span class="jp">[何|なに]か</span> se lit <b>なにか</b>. À l'oral familier, on entend <b>なんか</b> : même sens, mais aussi « genre, un peu » quand c'est un mot de remplissage (<span class="jp">なんか[疲|つか]れた</span> : je suis un peu crevé).</p></div>
+
+    <div class="drill" data-topic="ka" data-n="12" data-title="Application : 〜か"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Les formes de même famille, côte à côte</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Nuance, quand l'utiliser</th><th>Exemple</th></tr>
+      <tr><td class="jp">[何|なに]か</td><td>neutre, poli</td><td>forme normale, à l'écrit comme à l'oral</td><td class="jp">[何|なに]か[質問|しつもん]はありますか。</td></tr>
+      <tr><td class="jp">なんか</td><td>familier</td><td>même sens entre amis ; aussi mot de remplissage (« genre »)</td><td class="jp">なんか[食|た]べる？</td></tr>
+      <tr><td class="jp">[誰|だれ]か</td><td>neutre</td><td>quelqu'un, en général</td><td class="jp">[誰|だれ]か[手伝|てつだ]って！</td></tr>
+      <tr><td class="jp">どなたか</td><td>poli</td><td>quelqu'un, en parlant à des clients, au public, à des inconnus</td><td class="jp">どなたかいらっしゃいますか。</td></tr>
+      <tr><td class="jp">どこか</td><td>neutre</td><td>quelque part</td><td class="jp">どこかで[会|あ]いましたか。</td></tr>
+      <tr><td class="jp">どちらか(へ)</td><td>poli</td><td>« quelque part », version polie de どこか ; aussi « l'un des deux »</td><td class="jp">どちらかへお[出|で]かけですか。</td></tr>
+      <tr><td class="jp">どっちか</td><td>familier</td><td>l'un des deux, entre amis</td><td class="jp">どっちか[選|えら]んで。</td></tr>
+    </table></div>
+
+    <h3>Du plus familier au plus poli</h3>
+    <ol class="echelle">
+      <li><span class="jp">なんか[飲|の]む？</span><small>entre amis</small></li>
+      <li><span class="jp">[何|なに]か[飲|の]む？</span><small>familier, neutre</small></li>
+      <li><span class="jp">[何|なに]か[飲|の]みますか。</span><small>poli, cas général</small></li>
+      <li><span class="jp">[何|なに]か[飲|の]み[物|もの]はいかがですか。</span><small>très poli, à un invité</small></li>
+    </ol>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Un vendeur s'approche de toi</div><div class="dit">[何|なに]かお[探|さが]しですか。</div><div class="pourquoi">« Vous cherchez quelque chose ? » Formule fixe des magasins. Réponds はい ou いいえ, puis précise.</div></div>
+      <div class="sit"><div class="quand">Tu entres dans un bureau vide</div><div class="dit">すみません、どなたかいらっしゃいますか。</div><div class="pourquoi">どなたか + いらっしゃる : poli envers des inconnus. [誰|だれ]かいますか serait trop direct.</div></div>
+      <div class="sit"><div class="quand">Fin de réunion, ton chef demande</div><div class="dit">[何|なに]か[質問|しつもん]はありますか。</div><div class="pourquoi">Question fermée : on attend « oui, j'ai… » ou « non ».</div></div>
+      <div class="sit"><div class="quand">Tu appelles à l'aide</div><div class="dit">[誰|だれ]か！[助|たす]けて！</div><div class="pourquoi">Le seul cas où [誰|だれ]か s'emploie seul, comme un cri.</div></div>
+      <div class="sit"><div class="quand">Un rêve vague, sans date</div><div class="dit">いつか[富士山|ふじさん]に[登|のぼ]りたい。</div><div class="pourquoi">いつか = un jour, sans savoir quand. Ne pas confondre avec いつも (toujours).</div></div>
+      <div class="sit"><div class="quand">Tu crois reconnaître quelqu'un</div><div class="dit">[前|まえ]にどこかで[会|あ]いましたよね。</div><div class="pourquoi">どこか + で : le で reste après か.</div></div>
+    </div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">[誰|だれ]か[来|き]ましたか。</span><span class="fr">Quelqu'un est venu ? (oui ou non)</span></div>
+      <div><span class="jp">[誰|だれ]が[来|き]ましたか。</span><span class="fr">Qui est venu ? (un nom)</span></div>
+    </div>
+    <p class="diff">Une syllabe : <b>か</b> rend le mot indéfini et la question se répond par はい ou いいえ. <b>が</b> laisse le mot interrogatif, on répond par un nom : <span class="jp">[田中|たなか]さんが[来|き]ました。</span></p>
+    <div class="paire">
+      <div><span class="jp">どれか[一|ひと]つください。</span><span class="fr">Donnez-m'en un, n'importe lequel parmi plusieurs.</span></div>
+      <div><span class="jp">どちらか[一|ひと]つください。</span><span class="fr">Donnez-m'en un des deux.</span></div>
+    </div>
+    <p class="diff"><b>どれ</b> : trois choix ou plus. <b>どちら</b> (familier どっち) : exactement deux.</p>
+
+    <div class="note piege"><p><b>Pièges.</b> Avec か, la particule vient <b>après</b> : <span class="jp">[誰|だれ]かに</span>, jamais <span class="jp">[誰|だれ]にか</span>. <span class="jp">いつか</span> (un jour) n'est pas <span class="jp">いつも</span> (toujours). Et à une question avec か, on ne répond pas en répétant か : <span class="jp">いいえ、[何|なに]か[食|た]べませんでした</span> ne veut pas dire « je n'ai rien mangé » (voir thème 2).</p></div>
+
+    <div class="drill" data-topic="ka" data-mode="nuance" data-n="8" data-title="Nuances : question fermée, politesse, どれ ou どちら"></div>
+  </div>
+</section>
+
+<section id="mo" data-t="mo">
+  <div class="kicker">Thème 2</div>
+  <h2>〜も + négation&nbsp;: personne, rien, nulle part</h2>
+  <div class="cours">
+    <p>Colle <b>も</b> derrière le mot interrogatif et mets le verbe <b>au négatif</b> : la phrase devient une négation totale. Le verbe négatif est obligatoire, comme « ne… personne » en français.</p>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">[誰|だれ]も〜ない</td><td>personne ne…</td><td class="jp">[誰|だれ]も[来|き]ませんでした。<br><span class="fr">Personne n'est venu.</span></td></tr>
+      <tr><td class="jp">[何|なに]も〜ない</td><td>ne… rien</td><td class="jp">[何|なに]も[食|た]べていません。<br><span class="fr">Je n'ai rien mangé.</span></td></tr>
+      <tr><td class="jp">どこにも〜ない</td><td>ne… nulle part</td><td class="jp">どこにも[行|い]きませんでした。<br><span class="fr">Je ne suis allé nulle part.</span></td></tr>
+      <tr><td class="jp">どれも〜ない</td><td>aucun (parmi 3 ou plus)</td><td class="jp">どれも[好|す]きじゃない。<br><span class="fr">Je n'en aime aucun.</span></td></tr>
+      <tr><td class="jp">どちらも〜ない</td><td>ni l'un ni l'autre</td><td class="jp">どちらも[高|たか]くないです。<br><span class="fr">Aucun des deux n'est cher.</span></td></tr>
+    </table></div>
+
+    <h3>Les particules&nbsp;: avant も, cette fois</h3>
+    <ul>
+      <li><b>が et を disparaissent</b> : も prend leur place. <span class="jp">[誰|だれ]も[来|こ]ない</span>, <span class="jp">[何|なに]も[買|か]わない</span>. Jamais <span class="jp">[何|なに]をも</span>.</li>
+      <li><b>に, と, へ, から restent et se placent avant も</b> : <span class="jp">[誰|だれ]にも[言|い]わない</span> (je ne le dis à personne), <span class="jp">[誰|だれ]とも[話|はな]さない</span> (je ne parle avec personne), <span class="jp">どこにも[行|い]かない</span>, <span class="jp">どこへも[行|い]かない</span>.</li>
+      <li>C'est l'inverse de か : <span class="jp">[誰|だれ]か<b>に</b></span> mais <span class="jp">[誰|だれ]<b>に</b>も</span>.</li>
+    </ul>
+
+    <h3>いつも n'est pas «&nbsp;jamais&nbsp;»</h3>
+    <p><span class="jp">いつも</span> veut dire « toujours », avec ou sans négation. <span class="jp">いつも[朝|あさ]ご[飯|はん]を[食|た]べない</span> = d'habitude, je ne prends pas de petit-déjeuner. Pour « jamais, pas une seule fois » : <span class="jp">[一度|いちど]も〜ない</span>. Pour « pas du tout » : <span class="jp">[全然|ぜんぜん]〜ない</span>.</p>
+
+    <div class="drill" data-topic="mo" data-n="12" data-title="Application : 〜も + négation"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Toutes les façons de dire «&nbsp;rien, personne&nbsp;»</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Nuance, quand l'utiliser</th><th>Exemple</th></tr>
+      <tr><td class="jp">[何|なに]もない</td><td>neutre, familier</td><td>constat simple</td><td class="jp">[冷蔵庫|れいぞうこ]に[何|なに]もない。</td></tr>
+      <tr><td class="jp">[何|なに]もないです</td><td>poli, oral</td><td>poli courant, à l'oral</td><td class="jp">[今日|きょう]は[予定|よてい]が[何|なに]もないです。</td></tr>
+      <tr><td class="jp">[何|なに]もありません</td><td>poli</td><td>poli standard, oral et écrit</td><td class="jp">[問題|もんだい]は[何|なに]もありません。</td></tr>
+      <tr><td class="jp">[何|なに]もございません</td><td>très poli</td><td>employé face à un client</td><td class="jp">[申|もう]し[訳|わけ]ございません、[何|なに]もございません。</td></tr>
+      <tr><td class="jp">なんにも</td><td>familier, insistant</td><td>« rien du tout », à l'oral</td><td class="jp">なんにも[知|し]らない。</td></tr>
+      <tr><td class="jp">[何|なに][一|ひと]つ〜ない</td><td>insistant, écrit</td><td>« pas une seule chose »</td><td class="jp">[何|なに][一|ひと]つ[分|わ]からなかった。</td></tr>
+      <tr><td class="jp">[誰|だれ][一人|ひとり]〜ない</td><td>insistant, écrit</td><td>« pas une seule personne »</td><td class="jp">[誰|だれ][一人|ひとり][来|こ]なかった。</td></tr>
+      <tr><td class="jp">どなたも</td><td>poli</td><td>personne, en parlant de clients ou d'inconnus</td><td class="jp">どなたもいらっしゃいません。</td></tr>
+      <tr><td class="jp">[特|とく]に〜ない</td><td>poli, adouci</td><td>« rien de particulier » : la réponse naturelle à 「[何|なに]か〜ありますか」</td><td class="jp">いいえ、[特|とく]にありません。</td></tr>
+    </table></div>
+
+    <h3>Répondre «&nbsp;non&nbsp;» sans paraître sec</h3>
+    <ol class="echelle">
+      <li><span class="jp">[別|べつ]に。</span><small>familier, peut sembler froid ou boudeur</small></li>
+      <li><span class="jp">[何|なに]もない。</span><small>entre amis</small></li>
+      <li><span class="jp">[何|なに]もありません。</span><small>poli, mais net</small></li>
+      <li><span class="jp">いいえ、[特|とく]にありません。</span><small>poli et adouci, idéal au travail</small></li>
+    </ol>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Fin de réunion : 「[何|なに]か[質問|しつもん]はありますか」</div><div class="dit">いいえ、[特|とく]にありません。</div><div class="pourquoi">[特|とく]に adoucit. [何|なに]もありません est correct mais plus abrupt.</div></div>
+      <div class="sit"><div class="quand">Un ami te demande ce que tu as fait ce week-end</div><div class="dit">[何|なに]もしてない。ずっと[家|いえ]にいた。</div><div class="pourquoi">Familier : forme en ない, et ていない contracté en てない.</div></div>
+      <div class="sit"><div class="quand">Un secret confié par un collègue</div><div class="dit">[誰|だれ]にも[言|い]いません。</div><div class="pourquoi">[言|い]う se construit avec に (dire à) : に reste, avant も.</div></div>
+      <div class="sit"><div class="quand">Un ami s'inquiète : 「どうしたの？」</div><div class="dit">ううん、[何|なん]でもない。</div><div class="pourquoi">« Ce n'est rien. » Attention : でも, pas も. [何|なに]もない voudrait dire « il n'y a rien ».</div></div>
+      <div class="sit"><div class="quand">Tous les magasins sont fermés</div><div class="dit">どこも[閉|し]まっている。</div><div class="pourquoi">どこ est ici le sujet (が) : どこも, sans に. Comparer : どこにも[行|い]かない.</div></div>
+      <div class="sit"><div class="quand">Tu n'es jamais allé à Okinawa</div><div class="dit">[沖縄|おきなわ]には[一度|いちど]も[行|い]ったことがありません。</div><div class="pourquoi">« Jamais » = [一度|いちど]も. いつも ne marche pas ici.</div></div>
+    </div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">[誰|だれ]も[知|し]らない。</span><span class="fr">Personne ne sait.</span></div>
+      <div><span class="jp">[誰|だれ]もが[知|し]っている。</span><span class="fr">Tout le monde le sait.</span></div>
+    </div>
+    <p class="diff">Avec un verbe <b>négatif</b>, [誰|だれ]も = personne. Avec un verbe <b>affirmatif</b>, [誰|だれ]もが (registre écrit) = tout le monde. Même chose : <span class="jp">どれもおいしい</span> (tous sont bons), <span class="jp">どちらも[好|す]き</span> (j'aime les deux), <span class="jp">どこも[人|ひと]がいっぱい</span> (il y a du monde partout). Seul [何|なに]も ne s'emploie jamais avec un verbe affirmatif.</p>
+    <div class="paire">
+      <div><span class="jp">どこにも[行|い]かない。</span><span class="fr">Je ne vais nulle part.</span></div>
+      <div><span class="jp">どこも[高|たか]い。</span><span class="fr">C'est cher partout.</span></div>
+    </div>
+    <p class="diff"><b>どこにも</b> quand le verbe veut に (aller, être quelque part). <b>どこも</b> quand どこ est le sujet de la phrase. À l'oral, on entend aussi どこも[行|い]かない : comprends-le, mais écris どこにも.</p>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">[何|なに]も[食|た]べました</span> n'existe pas : も interrogatif + verbe affirmatif, impossible (pour « tout », dis [全部|ぜんぶ] ou [何|なん]でも). <span class="jp">[誰|だれ]もに</span> : faux, la particule passe avant, [誰|だれ]にも. Et <span class="jp">いつも[行|い]かない</span> veut dire « d'habitude je n'y vais pas », pas « je n'y vais jamais ».</p></div>
+
+    <div class="drill" data-topic="mo" data-mode="nuance" data-n="8" data-title="Nuances : négation totale, politesse, いつも"></div>
+  </div>
+</section>
+
+<section id="demo" data-t="de">
+  <div class="kicker">Thème 3</div>
+  <h2>〜でも&nbsp;: n'importe qui, n'importe quoi, n'importe quand</h2>
+  <div class="cours">
+    <p>Avec <b>でも</b> (« même si c'est… »), le mot interrogatif veut dire « n'importe lequel, tous sans exception ». Le verbe reste <b>affirmatif</b>, très souvent avec <span class="jp">いい</span> ou un potentiel (<span class="jp">できる</span>, <span class="jp">[行|い]ける</span>).</p>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">[誰|だれ]でも</td><td>n'importe qui, tout le monde</td><td class="jp">この[仕事|しごと]は[誰|だれ]でもできます。<br><span class="fr">N'importe qui peut faire ce travail.</span></td></tr>
+      <tr><td class="jp">[何|なん]でも</td><td>n'importe quoi, de tout</td><td class="jp">[何|なん]でも[食|た]べます。<br><span class="fr">Je mange de tout.</span></td></tr>
+      <tr><td class="jp">どこでも</td><td>n'importe où, partout</td><td class="jp">どこでもいいです。<br><span class="fr">N'importe où, ça me va.</span></td></tr>
+      <tr><td class="jp">いつでも</td><td>n'importe quand</td><td class="jp">いつでも[電話|でんわ]してください。<br><span class="fr">Appelle-moi quand tu veux.</span></td></tr>
+      <tr><td class="jp">どれでも</td><td>n'importe lequel (3 ou plus)</td><td class="jp">どれでも[好|す]きなのをどうぞ。<br><span class="fr">Prends celui que tu veux.</span></td></tr>
+      <tr><td class="jp">どちらでも</td><td>l'un ou l'autre (2)</td><td class="jp">どちらでもいいです。<br><span class="fr">L'un ou l'autre, ça me va.</span></td></tr>
+    </table></div>
+    <h3>Lecture et particules</h3>
+    <ul>
+      <li><span class="jp">[何|なん]でも</span> se lit <b>なんでも</b> (alors que [何|なに]か et [何|なに]も se lisent なにか et なにも).</li>
+      <li>が et を disparaissent. Les autres particules se placent <b>avant でも</b>, comme avant も : <span class="jp">[誰|だれ]とでも[話|はな]せる</span> (il parle avec n'importe qui), <span class="jp">どこにでもある</span> (il y en a partout).</li>
+    </ul>
+    <div class="drill" data-topic="de" data-n="12" data-title="Application : 〜でも"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>«&nbsp;N'importe lequel, ça me va&nbsp;»&nbsp;: attention au ton</h3>
+    <p>Au Japon, répondre 「[何|なん]でもいい」 à une proposition peut sembler indifférent, voire impoli : l'autre attend souvent que tu choisisses. Choisis la forme selon la personne, ou propose un choix.</p>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Effet</th><th>Quand</th></tr>
+      <tr><td class="jp">[何|なん]でもいい</td><td>familier</td><td>neutre entre proches, peut sonner « je m'en fiche »</td><td>amis, famille</td></tr>
+      <tr><td class="jp">[何|なん]でもいいです</td><td>poli</td><td>correct, un peu plat</td><td>collègues</td></tr>
+      <tr><td class="jp">どちらでも[結構|けっこう]です</td><td>poli, formel</td><td>« l'un ou l'autre me convient »</td><td>client, supérieur</td></tr>
+      <tr><td class="jp">[何|なん]でも[構|かま]いません</td><td>poli, formel</td><td>« cela ne me dérange pas »</td><td>répondre à un client, à un formulaire</td></tr>
+      <tr><td class="jp">お[任|まか]せします</td><td>très poli</td><td>« je vous laisse choisir » : positif, montre de la confiance</td><td>restaurant, coiffeur, chef</td></tr>
+      <tr><td class="jp">いつでもどうぞ</td><td>poli</td><td>invitation chaleureuse : « quand vous voulez »</td><td>voisin, client</td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Un ami : 「[昼|ひる]ご[飯|はん]、[何|なに]がいい？」</div><div class="dit">[何|なん]でもいいよ。ラーメンは？</div><div class="pourquoi">[何|なん]でもいい + une proposition : tu restes souple sans paraître indifférent.</div></div>
+      <div class="sit"><div class="quand">Ton chef : 「[会議|かいぎ]、いつがいい？」</div><div class="dit">いつでも[大丈夫|だいじょうぶ]です。</div><div class="pourquoi">« N'importe quand, c'est bon. » [大丈夫|だいじょうぶ]です est plus aimable que いいです.</div></div>
+      <div class="sit"><div class="quand">Au restaurant, menu du chef</div><div class="dit">お[任|まか]せします。</div><div class="pourquoi">Mieux que [何|なん]でもいいです : tu fais confiance au chef.</div></div>
+      <div class="sit"><div class="quand">Un client te demande s'il peut passer</div><div class="dit">はい、いつでもどうぞ。</div><div class="pourquoi">どうぞ transforme いつでも en invitation.</div></div>
+      <div class="sit"><div class="quand">Une annonce publique</div><div class="dit">どなたでもご[参加|さんか]いただけます。</div><div class="pourquoi">どなたでも : version polie de [誰|だれ]でも, pour le public.</div></div>
+      <div class="sit"><div class="quand">Inviter sans insister</div><div class="dit">お[茶|ちゃ]でも[飲|の]みませんか。</div><div class="pourquoi">Nom + でも = « un thé, ou autre chose » : l'invitation devient légère.</div></div>
+    </div>
+
+    <h3>か, も, でも&nbsp;: trois phrases avec 食べる</h3>
+    <div class="paire">
+      <div><span class="jp">[何|なに]か[食|た]べます。</span><span class="fr">Je mange quelque chose.</span></div>
+      <div><span class="jp">[何|なに]も[食|た]べません。</span><span class="fr">Je ne mange rien.</span></div>
+    </div>
+    <div class="paire">
+      <div><span class="jp">[何|なん]でも[食|た]べます。</span><span class="fr">Je mange de tout (je ne suis pas difficile).</span></div>
+      <div><span class="jp">[何|なん]でもない。</span><span class="fr">Ce n'est rien (ne t'inquiète pas).</span></div>
+    </div>
+    <p class="diff"><b>か</b> : une chose indéterminée. <b>も + négatif</b> : aucune. <b>でも + affirmatif</b> : toutes, sans exception. 「[何|なん]でもない」 est une expression figée : « ce n'est rien ».</p>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">[何|なん]でも</span> se lit なんでも, jamais なにでも. <span class="jp">どこでも[行|い]かない</span> est bancal : pour « nulle part », c'est どこにも. <span class="jp">でも</span> en début de phrase veut dire « mais » : <span class="jp">でも、[高|たか]いです</span> (mais c'est cher).</p></div>
+
+    <div class="drill" data-topic="de" data-mode="nuance" data-n="8" data-title="Nuances : でも, le ton et la politesse"></div>
+  </div>
+</section>
+
+<section id="particules" data-t="pa">
+  <div class="kicker">Thème 4</div>
+  <h2>Particules, réponses et politesse&nbsp;: tout assembler</h2>
+  <div class="cours">
+    <p>Trois réflexes suffisent pour toutes les combinaisons.</p>
+    <ul>
+      <li><b>が et を</b> disparaissent derrière か, も et でも.</li>
+      <li><b>に, と, へ, で, から</b> restent. Avec <b>か</b>, la particule vient après : <span class="jp">[誰|だれ]かに</span>. Avec <b>も</b> et <b>でも</b>, elle vient avant : <span class="jp">[誰|だれ]にも</span>, <span class="jp">[誰|だれ]にでも</span>.</li>
+      <li>Une question avec か se répond par はい ou いいえ. La réponse « non » totale prend も et un verbe négatif.</li>
+    </ul>
+    <div class="tw"><table>
+      <tr><th>Particule</th><th>〜か</th><th>〜も (négatif)</th><th>〜でも (affirmatif)</th></tr>
+      <tr><td>が (sujet)</td><td class="jp">[誰|だれ]か[来|き]た</td><td class="jp">[誰|だれ]も[来|こ]なかった</td><td class="jp">[誰|だれ]でもできる</td></tr>
+      <tr><td>を (objet)</td><td class="jp">[何|なに]か[買|か]った</td><td class="jp">[何|なに]も[買|か]わなかった</td><td class="jp">[何|なん]でも[買|か]える</td></tr>
+      <tr><td>に (à, vers)</td><td class="jp">[誰|だれ]かに[聞|き]いた</td><td class="jp">[誰|だれ]にも[聞|き]かなかった</td><td class="jp">[誰|だれ]にでも[聞|き]ける</td></tr>
+      <tr><td>と (avec)</td><td class="jp">[誰|だれ]かと[行|い]った</td><td class="jp">[誰|だれ]とも[行|い]かなかった</td><td class="jp">[誰|だれ]とでも[行|い]ける</td></tr>
+      <tr><td>に (lieu d'existence)</td><td class="jp">どこかにある</td><td class="jp">どこにもない</td><td class="jp">どこにでもある</td></tr>
+      <tr><td>で (lieu d'action)</td><td class="jp">どこかで[会|あ]った</td><td class="jp">(どこでも〜ない, rare)</td><td class="jp">どこでも[買|か]える</td></tr>
+    </table></div>
+
+    <h3>Le dialogue type</h3>
+    <ul>
+      <li><span class="jp">[何|なに]か[買|か]いましたか。</span> → <span class="jp">はい、[本|ほん]を[買|か]いました。</span> / <span class="jp">いいえ、[何|なに]も[買|か]いませんでした。</span></li>
+      <li><span class="jp">[誰|だれ]かに[会|あ]いましたか。</span> → <span class="jp">はい、[先生|せんせい]に[会|あ]いました。</span> / <span class="jp">いいえ、[誰|だれ]にも[会|あ]いませんでした。</span></li>
+      <li><span class="jp">どこかへ[行|い]きましたか。</span> → <span class="jp">はい、[京都|きょうと]へ[行|い]きました。</span> / <span class="jp">いいえ、どこへも（どこにも）[行|い]きませんでした。</span></li>
+    </ul>
+    <p>À la place de 「いいえ、[何|なに]も[食|た]べていません」, on dit très souvent la forme en ている : à la question « tu as mangé ? », « je n'ai rien mangé » décrit un état qui dure encore.</p>
+    <div class="drill" data-topic="pa" data-n="12" data-title="Application : particules et réponses"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>La politesse change le mot interrogatif</h3>
+    <div class="tw"><table>
+      <tr><th>Neutre</th><th>Poli</th><th>Avec か, も, でも</th><th>Exemple poli</th></tr>
+      <tr><td class="jp">[誰|だれ]</td><td class="jp">どなた<br>どちら[様|さま]</td><td class="jp">どなたか, どなたも, どなたでも</td><td class="jp">どなたかいらっしゃいませんか。<br><span class="fr">Il n'y aurait pas quelqu'un ?</span></td></tr>
+      <tr><td class="jp">どこ</td><td class="jp">どちら</td><td class="jp">どちらか, どちらでも</td><td class="jp">どちらかへお[出|で]かけですか。<br><span class="fr">Vous partez quelque part ?</span></td></tr>
+      <tr><td class="jp">[何|なに]</td><td class="jp">[何|なに] (le verbe se polit)</td><td class="jp">[何|なに]かございますか, [何|なに]もございません</td><td class="jp">[何|なに]かご[質問|しつもん]はございますか。<br><span class="fr">Avez-vous des questions ?</span></td></tr>
+      <tr><td class="jp">どっち</td><td class="jp">どちら</td><td class="jp">どちらか, どちらも, どちらでも</td><td class="jp">どちらでも[結構|けっこう]です。<br><span class="fr">L'un ou l'autre me convient.</span></td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Au téléphone, on te demande qui tu es</div><div class="dit">「どちら[様|さま]ですか。」</div><div class="pourquoi">Jamais 「[誰|だれ]ですか」 à un inconnu : c'est brutal.</div></div>
+      <div class="sit"><div class="quand">Dans un train, quelqu'un fait un malaise</div><div class="dit">どなたかお[医者|いしゃ][様|さま]はいらっしゃいませんか。</div><div class="pourquoi">Annonce très polie au public : どなたか + forme négative polie.</div></div>
+      <div class="sit"><div class="quand">Un ami te demande où tu vas</div><div class="dit">ううん、どこにも[行|い]かないよ。</div><div class="pourquoi">Familier : forme en ない, よ final.</div></div>
+      <div class="sit"><div class="quand">Un client demande s'il reste des places</div><div class="dit">[申|もう]し[訳|わけ]ございません、[席|せき]はどこも[空|あ]いておりません。</div><div class="pourquoi">Très poli. どこも sans に : どこ est ici le sujet.</div></div>
+    </div>
+
+    <h3>Deux réponses à la même question</h3>
+    <div class="paire">
+      <div><span class="jp">「[何|なに]か[食|た]べた？」「ううん、[何|なに]も。」</span><span class="fr">« Tu as mangé quelque chose ? — Non, rien. »</span></div>
+      <div><span class="jp">「[何|なに]を[食|た]べた？」「[何|なに]も[食|た]べてない。」</span><span class="fr">« Tu as mangé quoi ? — Rien du tout. »</span></div>
+    </div>
+    <p class="diff">À l'oral familier, la réponse peut se réduire à <b>[何|なに]も</b>, <b>[誰|だれ]も</b>, <b>どこにも</b>. Au poli, on garde la phrase entière : <span class="jp">いいえ、[何|なに]も[食|た]べていません。</span></p>
+
+    <div class="note piege"><p><b>Pièges.</b> 「いいえ、[誰|だれ]か[来|き]ませんでした」 n'est pas « personne n'est venu ». Une question négative polie (<span class="jp">どなたかいらっしゃいませんか</span>) n'est pas une négation : c'est une demande adoucie, « il n'y aurait pas quelqu'un ? ».</p></div>
+
+    <div class="drill" data-topic="pa" data-mode="nuance" data-n="8" data-title="Nuances : répondre et rester poli"></div>
+  </div>
+</section>
+
+<section id="carte" data-nav="Vue d'ensemble" style="--c:var(--c8)">
+  <div class="kicker">Synthèse</div>
+  <h2>Vue d'ensemble</h2>
+  <div class="tw"><table>
+    <tr><th>Mot</th><th>+ か (quelque…)</th><th>+ も et verbe négatif</th><th>+ も et verbe affirmatif</th><th>+ でも (n'importe…)</th><th>Poli</th></tr>
+    <tr><td class="jp">[誰|だれ]</td><td class="jp">[誰|だれ]か : quelqu'un</td><td class="jp">[誰|だれ]も : personne</td><td class="jp">[誰|だれ]もが : tout le monde (écrit)</td><td class="jp">[誰|だれ]でも : n'importe qui</td><td class="jp">どなたか, どなたも, どなたでも</td></tr>
+    <tr><td class="jp">[何|なに]</td><td class="jp">[何|なに]か : quelque chose</td><td class="jp">[何|なに]も : rien</td><td>impossible</td><td class="jp">[何|なん]でも : n'importe quoi</td><td class="jp">ございます, ございません</td></tr>
+    <tr><td class="jp">どこ</td><td class="jp">どこか : quelque part</td><td class="jp">どこにも : nulle part</td><td class="jp">どこも : partout</td><td class="jp">どこでも : n'importe où</td><td class="jp">どちらか, どちらでも</td></tr>
+    <tr><td class="jp">いつ</td><td class="jp">いつか : un jour</td><td class="jp">[一度|いちど]も : jamais</td><td class="jp">いつも : toujours</td><td class="jp">いつでも : n'importe quand</td><td class="jp">いつでもどうぞ</td></tr>
+    <tr><td class="jp">どれ</td><td class="jp">どれか : l'un d'eux</td><td class="jp">どれも : aucun</td><td class="jp">どれも : tous</td><td class="jp">どれでも : n'importe lequel</td><td></td></tr>
+    <tr><td class="jp">どちら</td><td class="jp">どちらか : l'un des deux</td><td class="jp">どちらも : aucun des deux</td><td class="jp">どちらも : les deux</td><td class="jp">どちらでも : l'un ou l'autre</td><td class="jp">どちらでも[結構|けっこう]です</td></tr>
+  </table></div>
+  <p>Particules : <b>が, を</b> tombent partout. <b>に, と, へ, で</b> : après か (<span class="jp">[誰|だれ]かに</span>), avant も et でも (<span class="jp">[誰|だれ]にも</span>, <span class="jp">[誰|だれ]にでも</span>).</p>
+</section>
+
+</PageEntrainement>

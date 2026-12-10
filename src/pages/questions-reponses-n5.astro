@@ -1,0 +1,462 @@
+---
+/* Page d'entraînement « Questions et réponses : quelle question, quelle réponse (N5) ».
+   Texte de la leçon ci-dessous ; données et exercices : src/lecons/questions-reponses-n5/donnees.js. */
+import PageEntrainement from "../layouts/PageEntrainement.astro";
+import donnees from "../lecons/questions-reponses-n5/donnees.js?raw";
+---
+<PageEntrainement
+  id="questions-reponses-n5"
+  titre={"Questions et réponses : quelle question, quelle réponse (N5)"}
+  description={"Page d'entraînement intensif de grammaire japonaise N5 en français, consacrée aux paires question-réponse : はい, いいえ, うん, ううん, reprendre le verbe (〜ますか, 〜ましたか), そうです pour les noms, permission (〜てもいいですか, どうぞ, ちょっと…), obligation (〜なければなりませんか, 〜なくてもいいです), interdiction (〜てはいけませんか), demande (〜てください, わかりました, かしこまりました), offre (〜ましょうか, お願いします, 大丈夫です), invitation (〜ませんか, 〜ましょう), conseil (〜たほうがいいですか), 何か / 何も / 何でも, questions ouvertes, まだ / もう (まだです), questions négatives (〜ないんですか, はい、〜ません). Exercices dans les deux sens : question → réponse et réponse → question. Nuances et cas d'usage, konbini, restaurant, travail."}
+  h1={"Questions et réponses&nbsp;: quelle question appelle quelle réponse"}
+  chapeau={"Tous les points vus jusqu'ici (conjugaison, permission, obligation, demande, 何か / 何も, まだ / もう), mais sous forme d'échanges. Pour chaque question : quelles réponses sont justes, lesquelles sont fausses et pourquoi. Et dans l'autre sens : à partir d'une réponse, retrouver la question. Exercices après chaque thème, puis un grand mur mélangé. Ta progression est gardée d'un jour à l'autre."}
+  debut="#principe"
+  donnees={donnees}
+>
+
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>Comment t'en servir sur plusieurs jours</h2>
+  <ul>
+    <li><b>Jour 1.</b> Lis « Le principe » : cinq règles qui valent pour toutes les questions. Puis le thème 1 (oui, non) et le thème 2 (permission, obligation). Après chaque cours, fais la série d'application, puis lis l'encadré « Nuances et cas d'usage » et fais sa série.</li>
+    <li><b>Jour 2.</b> Thème 3 (demande, offre, invitation, conseil) et thème 4 (何か, 何を, 何でも).</li>
+    <li><b>Jour 3.</b> Thème 5 (まだ et もう) et thème 6 (questions négatives), le plus contre-intuitif pour un francophone. Relis la vue d'ensemble.</li>
+    <li><b>Jours suivants.</b> Va droit au mur. 40 exercices, puis relance. La carte de maîtrise a une ligne par type de question et trois colonnes : <b>question → réponse</b>, <b>réponse → question</b>, <b>selon la personne</b>. Un clic sur une case lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Passe « Traduction française » sur « masquée » : tu n'as plus que la question japonaise.</li>
+  </ul>
+  <p>Dans les champs, écris en japonais, en kana ou avec les kanji. Quand la réponse commence déjà devant le champ (<span class="jp">いいえ、</span>), écris seulement la suite. Le complément (<span class="jp">コーヒーを</span>, <span class="jp">[家|いえ]に</span>…) est facultatif, comme à l'oral. Si tu te trompes, tu reçois un rappel ciblé et un deuxième essai.</p>
+</section>
+
+<section id="principe" data-nav="Le principe" style="--c:var(--c8)">
+  <div class="kicker">Avant de commencer</div>
+  <h2>Le principe : cinq règles pour toutes les questions</h2>
+  <div class="tw"><table>
+    <tr><th>Règle</th><th>Question</th><th>Réponse juste</th><th>Erreur typique</th></tr>
+    <tr><td><b>1. Fermée ou ouverte ?</b> Avec か (ou 何か, 誰か) : はい / いいえ. Avec un mot interrogatif seul (何を, 誰が, どこ, いつ, どう) : l'information, sans はい.</td><td class="jp">[何|なに]を[食|た]べましたか。</td><td class="jp">パンを[食|た]べました。</td><td class="jp">はい、パンを[食|た]べました。</td></tr>
+    <tr><td><b>2. On reprend le verbe</b>, au même temps, sans sujet ni complément. そうです ne confirme qu'un nom (〜ですか).</td><td class="jp">[映画|えいが]を[見|み]ましたか。</td><td class="jp">はい、[見|み]ました。</td><td class="jp">はい、そうです。</td></tr>
+    <tr><td><b>3. はい / いいえ disent si la question est juste</b>, pas si la phrase est positive. Avec une question négative, c'est l'inverse du français.</td><td class="jp">[行|い]かないんですか。</td><td class="jp">はい、[行|い]きません。<br><span class="fr">C'est exact, je n'y vais pas.</span></td><td class="jp">いいえ、[行|い]きません。</td></tr>
+    <tr><td><b>4. Le registre suit la question.</b> Familier → familier, poli → poli, client → très poli.</td><td class="jp">[食|た]べた？</td><td class="jp">うん、[食|た]べた。</td><td class="jp">はい、[食|た]べました。<br><span class="fr">(distant entre amis)</span></td></tr>
+    <tr><td><b>5. Beaucoup de « questions » n'en sont pas</b> : offre, invitation, demande. Elles ont leurs formules.</td><td class="jp">[荷物|にもつ]、[持|も]ちましょうか。</td><td class="jp">すみません、お[願|ねが]いします。</td><td class="jp">はい、[持|も]ちます。</td></tr>
+  </table></div>
+  <h3>Les mots qui ouvrent une réponse</h3>
+  <ol class="echelle">
+    <li><span class="jp">うん / ううん</span><small>familier : amis, famille. ううん (non) monte puis descend.</small></li>
+    <li><span class="jp">ええ / いえ</span><small>poli, un peu plus souple que はい ; ええ est très courant à l'oral</small></li>
+    <li><span class="jp">はい / いいえ</span><small>poli, cas général. いいえ seul peut sembler sec : on l'adoucit souvent</small></li>
+    <li><span class="jp">すみません、… / ごめん、…</span><small>pour un refus : on s'excuse au lieu de dire « non »</small></li>
+    <li><span class="jp">はい、かしこまりました</span><small>très poli : client, accueil, téléphone</small></li>
+  </ol>
+  <div class="note"><p><b>Le « non » japonais est rare.</b> Pour refuser une invitation, une demande ou une permission, on dit rarement いいえ. On s'excuse et on laisse la phrase en suspens : <span class="jp">すみません、ちょっと…</span>. Le refus net (<span class="jp">いいえ、〜てはいけません</span>) sonne comme un règlement.</p></div>
+</section>
+
+<section id="oui-non" data-t="on">
+  <div class="kicker">Thème 1</div>
+  <h2>Oui, non : reprendre le verbe</h2>
+  <div class="cours">
+    <p>À une question fermée, on répond par <b>はい</b> ou <b>いいえ</b>, puis on <b>reprend le verbe</b> au même temps. Le sujet et le complément sont déjà connus : on les laisse tomber.</p>
+    <div class="tw"><table>
+      <tr><th>Question</th><th>Oui</th><th>Non</th></tr>
+      <tr><td class="jp">コーヒーを[飲|の]みますか。<br><span class="fr">Tu bois du café ?</span></td><td class="jp">はい、[飲|の]みます。</td><td class="jp">いいえ、[飲|の]みません。</td></tr>
+      <tr><td class="jp">コーヒー、[飲|の]む？</td><td class="jp">うん、[飲|の]む。</td><td class="jp">ううん、[飲|の]まない。</td></tr>
+      <tr><td class="jp">[手紙|てがみ]を[書|か]きましたか。<br><span class="fr">Tu as écrit la lettre ?</span></td><td class="jp">はい、[書|か]きました。</td><td class="jp">いいえ、[書|か]きませんでした。</td></tr>
+      <tr><td class="jp">[手紙|てがみ]、[書|か]いた？</td><td class="jp">うん、[書|か]いた。</td><td class="jp">ううん、[書|か]かなかった。</td></tr>
+      <tr><td class="jp">[学生|がくせい]ですか。<br><span class="fr">Tu es étudiant ?</span></td><td class="jp">はい、そうです。</td><td class="jp">いいえ、[学生|がくせい]じゃありません。<br>いいえ、[違|ちが]います。</td></tr>
+    </table></div>
+    <h3>Le temps de la réponse suit celui de la question</h3>
+    <ul>
+      <li><span class="jp">〜ますか</span> (présent, habitude, futur) → <span class="jp">〜ます / 〜ません</span>.</li>
+      <li><span class="jp">〜ましたか</span> (passé) → <span class="jp">〜ました / 〜ませんでした</span>. Répondre <span class="jp">いいえ、[書|か]きません</span> à une question au passé voudrait dire « je ne l'écris pas (en général, ou pas à l'avenir) ».</li>
+      <li>Au passé, <span class="jp">いいえ、[書|か]いていません</span> est aussi possible : « je ne l'ai pas (encore) écrit », l'état dure. C'est la porte d'entrée de まだ (thème 5).</li>
+    </ul>
+    <h3>そうです : seulement pour un nom</h3>
+    <p><span class="jp">そうです</span> veut dire « c'est ainsi » : il remplace un nom + です. Il répond donc à <span class="jp">[学生|がくせい]ですか</span>, <span class="jp">[田中|たなか]さんですか</span>, <span class="jp">[初|はじ]めてですか</span>. À une question avec un verbe, on reprend le verbe : <span class="jp">[行|い]きますか → はい、[行|い]きます</span>.</p>
+    <div class="note"><p><b>来る devient 行く.</b> <span class="jp">[明日|あした]、うちに[来|く]る？</span> (tu viens chez moi demain ?) → <span class="jp">うん、[行|い]く。</span> Chacun parle depuis sa place : toi, tu « vas » chez lui.</p></div>
+    <div class="drill" data-topic="on" data-n="12" data-title="Application : oui, non"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Une même réponse, plusieurs façons de la dire</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Nuance, quand l'utiliser</th><th>Exemple</th></tr>
+      <tr><td class="jp">はい、[行|い]きます。</td><td>poli</td><td>réponse standard : collègue, inconnu, professeur</td><td class="jp">「[会議|かいぎ]に[出|で]ますか。」「はい、[出|で]ます。」</td></tr>
+      <tr><td class="jp">ええ、[行|い]きます。</td><td>poli, souple</td><td>très courant à l'oral, un peu moins raide que はい ; pas à un supérieur très haut placé</td><td class="jp">「[週末|しゅうまつ]、[出|で]かけますか。」「ええ、ちょっと。」</td></tr>
+      <tr><td class="jp">うん、[行|い]く。</td><td>familier</td><td>amis, famille, plus jeunes</td><td class="jp">「[行|い]く？」「うん、[行|い]く。」</td></tr>
+      <tr><td class="jp">いいえ、[行|い]きません。</td><td>poli, net</td><td>constat neutre ; pour refuser une offre, c'est sec</td><td class="jp">「[車|くるま]で[来|き]ましたか。」「いいえ、[電車|でんしゃ]です。」</td></tr>
+      <tr><td class="jp">いいえ、[大丈夫|だいじょうぶ]です。</td><td>poli, doux</td><td>pour décliner une offre déguisée en question (<span class="jp">[飲|の]みますか</span>)</td><td class="jp">「コーヒー、[飲|の]みますか。」「いいえ、[大丈夫|だいじょうぶ]です。」</td></tr>
+      <tr><td class="jp">いいえ、[違|ちが]います。</td><td>poli</td><td>« ce n'est pas ça » : pour corriger un nom, une identité</td><td class="jp">「[田中|たなか]さんですか。」「いいえ、[違|ちが]います。」</td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Un collègue te propose : 「コーヒー、[飲|の]みますか。」</div><div class="dit">はい、お[願|ねが]いします。 / いいえ、[大丈夫|だいじょうぶ]です。</div><div class="pourquoi">C'est une offre, pas une question : on répond comme à une offre. いいえ、飲みません dirait « je n'en bois jamais ».</div></div>
+      <div class="sit"><div class="quand">À l'accueil : 「[田中|たなか]さまですか。」</div><div class="dit">はい、そうです。</div><div class="pourquoi">Question sur un nom : そうです remplace « Tanaka ».</div></div>
+      <div class="sit"><div class="quand">On te prend pour quelqu'un d'autre</div><div class="dit">いいえ、[違|ちが]います。</div><div class="pourquoi">Correction polie et courte, sans répéter le nom.</div></div>
+      <div class="sit"><div class="quand">Un ami : 「[昨日|きのう]、[来|こ]なかったね。」 puis 「[忙|いそが]しかった？」</div><div class="dit">うん、ちょっと。</div><div class="pourquoi">Entre amis, une réponse très courte suffit : うん + un mot.</div></div>
+      <div class="sit"><div class="quand">Ton professeur : 「[宿題|しゅくだい]をしましたか。」 Tu ne l'as pas fait</div><div class="dit">すみません、まだです。</div><div class="pourquoi">Plus naturel que いいえ、しませんでした, qui sonne comme un refus. On s'excuse, et まだ dit que tu vas le faire.</div></div>
+      <div class="sit"><div class="quand">「どうでしたか。」 (comment c'était ?)</div><div class="dit">[楽|たの]しかったです。</div><div class="pourquoi">Question ouverte : on décrit directement, sans はい.</div></div>
+    </div>
+
+    <h3>Deux réponses qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">「[書|か]きましたか。」「いいえ、[書|か]きませんでした。」</span><span class="fr">Non, je ne l'ai pas écrit (fait passé, point final).</span></div>
+      <div><span class="jp">「[書|か]きましたか。」「いいえ、[書|か]きません。」</span><span class="fr">Non, je ne l'écris pas (je n'en ai pas l'intention).</span></div>
+    </div>
+    <p class="diff">Le temps change le sens. Au passé, la réponse normale est 〜ませんでした. 〜ません, c'est une décision ou une habitude.</p>
+    <div class="paire">
+      <div><span class="jp">「[学生|がくせい]ですか。」「はい、そうです。」</span><span class="fr">Oui, c'est ça.</span></div>
+      <div><span class="jp">「[行|い]きますか。」「はい、[行|い]きます。」</span><span class="fr">Oui, j'y vais.</span></div>
+    </div>
+    <p class="diff">そうです pour un nom, le verbe repris pour un verbe. <span class="jp">「[行|い]きますか。」「はい、そうです。」</span> sonne faux.</p>
+
+    <div class="note piege"><p><b>Pièges.</b> Ne réponds pas au passé à une question au présent, ni l'inverse. Ne répète pas le sujet ni le complément (<span class="jp">はい、[私|わたし]は[昨日|きのう][映画|えいが]を[見|み]ました</span> est lourd). Ne mets jamais はい devant un verbe négatif quand la question est affirmative : <span class="jp">「[飲|の]みますか。」「はい、[飲|の]みません。」</span> se contredit.</p></div>
+
+    <div class="drill" data-topic="on" data-mode="nuance" data-n="8" data-title="Nuances : registre, offre déguisée, そうです"></div>
+  </div>
+</section>
+
+<section id="permission" data-t="pe">
+  <div class="kicker">Thème 2</div>
+  <h2>Permission, obligation, interdiction</h2>
+  <div class="cours">
+    <p>Quatre questions, et pour chacune une réponse « oui » et une réponse « non » qui ne se construisent pas pareil. C'est ici que les erreurs sont les plus fréquentes : le « non » de « dois-je ? » n'est pas « interdit ».</p>
+    <div class="tw"><table>
+      <tr><th>Question</th><th>Oui</th><th>Non</th></tr>
+      <tr><td class="jp">[写真|しゃしん]を[撮|と]ってもいいですか。<br><span class="fr">Je peux prendre une photo ?</span></td><td class="jp">はい、どうぞ。<br>はい、いいですよ。</td><td class="jp">すみません、ちょっと…。<br>いいえ、[撮|と]ってはいけません。</td></tr>
+      <tr><td class="jp">[名前|なまえ]を[書|か]かなければなりませんか。<br><span class="fr">Je dois écrire mon nom ?</span></td><td class="jp">はい、[書|か]かなければなりません。<br>はい、お[願|ねが]いします。</td><td class="jp">いいえ、[書|か]かなくてもいいです。<br><span class="fr">pas besoin</span></td></tr>
+      <tr><td class="jp">[名前|なまえ]を[書|か]かなくてもいいですか。<br><span class="fr">Pas besoin d'écrire mon nom ?</span></td><td class="jp">はい、[書|か]かなくてもいいです。<br><span class="fr">oui, pas besoin</span></td><td class="jp">いいえ、[書|か]かなければなりません。<br>すみません、[書|か]いてください。</td></tr>
+      <tr><td class="jp">[入|はい]ってはいけませんか。<br><span class="fr">Je n'ai pas le droit d'entrer ?</span></td><td class="jp">はい、[入|はい]ってはいけません。<br><span class="fr">oui (c'est bien interdit)</span></td><td class="jp">いいえ、[入|はい]ってもいいです。<br><span class="fr">non (ce n'est pas interdit)</span></td></tr>
+    </table></div>
+    <h3>Le croisement à retenir</h3>
+    <ul>
+      <li>Le contraire de <b>« il faut »</b> (なければならない), c'est <b>« pas besoin »</b> (なくてもいい).</li>
+      <li>Le contraire de <b>« tu peux »</b> (てもいい), c'est <b>« interdit »</b> (てはいけない).</li>
+      <li>Donc : à <span class="jp">〜なければなりませんか</span>, le « non » est <span class="jp">〜なくてもいいです</span>. À <span class="jp">〜なくてもいいですか</span>, le « non » est <span class="jp">〜なければなりません</span>. Les deux questions s'échangent leurs réponses, et はい / いいえ s'inversent.</li>
+    </ul>
+    <h3>En familier</h3>
+    <ul>
+      <li><span class="jp">[撮|と]ってもいい？</span> → <span class="jp">うん、いいよ。</span> / <span class="jp">ううん、[撮|と]っちゃだめ。</span></li>
+      <li><span class="jp">[書|か]かなきゃいけない？</span> → <span class="jp">うん、[書|か]かなきゃだめ。</span> / <span class="jp">ううん、[書|か]かなくていい。</span></li>
+    </ul>
+    <div class="note"><p><b>Nom + でもいい.</b> Pour proposer une autre option permise : <span class="jp">「ペンで[書|か]かなければなりませんか。」「いいえ、[鉛筆|えんぴつ]でもいいです。」</span> (non, au crayon ça va aussi).</p></div>
+    <div class="drill" data-topic="pe" data-n="12" data-title="Application : permission et obligation"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Refuser une permission : du plus doux au plus ferme</h3>
+    <ol class="echelle">
+      <li><span class="jp">すみません、ちょっと…。</span><small>le plus courant entre personnes : on s'excuse, on ne finit pas</small></li>
+      <li><span class="jp">すみません、[写真|しゃしん]はちょっと…。</span><small>en nommant la chose : magasin, musée, temple</small></li>
+      <li><span class="jp">すみません、[撮|と]らないでください。</span><small>demande polie de ne pas le faire</small></li>
+      <li><span class="jp">いいえ、[撮|と]ってはいけません。</span><small>net : règle, parent à enfant, professeur</small></li>
+      <li><span class="jp">[撮影|さつえい][禁止|きんし]</span><small>écrit : panneau, règlement (« photo interdite »)</small></li>
+    </ol>
+
+    <h3>Toutes les réponses côte à côte</h3>
+    <div class="tw"><table>
+      <tr><th>Réponse</th><th>Registre</th><th>Elle répond à…</th><th>Nuance</th></tr>
+      <tr><td class="jp">はい、どうぞ。</td><td>poli</td><td class="jp">〜てもいいですか</td><td>permission accordée, avec un geste d'invitation</td></tr>
+      <tr><td class="jp">ええ、いいですよ。</td><td>poli, chaleureux</td><td class="jp">〜てもいいですか</td><td>よ rassure : « bien sûr »</td></tr>
+      <tr><td class="jp">うん、いいよ。</td><td>familier</td><td class="jp">〜てもいい？</td><td>entre amis</td></tr>
+      <tr><td class="jp">〜なくてもいいです。</td><td>poli</td><td class="jp">〜なければなりませんか</td><td>« pas besoin » ; plus doux : <span class="jp">[大丈夫|だいじょうぶ]です</span></td></tr>
+      <tr><td class="jp">〜なくていい(よ)。</td><td>familier</td><td class="jp">〜なきゃいけない？</td><td>contraction courante : なくても → なくて</td></tr>
+      <tr><td class="jp">すみません、〜てください。</td><td>poli, doux</td><td class="jp">〜なくてもいいですか</td><td>« si, il faut » dit comme une demande, plus aimable que 〜なければなりません</td></tr>
+      <tr><td class="jp">かまいません。</td><td>poli, formel</td><td class="jp">〜てもいいですか / 〜なくてもいいですか</td><td>« ça ne me dérange pas », au travail</td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">À la mairie : 「ここに[名前|なまえ]を[書|か]かなければなりませんか。」</div><div class="dit">はい、お[願|ねが]いします。</div><div class="pourquoi">L'employé ne dit pas 書かなければなりません : il transforme l'obligation en demande polie.</div></div>
+      <div class="sit"><div class="quand">Un invité : 「[靴|くつ]を[脱|ぬ]がなくてもいいですか。」 Chez toi, on les enlève</div><div class="dit">すみません、[脱|ぬ]いでください。</div><div class="pourquoi">« Si, il faut », mais dit comme une demande.</div></div>
+      <div class="sit"><div class="quand">Un collègue : 「[先|さき]に[帰|かえ]ってもいいですか。」</div><div class="dit">ええ、どうぞ。お[疲|つか]れさまでした。</div><div class="pourquoi">Permission + formule de fin de journée.</div></div>
+      <div class="sit"><div class="quand">Un client : 「[今日|きょう][払|はら]わなければなりませんか。」</div><div class="dit">いいえ、[明日|あした]でもかまいません。</div><div class="pourquoi">Nom + でもかまいません : une autre option est possible. かまいません est plus formel que いいです.</div></div>
+      <div class="sit"><div class="quand">Un enfant : 「ゲームしちゃだめ？」</div><div class="dit">うん、だめ。[宿題|しゅくだい]が[先|さき]。</div><div class="pourquoi">Question négative familière : うん confirme « c'est interdit ».</div></div>
+      <div class="sit"><div class="quand">Une collègue : 「この[傘|かさ]、[借|か]りてもいいですか。」 C'est ton seul parapluie</div><div class="dit">すみません、ちょっと…。</div><div class="pourquoi">Le refus poli standard. Pas besoin de dire pourquoi.</div></div>
+    </div>
+
+    <h3>Deux réponses qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">いいえ、[書|か]かなくてもいいです。</span><span class="fr">Non, pas besoin de l'écrire (tu peux, mais ce n'est pas obligatoire).</span></div>
+      <div><span class="jp">いいえ、[書|か]いてはいけません。</span><span class="fr">Non, tu n'as pas le droit de l'écrire.</span></div>
+    </div>
+    <p class="diff">À <span class="jp">[書|か]かなければなりませんか</span>, seule la première est juste. La seconde répond à <span class="jp">[書|か]いてもいいですか</span>.</p>
+    <div class="paire">
+      <div><span class="jp">「[入|はい]ってもいいですか。」「いいえ。」</span><span class="fr">Tu ne peux pas.</span></div>
+      <div><span class="jp">「[入|はい]ってはいけませんか。」「いいえ。」</span><span class="fr">Ce n'est pas interdit : tu peux.</span></div>
+    </div>
+    <p class="diff">Le même いいえ, deux sens opposés. いいえ nie la question telle qu'elle est posée (voir thème 6).</p>
+
+    <div class="note piege"><p><b>Pièges.</b> Ne réponds jamais <span class="jp">いいえ、〜てはいけません</span> à « dois-je… ? » : c'est « interdit », pas « pas besoin ». Ne réponds pas <span class="jp">お[願|ねが]いします</span> pour accorder une permission : c'est <span class="jp">どうぞ</span>. Et avec un nom, c'est <span class="jp">でもいい</span>, pas <span class="jp">もいい</span>.</p></div>
+
+    <div class="drill" data-topic="pe" data-mode="nuance" data-n="8" data-title="Nuances : refuser, permettre, « pas besoin »"></div>
+  </div>
+</section>
+
+<section id="demande" data-t="de">
+  <div class="kicker">Thème 3</div>
+  <h2>Demande, offre, invitation, conseil</h2>
+  <div class="cours">
+    <p>Ces phrases finissent souvent par か, mais ce ne sont pas des questions d'information. Chacune a ses réponses toutes faites, et les mélanger est l'erreur la plus visible pour un Japonais.</p>
+    <div class="tw"><table>
+      <tr><th>Ce que dit l'autre</th><th>Ce que c'est</th><th>Accepter</th><th>Refuser</th></tr>
+      <tr><td class="jp">[窓|まど]を[開|あ]けてください。</td><td>une <b>demande</b> : fais-le</td><td class="jp">はい、わかりました。<br>かしこまりました (client)</td><td class="jp">すみません、[今|いま]はちょっと…。</td></tr>
+      <tr><td class="jp">[窓|まど]を[開|あ]けましょうか。</td><td>une <b>offre</b> : je le fais pour toi ?</td><td class="jp">(ありがとうございます、) お[願|ねが]いします。</td><td class="jp">いいえ、[大丈夫|だいじょうぶ]です。</td></tr>
+      <tr><td class="jp">[映画|えいが]を[見|み]ませんか。</td><td>une <b>invitation</b> : ça te dit ?</td><td class="jp">ええ、[見|み]ましょう。<br>いいですね。</td><td class="jp">すみません、ちょっと…。</td></tr>
+      <tr><td class="jp">そろそろ[帰|かえ]りましょうか。</td><td>une <b>proposition commune</b> : on y va ?</td><td class="jp">ええ、[帰|かえ]りましょう。</td><td class="jp">もう[少|すこ]しいませんか。</td></tr>
+      <tr><td class="jp">[病院|びょういん]に[行|い]ったほうがいいですか。</td><td>une <b>demande de conseil</b></td><td class="jp">はい、[行|い]ったほうがいいです。</td><td class="jp">いいえ、[行|い]かなくてもいいです。</td></tr>
+    </table></div>
+    <h3>〜ましょうか : offre ou proposition ?</h3>
+    <p>Même forme, deux sens. Tout dépend de <b>qui fait l'action</b>.</p>
+    <ul>
+      <li><b>Je le fais pour toi</b> (porter, aider, ouvrir, prendre une photo) : <span class="jp">[荷物|にもつ]、[持|も]ちましょうか</span> → <span class="jp">お[願|ねが]いします</span>.</li>
+      <li><b>On le fait ensemble</b> (partir, manger, faire une pause) : <span class="jp">[休|やす]みましょうか</span> → <span class="jp">ええ、[休|やす]みましょう</span>.</li>
+    </ul>
+    <h3>Les offres sans ましょうか</h3>
+    <p>À la konbini, au restaurant, on t'offre des services avec une simple question : <span class="jp">[温|あたた]めますか</span> (je vous le réchauffe ?), <span class="jp">[袋|ふくろ]はご[利用|りよう]ですか</span> (vous voulez un sac ?), <span class="jp">お[箸|はし]はおつけしますか</span> (je vous mets des baguettes ?). On y répond comme à une offre : <span class="jp">はい、お[願|ねが]いします</span> ou <span class="jp">いいえ、[大丈夫|だいじょうぶ]です</span>. Jamais <span class="jp">はい、[温|あたた]めます</span> : ce serait toi qui réchauffes.</p>
+    <div class="drill" data-topic="de" data-n="12" data-title="Application : demande, offre, invitation"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Accepter, selon la personne</h3>
+    <div class="tw"><table>
+      <tr><th>Situation</th><th>Familier</th><th>Poli</th><th>Très poli</th></tr>
+      <tr><td>Une demande</td><td class="jp">うん、わかった。 / いいよ。</td><td class="jp">はい、わかりました。</td><td class="jp">かしこまりました。 / [承知|しょうち]しました。</td></tr>
+      <tr><td>Une offre d'aide</td><td class="jp">ありがとう。お[願|ねが]い。</td><td class="jp">ありがとうございます。お[願|ねが]いします。</td><td class="jp">よろしくお[願|ねが]いします。</td></tr>
+      <tr><td>Une invitation</td><td class="jp">うん、[行|い]こう。 / いいね。</td><td class="jp">ええ、[行|い]きましょう。 / いいですね。</td><td class="jp">ぜひ、ご[一緒|いっしょ]させてください。</td></tr>
+      <tr><td>Refuser une offre</td><td class="jp">ううん、[大丈夫|だいじょうぶ]。</td><td class="jp">いいえ、[大丈夫|だいじょうぶ]です。</td><td class="jp">いえ、[結構|けっこう]です。</td></tr>
+      <tr><td>Refuser une invitation</td><td class="jp">ごめん、ちょっと…。</td><td class="jp">すみません、ちょっと…。</td><td class="jp">[申|もう]し[訳|わけ]ありません、その[日|ひ]はちょっと…。</td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Konbini : 「[温|あたた]めますか。」</div><div class="dit">はい、お[願|ねが]いします。</div><div class="pourquoi">Offre de service : お願いします, même sans ましょうか.</div></div>
+      <div class="sit"><div class="quand">Konbini : 「[袋|ふくろ]はご[利用|りよう]ですか。」 Tu n'en veux pas</div><div class="dit">いいえ、[大丈夫|だいじょうぶ]です。</div><div class="pourquoi">はい、大丈夫です est ambigu : on ne sait plus si tu acceptes.</div></div>
+      <div class="sit"><div class="quand">Ton chef : 「この[書類|しょるい]、コピーしてください。」</div><div class="dit">はい、わかりました。</div><div class="pourquoi">Demande : わかりました. かしこまりました si tu veux être très formel (ou devant un client).</div></div>
+      <div class="sit"><div class="quand">Un passant voit ta valise : 「[持|も]ちましょうか。」</div><div class="dit">すみません、ありがとうございます。</div><div class="pourquoi">すみません exprime aussi la gratitude (« désolé de vous déranger »).</div></div>
+      <div class="sit"><div class="quand">Une collègue : 「[今晩|こんばん]、[飲|の]みに[行|い]きませんか。」 Tu ne peux pas</div><div class="dit">すみません、[今晩|こんばん]はちょっと…。また[今度|こんど]。</div><div class="pourquoi">Refus + また今度 (une autre fois) : tu montres que l'invitation te fait plaisir.</div></div>
+      <div class="sit"><div class="quand">Un ami : 「[薬|くすり]、[飲|の]んだほうがいい？」</div><div class="dit">うん、[飲|の]んだほうがいいと[思|おも]う。</div><div class="pourquoi">と思う adoucit le conseil. Pour « pas besoin » : ううん、飲まなくていいよ.</div></div>
+    </div>
+
+    <h3>Deux réponses qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">「[持|も]ちましょうか。」「お[願|ねが]いします。」</span><span class="fr">Il propose de porter pour toi : tu acceptes son aide.</span></div>
+      <div><span class="jp">「[行|い]きましょうか。」「ええ、[行|い]きましょう。」</span><span class="fr">Il propose d'y aller ensemble : tu approuves.</span></div>
+    </div>
+    <p class="diff">お願いします quand l'autre agit pour toi ; 〜ましょう quand vous agissez ensemble.</p>
+    <div class="paire">
+      <div><span class="jp">「[窓|まど]を[開|あ]けてもいいですか。」「はい、どうぞ。」</span><span class="fr">Il demande la permission : tu l'autorises.</span></div>
+      <div><span class="jp">「[窓|まど]を[開|あ]けてください。」「はい、わかりました。」</span><span class="fr">Il te demande de le faire : tu acceptes.</span></div>
+    </div>
+    <p class="diff">どうぞ autorise l'autre ; わかりました t'engage, toi.</p>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">いいえ、[行|い]きません</span> à une invitation : grammaticalement juste, socialement très sec. <span class="jp">はい、どうぞ</span> à une offre d'aide ou à une invitation : どうぞ laisse l'autre faire seul. Conseil négatif : <span class="jp">〜ないほうがいい</span>, jamais <span class="jp">〜なかったほうがいい</span>.</p></div>
+
+    <div class="drill" data-topic="de" data-mode="nuance" data-n="8" data-title="Nuances : konbini, bureau, invitation"></div>
+  </div>
+</section>
+
+<section id="indefinis" data-t="in">
+  <div class="kicker">Thème 4</div>
+  <h2>Quelque chose ? Qui ? Quoi ? 何か, 何を, 何でも</h2>
+  <div class="cours">
+    <p>Trois familles de questions avec un mot interrogatif, et trois façons de répondre.</p>
+    <div class="tw"><table>
+      <tr><th>Question</th><th>Type</th><th>Réponse « oui » ou information</th><th>Réponse « non »</th></tr>
+      <tr><td class="jp">[何|なに]か[買|か]いましたか。</td><td>fermée (か)</td><td class="jp">はい、[本|ほん]を[買|か]いました。</td><td class="jp">いいえ、[何|なに]も[買|か]いませんでした。</td></tr>
+      <tr><td class="jp">[何|なに]を[買|か]いましたか。</td><td>ouverte</td><td class="jp">[本|ほん]を[買|か]いました。</td><td class="jp">[何|なに]も[買|か]いませんでした。</td></tr>
+      <tr><td class="jp">[誰|だれ]か[来|き]ましたか。</td><td>fermée</td><td class="jp">はい、[田中|たなか]さんが[来|き]ました。</td><td class="jp">いいえ、[誰|だれ]も[来|き]ませんでした。</td></tr>
+      <tr><td class="jp">[誰|だれ]が[来|き]ましたか。</td><td>ouverte</td><td class="jp">[田中|たなか]さんが[来|き]ました。</td><td class="jp">[誰|だれ]も[来|き]ませんでした。</td></tr>
+      <tr><td class="jp">どこか[行|い]きましたか。</td><td>fermée</td><td class="jp">はい、[京都|きょうと]に[行|い]きました。</td><td class="jp">いいえ、どこにも[行|い]きませんでした。</td></tr>
+      <tr><td class="jp">[誰|だれ]かに[会|あ]いましたか。</td><td>fermée</td><td class="jp">はい、[先生|せんせい]に[会|あ]いました。</td><td class="jp">いいえ、[誰|だれ]にも[会|あ]いませんでした。</td></tr>
+      <tr><td class="jp">[何|なに]がいいですか。</td><td>ouverte, choix</td><td class="jp">ラーメンがいいです。</td><td class="jp">[何|なん]でもいいです。<br><span class="fr">n'importe quoi me va</span></td></tr>
+    </table></div>
+    <h3>Ce qui change entre la question et la réponse</h3>
+    <ul>
+      <li><b>か disparaît</b> dans la réponse « non », remplacé par <b>も</b> + verbe négatif.</li>
+      <li><b>La particule passe devant も</b> : <span class="jp">[誰|だれ]かに → [誰|だれ]にも</span>, <span class="jp">[誰|だれ]かと → [誰|だれ]とも</span>, <span class="jp">どこか(に) → どこにも</span>. が et を disparaissent : <span class="jp">[何|なに]も</span>, <span class="jp">[誰|だれ]も</span>.</li>
+      <li><b>À une question ouverte, la particule de la question se retrouve dans la réponse</b> : <span class="jp">[誰|だれ]<b>が</b> → [田中|たなか]さん<b>が</b></span>, <span class="jp">[何|なに]<b>を</b> → [本|ほん]<b>を</b></span>, <span class="jp">どこ<b>に</b> → [京都|きょうと]<b>に</b></span>. Avec 誰が, on garde が, pas は.</li>
+      <li>On peut aussi répondre court : <span class="jp">いいえ、[何|なに]も。</span> / <span class="jp">ううん、[誰|だれ]も。</span></li>
+    </ul>
+    <div class="drill" data-topic="in" data-n="12" data-title="Application : 何か, 何を, 何でも"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Les réponses « rien » et « n'importe », côte à côte</h3>
+    <div class="tw"><table>
+      <tr><th>Réponse</th><th>Registre</th><th>Elle répond à…</th><th>Nuance</th></tr>
+      <tr><td class="jp">いいえ、[何|なに]もありません。</td><td>poli, net</td><td class="jp">[何|なに]か[質問|しつもん]はありますか</td><td>correct mais un peu abrupt</td></tr>
+      <tr><td class="jp">いいえ、[特|とく]にありません。</td><td>poli, doux</td><td class="jp">[何|なに]か〜ありますか</td><td>« rien de particulier » : la réponse idéale au travail</td></tr>
+      <tr><td class="jp">ううん、[別|べつ]に。</td><td>familier</td><td class="jp">[何|なに]かあった？</td><td>« pas spécialement » ; peut sembler boudeur</td></tr>
+      <tr><td class="jp">[何|なん]でもいいです。</td><td>poli</td><td class="jp">[何|なに]がいいですか</td><td>« n'importe quoi me va » ; seul, peut sonner indifférent</td></tr>
+      <tr><td class="jp">どちらでも[結構|けっこう]です。</td><td>très poli</td><td class="jp">どちらがよろしいですか</td><td>« l'un ou l'autre me convient », face à un client</td></tr>
+      <tr><td class="jp">ううん、[何|なん]でもない。</td><td>familier</td><td class="jp">どうしたの？</td><td>« ce n'est rien », figé (でも, pas も)</td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Fin de réunion : 「[何|なに]か[質問|しつもん]はありますか。」</div><div class="dit">いいえ、[特|とく]にありません。</div><div class="pourquoi">特に adoucit le « non ».</div></div>
+      <div class="sit"><div class="quand">Un collègue t'invite : 「[何|なに]が[食|た]べたいですか。」</div><div class="dit">[何|なん]でもいいですけど、ラーメンはどうですか。</div><div class="pourquoi">何でもいい seul peut paraître désintéressé ; ajoute une idée.</div></div>
+      <div class="sit"><div class="quand">Un collègue : 「[何|なに]か[飲|の]みますか。」</div><div class="dit">じゃ、お[茶|ちゃ]をお[願|ねが]いします。</div><div class="pourquoi">Offre ouverte : tu précises avec じゃ…をお願いします.</div></div>
+      <div class="sit"><div class="quand">À ton retour de vacances : 「どこか[行|い]った？」</div><div class="dit">うん、[京都|きょうと]に[行|い]った。 / ううん、どこにも。</div><div class="pourquoi">Question fermée : うん + l'information, ou ううん + どこにも.</div></div>
+      <div class="sit"><div class="quand">「[誰|だれ]が[窓|まど]を[開|あ]けましたか。」 C'est toi</div><div class="dit">[私|わたし]が[開|あ]けました。すみません。</div><div class="pourquoi">Réponse à 誰が : 私が (pas 私は).</div></div>
+      <div class="sit"><div class="quand">Un ami soucieux. Tu demandes 「どうしたの？」</div><div class="dit">ううん、[何|なん]でもない。</div><div class="pourquoi">« Ce n'est rien. » 何もない voudrait dire « il n'y a rien ».</div></div>
+    </div>
+
+    <h3>Deux réponses qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">「[何|なに]か[食|た]べましたか。」「はい、パンを[食|た]べました。」</span><span class="fr">Question fermée : はい + l'information.</span></div>
+      <div><span class="jp">「[何|なに]を[食|た]べましたか。」「パンを[食|た]べました。」</span><span class="fr">Question ouverte : l'information seule.</span></div>
+    </div>
+    <p class="diff">Une syllabe change tout : か (quelque chose ?) appelle はい / いいえ ; を (quoi ?) appelle directement la réponse.</p>
+
+    <div class="note piege"><p><b>Pièges.</b> Ne garde pas か dans la réponse négative : <span class="jp">いいえ、[何|なに]か[食|た]べませんでした</span> ne veut pas dire « rien ». Ne mets pas はい devant une réponse à une question ouverte. Avec も, la particule passe devant : <span class="jp">[誰|だれ]にも</span>, jamais <span class="jp">[誰|だれ]もに</span>.</p></div>
+
+    <div class="drill" data-topic="in" data-mode="nuance" data-n="8" data-title="Nuances : 特に, 何でも, question ouverte"></div>
+  </div>
+</section>
+
+<section id="mada-mou" data-t="mm">
+  <div class="kicker">Thème 5</div>
+  <h2>まだ et もう dans les échanges</h2>
+  <div class="cours">
+    <p>Le mouvement à retenir : à une question en <b>もう</b>, le « non » passe en <b>まだ</b> ; à une question en <b>まだ</b>, le « non » passe en <b>もう</b>.</p>
+    <div class="tw"><table>
+      <tr><th>Question</th><th>Oui</th><th>Non</th></tr>
+      <tr><td class="jp">もう[食|た]べましたか。<br><span class="fr">Tu as déjà mangé ?</span></td><td class="jp">はい、もう[食|た]べました。</td><td class="jp">いいえ、まだです。<br>いいえ、まだ[食|た]べていません。</td></tr>
+      <tr><td class="jp">まだ[働|はたら]いていますか。<br><span class="fr">Tu travailles encore ?</span></td><td class="jp">はい、まだ[働|はたら]いています。</td><td class="jp">いいえ、もう[働|はたら]いていません。</td></tr>
+      <tr><td class="jp">もう[帰|かえ]りますか。<br><span class="fr">Tu rentres déjà ?</span></td><td class="jp">はい、もう[帰|かえ]ります。</td><td class="jp">いいえ、まだ[帰|かえ]りません。</td></tr>
+      <tr><td class="jp">もう[食|た]べた？</td><td class="jp">うん、[食|た]べた。</td><td class="jp">ううん、まだ。</td></tr>
+      <tr><td class="jp">まだ[寒|さむ]いですか。</td><td class="jp">はい、まだ[寒|さむ]いです。</td><td class="jp">いいえ、もう[寒|さむ]くないです。</td></tr>
+    </table></div>
+    <ul>
+      <li>Dans la réponse « oui », もう peut tomber : <span class="jp">はい、[食|た]べました</span> suffit.</li>
+      <li>Pour « pas encore », la réponse courte <span class="jp">まだです</span> est la plus naturelle à l'oral poli.</li>
+      <li>Avec le verbe : <span class="jp">まだ〜ていません</span> (l'état « pas fait » dure). Jamais <span class="jp">まだ〜ませんでした</span>.</li>
+    </ul>
+    <div class="drill" data-topic="mm" data-n="12" data-title="Application : répondre avec まだ et もう"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Répondre « pas encore » selon la personne</h3>
+    <ol class="echelle">
+      <li><span class="jp">ううん、まだ。</span><small>amis, famille</small></li>
+      <li><span class="jp">いいえ、まだです。</span><small>poli, cas général</small></li>
+      <li><span class="jp">すみません、まだなんです。</span><small>poli, on s'excuse ou on explique</small></li>
+      <li><span class="jp">すみません、まだ[書|か]いていません。[明日|あした]までに[出|だ]します。</span><small>au travail : constat + délai</small></li>
+      <li><span class="jp">[申|もう]し[訳|わけ]ございません、まだでございます。</span><small>très poli : client, téléphone</small></li>
+    </ol>
+
+    <h3>Les réponses côte à côte</h3>
+    <div class="tw"><table>
+      <tr><th>Réponse</th><th>Elle répond à…</th><th>Sens</th><th>Piège voisin</th></tr>
+      <tr><td class="jp">まだです。</td><td class="jp">もう〜ましたか</td><td>pas encore</td><td class="jp">もう〜ません = ne plus</td></tr>
+      <tr><td class="jp">まだ〜ていません。</td><td class="jp">もう〜ましたか</td><td>pas encore fait (constat)</td><td class="jp">まだ〜ませんでした ✗</td></tr>
+      <tr><td class="jp">まだ〜ません。</td><td class="jp">もう〜ますか</td><td>je ne le fais pas encore (décision)</td><td class="jp">まだ〜ていません = pas encore eu lieu</td></tr>
+      <tr><td class="jp">もう〜ていません。</td><td class="jp">まだ〜ていますか</td><td>plus maintenant</td><td class="jp">まだ〜ていません = pas encore</td></tr>
+      <tr><td class="jp">もう[結構|けっこう]です。</td><td class="jp">もう[一杯|いっぱい]どうですか</td><td>ça suffit, merci</td><td class="jp">まだ[結構|けっこう]です ✗</td></tr>
+      <tr><td class="jp">もう[大丈夫|だいじょうぶ]です。</td><td class="jp">もう[大丈夫|だいじょうぶ]ですか</td><td>ça va maintenant (guéri, fini)</td><td class="jp">まだ[大丈夫|だいじょうぶ]です = ça tient encore</td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Le serveur : 「ご[注文|ちゅうもん]はお[決|き]まりですか。」</div><div class="dit">すみません、まだです。</div><div class="pourquoi">« Vous avez choisi ? » Pas encore. On peut ajouter もう少し待ってください.</div></div>
+      <div class="sit"><div class="quand">Le serveur : 「お[下|さ]げしてもよろしいですか。」</div><div class="dit">あ、まだです。 / はい、お[願|ねが]いします。</div><div class="pourquoi">まだです = je n'ai pas fini. お願いします = vous pouvez débarrasser.</div></div>
+      <div class="sit"><div class="quand">Ton chef : 「[報告書|ほうこくしょ]、もう[書|か]いた？」</div><div class="dit">すみません、まだです。[明日|あした]までに[出|だ]します。</div><div class="pourquoi">Même si le chef parle en familier, tu réponds poliment, avec un délai.</div></div>
+      <div class="sit"><div class="quand">Un collègue : 「もうお[昼|ひる][食|た]べました？」</div><div class="dit">いいえ、まだです。</div><div class="pourquoi">Souvent une invitation déguisée : il va probablement proposer d'aller manger ensemble.</div></div>
+      <div class="sit"><div class="quand">Chez quelqu'un : 「もう[一杯|いっぱい]どうですか。」</div><div class="dit">いいえ、もう[結構|けっこう]です。ごちそうさまでした。</div><div class="pourquoi">もう = le seuil est atteint : « ça suffit ».</div></div>
+      <div class="sit"><div class="quand">Après ta grippe : 「もう[大丈夫|だいじょうぶ]ですか。」</div><div class="dit">はい、もう[大丈夫|だいじょうぶ]です。ありがとうございます。</div><div class="pourquoi">もう + état = « désormais ».</div></div>
+    </div>
+
+    <h3>Deux réponses qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">「まだ[働|はたら]いていますか。」「いいえ、もう[働|はたら]いていません。」</span><span class="fr">Non, plus maintenant (j'ai arrêté).</span></div>
+      <div><span class="jp">「もう[働|はたら]いていますか。」「いいえ、まだ[働|はたら]いていません。」</span><span class="fr">Non, pas encore (je n'ai pas commencé).</span></div>
+    </div>
+    <p class="diff">L'adverbe de la réponse est toujours l'inverse de celui de la question.</p>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">いいえ、まだ[食|た]べませんでした</span> : le piège n°1 des francophones. <span class="jp">いいえ、もう[食|た]べません</span> veut dire « je ne mange plus » (régime, dégoût). Et <span class="jp">はい、まだです</span> à <span class="jp">もう〜ましたか</span> se contredit (mais c'est juste à une question négative, voir thème 6).</p></div>
+
+    <div class="drill" data-topic="mm" data-mode="nuance" data-n="8" data-title="Nuances : restaurant, travail, もう結構です"></div>
+  </div>
+</section>
+
+<section id="negatives" data-t="qn">
+  <div class="kicker">Thème 6</div>
+  <h2>Questions négatives : はい veut dire « c'est exact »</h2>
+  <div class="cours">
+    <p>En français, « Tu ne manges pas ? » appelle « Non (je ne mange pas) » ou « Si ». En japonais, <b>はい / いいえ répondent à la question telle qu'elle est posée</b> : はい = « ce que tu dis est exact », いいえ = « ce que tu dis est faux ».</p>
+    <div class="tw"><table>
+      <tr><th>Question négative</th><th>Tu confirmes (« non, en effet »)</th><th>Tu contredis (« si »)</th></tr>
+      <tr><td class="jp">[肉|にく]を[食|た]べないんですか。<br><span class="fr">Tu ne manges pas de viande ?</span></td><td class="jp">はい、[食|た]べません。</td><td class="jp">いいえ、[食|た]べます。</td></tr>
+      <tr><td class="jp">[肉|にく]、[食|た]べないの？</td><td class="jp">うん、[食|た]べない。</td><td class="jp">ううん、[食|た]べる。</td></tr>
+      <tr><td class="jp">[昨日|きのう]、[来|こ]なかったんですか。<br><span class="fr">Tu n'es pas venu hier ?</span></td><td class="jp">はい、[行|い]きませんでした。</td><td class="jp">いいえ、[行|い]きました。</td></tr>
+      <tr><td class="jp">まだ[食|た]べていないんですか。<br><span class="fr">Tu n'as pas encore mangé ?</span></td><td class="jp">はい、まだです。</td><td class="jp">いいえ、もう[食|た]べました。</td></tr>
+      <tr><td class="jp">[誰|だれ]も[来|こ]なかったんですか。<br><span class="fr">Personne n'est venu ?</span></td><td class="jp">はい、[誰|だれ]も[来|き]ませんでした。</td><td class="jp">いいえ、[田中|たなか]さんが[来|き]ました。</td></tr>
+      <tr><td class="jp">[入|はい]ってはいけませんか。<br><span class="fr">Je n'ai pas le droit d'entrer ?</span></td><td class="jp">はい、[入|はい]ってはいけません。</td><td class="jp">いいえ、[入|はい]ってもいいです。</td></tr>
+    </table></div>
+    <h3>〜ないんですか n'est pas 〜ませんか</h3>
+    <ul>
+      <li><span class="jp">〜ないんですか / 〜ないの？</span> : vraie question négative, souvent avec surprise (« ah bon, tu ne… pas ? »).</li>
+      <li><span class="jp">〜ませんか</span> (poli) : presque toujours une <b>invitation</b> (thème 3). <span class="jp">[一緒|いっしょ]に[食|た]べませんか</span> → <span class="jp">ええ、[食|た]べましょう</span>, pas <span class="jp">はい、[食|た]べません</span>.</li>
+      <li>En familier, <span class="jp">[食|た]べない？</span> peut être les deux : l'intonation et le contexte tranchent.</li>
+    </ul>
+    <div class="note"><p><b>Astuce.</b> Après une question négative, réponds d'abord dans ta tête par la phrase complète (« je ne mange pas » / « je mange »). Si le verbe de ta réponse a le même signe que celui de la question (négatif-négatif), c'est はい. S'il a le signe inverse, c'est いいえ.</p></div>
+    <div class="drill" data-topic="qn" data-n="12" data-title="Application : questions négatives"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Les questions négatives qu'on te posera au Japon</h3>
+    <div class="tw"><table>
+      <tr><th>Question</th><th>Ce qu'elle veut dire</th><th>« Tout va bien »</th><th>« En fait, si »</th></tr>
+      <tr><td class="jp">[寒|さむ]くないですか。</td><td>attention : tu n'as pas froid ?</td><td class="jp">はい、[大丈夫|だいじょうぶ]です。</td><td class="jp">いいえ、ちょっと[寒|さむ]いです。</td></tr>
+      <tr><td class="jp">[疲|つか]れていませんか。</td><td>tu n'es pas fatigué ?</td><td class="jp">はい、[大丈夫|だいじょうぶ]です。</td><td class="jp">いいえ、ちょっと[疲|つか]れました。</td></tr>
+      <tr><td class="jp">[分|わ]からないところはありませんか。</td><td>il n'y a rien que tu ne comprends pas ?</td><td class="jp">はい、[大丈夫|だいじょうぶ]です。</td><td class="jp">いいえ、ここがちょっと…。</td></tr>
+      <tr><td class="jp">パーティー、[行|い]かないの？</td><td>surprise : tu n'y vas pas ?</td><td class="jp">うん、ちょっと[用事|ようじ]があって…。</td><td class="jp">ううん、[行|い]くよ。</td></tr>
+      <tr><td class="jp">[一緒|いっしょ]に[行|い]きませんか。</td><td>invitation (pas une question négative)</td><td class="jp">ええ、[行|い]きましょう。</td><td class="jp">すみません、ちょっと…。</td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Une collègue, gentiment : 「[寒|さむ]くないですか。」 Tout va bien</div><div class="dit">はい、[大丈夫|だいじょうぶ]です。</div><div class="pourquoi">はい confirme « pas froid ». いいえ、大丈夫です brouille le message.</div></div>
+      <div class="sit"><div class="quand">Au restaurant, on s'étonne : 「お[酒|さけ]、[飲|の]まないんですか。」</div><div class="dit">ええ、[飲|の]まないんです。</div><div class="pourquoi">ええ confirme. んです donne une explication douce.</div></div>
+      <div class="sit"><div class="quand">Ton chef : 「まだ[帰|かえ]らないんですか。」 Tu restes</div><div class="dit">はい、もう[少|すこ]しやります。</div><div class="pourquoi">はい = « c'est exact, je ne pars pas encore ».</div></div>
+      <div class="sit"><div class="quand">Un ami : 「[宿題|しゅくだい]、まだやってないの？」 Tu l'as fait</div><div class="dit">ううん、もうやった。</div><div class="pourquoi">ううん contredit : « si, c'est fait ».</div></div>
+    </div>
+
+    <h3>Deux réponses qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">「[食|た]べないんですか。」「はい、[食|た]べません。」</span><span class="fr">« Tu ne manges pas ? » — « Non, je ne mange pas. »</span></div>
+      <div><span class="jp">「[食|た]べますか。」「いいえ、[食|た]べません。」</span><span class="fr">« Tu manges ? » — « Non, je ne mange pas. »</span></div>
+    </div>
+    <p class="diff">La même réponse française (« non, je ne mange pas ») commence par はい ou par いいえ selon la forme de la question.</p>
+
+    <div class="note piege"><p><b>Pièges.</b> Le réflexe français (« non » + négatif) donne <span class="jp">いいえ、〜ません</span> à une question négative : c'est faux. Le « si » français se dit <span class="jp">いいえ</span> + affirmatif. Et ne confonds pas une invitation (<span class="jp">〜ませんか</span>) avec une question négative (<span class="jp">〜ないんですか</span>).</p></div>
+
+    <div class="drill" data-topic="qn" data-mode="nuance" data-n="8" data-title="Nuances : はい qui confirme, いいえ qui contredit"></div>
+  </div>
+</section>
+
+<section id="synthese" data-nav="Vue d'ensemble" style="--c:var(--c8)">
+  <div class="kicker">Synthèse</div>
+  <h2>Vue d'ensemble : la question décide de la réponse</h2>
+  <div class="tw"><table>
+    <tr><th>Question</th><th>Oui</th><th>Non</th><th>À ne pas dire</th></tr>
+    <tr><td class="jp">〜ますか</td><td class="jp">はい、〜ます</td><td class="jp">いいえ、〜ません</td><td class="jp">はい、そうです</td></tr>
+    <tr><td class="jp">〜ましたか</td><td class="jp">はい、〜ました</td><td class="jp">いいえ、〜ませんでした</td><td class="jp">いいえ、〜ません</td></tr>
+    <tr><td class="jp">〜ですか (nom)</td><td class="jp">はい、そうです</td><td class="jp">いいえ、[違|ちが]います</td><td class="jp">いいえ、〜ません</td></tr>
+    <tr><td class="jp">〜てもいいですか</td><td class="jp">はい、どうぞ</td><td class="jp">すみません、ちょっと…</td><td class="jp">いいえ、〜なくてもいいです</td></tr>
+    <tr><td class="jp">〜なければなりませんか</td><td class="jp">はい、〜なければなりません</td><td class="jp">いいえ、〜なくてもいいです</td><td class="jp">いいえ、〜てはいけません</td></tr>
+    <tr><td class="jp">〜なくてもいいですか</td><td class="jp">はい、〜なくてもいいです</td><td class="jp">いいえ、〜なければなりません</td><td class="jp">いいえ、〜てはいけません</td></tr>
+    <tr><td class="jp">〜てはいけませんか</td><td class="jp">はい、〜てはいけません (interdit)</td><td class="jp">いいえ、〜てもいいです (permis)</td><td class="jp">はい、〜てもいいです</td></tr>
+    <tr><td class="jp">〜てください</td><td class="jp">はい、わかりました</td><td class="jp">すみません、[今|いま]はちょっと…</td><td class="jp">はい、どうぞ</td></tr>
+    <tr><td class="jp">〜ましょうか (offre)</td><td class="jp">お[願|ねが]いします</td><td class="jp">いいえ、[大丈夫|だいじょうぶ]です</td><td class="jp">はい、〜ましょう</td></tr>
+    <tr><td class="jp">〜ませんか (invitation)</td><td class="jp">ええ、〜ましょう / いいですね</td><td class="jp">すみません、ちょっと…</td><td class="jp">はい、〜ません</td></tr>
+    <tr><td class="jp">〜たほうがいいですか</td><td class="jp">はい、〜たほうがいいです</td><td class="jp">いいえ、〜なくてもいいです</td><td class="jp">〜なかったほうがいい</td></tr>
+    <tr><td class="jp">[何|なに]か〜ましたか</td><td class="jp">はい、〜を〜ました</td><td class="jp">いいえ、[何|なに]も〜ませんでした</td><td class="jp">いいえ、[何|なに]か〜ませんでした</td></tr>
+    <tr><td class="jp">[何|なに]を〜ましたか</td><td class="jp">〜を〜ました</td><td class="jp">[何|なに]も〜ませんでした</td><td class="jp">はい、〜を〜ました</td></tr>
+    <tr><td class="jp">もう〜ましたか</td><td class="jp">はい、もう〜ました</td><td class="jp">いいえ、まだです</td><td class="jp">いいえ、まだ〜ませんでした</td></tr>
+    <tr><td class="jp">まだ〜ていますか</td><td class="jp">はい、まだ〜ています</td><td class="jp">いいえ、もう〜ていません</td><td class="jp">いいえ、まだ〜ていません</td></tr>
+    <tr><td class="jp">〜ないんですか</td><td class="jp">はい、〜ません (c'est exact)</td><td class="jp">いいえ、〜ます (si)</td><td class="jp">いいえ、〜ません</td></tr>
+  </table></div>
+  <div class="drill" data-topic="all" data-mode="qcm" data-n="16" data-title="Révision en QCM, tous thèmes"></div>
+</section>
+
+</PageEntrainement>
