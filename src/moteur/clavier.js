@@ -1,13 +1,20 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-/* Navigation au clavier, commune à toutes les pages du site (chargée par Base.astro, en dernier).
+/* Navigation au clavier façon vim, commune à toutes les pages du site (chargée par Base.astro, en dernier).
+   Demande de Fred (10 déc. 2026) : se rapprocher des mouvements de vim, adaptés au site.
+   - Mode normal : j/k exercices, h/l thèmes (la barre des thèmes est horizontale), gg/G haut de page et mur,
+     d/u demi-écran, n/N exercice non fait suivant/précédent, 0/$ début/fin de la série, zz centrer.
+   - Mode insertion : i ou a entre dans le champ de l'exercice, Échap (ou Ctrl+[) en ressort.
+   - Les chiffres 1 à 9 répondent (QCM, morceaux) : pas de compteur devant un mouvement.
+   - Préfixes g et z : la touche suivante complète la commande (gg, gl, gh, gi, zz), annulée après 1,5 s ou par Échap.
    Ne dépend d'aucun moteur : agit sur le DOM que fabriquent moteur.js et les moteurs historiques
    (.drill, .card, .opts, .tiles, button.b = Vérifier, button.b.ghost = Indice, button.b.quiet = Voir la réponse,
-   .more = Nouvelle série, nav.bar = thèmes, #mur, #carte-maitrise, #seg-furi), et sur les fiches de l'accueil.
+   .more = Nouvelle série, nav.bar = thèmes, #mur, #carte-maitrise, #stats-memoire, #seg-furi, #reprendre,
+   #btn-reviser), et sur les fiches de l'accueil.
    Saisie japonaise : aucun raccourci pendant la composition IME (isComposing, keyCode 229), dans un champ
-   (sauf Échap, qui ressort du champ), ni avec Ctrl, Alt ou Cmd (les raccourcis du navigateur restent libres).
-   Pour ajouter un raccourci : une ligne dans AIDE (aide affichée par « ? ») et un cas dans agir(). */
+   (sauf Échap et Ctrl+[, qui en ressortent), ni avec Ctrl, Alt ou Cmd (les raccourcis du navigateur restent libres).
+   Pour ajouter un raccourci : une ligne dans AIDE (aide affichée par « ? ») et un cas dans agir() ou SUITES. */
 (function(){
   "use strict";
   const D=document,R=D.documentElement;
@@ -17,42 +24,61 @@
 
   /* ---------- aide des raccourcis ---------- */
   const AIDE=entrainement?[
-    ["Se déplacer",[
-      [["t"],"thème suivant"],[["Maj","T"],"thème précédent"],
-      [["m"],"aller au mur d'exercices"],[["l"],"début de la leçon"],[["h"],"haut de page et tableau de bord"],
-      [["j"],"exercice suivant"],[["k"],"exercice précédent"],[["a"],"accueil du site (toutes les pages)"],
-      [["p"],"reprendre où tu t'étais arrêté à ta dernière visite"]]],
+    ["D'un exercice à l'autre",[
+      [["j"],"exercice suivant"],[["k"],"exercice précédent"],
+      [["n"],"exercice suivant pas encore fait"],[["Maj","N"],"exercice précédent pas encore fait"],
+      [["0"],"premier exercice de la série"],[["$"],"dernier exercice de la série"],
+      [["z","z"],"centrer l'exercice en cours"]]],
+    ["Dans la page",[
+      [["l"],"thème suivant"],[["h"],"thème précédent, ou début du thème en cours"],
+      [["g","g"],"haut de page et tableau de bord"],[["Maj","G"],"le mur d'exercices, en bas"],
+      [["d"],"descendre d'un demi-écran"],[["u"],"remonter d'un demi-écran"],
+      [["g","l"],"début de la leçon"],[["g","h"],"accueil du site (toutes les pages)"],
+      [["p"],"reprendre où tu t'étais arrêté"]]],
     ["Répondre",[
-      [["1","…","9"],"choisir la réponse n d'un QCM, ou poser le morceau n d'une phrase à remettre en ordre"],
-      [["Entrée"],"dans un champ ou une phrase à remettre en ordre : vérifier. Exercice fini : passer au suivant non fait"],
-      [["Retour arrière"],"phrase à remettre en ordre : reprendre le dernier morceau posé"],
-      [["i"],"indice"],[["Maj","R"],"voir la réponse (compte comme une erreur)"],
-      [["Échap"],"sortir du champ de réponse, pour utiliser les autres touches"],
-      [["Maj","N"],"nouvelle série (ou nouveau mur) pour la série en cours"],
-      [["r"],"réviser mes erreurs : le mur ne garde que les exercices ratés pas encore revus"]]],
+      [["i"],"écrire dans le champ (mode insertion) ; aussi a"],
+      [["g","i"],"prochain champ pas encore rempli"],
+      [["Échap"],"sortir du champ (mode normal) ; aussi Ctrl + ["],
+      [["1","…","9"],"réponse n d'un QCM, ou morceau n d'une phrase à remettre en ordre"],
+      [["x"],"reprendre le dernier morceau posé ; aussi Retour arrière"],
+      [["Entrée"],"vérifier ; sur un exercice fini : le suivant pas encore fait"],
+      [["Maj","K"],"indice (K : l'aide sur le mot, dans vim)"],
+      [["Maj","R"],"voir la réponse (compte comme une erreur)"],
+      [["Maj","O"],"nouvelle série, ou nouveau mur"],
+      [["r"],"réviser mes erreurs (le mur ne garde que les ratés)"]]],
     ["Réglages",[
-      [["f"],"furigana : au-delà du niveau, partout, aucun"],[["c"],"ouvrir ou fermer la carte de maîtrise"],
-      [["s"],"ouvrir ou fermer les statistiques, les dernières erreurs et la sauvegarde"],
+      [["f"],"furigana : au-delà du niveau, partout, aucun"],[["c"],"carte de maîtrise (ouvrir, fermer)"],
+      [["s"],"statistiques, dernières erreurs, sauvegarde"],
       [["?"],"afficher ou fermer cette aide"]]]
   ]:[
     ["Accueil",[
-      [["j"],"page suivante"],[["k"],"page précédente"],[["Entrée"],"ouvrir la page sélectionnée"],
+      [["j"],"page suivante ; aussi l"],[["k"],"page précédente ; aussi h"],
+      [["g","g"],"première page"],[["Maj","G"],"dernière page"],
+      [["Entrée"],"ouvrir la page sélectionnée"],
       [["1","…","9"],"ouvrir directement la page n"],[["p"],"reprendre la dernière page, où tu t'étais arrêté"],
       [["?"],"afficher ou fermer cette aide"]]]
   ];
   const touches=t=>t.map(k=>k==="…"?"…":"<kbd>"+k+"</kbd>").join(" ");
   const aide=D.createElement("dialog");
   aide.className="aide-clavier";aide.id="aide-clavier";aide.setAttribute("aria-labelledby","aide-clavier-titre");
-  aide.innerHTML='<div class="aide-tete"><h2 id="aide-clavier-titre">Raccourcis clavier</h2>'+
+  aide.innerHTML='<div class="aide-tete"><h2 id="aide-clavier-titre">Raccourcis clavier, façon vim</h2>'+
     '<button type="button" class="b quiet" data-fermer>Fermer <kbd>Échap</kbd></button></div>'+
-    '<p class="aide-intro">Les touches ne font rien pendant que tu écris dans un champ ou avec le clavier japonais : '+
-    'appuie sur <kbd>Échap</kbd> pour sortir du champ. <kbd>Tab</kbd> parcourt toujours les boutons un par un.</p>'+
+    '<p class="aide-intro">Comme dans vim : <b>mode normal</b>, où chaque touche est une commande, et <b>mode insertion</b> dans un champ '+
+    '(<kbd>i</kbd>), où les touches et le clavier japonais ne font qu\'écrire ; <kbd>Échap</kbd> en ressort. '+
+    'Les chiffres répondent, donc pas de compteur devant un mouvement.</p>'+
     '<div class="aide-groupes">'+AIDE.map(g=>'<div class="aide-groupe"><h3>'+g[0]+'</h3><dl>'+
       g[1].map(l=>"<dt>"+touches(l[0])+"</dt><dd>"+l[1]+"</dd>").join("")+"</dl></div>").join("")+"</div>";
   D.body.append(aide);
   aide.querySelector("[data-fermer]").addEventListener("click",()=>aide.close());
   aide.addEventListener("click",e=>{if(e.target===aide) aide.close();}); // clic sur le fond
   const basculerAide=()=>{if(aide.open) aide.close();else aide.showModal();};
+  // dans l'aide : ? ferme, j/k/d/u/G font défiler (petits écrans)
+  function defilerAide(e){
+    const k=touche(e);if(!k) return;
+    const pas={j:60,k:-60,d:aide.clientHeight/2,u:-aide.clientHeight/2,G:1e6}[k];
+    if(k==="?"){e.preventDefault();aide.close();}
+    else if(pas){e.preventDefault();aide.scrollBy({top:pas});}
+  }
 
   // bouton visible dans le pied de page
   const pied=D.querySelector("footer");
@@ -68,24 +94,54 @@
   voix.className="sr-only";voix.setAttribute("aria-live","polite");D.body.append(voix);
   const dire=t=>{voix.textContent="";setTimeout(()=>{voix.textContent=t;},30);};
 
-  // mode clavier : surlignage de l'exercice actif et numéros des réponses, seulement après une touche
-  const modeClavier=on=>R.classList.toggle("clavier",on);
+  // mode clavier : surlignage de l'exercice actif, numéros des réponses et ligne d'état, seulement après une touche
+  const modeClavier=on=>{R.classList.toggle("clavier",on);etat();};
   D.addEventListener("pointerdown",()=>modeClavier(false),{passive:true});
+
+  // ligne d'état, comme celle de vim : « -- INSERTION -- » dans un champ, préfixe en attente (g, z)
+  const ligneEtat=D.createElement("div");
+  ligneEtat.className="ligne-vim";ligneEtat.setAttribute("aria-hidden","true");ligneEtat.hidden=true;D.body.append(ligneEtat);
+  let attente="",minuteur=0;
+  const insertion=()=>{const a=D.activeElement;return !!a&&saisie(a)&&!!a.closest(".card");};
+  function etat(){
+    const t=attente||(insertion()?"-- INSERTION --":"");
+    ligneEtat.textContent=t;ligneEtat.hidden=!t||!R.classList.contains("clavier");
+  }
+  D.addEventListener("focusin",()=>setTimeout(etat));D.addEventListener("focusout",()=>setTimeout(etat));
+  function attendre(k){attente=k;clearTimeout(minuteur);minuteur=setTimeout(()=>{attente="";etat();},1500);etat();}
+  function finAttente(){const a=attente;attente="";clearTimeout(minuteur);etat();return a;}
+
+  function touche(e){
+    if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey) return null;
+    if(e.key==="$") return "$"; // Maj + 4 en QWERTY et JIS : pas le chiffre 4
+    // chiffres par position (claviers AZERTY : 1 demande Maj), lettres et signes par caractère
+    const m=/^(?:Digit|Numpad)([0-9])$/.exec(e.code||"");
+    if(m&&e.key&&e.key.length===1) return m[1];
+    return e.key&&e.key.length===1?(e.shiftKey&&/[a-z]/i.test(e.key)?e.key.toUpperCase():e.key.toLowerCase()):e.key;
+  }
+  const saisie=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  // Ctrl+[ = Échap dans vim (position de la touche, pour AZERTY et JIS)
+  const echap=e=>e.key==="Escape"||(e.ctrlKey&&!e.altKey&&!e.metaKey&&(e.key==="["||e.code==="BracketLeft"));
 
   /* ---------- accueil ---------- */
   if(accueil){
     const liens=[...D.querySelectorAll(".fiche h3 a")];
     liens.forEach((a,i)=>{if(i<9) a.setAttribute("aria-keyshortcuts",String(i+1));});
+    const aller=n=>{n=liens[Math.max(0,Math.min(liens.length-1,n))];modeClavier(true);n.focus();n.closest(".fiche").scrollIntoView({block:"nearest"});};
     D.addEventListener("keydown",e=>{
+      if(e.isComposing||e.keyCode===229) return;
+      if(echap(e)&&attente){e.preventDefault();finAttente();return;}
       const k=touche(e);if(!k) return;
+      if(aide.open){defilerAide(e);return;}
       if(k==="?"){e.preventDefault();basculerAide();return;}
-      if(aide.open) return;
+      if(saisie(e.target)) return;
       const i=liens.indexOf(D.activeElement);
-      if(k==="j"||k==="k"){
-        e.preventDefault();modeClavier(true);
-        const n=liens[k==="j"?Math.min(liens.length-1,i+1):Math.max(0,i<0?0:i-1)];
-        n.focus();n.closest(".fiche").scrollIntoView({block:"nearest"});
-      }else if(/^[1-9]$/.test(k)&&liens[+k-1]){e.preventDefault();location.href=liens[+k-1].href;}
+      if(attente){e.preventDefault();if(finAttente()+k==="gg") aller(0);return;}
+      if(k==="g"){e.preventDefault();modeClavier(true);attendre("g");return;}
+      if(k==="j"||k==="l"){e.preventDefault();aller(i+1);}
+      else if(k==="k"||k==="h"){e.preventDefault();aller(i<0?0:i-1);}
+      else if(k==="G"){e.preventDefault();aller(liens.length-1);}
+      else if(/^[1-9]$/.test(k)&&liens[+k-1]){e.preventDefault();location.href=liens[+k-1].href;}
       else if(k==="p"){const r=D.getElementById("reprendre");if(r&&!r.hidden){e.preventDefault();location.href=r.href;}}
     });
     return;
@@ -123,11 +179,11 @@
     c.tabIndex=-1;
     const B=boutons(c);
     if(B.verifier){B.verifier.title="Vérifier (Entrée)";B.verifier.setAttribute("aria-keyshortcuts","Enter");}
-    if(B.indice){B.indice.title="Indice (touche i)";B.indice.setAttribute("aria-keyshortcuts","i");}
+    if(B.indice){B.indice.title="Indice (Maj + K)";B.indice.setAttribute("aria-keyshortcuts","Shift+K");}
     if(B.reponse){B.reponse.title="Voir la réponse (Maj + R)";B.reponse.setAttribute("aria-keyshortcuts","Shift+R");}
   }
   D.querySelectorAll(".drill .card").forEach(decorer);
-  D.querySelectorAll(".drill .more button").forEach(b=>{b.title=b.textContent+" (Maj + N)";});
+  D.querySelectorAll(".drill .more button").forEach(b=>{b.title=b.textContent+" (Maj + O)";b.setAttribute("aria-keyshortcuts","Shift+O");});
 
   function activer(c,{focus=true,champ=true}={}){
     if(!c) return;
@@ -216,27 +272,52 @@
     if(c.querySelector(".opts")) dire("Choisis une réponse avec les touches 1 à "+Math.min(9,c.querySelectorAll(".opts button").length)+".");
   }
 
-  function touche(e){
-    if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey) return null;
-    // chiffres par position (claviers AZERTY : 1 demande Maj), lettres et signes par caractère
-    const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code||"");
-    if(m&&e.key&&e.key.length===1) return m[1];
-    return e.key&&e.key.length===1?(e.shiftKey&&/[a-z]/i.test(e.key)?e.key.toUpperCase():e.key.toLowerCase()):e.key;
+  function serie(c){const d=c&&c.closest(".drill");return d?[...d.querySelectorAll(".card")].filter(visible):[];}
+  function nonFaite(dir){
+    const L=cartes();if(!L.length) return null;
+    let i;
+    if(actif&&actif.isConnected&&dansVue(actif)) i=L.indexOf(actif);
+    else{const y=hautUtile();i=dir>0?L.findIndex(c=>c.getBoundingClientRect().top>=y-2)-1:L.findIndex(c=>c.getBoundingClientRect().top>=y-2);if(i<-1) i=dir>0?L.length-1:L.length;}
+    const reste=dir>0?L.slice(i+1):L.slice(0,Math.max(0,i)).reverse();
+    return reste.find(c=>!fini(c))||null;
   }
-  const saisie=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  const lacher=()=>{if(actif){actif.classList.remove("actif");actif=null;}};
+
   const activable=t=>t&&t!==actif&&/^(BUTTON|A|SUMMARY)$/.test(t.tagName);
 
   D.addEventListener("keydown",e=>{
-    const k=touche(e);if(!k) return;
+    if(e.isComposing||e.keyCode===229) return; // composition au clavier japonais : jamais rien d'autre
     const t=e.target;
-    if(aide.open){if(k==="?"){e.preventDefault();aide.close();}return;} // Échap : fermeture native
-    if(saisie(t)){
-      if(k==="Escape"&&t.matches("input.ans")){const c=t.closest(".card");if(c){e.preventDefault();modeClavier(true);activer(c,{champ:false});}}
+    if(aide.open){defilerAide(e);return;} // Échap : fermeture native
+    if(echap(e)){
+      if(attente){e.preventDefault();finAttente();return;}
+      if(saisie(t)&&t.matches("input.ans")){const c=t.closest(".card");if(c){e.preventDefault();modeClavier(true);activer(c,{champ:false});}return;}
+    }
+    if(saisie(t)) return;
+    const k=touche(e);if(!k) return;
+    if(attente){
+      const seq=finAttente()+k;e.preventDefault();
+      if(SUITES[seq]){modeClavier(true);SUITES[seq]();}
       return;
     }
     if((k==="Enter"||k===" ")&&activable(t)) return; // Entrée et Espace gardent leur rôle sur un bouton ou un lien
-    if(agir(k,e)!==false){e.preventDefault();if(k!=="?") modeClavier(true);}
+    if(k==="g"||k==="z"){e.preventDefault();modeClavier(true);attendre(k);return;}
+    if(agir(k)!==false){e.preventDefault();if(k!=="?") modeClavier(true);}
   });
+
+  // commandes en deux touches
+  const SUITES={
+    gg(){lacher();scrollTo({top:0});const h=D.querySelector("header.top h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}depart=null;history.replaceState(null,"",location.pathname+location.search);dire("Haut de page");},
+    gl(){const a=D.querySelector(".hero-action.secondary:not(.reprise)");allerA(a?D.querySelector(a.getAttribute("href")):D.querySelector("#lesson section"));dire("Début de la leçon");},
+    gh(){const a=D.querySelector("a.retour");if(a) location.href=a.href;},
+    gi(){
+      const L=cartes(),x=courante(),i=x?L.indexOf(x):0;
+      const ok=c=>!fini(c)&&c.querySelector("input.ans:not(:disabled)");
+      const c=L.slice(Math.max(0,i)).find(ok)||L.find(ok);
+      if(c) activer(c);else dire("Plus aucun exercice à écrire dans cette page");
+    },
+    zz(){const x=actif||courante();if(x){activer(x,{focus:false});x.scrollIntoView({block:"center"});}}
+  };
 
   function agir(k){
     const c=()=>{const x=courante();if(x&&x!==actif) activer(x,{focus:false});return x;};
@@ -244,18 +325,18 @@
       case "?":basculerAide();return;
       case "j":activer(voisine(1));return;
       case "k":activer(voisine(-1));return;
-      case "t":theme(1);return;
-      case "T":theme(-1);return;
-      case "m":allerA(D.getElementById("mur"));dire("Le mur d'exercices");return;
-      case "l":{const a=D.querySelector(".hero-action.secondary");allerA(a?D.querySelector(a.getAttribute("href")):D.querySelector("#lesson section"));return;}
-      case "h":{if(actif){actif.classList.remove("actif");actif=null;}scrollTo({top:0});const h=D.querySelector("header.top h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}depart=null;history.replaceState(null,"",location.pathname+location.search);return;}
-      case "a":{const a=D.querySelector("a.retour");if(a) location.href=a.href;else return false;return;}
+      case "n":{const x=nonFaite(1);if(x) activer(x);else dire("Plus aucun exercice à faire plus bas");return;}
+      case "N":{const x=nonFaite(-1);if(x) activer(x);else dire("Plus aucun exercice à faire plus haut");return;}
+      case "l":theme(1);return;
+      case "h":theme(-1);return;
+      case "G":allerA(D.getElementById("mur"));dire("Le mur d'exercices");return;
+      case "d":case "u":lacher();depart=null;scrollBy({top:(k==="d"?1:-1)*Math.round(innerHeight/2)});return;
       case "c":{const d=D.getElementById("carte-maitrise");if(!d) return false;d.open=!d.open;const s=d.querySelector("summary");
         if(d.open) d.scrollIntoView({block:"nearest"});s.focus({preventScroll:true});dire(d.open?"Carte de maîtrise ouverte":"Carte de maîtrise fermée");return;}
       case "s":{const d=D.getElementById("stats-memoire");if(!d) return false;d.open=!d.open;const s=d.querySelector("summary");
         if(d.open) d.scrollIntoView({block:"nearest"});s.focus({preventScroll:true});dire(d.open?"Statistiques ouvertes":"Statistiques fermées");return;}
       case "p":{const r=D.getElementById("reprendre");if(!r||r.hidden){dire("Rien à reprendre : c'est ta première visite sur cette page");return;}
-        if(actif){actif.classList.remove("actif");actif=null;}r.click();depart=null;dire(r.textContent);return;}
+        lacher();r.click();depart=null;dire(r.textContent);return;}
       case "r":{const b=D.getElementById("btn-reviser");if(!b||b.disabled){dire("Aucune erreur à revoir pour l'instant");return;}
         b.click();const p=D.querySelector("#mur .card");if(p) activer(p);dire("Révision de tes erreurs");return;}
       case "f":{const s=D.getElementById("seg-furi");if(!s) return false;const b=[...s.querySelectorAll("button")];
@@ -266,11 +347,13 @@
     if(/^[1-9]$/.test(k)){choisir(x,+k);return;}
     const B=boutons(x);
     switch(k){
+      case "0":case "$":{const L=serie(x);activer(k==="0"?L[0]:L[L.length-1]);return;}
+      case "i":case "a":if(B.champ&&!B.champ.disabled&&!fini(x)){activer(x);}else dire(fini(x)?"Exercice déjà fait":"Pas de champ à écrire dans cet exercice");return;
       case "Enter":valider(x);return;
-      case "Backspace":{const l=ligne(x);const b=l&&l.lastElementChild;if(b&&!b.disabled&&!fini(x)){b.click();numeroter(x);}return;}
-      case "i":if(B.indice&&!B.indice.disabled) B.indice.click();return;
+      case "x":case "Backspace":{const l=ligne(x);const b=l&&l.lastElementChild;if(b&&!b.disabled&&!fini(x)){b.click();numeroter(x);}return;}
+      case "K":if(B.indice&&!B.indice.disabled) B.indice.click();return;
       case "R":if(B.reponse&&!B.reponse.disabled) B.reponse.click();return;
-      case "N":{const d=x.closest(".drill"),b=d&&d.querySelector(".more button");if(!b) return false;b.click();
+      case "O":{const d=x.closest(".drill"),b=d&&d.querySelector(".more button");if(!b) return false;b.click();
         const p=d.querySelector(".card");if(p) activer(p);dire(b.textContent);return;}
     }
     return false;

@@ -23,10 +23,10 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `src/moteur/moteur.js` | Exercices, correction, rappels ciblés, indices, mur, carte de maîtrise, révision des erreurs | Non |
 | `src/moteur/memoire.js` | Mémoire du navigateur (toutes les pages) : progression, statistiques, erreurs à revoir, reprise, export et import | Non |
 | `src/moteur/atelier.js` | Thème courant surligné dans la barre, barre de progression de lecture | Non |
-| `src/moteur/clavier.js` | Navigation au clavier de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
+| `src/moteur/clavier.js` | Navigation au clavier façon vim de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
 | `src/styles/style.css` | Style de base : trois écrans cibles, directive visuelle, composants des nuances | Non |
 | `src/styles/atelier.css` | Refonte « atelier », chargée après `style.css` et prioritaire | Non |
-| `src/styles/clavier.css` | Focus visible, exercice actif, numéros des réponses, fenêtre d'aide | Non |
+| `src/styles/clavier.css` | Focus visible, exercice actif, numéros des réponses, ligne d'état, fenêtre d'aide | Non |
 | `src/styles/memoire.css` | Compteurs, panneau « Statistiques, erreurs et sauvegarde », calendrier d'activité, tableau de bord de l'accueil | Non |
 | `modele/page.astro`, `modele/donnees.js` | Modèle complet commenté (obligation et permission) | Copier |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
@@ -180,36 +180,47 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 
 `fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
 
-## Navigation au clavier
+## Navigation au clavier (façon vim)
 
-`Base.astro` charge `clavier.js` et `clavier.css` sur **toutes** les pages : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#seg-furi`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.
+`Base.astro` charge `clavier.js` et `clavier.css` sur **toutes** les pages : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#stats-memoire`, `#seg-furi`, `#reprendre`, `#btn-reviser`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.
+
+**Schéma vim** (demande de Fred, 10 déc. 2026) : un **mode normal**, où chaque touche est une commande, et un **mode insertion** dans un champ de réponse (`i`), d'où `Échap` ou `Ctrl` + `[` ressortent. Une ligne d'état en bas à gauche affiche `-- INSERTION --` ou le préfixe en attente (`g`, `z`, annulé après 1,5 s ou par `Échap`). Adaptations au site : les exercices sont les « lignes » (`j`/`k`), la barre des thèmes est horizontale (`h`/`l`), le mur est la fin de la page (`G`), et les chiffres répondent aux QCM, donc pas de compteur devant un mouvement.
 
 | Touche | Action |
 |---|---|
-| `?` | Aide des raccourcis (aussi : bouton « Raccourcis clavier » du pied de page) |
-| `t` / `Maj` + `T` | Thème suivant / précédent (au milieu d'un thème, `Maj` + `T` revient à son début) |
-| `m`, `l`, `h`, `a` | Le mur, début de la leçon, haut de page (tableau de bord), accueil du site |
 | `j` / `k` | Exercice suivant / précédent ; un champ reçoit directement le curseur |
-| `1` à `9` | Réponse n d'un QCM, ou morceau n d'une phrase à remettre en ordre (numéros affichés sur l'exercice actif) |
-| `Entrée` | Vérifier (champ, ordre) ; sur un exercice fini : passer au suivant non fait |
-| `Retour arrière` | Ordre : reprendre le dernier morceau posé |
-| `i`, `Maj` + `R` | Indice, voir la réponse |
-| `Échap` | Sortir du champ de réponse (le focus passe sur l'exercice) |
-| `Maj` + `N` | Nouvelle série, ou nouveau mur |
-| `f`, `c`, `s` | Furigana (au-delà du niveau, partout, aucun), carte de maîtrise, statistiques et erreurs |
+| `n` / `Maj` + `N` | Exercice suivant / précédent pas encore fait (comme la recherche suivante de vim) |
+| `0` / `$` | Premier / dernier exercice de la série en cours |
+| `z` `z` | Centrer l'exercice en cours |
+| `l` / `h` | Thème suivant / précédent (au milieu d'un thème, `h` revient à son début) |
+| `g` `g` / `Maj` + `G` | Haut de page (tableau de bord) / le mur, en bas |
+| `d` / `u` | Demi-écran vers le bas / le haut (comme `Ctrl` + `d` / `Ctrl` + `u`, sans `Ctrl` pour laisser le navigateur) |
+| `g` `l`, `g` `h` | Début de la leçon, accueil du site |
 | `p` | Reprendre où tu t'étais arrêté à la dernière visite |
+| `i` (ou `a`) | Mode insertion : écrire dans le champ de l'exercice |
+| `g` `i` | Prochain champ pas encore rempli, en mode insertion |
+| `Échap`, `Ctrl` + `[` | Sortir du champ (le focus passe sur l'exercice) |
+| `1` à `9` | Réponse n d'un QCM, ou morceau n d'une phrase à remettre en ordre (numéros affichés sur l'exercice actif) |
+| `x` (ou `Retour arrière`) | Ordre : reprendre le dernier morceau posé |
+| `Entrée` | Vérifier (champ, ordre) ; sur un exercice fini : le suivant pas encore fait |
+| `Maj` + `K` | Indice (`K` = l'aide sur le mot sous le curseur, dans vim) |
+| `Maj` + `R` | Voir la réponse (compte comme une erreur) |
+| `Maj` + `O` | Nouvelle série, ou nouveau mur |
 | `r` | Réviser mes erreurs (le mur ne garde que les exercices ratés pas encore revus) |
-| Accueil : `j` / `k`, `1` à `9`, `p` | Fiche suivante / précédente, ouvrir la page n, reprendre la dernière page |
+| `f`, `c`, `s` | Furigana (au-delà du niveau, partout, aucun), carte de maîtrise, statistiques et erreurs |
+| `?` | Aide des raccourcis (aussi : bouton « Raccourcis clavier » du pied de page) ; dans l'aide, `j` `k` `d` `u` `G` la font défiler |
+| Accueil : `j`/`l`, `k`/`h`, `g` `g`, `Maj` + `G`, `1` à `9`, `p` | Fiche suivante, précédente, première, dernière, ouvrir la page n, reprendre la dernière page |
 
 Règles à garder si on modifie `clavier.js` :
 
-- **Saisie japonaise d'abord.** Aucun raccourci pendant une composition IME (`isComposing`, `keyCode` 229), dans un champ (seul `Échap` en ressort), ni avec `Ctrl`, `Alt` ou `Cmd` (raccourcis du navigateur). `Entrée` et `Espace` gardent leur rôle sur un bouton ou un lien qui a le focus.
-- Les chiffres sont lus par position de touche (`e.code`) : ils marchent en AZERTY sans `Maj`, en QWERTY et en JIS.
-- Une touche simple ne doit rien détruire : les actions qui effacent ou comptent une erreur (`Maj` + `R`, `Maj` + `N`) demandent `Maj`.
-- L'exercice actif et les numéros ne s'affichent qu'en « mode clavier » (classe `clavier` sur `<html>`, retirée au premier clic de souris).
-- Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()`, puis mettre à jour le tableau ci-dessus.
+- **Saisie japonaise d'abord.** Aucun raccourci pendant une composition IME (`isComposing`, `keyCode` 229), dans un champ (seuls `Échap` et `Ctrl` + `[` en ressortent), ni avec `Ctrl`, `Alt` ou `Cmd` (raccourcis du navigateur). `Entrée` et `Espace` gardent leur rôle sur un bouton ou un lien qui a le focus.
+- Les chiffres sont lus par position de touche (`e.code`) : ils marchent en AZERTY sans `Maj`, en QWERTY et en JIS. `$` est lu par caractère (en QWERTY et JIS, c'est `Maj` + `4`).
+- Une touche simple ne doit rien détruire : les actions qui effacent ou comptent une erreur (`Maj` + `R`, `Maj` + `O`) demandent `Maj`.
+- L'exercice actif, les numéros et la ligne d'état ne s'affichent qu'en « mode clavier » (classe `clavier` sur `<html>`, retirée au premier clic de souris).
+- L'aide doit tenir sans défiler aux quatre affichages (colonnes équilibrées, `clavier.css`) : garder des descriptions courtes.
+- Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()` (une touche) ou `SUITES` (deux touches, préfixe `g` ou `z`), puis mettre à jour le tableau ci-dessus.
 
-Contrôle : après `npm run build`, parcourir une page au clavier seul (`t`, `j`, `1`-`9`, `Entrée`, `m`, `?`) et vérifier qu'écrire « jkmt » dans un champ, en romaji comme en kana, ne déclenche rien.
+Contrôle : après `npm run build`, parcourir une page au clavier seul (`l`, `j`, `1`-`9`, `Entrée`, `n`, `g` `i`, `Échap`, `Maj` + `G`, `?`) et vérifier qu'écrire « jkgG » dans un champ, en romaji comme en kana, ne déclenche rien.
 
 ## Mémoire, statistiques et sauvegarde
 
