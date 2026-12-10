@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 /* =====================================================================
    Données : paires question-réponse (N5), sur tous les points déjà vus
    (conjugaison, modalités, 何か/何も/何でも, まだ/もう).

@@ -1,4 +1,7 @@
 ---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 /* Socle commun de toutes les pages du site : écran cible, polices, style (style.css puis atelier.css,
    tous deux inclus dans la page pour qu'elle reste un fichier HTML autonome et téléchargeable),
    lien d'évitement, et comportement de la barre de thèmes (atelier.js) chargé en dernier. */
@@ -18,6 +21,7 @@ const ecran = `(function(){var d=window.devicePixelRatio||1,a=Math.round(Math.ma
 e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(e)document.documentElement.setAttribute("data-ecran",e);})();`;
 ---
 <!DOCTYPE html>
+<Fragment set:html={"<!--\n  SPDX-FileCopyrightText: 2026 FredericCJ\n  SPDX-License-Identifier: MPL-2.0\n  Source : https://github.com/FredericCJ/japonais\n-->"} />
 <html lang="fr">
 <head>
 <meta charset="utf-8">

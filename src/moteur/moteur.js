@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 "use strict";
 /* =====================================================================
    Moteur des pages d'entraînement (site Astro, layout PageEntrainement).

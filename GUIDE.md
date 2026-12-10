@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 FredericCJ
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
 # Guide : pages d'entraînement au japonais (site Astro)
 
 Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/**. Chaque push sur `main` le reconstruit et le republie (`.github/workflows/deploy.yml`). Chaque pull request est construite et vérifiée (`.github/workflows/verifier.yml`).
@@ -22,6 +28,7 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
 | `outils/captures-ecrans.cjs` | Captures aux trois écrans cibles, débordement, erreurs JavaScript | Non |
 | `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états | Non |
+| `LICENSE`, `LICENSES/`, `REUSE.toml` | Licence MPL-2.0 et déclarations REUSE | Non |
 
 `conjugaison-n5` et `modalites-n5` sont des pages historiques : elles gardent leur propre moteur (`src/lecons/<id>/app.js`) mais utilisent le même socle, le même style et les mêmes composants (`Base`, `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage`).
 
@@ -36,11 +43,12 @@ Chaque page construite (`dist/<id>/index.html`) est **un seul fichier HTML auton
 5. **Remplir les données** de `src/lecons/<id>/donnees.js` (voir plus bas).
 6. **Vérifier** : `node outils/verifier.cjs <id>`. Corriger toutes les `ERREUR`, lire les `ATTENTION`.
 7. **Construire** : `npm run build` (sortie dans `dist/`).
-8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les trois captures dans `/tmp/captures/`, et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
-9. **Publier** : commit sur une branche, pull request vers `main`. Une fois fusionnée, la page est en ligne à `https://fredericcj.github.io/japonais/<id>/`.
-10. **Livrer aussi le fichier** : copier `dist/<id>/index.html` dans `telechargements/<id>.html` du projet et le joindre au message (règle du projet).
+8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les quatre captures (14, 27, 24 et 27d = demi-27") dans `/tmp/captures/`, et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
+9. **En-têtes SPDX** (obligatoire pour tout fichier nouveau ou modifié) : en tête de fichier, `SPDX-FileCopyrightText: 2026 FredericCJ` et `SPDX-License-Identifier: MPL-2.0`, en commentaire du langage (`//` en JS et dans le frontmatter des `.astro`, `/* */` en CSS, `<!-- -->` en Markdown, `#` en YAML). Un fichier qui ne peut pas porter de commentaire (JSON) se déclare dans `REUSE.toml`. Contrôle : `reuse lint` (fait aussi en CI).
+10. **Publier** : commit sur une branche, pull request vers `main`. Une fois fusionnée, la page est en ligne à `https://fredericcj.github.io/japonais/<id>/`.
+11. **Livrer aussi le fichier** : copier `dist/<id>/index.html` dans `telechargements/<id>.html` du projet et le joindre au message (règle du projet).
 
-Pour modifier une page : changer `src/pages/<id>.astro` ou `src/lecons/<id>/donnees.js`, refaire les étapes 6 à 10. La progression est conservée tant que l'`id` ne change pas.
+Pour modifier une page : changer `src/pages/<id>.astro` ou `src/lecons/<id>/donnees.js`, refaire les étapes 6 à 11. La progression est conservée tant que l'`id` ne change pas.
 
 ## Ce que Fred attend du contenu
 
@@ -178,19 +186,21 @@ Les réponses sont gardées dans le navigateur (clé `gram-<page.id>-v1`) et syn
 
 ## Écrans et design (règles permanentes de Fred)
 
-**Trois écrans, sans mise à l'échelle, toute la largeur utilisée, lisibilité maximale :**
+**Quatre affichages, sans mise à l'échelle, toute la largeur utilisée, lisibilité maximale :**
 
 | Écran | Définition | Taille de base |
 |---|---|---|
 | Portable 14", 3:2 | 2160 × 1440 (185 ppp, ~50 cm) | 27 px |
 | Moniteur 27", 16:9 | 2560 × 1440 (109 ppp, ~70 cm) | 24 px |
 | Moniteur 24", 16:9 | 1920 × 1080 (92 ppp, ~65 cm) | 19 px |
+| Moitié du 27" (fenêtre de 1280 px de large, ~1263 px utiles) | 2560 × 1440 | 24 px |
 
 - Le script de tête (`Base.astro`) reconnaît l'écran par sa définition physique (`screen` × `devicePixelRatio`) et pose `<html data-ecran="14|27|24">`. Tout est en `rem`.
+- **Demi-écran du 27"** (règle de Fred, 10 déc. 2026) : même taille de base qu'en plein écran (24 px). Entre 62 et 82 rem de large (992 à 1312 px), `atelier.css` passe le haut de page sur une colonne (titre, chapeau, actions, puis tableau de bord sur toute la largeur), la barre de thèmes va à la ligne au lieu de défiler, et chaque bloc cours ou nuances est suivi de sa série (cartes sur deux colonnes).
 - Pleine largeur : haut de page sur deux colonnes (titre et actions, tableau de bord), barre de thèmes collante, puis chaque bloc « cours + série » et « nuances + série » sur deux colonnes (`colonnes()` dans le moteur : la série doit être le **dernier enfant** de `.cours` ou de `.nuances`).
 
 **Style atelier (`atelier.css`, prioritaire) :** fond blanc, texte `#101114`, filets noirs, angles droits, étiquettes noires en capitales, tableau de bord encadré avec ombre portée plate, carte de maîtrise repliable, barre de thèmes avec thème courant en noir et progression de lecture, mode d'emploi en étapes numérotées, séries en « établi » (en-tête noir, liseré de couleur de thème, cartes blanches sur fond gris clair `#f3f4f6`). Là où il contredit la directive visuelle (fonds gris clair des séries et du mode d'emploi), le style atelier l'emporte.
 
 **Directive visuelle** (`visual_ergonomics_directive.xml` du projet) pour tout le reste : couleurs fortes et seulement fonctionnelles (`--c1` à `--c8` = thème, toujours avec son nom écrit ; `--accent` = interaction ; `--ok` / `--bad` = juste / faux, toujours avec ✓ / ✗ et un libellé), texte informatif ≥ 7:1, contours de contrôles ≥ 3:1, niveau 0 à 5 écrit dans les cases de la carte, focus clavier visible, mode « couleurs forcées » lisible. Pas de nouvelle couleur dans une leçon.
 
-**Contrôle avant livraison :** captures aux trois écrans, `controle-ergonomie.cjs` (contraste < 7:1 = 0, erreurs JavaScript = 0 ; à 320 px, seuls les liens de la barre de thèmes dépassent, elle défile), puis parcourir un thème, sa section nuances et le mur. Indiquer dans le message de livraison ce qui a été mesuré.
+**Contrôle avant livraison :** captures aux quatre affichages, `controle-ergonomie.cjs` (contraste < 7:1 = 0, erreurs JavaScript = 0 ; à 320 px, seuls les liens de la barre de thèmes dépassent, elle défile), puis parcourir un thème, sa section nuances et le mur. Indiquer dans le message de livraison ce qui a été mesuré.

@@ -1,3 +1,6 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
 /* Style « atelier » : refonte graphique de référence (prototype conjugaison-n5, 10 déc. 2026).
    Chargé APRÈS style.css et prioritaire sur lui : fond blanc, filets noirs, angles droits,
    tableau de bord encadré, barre de thèmes collante avec progression de lecture, mode d'emploi
@@ -419,6 +422,34 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
   .dash{grid-template-columns:1fr;grid-template-areas:"nums" "bars" "settings" "mastery" "sync"}
   .dash .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
   #mode-emploi ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Demi-écran du 27" (règle de Fred, 10 déc. 2026) : 2560×1440 sans mise à l'échelle, fenêtre de 1280 px
+   de large (≈1263 px utiles avec une barre de défilement), taille de base 24 px comme en plein écran.
+   Le haut de page passe sur une colonne (titre, chapeau, actions, puis tableau de bord sur toute la
+   largeur, compteurs sur une ligne, barres et réglages côte à côte) ; la barre de thèmes passe à la
+   ligne au lieu de défiler, pour que tous les thèmes et le mur restent visibles. */
+@media (min-width:62.01rem) and (max-width:82rem){
+  header.top{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"eyebrow" "title" "lead" "actions" "dashboard";
+    row-gap:.85rem;
+  }
+  header.top h1{max-width:24ch}
+  header.top .lead{max-width:62ch}
+  .dash{
+    margin-top:.6rem;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+    grid-template-areas:"nums nums" "bars settings" "mastery mastery" "sync sync";
+  }
+  .dash .nums{grid-template-columns:repeat(4,minmax(0,1fr))}
+  nav.bar .wrap{flex-wrap:wrap;overflow-x:visible}
+  nav.bar a{min-height:2.6rem;padding:.35rem .75rem;border-bottom:1px solid var(--rule)}
+  nav.bar a:first-child{border-left:0}
+  #mode-emploi ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+  /* la barre sur deux lignes est plus haute : les ancres tombent sous elle (--nav-h, posé par atelier.js) */
+  html{scroll-padding-top:calc(var(--nav-h,6rem) + .5rem)}
+  section{scroll-margin-top:0}
 }
 
 @media (max-width:62rem){

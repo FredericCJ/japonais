@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 /* =====================================================================
    Données de la page まだ / もう (N5).
    Format : voir templates/grammaire/README.md. Furigana : [漢字|かな].

@@ -1,14 +1,27 @@
-# Contrôle de chaque pull request : build Astro et vérification des pages au moteur commun.
+# SPDX-FileCopyrightText: 2026 FredericCJ
+#
+# SPDX-License-Identifier: MPL-2.0
+
+# Contrôle de chaque pull request : en-têtes SPDX (REUSE), build Astro et vérification des pages au moteur commun.
 name: Vérifier
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  reuse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: En-têtes SPDX et licences (REUSE)
+        uses: fsfe/reuse-action@v6
+
   verifier:
     runs-on: ubuntu-latest
     steps:
