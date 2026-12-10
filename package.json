@@ -1,0 +1,18 @@
+{
+  "name": "japonais",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site d'entraînement au japonais de Fred (pages de grammaire interactives)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "verifier": "node outils/verifier.cjs",
+    "captures": "node outils/captures-ecrans.cjs",
+    "ergonomie": "node outils/controle-ergonomie.cjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  }
+}

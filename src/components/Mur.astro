@@ -1,0 +1,12 @@
+---
+/* Section finale : le mur d'exercices mélangés. Le texte d'introduction peut être remplacé par un slot. */
+interface Props { n?: number; nav?: boolean }
+const { n = 40, nav = true } = Astro.props;
+---
+<section id="mur" data-nav={nav ? "Le mur" : undefined} style="--c:var(--accent)">
+  <div class="kicker">Consolidation</div>
+  <h2>Le mur d'exercices</h2>
+  {Astro.slots.has("default") ? <slot /> :
+  <p>Des exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur ce que tu rates. Chaque erreur ajoute une variante à la fin du mur. Relance un mur autant de fois que tu veux : les mots et les phrases changent à chaque tirage. Le filtre « nuances et cas d'usage » ne garde que les exercices de choix de forme, de registre et de situation.</p>}
+  <div class="drill wall" data-topic="all" data-n={n} data-title="Mur du jour"></div>
+</section>

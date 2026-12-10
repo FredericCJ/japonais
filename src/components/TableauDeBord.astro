@@ -1,0 +1,51 @@
+---
+/* Tableau de bord : compteurs, carte de maîtrise repliable, barres par thème, réglages, état de la sauvegarde.
+   Les identifiants (n-today, heat, bars, seg-furi, seg-hint, sync…) sont ceux qu'attendent les moteurs. */
+interface Props {
+  furi?: string;          // valeur du bouton « au-delà du niveau » : "connu" (moteur commun) ou "n4" (pages historiques)
+  niveau?: string;
+  libelleForme?: string;  // libellé du réglage d'affichage de la forme
+  resumeCarte?: string;   // texte sous le titre de la carte (le moteur commun le calcule)
+  ariaCarte?: string;
+  carte?: boolean;        // false : page sans carte de maîtrise
+}
+const { furi = "connu", niveau = "N5", libelleForme = "Forme demandée",
+  resumeCarte = "clique une case pour lancer une série ciblée", ariaCarte = "Carte de maîtrise", carte = true } = Astro.props;
+---
+<div class="dash" id="dash">
+  <div class="nums">
+    <div><b id="n-today">0</b>réponses aujourd'hui</div>
+    <div><b id="n-acc">–</b>justes aujourd'hui</div>
+    <div><b id="n-days">0</b>jours d'entraînement</div>
+    <div><b id="n-total">0</b>réponses au total</div>
+  </div>
+  {carte && <details class="mastery-details" id="carte-maitrise">
+    <summary>
+      <span>Carte de maîtrise détaillée</span>
+      <small id="carte-resume">{resumeCarte}</small>
+    </summary>
+    <div class="mastery-panel">
+      <div class="heatwrap"><table class="heat" id="heat" aria-label={ariaCarte}></table></div>
+      <div class="legend">
+        <span><i class="cell" data-l="n"></i>pas encore vu</span>
+        <span><i class="cell" data-l="0">0</i>raté récemment</span>
+        <span><i class="cell" data-l="1">1</i><i class="cell" data-l="2">2</i><i class="cell" data-l="3">3</i><i class="cell" data-l="4">4</i>en cours</span>
+        <span><i class="cell" data-l="5">5</i>acquis</span>
+      </div>
+    </div>
+  </details>}
+  <div class="bars" id="bars"></div>
+  <div class="settings">
+    <span>Furigana
+      <span class="seg" id="seg-furi">
+        <button type="button" data-v={furi}>au-delà du {niveau}</button><button type="button" data-v="all">partout</button><button type="button" data-v="none">aucun</button>
+      </span>
+    </span>
+    <span><span id="lab-forme">{libelleForme}</span>
+      <span class="seg" id="seg-hint">
+        <button type="button" data-v="1">affichée</button><button type="button" data-v="0">masquée (plus dur)</button>
+      </span>
+    </span>
+  </div>
+  <div class="sync" id="sync">Progression enregistrée dans ce navigateur.</div>
+</div>

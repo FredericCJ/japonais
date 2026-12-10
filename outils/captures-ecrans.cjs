@@ -1,0 +1,31 @@
+// Captures d'une page aux trois écrans cibles (14" 2160×1440, 27" 2560×1440, 24" 1920×1080),
+// dans <dossier>/<prefixe>-<écran>.png, avec taille de base, débordement horizontal et erreurs JavaScript.
+// Usage : npm run build, puis
+//   node outils/captures-ecrans.cjs dist/<page>/index.html <prefixe> [full] [dossier=/tmp/captures]
+const path = require("path");
+const { chromium } = require("playwright");
+const VP = [["14", 2160, 1440], ["27", 2560, 1440], ["24", 1920, 1080]];
+(async () => {
+  const [, , fichier, pre, full, dossier = "/tmp/captures"] = process.argv;
+  require("fs").mkdirSync(dossier, { recursive: true });
+  const b = await chromium.launch();
+  for (const [n, w, h] of VP) {
+    const p = await b.newPage({ viewport: { width: w, height: h }, screen: { width: w, height: h }, deviceScaleFactor: 1 });
+    const err = [];
+    p.on("pageerror", (e) => err.push(e.message));
+    p.on("console", (m) => { if (m.type() === "error" && !/fonts\.g/.test(m.text())) err.push(m.text()); });
+    await p.goto("file://" + path.resolve(fichier), { waitUntil: "load" });
+    await p.waitForTimeout(800);
+    await p.screenshot({ path: `${dossier}/${pre}-${n}.png`, fullPage: full === "full" });
+    const info = await p.evaluate(() => ({
+      base: getComputedStyle(document.documentElement).fontSize,
+      ecran: document.documentElement.dataset.ecran,
+      debord: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      hauteur: document.documentElement.scrollHeight,
+      cartes: document.querySelectorAll(".card").length,
+    }));
+    console.log(n, JSON.stringify(info), err.length ? "ERREURS : " + err.join(" | ") : "aucune erreur");
+    await p.close();
+  }
+  await b.close();
+})();

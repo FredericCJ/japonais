@@ -1,0 +1,12 @@
+---
+/* Pied de page commun : rappel sur la correction, retour à l'accueil, téléchargement de la page
+   (fichier HTML autonome) et effacement de la progression (bouton #reset, géré par le moteur). */
+interface Props { id: string }
+const { id } = Astro.props;
+const accueil = new URL(import.meta.env.BASE_URL, Astro.site).href;
+---
+<footer>
+  <p><slot>Les exercices à écrire acceptent les kana comme les kanji. Un よ ou un ね final ne compte pas comme une erreur.</slot></p>
+  <p class="liens-pied"><a href={accueil}>Toutes les pages d'entraînement</a> · <a href={`${accueil}${id}/`} download={`${id}.html`}>Télécharger cette page (un seul fichier HTML)</a></p>
+  <p><button type="button" class="b quiet" id="reset">Effacer toute ma progression</button> <span id="reset-msg"></span></p>
+</footer>

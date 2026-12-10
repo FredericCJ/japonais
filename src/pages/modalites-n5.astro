@@ -1,0 +1,224 @@
+---
+/* Page d'entraînement historique « Obligation, permission, conseil, demande (N5) ».
+   Elle garde son propre moteur (src/lecons/modalites-n5/app.js) mais partage le socle, le style atelier,
+   le haut de page, le tableau de bord, le mur et le pied de page des autres pages. */
+import Base from "../layouts/Base.astro";
+import EnTete from "../components/EnTete.astro";
+import TableauDeBord from "../components/TableauDeBord.astro";
+import Mur from "../components/Mur.astro";
+import PiedDePage from "../components/PiedDePage.astro";
+import app from "../lecons/modalites-n5/app.js?raw";
+import { fiche } from "../catalogue.js";
+const f = fiche("modalites-n5");
+const titre = "Obligation, permission, conseil, demande (N5)";
+const description = "Page d'entraînement de grammaire japonaise niveau N5 en français : leçon détaillée sur l'obligation, l'interdiction, la permission, le conseil et la demande, avec registres et variantes. Chaque thème est suivi d'exercices corrigés tout de suite, puis d'un grand mur d'exercices mélangés (conjugaison à écrire, QCM, phrases à remettre en ordre). La progression est gardée entre les visites. Cahier d'exercices interactif, drill, quiz de japonais.";
+// couleurs de thème (palette commune --c1 à --c8) et furigana au-delà du N5
+const stylePropre = `:root{--t-fo:var(--c8); --t-ob:var(--c1); --t-in:var(--c2); --t-pe:var(--c3); --t-nn:var(--c3); --t-co:var(--c4); --t-de:var(--c5); --t-mx:var(--c8);}
+body.furi-n4 ruby.n5 rt{display:none}`;
+---
+<Base titre={titre} description={description} stylePropre={stylePropre} classeBody="furi-n4">
+  <EnTete niveau={f.niveau} sujet={f.sujet} titre={"Obligation, interdiction, permission, conseil, demande"}
+    chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux exercices et insiste sur les formes que tu rates. Ta progression est gardée d'un jour à l'autre."} debut="#formes">
+    <TableauDeBord furi="n4" niveau={f.niveau} libelleForme="Forme demandée"
+      carte={false} />
+  </EnTete>
+
+<nav class="bar" aria-label="Thèmes"><div class="wrap">
+  <a href="#formes" style="--c:var(--t-fo)">Les 3 formes</a>
+  <a href="#obligation" style="--c:var(--t-ob)">Obligation</a>
+  <a href="#interdiction" style="--c:var(--t-in)">Interdiction</a>
+  <a href="#permission" style="--c:var(--t-pe)">Permission</a>
+  <a href="#conseil" style="--c:var(--t-co)">Conseil</a>
+  <a href="#demande" style="--c:var(--t-de)">Demande</a>
+  <a href="#carte" style="--c:var(--t-mx)">Vue d'ensemble</a>
+  <a href="#mur" style="--c:var(--accent)">Le mur</a>
+</div></nav>
+
+<main class="wrap" id="lesson">
+
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>Comment t'en servir sur plusieurs jours</h2>
+  <ul>
+    <li><b>Jour 1 et 2.</b> Lis un thème, fais sa série juste en dessous, recommence la série tant que tu hésites. Garde « forme demandée : affichée ».</li>
+    <li><b>Jours suivants.</b> Va droit au mur. Fais 40 exercices, puis relance un mur. Les formes ratées reviennent plus souvent.</li>
+    <li><b>Quand ça devient facile.</b> Passe sur « forme demandée : masquée ». Tu n'as plus que le sens et le registre, et tu choisis la forme toi-même. Toutes les variantes justes du registre sont acceptées.</li>
+  </ul>
+  <p>Dans les champs, écris en japonais, en kana ou avec les kanji, les deux sont acceptés. Si tu te trompes, tu reçois un rappel et un deuxième essai avant la réponse. Le bouton « Indice » donne la construction sans donner la réponse.</p>
+</section>
+
+<section id="formes" style="--c:var(--t-fo)">
+  <div class="kicker">Prérequis</div>
+  <h2>Les trois formes dont tout dépend</h2>
+  <p>Tout ce qui suit se construit sur la forme ない, la forme て ou la forme た. Si l'une hésite, tu rateras les exercices pour une raison qui n'est pas la grammaire du jour.</p>
+  <div class="tw"><table>
+    <tr><th>Groupe</th><th>Forme ない</th><th>Forme て</th><th>Forme た</th></tr>
+    <tr><td>1, う つ る</td><td class="jp">[買|か]う → [買|か]わない<br>[待|ま]つ → [待|ま]たない<br>[帰|かえ]る → [帰|かえ]らない</td><td class="jp">[買|か]って<br>[待|ま]って<br>[帰|かえ]って</td><td class="jp">[買|か]った<br>[待|ま]った<br>[帰|かえ]った</td></tr>
+    <tr><td>1, む ぶ ぬ</td><td class="jp">[飲|の]む → [飲|の]まない<br>[遊|あそ]ぶ → [遊|あそ]ばない</td><td class="jp">[飲|の]んで<br>[遊|あそ]んで</td><td class="jp">[飲|の]んだ<br>[遊|あそ]んだ</td></tr>
+    <tr><td>1, く ぐ す</td><td class="jp">[書|か]く → [書|か]かない<br>[泳|およ]ぐ → [泳|およ]がない<br>[話|はな]す → [話|はな]さない</td><td class="jp">[書|か]いて<br>[泳|およ]いで<br>[話|はな]して</td><td class="jp">[書|か]いた<br>[泳|およ]いだ<br>[話|はな]した</td></tr>
+    <tr><td>2 (ichidan)</td><td class="jp">[食|た]べる → [食|た]べない</td><td class="jp">[食|た]べて</td><td class="jp">[食|た]べた</td></tr>
+    <tr><td>Irréguliers</td><td class="jp">する → しない<br>[来|く]る → [来|こ]ない</td><td class="jp">して<br>[来|き]て</td><td class="jp">した<br>[来|き]た</td></tr>
+  </table></div>
+  <div class="note"><p><b>Pièges.</b> <span class="jp">[行|い]く</span> fait <span class="jp">[行|い]って</span> et <span class="jp">[行|い]った</span>, pas いいて. Les verbes <span class="jp">[帰|かえ]る, [入|はい]る, [走|はし]る, [切|き]る, [知|し]る</span> finissent en る mais sont du groupe 1 : <span class="jp">[帰|かえ]らない, [帰|かえ]って</span>. Avec う, la forme ない prend わ : <span class="jp">[買|か]わない</span>.</p></div>
+  <div class="drill" data-topic="fo" data-n="12" data-title="Échauffement : les trois formes"></div>
+</section>
+
+<section id="obligation" style="--c:var(--t-ob)">
+  <div class="kicker">Thème 1</div>
+  <h2>Obligation&nbsp;: il faut, je dois</h2>
+  <p>Le japonais dit l'obligation par une double négation : « si je ne fais pas, ça ne va pas ». Il y a deux moitiés à assembler.</p>
+  <ul>
+    <li><b>Première moitié, « si je ne fais pas ».</b> On part de la forme ない et on remplace ない par なければ ou なくては : <span class="jp">[行|い]かない → [行|い]かなければ / [行|い]かなくては</span>.</li>
+    <li><b>Deuxième moitié, « ça ne va pas ».</b> ならない ou いけない. Au poli : なりません ou いけません.</li>
+  </ul>
+  <div class="tw"><table>
+    <tr><th>Forme</th><th>Registre</th><th>Nuance</th><th>Exemple</th></tr>
+    <tr><td class="jp">なければならない</td><td>écrit, formel</td><td>obligation objective : loi, règlement, morale, vérité générale</td><td class="jp">[学生|がくせい]は[毎日|まいにち][学校|がっこう]に[来|こ]なければならない。</td></tr>
+    <tr><td class="jp">なければいけない</td><td>neutre, très courant</td><td>obligation liée à la situation, ressentie par celui qui parle</td><td class="jp">[明日|あした]、[早|はや]く[起|お]きなければいけない。</td></tr>
+    <tr><td class="jp">なくてはならない</td><td>assez formel</td><td>même sens que なければならない, nécessité forte</td><td class="jp">[日本語|にほんご]を[勉強|べんきょう]しなくてはならない。</td></tr>
+    <tr><td class="jp">なくてはいけない</td><td>neutre, oral</td><td>même sens que なければいけない</td><td class="jp">もう[寝|ね]なくてはいけない。</td></tr>
+    <tr><td class="jp">なきゃ</td><td>familier</td><td>contraction de なければ. Spontané, souvent pour soi-même</td><td class="jp">あ、もう[行|い]かなきゃ！</td></tr>
+    <tr><td class="jp">なくちゃ</td><td>familier</td><td>contraction de なくては. Un peu plus doux</td><td class="jp">[宿題|しゅくだい]しなくちゃ。</td></tr>
+    <tr><td class="jp">ないと</td><td>familier, très fréquent</td><td>« si je ne fais pas… », la suite reste en l'air</td><td class="jp">[早|はや]く[帰|かえ]らないと。</td></tr>
+  </table></div>
+  <h3>Comment choisir</h3>
+  <ul>
+    <li><b>ならない ou いけない ?</b> ならない sonne objectif et écrit : règles valables pour tous. いけない est plus personnel et plus oral. À l'oral poli de tous les jours, なければいけません est le choix sûr.</li>
+    <li><b>なければ ou なくては ?</b> Même sens. なければ un peu plus à l'écrit, なくては un peu plus à l'oral.</li>
+    <li><b>Formes familières.</b> Après なきゃ, なくちゃ et ないと, la fin いけない est le plus souvent sous-entendue. On peut la remettre : <span class="jp">[行|い]かなきゃいけない</span>.</li>
+    <li><b>Au travail.</b> Jamais なきゃ ni なくちゃ dans un mail ou face à un supérieur.</li>
+    <li><b>Adjectifs et noms.</b> Même logique : <span class="jp">[部屋|へや]は[広|ひろ]くなければならない</span> (la pièce doit être grande), <span class="jp">[学生|がくせい]でなければならない</span> (il faut être étudiant).</li>
+  </ul>
+  <div class="note"><p><b>Le contraire de l'obligation n'est pas l'interdiction.</b> « Il faut y aller » <span class="jp">[行|い]かなければならない</span> a pour contraire « pas besoin d'y aller » <span class="jp">[行|い]かなくてもいい</span>. Et ne confonds pas なくて<b>は</b> (il faut) avec なくて<b>も</b> (pas besoin) : une syllabe change tout.</p></div>
+  <h3>Les contractions, mécaniquement</h3>
+  <ul>
+    <li>ければ devient きゃ : <span class="jp">[書|か]かなければ → [書|か]かなきゃ</span></li>
+    <li>ては devient ちゃ : <span class="jp">[書|か]かなくては → [書|か]かなくちゃ</span></li>
+  </ul>
+  <div class="drill" data-topic="ob" data-n="14" data-title="Application : obligation"></div>
+</section>
+
+<section id="interdiction" style="--c:var(--t-in)">
+  <div class="kicker">Thème 2</div>
+  <h2>Interdiction&nbsp;: il ne faut pas</h2>
+  <p>Forme て + は + « ça ne va pas ». Littéralement : « si tu le fais, ça ne va pas ».</p>
+  <div class="tw"><table>
+    <tr><th>Forme</th><th>Registre</th><th>Nuance</th><th>Exemple</th></tr>
+    <tr><td class="jp">てはいけない<br>てはいけません</td><td>neutre<br>poli</td><td>interdiction claire, ton ferme : professeur, médecin, panneau</td><td class="jp">この[池|いけ]で[泳|およ]いではいけません。</td></tr>
+    <tr><td class="jp">てはならない</td><td>écrit, très formel</td><td>lois, règles générales, morale</td><td class="jp">うそをついてはならない。</td></tr>
+    <tr><td class="jp">ちゃいけない<br>じゃいけない</td><td>familier</td><td>même sens à l'oral. ては → ちゃ, では → じゃ</td><td class="jp">そこに[入|はい]っちゃいけないよ。</td></tr>
+    <tr><td class="jp">てはだめ<br>ちゃだめ</td><td>familier</td><td>parents aux enfants, entre amis. だめ = « pas bon »</td><td class="jp">まだ[食|た]べちゃだめ！</td></tr>
+    <tr><td class="jp">ないでください</td><td>poli</td><td>ce n'est plus une interdiction mais une demande de ne pas faire (voir Demande)</td><td class="jp">ここで[写真|しゃしん]を[撮|と]らないでください。</td></tr>
+  </table></div>
+  <div class="note"><p><b>てはいけません ou ないでください ?</b> La première énonce une règle : « c'est interdit ». La seconde demande : « s'il vous plaît, ne le faites pas ». Dite à un client ou à un supérieur, てはいけません sonne comme un reproche. ないでください passe partout.</p></div>
+  <h3>Contractions</h3>
+  <ul>
+    <li>Verbes en て : <span class="jp">[書|か]いてはいけない → [書|か]いちゃいけない</span></li>
+    <li>Verbes en で : <span class="jp">[飲|の]んではいけない → [飲|の]んじゃいけない</span></li>
+  </ul>
+  <div class="note"><p><b>Ne confonds pas.</b> <span class="jp">[行|い]ってはいけない</span> = interdit d'y aller (forme て). <span class="jp">[行|い]かなくてはいけない</span> = il faut y aller (forme ない + くては). Les deux finissent pareil, c'est le début qui décide.</p></div>
+  <p>Tu entendras aussi l'interdiction brute, forme dictionnaire + な (<span class="jp">[入|はい]るな</span>, « n'entre pas ! »). Elle est très rude : panneaux, ordres criés. À reconnaître, pas à employer.</p>
+  <div class="drill" data-topic="in" data-n="12" data-title="Application : interdiction"></div>
+</section>
+
+<section id="permission" style="--c:var(--t-pe)">
+  <div class="kicker">Thème 3</div>
+  <h2>Permission et «&nbsp;pas besoin&nbsp;»</h2>
+  <p>Forme て + も + いい. Littéralement : « même si tu le fais, c'est bien ».</p>
+  <div class="tw"><table>
+    <tr><th>Forme</th><th>Registre</th><th>Usage</th><th>Exemple</th></tr>
+    <tr><td class="jp">てもいいですか</td><td>poli</td><td>demander la permission</td><td class="jp">ここに[座|すわ]ってもいいですか。</td></tr>
+    <tr><td class="jp">てもいいです(よ)</td><td>poli</td><td>donner la permission</td><td class="jp">もう[帰|かえ]ってもいいですよ。</td></tr>
+    <tr><td class="jp">てもいい？<br>てもいい(よ)</td><td>familier</td><td>demander ou donner entre proches</td><td class="jp">これ、[食|た]べてもいい？</td></tr>
+    <tr><td class="jp">てもかまいません</td><td>formel</td><td>« cela ne dérange pas », travail, consignes</td><td class="jp">えんぴつで[書|か]いてもかまいません。</td></tr>
+    <tr><td class="jp">なくてもいい(です)</td><td>tous registres</td><td>« pas besoin de », contraire de l'obligation</td><td class="jp">[明日|あした]は[来|こ]なくてもいいです。</td></tr>
+    <tr><td class="jp">なくてもかまいません</td><td>formel</td><td>« vous n'êtes pas obligé de »</td><td class="jp">[名前|なまえ]を[書|か]かなくてもかまいません。</td></tr>
+  </table></div>
+  <h3>Répondre</h3>
+  <ul>
+    <li>À <span class="jp">〜てもいいですか</span> : oui = <span class="jp">はい、どうぞ。/ はい、いいですよ。</span> Non, poliment = <span class="jp">すみません、ちょっと…。</span> Non, fermement = <span class="jp">いいえ、〜てはいけません。</span></li>
+    <li>À <span class="jp">〜なければいけませんか</span> (« dois-je… ? ») : « non, pas besoin » se dit <span class="jp">いいえ、〜なくてもいいです</span>, jamais てはいけません.</li>
+  </ul>
+  <h3>Adjectifs et noms</h3>
+  <ul>
+    <li>Adjectif en い : <span class="jp">[高|たか]くてもいい</span> (ça peut être cher), <span class="jp">[高|たか]くなくてもいい</span> (pas besoin que ce soit cher).</li>
+    <li>Adjectif en な et nom : <span class="jp">[明日|あした]でもいい</span> (demain, ça va aussi).</li>
+  </ul>
+  <div class="note"><p><b>Qui fait l'action ?</b> <span class="jp">[窓|まど]を[開|あ]けてもいいですか</span> : c'est moi qui ouvrirai, je demande la permission. <span class="jp">[窓|まど]を[開|あ]けてください</span> : c'est toi qui ouvres, je te le demande.</p></div>
+  <div class="drill" data-topic="pe" data-n="12" data-title="Application : permission et « pas besoin »"></div>
+</section>
+
+<section id="conseil" style="--c:var(--t-co)">
+  <div class="kicker">Thème 4</div>
+  <h2>Conseil&nbsp;: tu ferais mieux de</h2>
+  <p>ほう veut dire « côté ». On compare deux options et on désigne la meilleure : « le côté où tu le fais est bien ».</p>
+  <div class="note"><p><b>La règle qui piège tout le monde.</b> Conseil positif : forme <b>た</b> + ほうがいい, <span class="jp">[薬|くすり]を[飲|の]んだほうがいい</span>. Conseil négatif : forme <b>ない</b> + ほうがいい, <span class="jp">[薬|くすり]を[飲|の]まないほうがいい</span>. On ne dit jamais <span class="jp">[飲|の]まなかったほうがいい</span>. La forme た n'exprime pas le passé ici, la construction est figée.</p></div>
+  <div class="tw"><table>
+    <tr><th>Forme</th><th>Registre</th><th>Remarque</th></tr>
+    <tr><td class="jp">たほうがいい(よ)</td><td>familier</td><td>conseil d'ami</td></tr>
+    <tr><td class="jp">たほうがいいです(よ)</td><td>poli</td><td>conseil direct, normal entre égaux ou à un inconnu</td></tr>
+    <tr><td class="jp">たほうがいいと[思|おも]います</td><td>poli, adouci</td><td>à privilégier avec un supérieur ou un client</td></tr>
+    <tr><td class="jp">たほうがいいかもしれません</td><td>très adouci</td><td>« ce serait peut-être mieux de… »</td></tr>
+    <tr><td class="jp">ないほうがいい(です)</td><td>selon la fin</td><td>conseil de ne pas faire, mêmes variantes</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Force.</b> たほうがいい est un conseil appuyé, il sous-entend « sinon, tu auras un problème ». Dit sèchement à un supérieur, il fait donneur de leçons. と[思|おも]います règle ça.</li>
+    <li><b>Forme dictionnaire + ほうがいい</b> existe (<span class="jp">[行|い]くほうがいい</span>), mais sonne comme une comparaison générale. Pour conseiller quelqu'un, prends la forme た.</li>
+  </ul>
+  <h3>Conseil, obligation ou demande&nbsp;?</h3>
+  <div class="ex">
+    <div class="jp">[早|はや]く[寝|ね]たほうがいいですよ。</div><div class="fr">Je te conseille de te coucher tôt. Tu restes libre.</div>
+    <div class="jp">[早|はや]く[寝|ね]なければいけません。</div><div class="fr">Tu dois te coucher tôt. Pas le choix.</div>
+    <div class="jp">[早|はや]く[寝|ね]てください。</div><div class="fr">Couche-toi tôt, s'il te plaît. Je te le demande.</div>
+  </div>
+  <div class="drill" data-topic="co" data-n="12" data-title="Application : conseil"></div>
+</section>
+
+<section id="demande" style="--c:var(--t-de)">
+  <div class="kicker">Thème 5</div>
+  <h2>Demande&nbsp;: fais, ne fais pas</h2>
+  <p>Forme て + ください pour demander de faire. Forme ない + でください pour demander de ne pas faire.</p>
+  <div class="tw"><table>
+    <tr><th>Forme</th><th>Registre</th><th>Nuance</th><th>Exemple</th></tr>
+    <tr><td class="jp">Nom + をください</td><td>poli</td><td>demander un objet</td><td class="jp">[水|みず]をください。</td></tr>
+    <tr><td class="jp">て / ないで</td><td>familier</td><td>entre amis, en famille. Souvent suivi de ね</td><td class="jp">ちょっと[待|ま]って。[忘|わす]れないで。</td></tr>
+    <tr><td class="jp">てくれる？<br>てくれない？</td><td>familier, plus doux</td><td>« tu veux bien… ? »</td><td class="jp">ペン、[貸|か]してくれる？</td></tr>
+    <tr><td class="jp">てください</td><td>poli</td><td>demande directe, et aussi consigne (professeur, médecin, mode d'emploi)</td><td class="jp">もう[一度|いちど][言|い]ってください。</td></tr>
+    <tr><td class="jp">ないでください</td><td>poli</td><td>demander de ne pas faire</td><td class="jp">ここでたばこを[吸|す]わないでください。</td></tr>
+    <tr><td class="jp">てくれませんか<br>てもらえませんか</td><td>poli, adouci</td><td>demande de service, laisse le choix. Tu les verras au N4</td><td class="jp">[写真|しゃしん]を[撮|と]ってもらえませんか。</td></tr>
+    <tr><td class="jp">てくださいませんか</td><td>très poli</td><td>vraie faveur demandée à un supérieur, un client, un inconnu</td><td class="jp">ちょっと[手伝|てつだ]ってくださいませんか。</td></tr>
+  </table></div>
+  <ul>
+    <li><b>てください n'est pas « s'il vous plaît ».</b> C'est poli dans la forme mais direct, presque une consigne. Pour un service demandé à un supérieur, prends une forme interrogative négative : くださいませんか, もらえませんか.</li>
+    <li><b>Pourquoi la question négative est plus polie.</b> Elle laisse à l'autre la possibilité de refuser.</li>
+    <li><b>ないで, pas なくて.</b> <span class="jp">[行|い]かないでください</span>. La forme <span class="jp">[行|い]かなくてください</span> n'existe pas.</li>
+    <li><b>À reconnaître.</b> Radical en ます + なさい (<span class="jp">[食|た]べなさい</span>) est l'ordre d'un parent ou d'un professeur. Ce n'est pas une demande polie.</li>
+  </ul>
+  <p>Échelle du plus familier au plus poli : <span class="jp">[待|ま]って → [待|ま]ってくれる？ → [待|ま]ってください → [待|ま]ってくれませんか → [待|ま]ってくださいませんか</span>.</p>
+  <div class="drill" data-topic="de" data-n="14" data-title="Application : demande"></div>
+</section>
+
+<section id="carte" style="--c:var(--t-mx)">
+  <div class="kicker">Synthèse</div>
+  <h2>Vue d'ensemble avec <span class="jp">[行|い]く</span></h2>
+  <div class="tw"><table>
+    <tr><th>Idée</th><th>Part de</th><th>Neutre</th><th>Poli</th><th>Familier</th></tr>
+    <tr><td>Il faut y aller</td><td>ない</td><td class="jp">[行|い]かなければならない</td><td class="jp">[行|い]かなければいけません</td><td class="jp">[行|い]かなきゃ<br>[行|い]かなくちゃ<br>[行|い]かないと</td></tr>
+    <tr><td>Interdit d'y aller</td><td>て</td><td class="jp">[行|い]ってはいけない</td><td class="jp">[行|い]ってはいけません</td><td class="jp">[行|い]っちゃだめ</td></tr>
+    <tr><td>On peut y aller</td><td>て</td><td class="jp">[行|い]ってもいい</td><td class="jp">[行|い]ってもいいです<br>[行|い]ってもかまいません</td><td class="jp">[行|い]ってもいいよ</td></tr>
+    <tr><td>Pas besoin d'y aller</td><td>ない</td><td class="jp">[行|い]かなくてもいい</td><td class="jp">[行|い]かなくてもいいです</td><td class="jp">[行|い]かなくてもいいよ</td></tr>
+    <tr><td>Mieux vaut y aller</td><td>た</td><td class="jp">[行|い]ったほうがいい</td><td class="jp">[行|い]ったほうがいいです<br>[行|い]ったほうがいいと[思|おも]います</td><td class="jp">[行|い]ったほうがいいよ</td></tr>
+    <tr><td>Mieux vaut ne pas y aller</td><td>ない</td><td class="jp">[行|い]かないほうがいい</td><td class="jp">[行|い]かないほうがいいです</td><td class="jp">[行|い]かないほうがいいよ</td></tr>
+    <tr><td>Vas-y</td><td>て</td><td></td><td class="jp">[行|い]ってください<br>[行|い]ってくださいませんか</td><td class="jp">[行|い]って</td></tr>
+    <tr><td>N'y va pas</td><td>ない</td><td></td><td class="jp">[行|い]かないでください</td><td class="jp">[行|い]かないで</td></tr>
+  </table></div>
+  <div class="note"><p><b>Trois réflexes.</b> Forme て pour ce qui concerne l'action faite : interdiction, permission, demande. Forme ない pour tout ce qui parle de ne pas faire : obligation, pas besoin, conseil négatif, demande négative. Forme た seulement pour le conseil positif.</p></div>
+</section>
+
+<Mur nav={false}>
+  <p>Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur ce que tu rates. Chaque erreur ajoute une variante à la fin du mur. Relance un mur autant de fois que tu veux, les verbes et les phrases changent à chaque tirage.</p>
+</Mur>
+<PiedDePage id="modalites-n5">Les exercices à écrire acceptent les kana comme les kanji. Un よ ou un ね final ne compte pas comme une erreur.</PiedDePage>
+</main>
+
+<script is:inline set:html={app}></script>
+</Base>

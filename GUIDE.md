@@ -1,0 +1,196 @@
+# Guide : pages d'entraînement au japonais (site Astro)
+
+Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/**. Chaque push sur `main` le reconstruit et le republie (`.github/workflows/deploy.yml`). Chaque pull request est construite et vérifiée (`.github/workflows/verifier.yml`).
+
+**Style de référence (règle de Fred, 10 déc. 2026) :** la refonte graphique « atelier » de la page conjugaison-n5. Toutes les pages, existantes et futures, l'utilisent, à travers les fichiers communs ci-dessous. Ne jamais écrire de style dans une page.
+
+## Organisation
+
+| Fichier | Rôle | À modifier pour une leçon ? |
+|---|---|---|
+| `src/catalogue.js` | Liste des pages (accueil, étiquettes du haut de page) | Ajouter la page |
+| `src/pages/<id>.astro` | Texte de la leçon : sections de cours, nuances, séries | Créer |
+| `src/lecons/<id>/donnees.js` | L'objet `LECON` : thèmes, lexique, gabarits, exercices | Créer |
+| `src/layouts/PageEntrainement.astro` | Squelette d'une page au moteur commun : haut de page, tableau de bord, barre de thèmes, mur, pied de page, scripts | Non |
+| `src/layouts/Base.astro` | Socle de toutes les pages : écran cible, polices, style, lien d'évitement, comportement de la barre | Non |
+| `src/components/` | `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage` | Non |
+| `src/moteur/moteur.js` | Exercices, correction, rappels ciblés, indices, mur, carte de maîtrise, sauvegarde | Non |
+| `src/moteur/atelier.js` | Thème courant surligné dans la barre, barre de progression de lecture | Non |
+| `src/styles/style.css` | Style de base : trois écrans cibles, directive visuelle, composants des nuances | Non |
+| `src/styles/atelier.css` | Refonte « atelier », chargée après `style.css` et prioritaire | Non |
+| `modele/page.astro`, `modele/donnees.js` | Modèle complet commenté (obligation et permission) | Copier |
+| `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
+| `outils/captures-ecrans.cjs` | Captures aux trois écrans cibles, débordement, erreurs JavaScript | Non |
+| `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états | Non |
+
+`conjugaison-n5` et `modalites-n5` sont des pages historiques : elles gardent leur propre moteur (`src/lecons/<id>/app.js`) mais utilisent le même socle, le même style et les mêmes composants (`Base`, `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage`).
+
+Chaque page construite (`dist/<id>/index.html`) est **un seul fichier HTML autonome** (style et scripts inclus, seules les polices viennent de Google Fonts). Le lien « Télécharger cette page » du pied de page le donne tel quel, et c'est ce fichier qui va dans `telechargements/<id>.html` du projet.
+
+## Produire une nouvelle page, étape par étape
+
+1. **Copier le modèle.** `cp modele/page.astro src/pages/<id>.astro`, `mkdir src/lecons/<id> && cp modele/donnees.js src/lecons/<id>/`. L'`<id>` est court et stable (`potentiel-n4`) : c'est l'adresse de la page et la clé de sauvegarde de la progression. Ne plus le changer après publication.
+2. **Remplacer l'identifiant** `exemple-obligation-permission` par `<id>` : dans l'import et la propriété `id` de la page, et dans `page.id` de `donnees.js`.
+3. **Ajouter la page à `src/catalogue.js`** : niveau, sujet (étiquette courte du haut de page), titre, résumé, couleur de carte (1 à 8).
+4. **Écrire la leçon dans `src/pages/<id>.astro`** : propriétés `titre` (onglet), `description` (recherche), `h1`, `chapeau`, `debut` (ancre du premier thème), puis le mode d'emploi (`<section id="mode-emploi">` avec une liste de 3 à 5 étapes), une `<section data-t="…">` par thème avec son cours, sa section nuances et ses séries, puis une synthèse. Le mur et le pied de page sont ajoutés par le layout. Ne pas écrire d'accolades `{` `}` dans le texte (Astro les lit comme du code) : utiliser `&#123;` et `&#125;`.
+5. **Remplir les données** de `src/lecons/<id>/donnees.js` (voir plus bas).
+6. **Vérifier** : `node outils/verifier.cjs <id>`. Corriger toutes les `ERREUR`, lire les `ATTENTION`.
+7. **Construire** : `npm run build` (sortie dans `dist/`).
+8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les trois captures dans `/tmp/captures/`, et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
+9. **Publier** : commit sur une branche, pull request vers `main`. Une fois fusionnée, la page est en ligne à `https://fredericcj.github.io/japonais/<id>/`.
+10. **Livrer aussi le fichier** : copier `dist/<id>/index.html` dans `telechargements/<id>.html` du projet et le joindre au message (règle du projet).
+
+Pour modifier une page : changer `src/pages/<id>.astro` ou `src/lecons/<id>/donnees.js`, refaire les étapes 6 à 10. La progression est conservée tant que l'`id` ne change pas.
+
+## Ce que Fred attend du contenu
+
+- Tout en français, tutoiement, phrases complètes, ton de professeur clair.
+- **La section « Nuances et cas d'usage » est la plus importante.** Elle est obligatoire dans chaque thème : sans elle, la page affiche une alerte rouge et `outils/verifier.cjs` échoue. Elle doit comparer les formes de même sens, donner les registres (familier, neutre, poli, très poli, écrit), les contractions, les pièges, et surtout dire **quand utiliser quoi**, avec des situations concrètes de la vie au Japon (travail, mail, amis, client, panneau).
+- Des exercices d'application directe juste après le cours de chaque thème, puis une série de nuances juste après la section nuances.
+- Beaucoup d'exercices et une grande variété. Repères par thème : au moins 4 sources à écrire, 10 QCM, 6 exercices de nuance, 2 phrases à remettre en ordre. Les gabarits multiplient ces chiffres automatiquement.
+- Vocabulaire du niveau visé. Furigana au-delà du niveau (voir plus bas).
+
+## Le texte de la leçon (`src/pages/<id>.astro`) : structure d'un thème
+
+```html
+<section id="obligation" data-t="ob">              <!-- data-t = id du thème : couleur, barre de navigation -->
+  <div class="kicker">Thème 1</div>
+  <h2>Obligation : il faut, je dois</h2>
+  <div class="cours">
+    … explication, tableaux (<div class="tw"><table>…</table></div>), notes (<div class="note">) …
+    <div class="drill" data-topic="ob" data-n="12" data-title="Application : obligation"></div>
+  </div>
+  <div class="nuances">                              <!-- obligatoire, mis en avant avec l'étiquette « Nuances et cas d'usage » -->
+    <h3>…</h3> … tableau comparatif, échelle, situations, paires, pièges …
+    <div class="drill" data-topic="ob" data-mode="nuance" data-n="8" data-title="Nuances : …"></div>
+  </div>
+</section>
+```
+
+Une section sans `data-t` apparaît dans la navigation si elle porte `data-nav="Libellé"` (par exemple la synthèse). Les furigana s'écrivent partout `[漢字|かな]`, le moteur les convertit.
+
+### Les blocs de la section nuances
+
+| Bloc | Usage | Code |
+|---|---|---|
+| Tableau comparatif | Forme, registre, nuance, exemple : le cœur de la section | `<div class="tw"><table>…</table></div>` |
+| Échelle de registre | Les variantes rangées du plus familier au plus poli | `<ol class="echelle"><li><span class="jp">…</span><small>usage</small></li>…</ol>` |
+| Situations | Quand → ce qu'on dit → pourquoi | `<div class="situations"><div class="sit"><div class="quand">…</div><div class="dit">…</div><div class="pourquoi">…</div></div>…</div>` |
+| Paire minimale | Deux phrases proches côte à côte, puis la différence | `<div class="paire"><div><span class="jp">…</span><span class="fr">…</span></div><div>…</div></div><p class="diff">…</p>` |
+| Piège | Erreur fréquente, en rouge | `<div class="note piege"><p><b>Pièges.</b> …</p></div>` |
+
+Viser au moins un tableau comparatif et des situations ou des paires dans chaque thème.
+
+### Les séries d'exercices
+
+`<div class="drill" data-topic="<thème ou all>" data-n="<nombre>" data-mode="<mode>" data-title="…"></div>`
+
+Modes : `all` (mélangé, par défaut), `ecrire` (champs à remplir), `qcm` (QCM et ordre), `nuance` (seulement les exercices de nuance). Le mur propose les mêmes filtres, plus un filtre par thème.
+
+## `donnees.js` : l'objet `LECON`
+
+Chaque liste accepte des tableaux courts (comme dans l'exemple) ; la dernière case facultative est un objet d'options.
+
+| Clé | Format | Rôle |
+|---|---|---|
+| `page` | `{id, niveau, kanjiConnus, mur, libelleForme}` | Réglages de la page |
+| `themes` | `[id, nom, couleur 1-8, présent dans le mur]` | Un thème par point de grammaire |
+| `fonctions` | `{fn: [nom, description, sens en français]}` | Sens grammatical : sert aux rappels, aux QCM de sens, à la carte |
+| `lexique` | `[contexte avant, mot, classe, sens à l'infinitif, étiquettes]` | Mots utilisés par les gabarits |
+| `gabarits` | `[id, thème, fonction, registre, étiquette, gabarit, construction, sens, options]` | Une forme grammaticale à produire, appliquée à tout le lexique |
+| `variantes` | `{"fn-registre": [gabarits]}` | Autres formes justes acceptées en mode « forme masquée » |
+| `transformations` | `[id, thème, de, vers, construction, consigne, options]` | Contractions, changement de registre, etc. |
+| `situations` | `[id, thème, situation, fonction, registres justes, pourquoi, registres tolérés]` | QCM de nuance générés : choisir la phrase qui convient |
+| `qcm` | `[id, thème, question, [bonne, fausses…], rappel, options]` | QCM rédigés |
+| `champs` | `[id, thème, consigne, avant, après, [réponses], rappel, options]` | Champs rédigés (trous, réécriture, réponse à une question) |
+| `ordre` | `[id, thème, sens, [morceaux], options]` | Phrases à remettre en ordre |
+| `pieges` | `[[regex, message]]` | Erreurs fréquentes reconnues dans toutes les réponses écrites |
+| `carte` | `{lignes, colonnes}` ou `null` | Carte de maîtrise : axes parmi `fn`, `reg`, `t`, `gabarit`, `famille` |
+| `genres` | `{remplir, forme, retour, sens, prod, registre, situation, transformation, famille, qcm, champ, ordre}` | Poids relatifs des genres d'exercices |
+| `dosage` | `{all: {ecrire, qcm, nuance, ordre}, …}` | Part de chaque catégorie par mode (facultatif) |
+| `generateurs` | `[{id, t, cat, poids, fabrique(outils, déjà)}]` | Exercices générés sur mesure |
+
+### Lexique
+
+Classes : `g` godan, `i` ichidan, `s` verbe en する, `k` 来る, `ai` adjectif en い, `ana` adjectif en な (écrit sans な), `n` nom. Les exceptions 行く, ある, いい et les faux ichidan (帰る, 入る…) sont reconnus seuls. Le sens est à l'infinitif avec son complément (« boire de l'eau »), pour que les phrases françaises générées se lisent bien. Les étiquettes (lettres libres) servent à réserver un gabarit à certains mots avec l'option `exige`.
+
+### Gabarits et jetons
+
+Un gabarit décrit une forme à produire, par exemple `{TE}もいい`. Les jetons sont remplacés par la bonne forme du mot :
+
+| Jeton | Verbe | Adjectif en い | Adjectif en な / nom |
+|---|---|---|---|
+| `{DIC}` | 書く | 高い | 静かだ |
+| `{A}` (avant ない) | 書か | 高く | 静かで / じゃ / では |
+| `{I}` (avant ます, そう) | 書き | 高 | 静か |
+| `{TE}` / `{TA}` | 書いて / 書いた | 高くて / 高かった | 静かで / 静かだった |
+| `{CH}` (て→ちゃ) | 書いちゃ | 高くちゃ | 静かじゃ |
+| `{BA}` | 書けば | 高ければ | 静かなら |
+| `{ATTR}` (devant un nom) | 書く | 高い | 静かな / 学生の |
+| `{ADV}` | | 高く | 静かに |
+| `{POT}` `{VOL}` `{IMP}` `{PASS}` `{CAUS}` | 書ける, 書こう, 書け, 書かれる, 書かせる | | |
+
+Un gabarit ne s'applique qu'aux mots qui ont tous ses jetons. Options utiles : `pour:"g i s k"` (classes permises), `exige:"k"` (étiquettes requises), `strict:true` (une seule forme acceptée), `contexte:false` (ne pas afficher le complément), `consigne:"…"`, `pieges:[[regex, message]]`, `variantes:[…]`, `usage:"…"` (ajouté au rappel de registre), `retour:false`, `sens:false`, `registre:false`, `poids`.
+
+Le sens français vient de `fonctions[fn][2]` ou de la 8ᵉ case du gabarit. Marqueurs : `{fr}`, `{de_fr}` (« de / d' » + sens), `{fr_tu}`, `{fr_vous}`, `{fr_je}` (pronominaux accordés : « se coucher » devient « te coucher »).
+
+Registres : `f` familier, `n` neutre, `e` écrit ou formel (compté comme `n` pour les variantes et la carte), `p` poli, `pp` très poli.
+
+### Ce que le moteur fabrique à partir d'un gabarit
+
+- **Champ à remplir** : le sens en français et le verbe, à mettre à la bonne forme. Kana ou kanji acceptés, complément facultatif, よ ou ね final ignorés. En mode « forme masquée », toutes les formes de même fonction et même registre sont acceptées.
+- **Forme correcte** (QCM) : la bonne phrase parmi des erreurs de conjugaison typiques (faux ichidan, mauvaise rangée, terminaison collée au dictionnaire…).
+- **Retour au dictionnaire** : retrouver la forme de base du verbe.
+- **Sens** et **expression** (QCM) : quelle phrase dit quoi, avec des formes d'autres fonctions comme pièges. Il faut au moins trois fonctions qui ont un sens français.
+- **Registre** (QCM de nuance) : familier, neutre ou poli.
+
+Les situations donnent des QCM de nuance : une phrase au bon registre contre des phrases de même sens à d'autres registres.
+
+### Correction, indices, rappels
+
+- Deux essais pour les champs et l'ordre. Après une erreur, un rappel ciblé : autre forme de même sens (« bon sens, mauvais registre »), autre fonction (« tu as écrit une permission, on veut une obligation »), erreur de conjugaison reconnue (faux ichidan, rangée a/i, 行く, する, 来る…), piège déclaré, ou terminaison juste avec un mot mal conjugué.
+- « Indice » donne la construction et la règle du mot sans la réponse. Une réponse aidée compte pour moitié.
+- Dans un QCM rédigé, une option peut porter sa propre explication : `["texte", "pourquoi c'est faux"]`.
+- Chaque erreur sur un exercice généré ajoute une variante en fin de série.
+
+### Générateurs sur mesure
+
+Pour un point que les gabarits ne couvrent pas (particules, compteurs, transformations de phrase…) :
+
+```js
+generateurs:[{id:"g-wa-ga",t:"pa",cat:"ecrire",poids:1,fabrique:(O,deja)=>{
+  const W=O.pioche(w=>w.cl==="n",deja);          // un nom du lexique pas encore utilisé
+  return {type:"champ",q:"…",avant:W.mot,apres:"…",rep:["が"],e:"…",pieges:[["は$","…"]]};
+}}]
+```
+
+Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la carte de maîtrise qu'il alimente (le clic sur cette case le tire, et chaque erreur ajoute une variante en fin de série). Un objet `ordre` peut porter `consigne` (HTML, remplace « Remets les morceaux en ordre »). Exemple complet : `src/lecons/questions-reponses-n5/donnees.js` (six générateurs par paire question-réponse).
+
+`fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
+
+## Progression et sauvegarde
+
+Les réponses sont gardées dans le navigateur (clé `gram-<page.id>-v1`) et synchronisées avec le compte Claude de Fred quand la page tourne aussi comme artifact Claude (sur GitHub Pages, seulement dans le navigateur). Chaque compétence a un niveau de 0 à 5 : juste du premier coup +1, faux −2. Les compétences faibles ou jamais vues sont tirées plus souvent. La carte de maîtrise colore chaque case et un clic lance une série ciblée.
+
+## Furigana
+
+`niveau: "N5"` : furigana sur les kanji hors liste N5. `niveau: "N4"` (ou N3, N2) : hors listes N5 et N4. Pour N3 et N2, ajouter les kanji supposés connus dans `kanjiConnus`, sinon ils gardent leurs furigana. Fred peut toujours choisir « partout » ou « aucun ».
+
+## Écrans et design (règles permanentes de Fred)
+
+**Trois écrans, sans mise à l'échelle, toute la largeur utilisée, lisibilité maximale :**
+
+| Écran | Définition | Taille de base |
+|---|---|---|
+| Portable 14", 3:2 | 2160 × 1440 (185 ppp, ~50 cm) | 27 px |
+| Moniteur 27", 16:9 | 2560 × 1440 (109 ppp, ~70 cm) | 24 px |
+| Moniteur 24", 16:9 | 1920 × 1080 (92 ppp, ~65 cm) | 19 px |
+
+- Le script de tête (`Base.astro`) reconnaît l'écran par sa définition physique (`screen` × `devicePixelRatio`) et pose `<html data-ecran="14|27|24">`. Tout est en `rem`.
+- Pleine largeur : haut de page sur deux colonnes (titre et actions, tableau de bord), barre de thèmes collante, puis chaque bloc « cours + série » et « nuances + série » sur deux colonnes (`colonnes()` dans le moteur : la série doit être le **dernier enfant** de `.cours` ou de `.nuances`).
+
+**Style atelier (`atelier.css`, prioritaire) :** fond blanc, texte `#101114`, filets noirs, angles droits, étiquettes noires en capitales, tableau de bord encadré avec ombre portée plate, carte de maîtrise repliable, barre de thèmes avec thème courant en noir et progression de lecture, mode d'emploi en étapes numérotées, séries en « établi » (en-tête noir, liseré de couleur de thème, cartes blanches sur fond gris clair `#f3f4f6`). Là où il contredit la directive visuelle (fonds gris clair des séries et du mode d'emploi), le style atelier l'emporte.
+
+**Directive visuelle** (`visual_ergonomics_directive.xml` du projet) pour tout le reste : couleurs fortes et seulement fonctionnelles (`--c1` à `--c8` = thème, toujours avec son nom écrit ; `--accent` = interaction ; `--ok` / `--bad` = juste / faux, toujours avec ✓ / ✗ et un libellé), texte informatif ≥ 7:1, contours de contrôles ≥ 3:1, niveau 0 à 5 écrit dans les cases de la carte, focus clavier visible, mode « couleurs forcées » lisible. Pas de nouvelle couleur dans une leçon.
+
+**Contrôle avant livraison :** captures aux trois écrans, `controle-ergonomie.cjs` (contraste < 7:1 = 0, erreurs JavaScript = 0 ; à 320 px, seuls les liens de la barre de thèmes dépassent, elle défile), puis parcourir un thème, sa section nuances et le mur. Indiquer dans le message de livraison ce qui a été mesuré.

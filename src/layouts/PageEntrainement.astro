@@ -1,0 +1,44 @@
+---
+/* Layout des pages d'entraînement au moteur commun (src/moteur/moteur.js).
+   Une page = src/pages/<id>.astro (le texte de la leçon, en slot) + src/lecons/<id>/donnees.js (l'objet LECON),
+   importé en texte brut : <PageEntrainement id="…" donnees={donnees} …>sections…</PageEntrainement>.
+   Le layout ajoute le haut de page, le tableau de bord, la barre de thèmes (fabriquée par le moteur
+   à partir des <section data-t> et <section data-nav>), le mur, le pied de page et les scripts. */
+import Base from "./Base.astro";
+import EnTete from "../components/EnTete.astro";
+import TableauDeBord from "../components/TableauDeBord.astro";
+import Mur from "../components/Mur.astro";
+import PiedDePage from "../components/PiedDePage.astro";
+import moteur from "../moteur/moteur.js?raw";
+import { fiche } from "../catalogue.js";
+
+interface Props {
+  id: string;            // = page.id de donnees.js = nom du fichier de la page
+  titre: string;         // <title>
+  description: string;   // résumé pour la recherche (claude:search)
+  h1: string;
+  chapeau: string;
+  debut: string;         // ancre du premier thème, pour « Commencer la leçon »
+  donnees: string;       // contenu de src/lecons/<id>/donnees.js (import ?raw)
+  mur?: number;
+}
+const { id, titre, description, h1, chapeau, debut, donnees, mur = 40 } = Astro.props;
+const f = fiche(id);
+if (donnees.toLowerCase().includes("</script")) throw new Error(id + " : donnees.js ne doit pas contenir « </script »");
+---
+<Base titre={titre} description={description} classeBody="furi-connu">
+  <EnTete niveau={f.niveau} sujet={f.sujet} titre={h1} chapeau={chapeau} debut={debut}>
+    <TableauDeBord niveau={f.niveau} />
+  </EnTete>
+
+  <nav class="bar" id="nav" aria-label="Thèmes"><div class="wrap"></div></nav>
+
+  <main class="wrap" id="lesson">
+    <slot />
+    <Mur n={mur} />
+    <PiedDePage id={id} />
+  </main>
+
+  <script is:inline set:html={donnees}></script>
+  <script is:inline set:html={moteur}></script>
+</Base>

@@ -1,0 +1,22 @@
+---
+/* Haut de page au style atelier : étiquettes (日本語 = retour à l'accueil, niveau, sujet), titre, chapeau,
+   deux actions (le mur, la leçon), puis le tableau de bord passé en slot. */
+interface Props {
+  niveau: string;     // "N5"
+  sujet: string;      // étiquette courte : "Conjugaison"
+  titre: string;      // h1 (HTML permis, furigana [漢字|かな])
+  chapeau: string;    // paragraphe d'introduction (HTML permis)
+  debut: string;      // ancre du premier thème : "#godan"
+}
+const { niveau, sujet, titre, chapeau, debut } = Astro.props;
+const accueil = new URL(import.meta.env.BASE_URL, Astro.site).href;
+---
+<div class="wrap">
+<header class="top">
+  <div class="course-eyebrow" aria-label="Niveau et sujet"><a href={accueil} class="retour" lang="ja" title="Toutes les pages d'entraînement">日本語</a><span>JLPT {niveau}</span><span>{sujet}</span></div>
+  <h1 set:html={titre} />
+  <p class="lead" set:html={chapeau} />
+  <div class="hero-actions" aria-label="Actions principales"><a class="hero-action primary" href="#mur">S’entraîner maintenant</a><a class="hero-action secondary" href={debut}>Commencer la leçon</a></div>
+  <slot />
+</header>
+</div>
