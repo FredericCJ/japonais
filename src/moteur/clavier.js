@@ -5,7 +5,8 @@
    Demande de Fred (10 déc. 2026) : se rapprocher des mouvements de vim, adaptés au site.
    - Mode normal : j/k exercices, h/l thèmes (la barre des thèmes est horizontale), gg/G haut de page et mur,
      d/u demi-écran, n/N exercice non fait suivant/précédent, 0/$ début/fin de la série, zz centrer.
-   - Mode insertion : i ou a entre dans le champ de l'exercice, Échap (ou Ctrl+[) en ressort.
+   - Mode insertion : i, a, gi ou Entrée entrent dans le champ de l'exercice, Échap (ou Ctrl+[) en ressort.
+     Les mouvements ne passent jamais en mode insertion (bug signalé par Fred : j après Échap s'écrivait dans le champ suivant).
    - Les chiffres 1 à 9 répondent (QCM, morceaux) : pas de compteur devant un mouvement.
    - Préfixes g et z : la touche suivante complète la commande (gg, gl, gh, gi, zz), annulée après 1,5 s ou par Échap.
    Ne dépend d'aucun moteur : agit sur le DOM que fabriquent moteur.js et les moteurs historiques
@@ -38,10 +39,10 @@
     ["Répondre",[
       [["i"],"écrire dans le champ (mode insertion) ; aussi a"],
       [["g","i"],"prochain champ pas encore rempli"],
-      [["Échap"],"sortir du champ (mode normal) ; aussi Ctrl + ["],
+      [["Échap"],"sortir du champ ; aussi Ctrl + [ (deux fois si un mot japonais est en cours de saisie)"],
       [["1","…","9"],"réponse n d'un QCM, ou morceau n d'une phrase à remettre en ordre"],
       [["x"],"reprendre le dernier morceau posé ; aussi Retour arrière"],
-      [["Entrée"],"vérifier ; sur un exercice fini : le suivant pas encore fait"],
+      [["Entrée"],"écrire (champ), vérifier (ordre) ; exercice fini : le suivant pas encore fait"],
       [["Maj","K"],"indice (K : l'aide sur le mot, dans vim)"],
       [["Maj","R"],"voir la réponse (compte comme une erreur)"],
       [["Maj","O"],"nouvelle série, ou nouveau mur"],
@@ -185,7 +186,10 @@
   D.querySelectorAll(".drill .card").forEach(decorer);
   D.querySelectorAll(".drill .more button").forEach(b=>{b.title=b.textContent+" (Maj + O)";b.setAttribute("aria-keyshortcuts","Shift+O");});
 
-  function activer(c,{focus=true,champ=true}={}){
+  // Mouvements (j, k, n, N, 0, $, Entrée sur un exercice fini…) : toujours en mode normal, focus sur l'exercice.
+  // Seuls i, a, gi et Entrée sur un champ pas encore rempli passent en mode insertion (champ:true). Sinon,
+  // un mouvement qui tombait sur un champ y mettait le curseur et la touche suivante (j, k…) s'y écrivait.
+  function activer(c,{focus=true,champ=false}={}){
     if(!c) return;
     decorer(c);
     if(actif&&actif!==c) actif.classList.remove("actif");
@@ -314,7 +318,7 @@
       const L=cartes(),x=courante(),i=x?L.indexOf(x):0;
       const ok=c=>!fini(c)&&c.querySelector("input.ans:not(:disabled)");
       const c=L.slice(Math.max(0,i)).find(ok)||L.find(ok);
-      if(c) activer(c);else dire("Plus aucun exercice à écrire dans cette page");
+      if(c) activer(c,{champ:true});else dire("Plus aucun exercice à écrire dans cette page");
     },
     zz(){const x=actif||courante();if(x){activer(x,{focus:false});x.scrollIntoView({block:"center"});}}
   };
@@ -348,10 +352,11 @@
     const B=boutons(x);
     switch(k){
       case "0":case "$":{const L=serie(x);activer(k==="0"?L[0]:L[L.length-1]);return;}
-      case "i":case "a":if(B.champ&&!B.champ.disabled&&!fini(x)){activer(x);}else dire(fini(x)?"Exercice déjà fait":"Pas de champ à écrire dans cet exercice");return;
+      case "i":case "a":if(B.champ&&!B.champ.disabled&&!fini(x)){activer(x,{champ:true});}else dire(fini(x)?"Exercice déjà fait":"Pas de champ à écrire dans cet exercice");return;
       case "Enter":valider(x);return;
       case "x":case "Backspace":{const l=ligne(x);const b=l&&l.lastElementChild;if(b&&!b.disabled&&!fini(x)){b.click();numeroter(x);}return;}
-      case "K":if(B.indice&&!B.indice.disabled) B.indice.click();return;
+      // l'indice du moteur remet le curseur dans le champ : on reste en mode normal (i pour écrire)
+      case "K":if(B.indice&&!B.indice.disabled){B.indice.click();if(x.contains(D.activeElement)&&saisie(D.activeElement)) x.focus({preventScroll:true});}return;
       case "R":if(B.reponse&&!B.reponse.disabled) B.reponse.click();return;
       case "O":{const d=x.closest(".drill"),b=d&&d.querySelector(".more button");if(!b) return false;b.click();
         const p=d.querySelector(".card");if(p) activer(p);dire(b.textContent);return;}
