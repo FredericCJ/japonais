@@ -5,12 +5,17 @@
 /* Socle commun de toutes les pages du site : écran cible, polices, style (style.css puis atelier.css,
    tous deux inclus dans la page pour qu'elle reste un fichier HTML autonome et téléchargeable),
    lien d'évitement, comportement de la barre de thèmes (atelier.js), puis navigation au clavier
-   (clavier.js et clavier.css, sur toutes les pages, accueil compris) chargée tout à la fin. */
+   (clavier.js et clavier.css, sur toutes les pages, accueil compris) chargée tout à la fin.
+   La mémoire (memoire.js : progression, statistiques, erreurs, reprise, export) est chargée dans <head>,
+   avec la liste des pages du site (window.SITE), avant les moteurs qui l'utilisent. */
 import style from "../styles/style.css?raw";
 import atelier from "../styles/atelier.css?raw";
 import atelierJs from "../moteur/atelier.js?raw";
 import clavier from "../styles/clavier.css?raw";
 import clavierJs from "../moteur/clavier.js?raw";
+import memoire from "../styles/memoire.css?raw";
+import memoireJs from "../moteur/memoire.js?raw";
+import { PAGES } from "../catalogue.js";
 
 interface Props {
   titre: string;            // <title>
@@ -20,6 +25,10 @@ interface Props {
   comportement?: boolean;   // barre de thèmes active et progression de lecture (pages d'entraînement)
 }
 const { titre, description, stylePropre = "", classeBody = "", comportement = true } = Astro.props;
+const site = "window.SITE=" + JSON.stringify({
+  base: import.meta.env.BASE_URL.replace(/\/?$/, "/"),
+  pages: PAGES.map(({ id, niveau, sujet, titre }) => ({ id, niveau, sujet, titre })),
+}).replace(/</g, "\\u003c") + ";";
 const ecran = `(function(){var d=window.devicePixelRatio||1,a=Math.round(Math.max(screen.width,screen.height)*d),b=Math.round(Math.min(screen.width,screen.height)*d),
 e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(e)document.documentElement.setAttribute("data-ecran",e);})();`;
 ---
@@ -39,7 +48,10 @@ e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(
 <style is:inline set:html={style}></style>
 <style is:inline set:html={atelier}></style>
 <style is:inline set:html={clavier}></style>
+<style is:inline set:html={memoire}></style>
 {stylePropre && <style is:inline set:html={stylePropre}></style>}
+<script is:inline set:html={site}></script>
+<script is:inline set:html={memoireJs}></script>
 </head>
 <body class={classeBody || undefined}>
 <a class="skip-link" href="#lesson">Aller directement à la leçon</a>

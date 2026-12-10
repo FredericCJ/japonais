@@ -47,6 +47,7 @@ header.top{
   padding:clamp(1.5rem,3vw,3.25rem) 0 clamp(1.3rem,2vw,2rem);
   display:grid;
   grid-template-columns:minmax(0,35rem) minmax(0,1fr); /* minimum 0 : pas de débordement à 200 % */
+  grid-template-rows:auto auto auto 1fr; /* tableau de bord plus haut (panneaux ouverts) : l'espace va sous les actions */
   grid-template-areas:
     "eyebrow dashboard"
     "title dashboard"
@@ -100,6 +101,7 @@ header.top .lead{
     "nums nums"
     "bars settings"
     "mastery mastery"
+    "memoire memoire"
     "sync sync";
   gap:1rem 1.4rem;
   margin:0;
@@ -419,7 +421,7 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
     grid-template-columns:minmax(18rem,28rem) minmax(0,1fr);
     column-gap:2rem;
   }
-  .dash{grid-template-columns:1fr;grid-template-areas:"nums" "bars" "settings" "mastery" "sync"}
+  .dash{grid-template-columns:1fr;grid-template-areas:"nums" "bars" "settings" "mastery" "memoire" "sync"}
   .dash .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
   #mode-emploi ul{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -440,7 +442,7 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
   .dash{
     margin-top:.6rem;
     grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
-    grid-template-areas:"nums nums" "bars settings" "mastery mastery" "sync sync";
+    grid-template-areas:"nums nums" "bars settings" "mastery mastery" "memoire memoire" "sync sync";
   }
   .dash .nums{grid-template-columns:repeat(4,minmax(0,1fr))}
   nav.bar .wrap{flex-wrap:wrap;overflow-x:visible}
@@ -525,7 +527,7 @@ header.top h1,section>h2,.fiche h3{word-break:keep-all;overflow-wrap:anywhere}
 table.heat th{background:none;color:var(--ink);border-bottom:0;letter-spacing:0}
 
 /* accueil : catalogue des pages */
-body.accueil header.top{grid-template-columns:minmax(0,1fr);grid-template-areas:"eyebrow" "title" "lead"}
+/* (l'accueil a désormais ses actions et son tableau de bord : même haut de page que les leçons, voir memoire.css) */
 body.accueil header.top h1{max-width:24ch}
 body.accueil header.top .lead{max-width:70ch}
 .fiches{list-style:none;margin:0 0 2rem;padding:0;display:grid;gap:1.1rem;

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /* Haut de page au style atelier : étiquettes (日本語 = retour à l'accueil, niveau, sujet), titre, chapeau,
-   deux actions (le mur, la leçon), puis le tableau de bord passé en slot. */
+   deux actions (le mur, la leçon), la reprise (affichée par memoire.js), puis le tableau de bord passé en slot. */
 interface Props {
   niveau: string;     // "N5"
   sujet: string;      // étiquette courte : "Conjugaison"
@@ -19,7 +19,7 @@ const accueil = new URL(import.meta.env.BASE_URL, Astro.site).href;
   <div class="course-eyebrow" aria-label="Niveau et sujet"><a href={accueil} class="retour" lang="ja" title="Toutes les pages d'entraînement">日本語</a><span>JLPT {niveau}</span><span>{sujet}</span></div>
   <h1 set:html={titre} />
   <p class="lead" set:html={chapeau} />
-  <div class="hero-actions" aria-label="Actions principales"><a class="hero-action primary" href="#mur">S’entraîner maintenant</a><a class="hero-action secondary" href={debut}>Commencer la leçon</a></div>
+  <div class="hero-actions" aria-label="Actions principales"><a class="hero-action primary" href="#mur">S’entraîner maintenant</a><a class="hero-action secondary" href={debut}>Commencer la leçon</a><a class="hero-action secondary reprise" id="reprendre" href={debut} aria-keyshortcuts="p" hidden>Reprendre</a></div>
   <slot />
 </header>
 </div>

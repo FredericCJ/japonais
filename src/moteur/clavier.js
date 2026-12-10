@@ -20,21 +20,25 @@
     ["Se déplacer",[
       [["t"],"thème suivant"],[["Maj","T"],"thème précédent"],
       [["m"],"aller au mur d'exercices"],[["l"],"début de la leçon"],[["h"],"haut de page et tableau de bord"],
-      [["j"],"exercice suivant"],[["k"],"exercice précédent"],[["a"],"accueil du site (toutes les pages)"]]],
+      [["j"],"exercice suivant"],[["k"],"exercice précédent"],[["a"],"accueil du site (toutes les pages)"],
+      [["p"],"reprendre où tu t'étais arrêté à ta dernière visite"]]],
     ["Répondre",[
       [["1","…","9"],"choisir la réponse n d'un QCM, ou poser le morceau n d'une phrase à remettre en ordre"],
       [["Entrée"],"dans un champ ou une phrase à remettre en ordre : vérifier. Exercice fini : passer au suivant non fait"],
       [["Retour arrière"],"phrase à remettre en ordre : reprendre le dernier morceau posé"],
       [["i"],"indice"],[["Maj","R"],"voir la réponse (compte comme une erreur)"],
       [["Échap"],"sortir du champ de réponse, pour utiliser les autres touches"],
-      [["Maj","N"],"nouvelle série (ou nouveau mur) pour la série en cours"]]],
+      [["Maj","N"],"nouvelle série (ou nouveau mur) pour la série en cours"],
+      [["r"],"réviser mes erreurs : le mur ne garde que les exercices ratés pas encore revus"]]],
     ["Réglages",[
       [["f"],"furigana : au-delà du niveau, partout, aucun"],[["c"],"ouvrir ou fermer la carte de maîtrise"],
+      [["s"],"ouvrir ou fermer les statistiques, les dernières erreurs et la sauvegarde"],
       [["?"],"afficher ou fermer cette aide"]]]
   ]:[
     ["Accueil",[
       [["j"],"page suivante"],[["k"],"page précédente"],[["Entrée"],"ouvrir la page sélectionnée"],
-      [["1","…","9"],"ouvrir directement la page n"],[["?"],"afficher ou fermer cette aide"]]]
+      [["1","…","9"],"ouvrir directement la page n"],[["p"],"reprendre la dernière page, où tu t'étais arrêté"],
+      [["?"],"afficher ou fermer cette aide"]]]
   ];
   const touches=t=>t.map(k=>k==="…"?"…":"<kbd>"+k+"</kbd>").join(" ");
   const aide=D.createElement("dialog");
@@ -82,6 +86,7 @@
         const n=liens[k==="j"?Math.min(liens.length-1,i+1):Math.max(0,i<0?0:i-1)];
         n.focus();n.closest(".fiche").scrollIntoView({block:"nearest"});
       }else if(/^[1-9]$/.test(k)&&liens[+k-1]){e.preventDefault();location.href=liens[+k-1].href;}
+      else if(k==="p"){const r=D.getElementById("reprendre");if(r&&!r.hidden){e.preventDefault();location.href=r.href;}}
     });
     return;
   }
@@ -247,6 +252,12 @@
       case "a":{const a=D.querySelector("a.retour");if(a) location.href=a.href;else return false;return;}
       case "c":{const d=D.getElementById("carte-maitrise");if(!d) return false;d.open=!d.open;const s=d.querySelector("summary");
         if(d.open) d.scrollIntoView({block:"nearest"});s.focus({preventScroll:true});dire(d.open?"Carte de maîtrise ouverte":"Carte de maîtrise fermée");return;}
+      case "s":{const d=D.getElementById("stats-memoire");if(!d) return false;d.open=!d.open;const s=d.querySelector("summary");
+        if(d.open) d.scrollIntoView({block:"nearest"});s.focus({preventScroll:true});dire(d.open?"Statistiques ouvertes":"Statistiques fermées");return;}
+      case "p":{const r=D.getElementById("reprendre");if(!r||r.hidden){dire("Rien à reprendre : c'est ta première visite sur cette page");return;}
+        if(actif){actif.classList.remove("actif");actif=null;}r.click();depart=null;dire(r.textContent);return;}
+      case "r":{const b=D.getElementById("btn-reviser");if(!b||b.disabled){dire("Aucune erreur à revoir pour l'instant");return;}
+        b.click();const p=D.querySelector("#mur .card");if(p) activer(p);dire("Révision de tes erreurs");return;}
       case "f":{const s=D.getElementById("seg-furi");if(!s) return false;const b=[...s.querySelectorAll("button")];
         const i=b.findIndex(x=>x.getAttribute("aria-pressed")==="true");const n=b[(i+1)%b.length];n.click();dire("Furigana : "+n.textContent);return;}
       case "Escape":if(actif){actif.classList.remove("actif");actif.blur();actif=null;}return false;

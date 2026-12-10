@@ -262,65 +262,26 @@ function accepted(p,s,strict){
 }
 function suffixOf(tpl){return fill(tpl,{N:"",TE:"",TA:"",CH:""});}
 
-/* ---------- progression ---------- */
-const LSKEY="n5-modalites-v1";
-let S={v:1,sk:{},days:{},set:{furi:"n4",hint:1}};
-function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function loadLocal(){try{const r=JSON.parse(localStorage.getItem(LSKEY));if(r&&r.v===1){S=Object.assign(S,r);S.set=Object.assign({furi:"n4",hint:1},r.set||{});}}catch(e){}}
-function merge(R){
-  if(!R||R.v!==1) return;
-  for(const k in R.sk||{}) if(!S.sk[k]||R.sk[k][1]>S.sk[k][1]) S.sk[k]=R.sk[k];
-  for(const d in R.days||{}) if(!S.days[d]||R.days[d][0]>S.days[d][0]) S.days[d]=R.days[d];
-}
-let docRef=null,remoteReady=false,pushTimer=null,pushing=false,dirty=false;
-function save(){
-  try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}
-  dirty=true; schedulePush();
-}
-function schedulePush(){ if(!remoteReady||!docRef) return; clearTimeout(pushTimer); pushTimer=setTimeout(push,4000); }
-async function push(){
-  if(pushing||!dirty||!remoteReady) return;
-  pushing=true; dirty=false;
-  try{await docRef.set({json:JSON.stringify(S),at:Date.now()});setSync("Progression enregistrée dans ce navigateur et synchronisée avec ton compte.");}
-  catch(e){dirty=true;setSync("Progression enregistrée dans ce navigateur. La synchronisation avec ton compte a échoué pour l'instant.");}
-  pushing=false; if(dirty) schedulePush();
-}
-function setSync(t){const el=document.getElementById("sync");if(el) el.textContent=t;}
-async function initSync(){
-  try{
-    if(!window.claude||typeof window.claude.use!=="function") return;
-    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
-    if(!db||!user) return;
-    const id=await user.id(); if(!id) return;
-    docRef=db.collection("data/users/"+id).doc("modalites-n5");
-    let snap=null;
-    for(let i=0;i<3;i++){
-      snap=await docRef.get();
-      if(!(snap.metadata&&snap.metadata.fromCache)) break;
-      snap=null; await new Promise(r=>setTimeout(r,3000));
-    }
-    if(!snap) return;
-    if(snap.exists){try{merge(JSON.parse(snap.data().json));}catch(e){}}
-    remoteReady=true;
-    try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}
-    renderDash();
-    setSync("Progression enregistrée dans ce navigateur et synchronisée avec ton compte.");
-    if(Object.keys(S.sk).length){dirty=true;schedulePush();}
-  }catch(e){}
-}
+/* ---------- progression ----------
+   Stockage, statistiques, erreurs et reprise : mémoire commune du site (src/moteur/memoire.js, window.Memoire),
+   clé historique n5-modalites-v1 dans ce navigateur. */
+let S={v:1,sk:{},days:{},set:{furi:"n4",hint:1},err:[],meta:{}};
+const MEM=typeof Memoire!=="undefined"?Memoire:null;
+function save(){if(MEM) MEM.ecrire("modalites-n5",S);}
 function box(id){return S.sk[id]?S.sk[id][0]:0;}
-function record(id,score){ // 1 = juste du premier coup, 0.5 = avec aide, 0 = faux
-  const s=S.sk[id]||[0,0,0,""];
-  s[1]++; if(score===1){s[0]=Math.min(5,s[0]+1);s[2]++;} else if(score===0) s[0]=Math.max(0,s[0]-2);
-  s[3]=today(); S.sk[id]=s;
-  const d=S.days[today()]||[0,0]; d[0]++; if(score===1) d[1]++; S.days[today()]=d;
-  save(); renderDash();
+function du(id){return !!MEM&&MEM.du(S,id);} // raté et pas encore revu deux fois
+function record(id,score,carte){ // 1 = juste du premier coup, 0.5 = avec aide, 0 = faux
+  if(!MEM) return;
+  MEM.noter(S,[id],score);
+  if(score<1) MEM.erreur(S,id,carte);
+  if(typeof window!=="undefined"&&window.renderDash) window.renderDash();
+  save();
 }
 
 /* ---------- tirage ---------- */
 function rnd(n){return Math.floor(Math.random()*n);}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
-function weight(id){const b=box(id);return (6-b)*(6-b)+(S.sk[id]?0:6);}
+function weight(id){const b=box(id);return (6-b)*(6-b)+(S.sk[id]?0:6)+(du(id)?30:0);}
 function pickW(pool,idOf){
   let tot=0;const w=pool.map(x=>{const v=weight(idOf(x));tot+=v;return v;});
   let r=Math.random()*tot;for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0) return i;}return pool.length-1;
@@ -380,7 +341,20 @@ function build(topic,n,mode){
   else items=items.concat(drawMany(pats,rest,p=>p.id,true).map(p=>mkConj(p,used)));
   return shuffle(items);
 }
-if(typeof module!=="undefined") module.exports={stems,fill,PATS,PHRASES,kana,kanji,norm,matcher,accepted,gloss,build,HAND,ORDER,K,rb};
+// révision : un exercice par compétence ratée (deux s'il y en a peu), refabriqué à partir de son identifiant
+function buildRevision(skills){
+  const used=new Set(),items=[],per=skills.length<=6?2:1;
+  skills.slice(0,24).forEach(id=>{
+    const p=PATS.find(x=>x.id===id),g=id.startsWith("s:")&&PATS.find(x=>"s:"+x.id===id),k=K.find(x=>x.id===id);
+    const h=HAND.find(x=>x.id===id),r=ORDER.find(x=>x.id===id);
+    for(let i=0;i<per;i++){
+      if(p) items.push(mkConj(p,used));else if(g) items.push(mkGen(g,used));else if(k) items.push(mkContr(k,used));
+      else{if(h) items.push(mkHand(h));else if(r) items.push(mkOrder(r));break;}
+    }
+  });
+  return shuffle(items);
+}
+if(typeof module!=="undefined") module.exports={buildRevision,stems,fill,PATS,PHRASES,kana,kanji,norm,matcher,accepted,gloss,build,HAND,ORDER,K,rb};
 
 /* ---------- interface ---------- */
 if(typeof document!=="undefined"){
@@ -388,11 +362,10 @@ const $=(t,c,h)=>{const e=document.createElement(t);if(c) e.className=c;if(h!=nu
 const jp=m=>'<span class="jp">'+rb(m)+"</span>";
 
 function renderDash(){
-  const d=S.days[today()]||[0,0];
-  document.getElementById("n-today").textContent=d[0];
-  document.getElementById("n-acc").textContent=d[0]?Math.round(100*d[1]/d[0])+" %":"–";
-  document.getElementById("n-days").textContent=Object.keys(S.days).length;
-  document.getElementById("n-total").textContent=Object.values(S.days).reduce((a,x)=>a+x[0],0);
+  if(MEM){ // compteurs, calendrier, erreurs ; maîtrise globale pour l'accueil
+    MEM.maitrise(S,PATS.length?PATS.reduce((a,p)=>a+box(p.id),0)/(PATS.length*5):0);
+    MEM.tableau();
+  }
   const bars=document.getElementById("bars");bars.innerHTML="";
   ["fo","ob","in","pe","co","de"].forEach(t=>{
     const ps=PATS.filter(p=>p.t===t),m=ps.reduce((a,p)=>a+box(p.id),0)/(ps.length*5);
@@ -440,7 +413,7 @@ function renderItem(it,idx,W){
   const finish=(score,verdict,body)=>{
     done=true;card.classList.add(score===1?"ok":"bad");
     fb.innerHTML='<div class="verdict">'+verdict+"</div>"+body;
-    record(it.skill,score);W.done++;if(score===1) W.right++;
+    record(it.skill,score,card);W.done++;if(score===1) W.right++;
     if(score<1&&it.remake&&W.items.length<W.cap){W.add(it.remake(new Set()));fb.append($("div","why","Une variante a été ajoutée à la fin de la série."));}
     W.update();
   };
@@ -532,10 +505,11 @@ function renderItem(it,idx,W){
   return card;
 }
 
-let UID=0;
+let UID=0,wallW=null;
 function mountDrill(host){
   const topic=host.dataset.topic,n=+host.dataset.n,isWall=host.classList.contains("wall");
   const W={uid:++UID,items:[],done:0,right:0,cap:n+25,topic,mode:"all"};
+  let focusBar=null;
   const head=$("div","drill-head");head.append($("h3","",host.dataset.title));
   const score=$("span","score");head.append(score);host.append(head);
   if(isWall){
@@ -543,6 +517,7 @@ function mountDrill(host){
     f.innerHTML='<span>Thème <span class="seg" id="w-topic"><button type="button" data-v="all">tous</button><button type="button" data-v="ob">obligation</button><button type="button" data-v="in">interdiction</button><button type="button" data-v="pe">permission</button><button type="button" data-v="co">conseil</button><button type="button" data-v="de">demande</button></span></span>'+
       '<span>Type <span class="seg" id="w-mode"><button type="button" data-v="all">mélangé</button><button type="button" data-v="write">champs à remplir</button><button type="button" data-v="mcq">QCM et ordre</button></span></span>';
     host.append(f);
+    focusBar=$("div","focus");focusBar.hidden=true;host.append(focusBar);
   }
   const cards=$("div","cards");host.append(cards);
   const more=$("div","more");
@@ -553,19 +528,27 @@ function mountDrill(host){
   host.append(more);
   W.update=()=>{score.textContent=W.done+" / "+W.items.length+" faits · "+W.right+" justes du premier coup";};
   W.add=it=>{W.items.push(it);cards.append(renderItem(it,W.items.length,W));};
-  const fillW=(k)=>{build(W.topic,k,W.mode).forEach(W.add);W.cap=W.items.length+25;W.update();};
+  const fillW=(k)=>{(W.revision?buildRevision(MEM?MEM.aRevoir(S):W.revision):build(W.topic,k,W.mode)).forEach(W.add);W.cap=W.items.length+25;W.update();};
   const reset=()=>{cards.innerHTML="";W.items=[];W.done=0;W.right=0;fillW(n);};
   again.addEventListener("click",()=>{reset();host.scrollIntoView({block:"start"});});
   if(plus) plus.addEventListener("click",()=>fillW(20));
   reset();
   if(isWall){
-    seg("w-topic","all",v=>{W.topic=v;reset();});
+    W.setRevision=sk=>{ // « Réviser mes erreurs » (tableau de bord, touche r)
+      W.revision=sk;focusBar.hidden=false;
+      focusBar.innerHTML="<span>Révision de tes erreurs : <b>"+sk.length+"</b> exercice"+(sk.length>1?"s":"")+" à revoir. Chacun sort de la liste après deux réussites du premier coup.</span>";
+      const x=$("button","b quiet","Revenir au mur complet");x.type="button";x.addEventListener("click",()=>W.finRevision());focusBar.append(x);
+      reset();return W.items.length;
+    };
+    W.finRevision=()=>{W.revision=null;focusBar.hidden=true;reset();};
+    seg("w-topic","all",v=>{W.topic=v;W.revision=null;focusBar.hidden=true;reset();});
     seg("w-mode","all",v=>{W.mode=v;reset();});
+    wallW=W;
   }
   return reset;
 }
 
-loadLocal();
+if(MEM) S=MEM.charger("modalites-n5",{furi:"n4",hint:1});
 document.body.className="furi-"+S.set.furi;
 // mise en page pleine largeur : un bloc (section, .cours ou .nuances) qui finit par une série
 // passe sur deux colonnes, texte à gauche (.col-texte) et exercices à droite (voir le style)
@@ -584,6 +567,7 @@ lesson.querySelectorAll("section").forEach(sec=>{
   sec.querySelectorAll("p,li,td,h2,.ex div").forEach(el=>{if(el.innerHTML.includes("[")) el.innerHTML=rb(el.innerHTML);});
 });
 const resets=[...document.querySelectorAll(".drill")].map(mountDrill);
+if(MEM) MEM.brancher({id:"modalites-n5",S,reviser:sk=>wallW?wallW.setRevision(sk):0,rafraichir:renderDash});
 renderDash();
 seg("seg-furi",S.set.furi,v=>{S.set.furi=v;document.body.className="furi-"+v;save();});
 seg("seg-hint",S.set.hint?1:0,v=>{S.set.hint=+v;save();resets.forEach(r=>r());});
@@ -591,7 +575,8 @@ let armed=false;
 document.getElementById("reset").addEventListener("click",e=>{
   const msg=document.getElementById("reset-msg");
   if(!armed){armed=true;e.target.textContent="Confirmer l'effacement";msg.textContent="Clique encore une fois pour confirmer.";setTimeout(()=>{armed=false;e.target.textContent="Effacer toute ma progression";msg.textContent="";},6000);return;}
-  S.sk={};S.days={};save();renderDash();resets.forEach(r=>r());armed=false;e.target.textContent="Effacer toute ma progression";msg.textContent="Progression effacée.";
+  if(MEM) MEM.effacer(S);else{S.sk={};S.days={};}
+  if(wallW) wallW.revision=null;
+  save();renderDash();resets.forEach(r=>r());armed=false;e.target.textContent="Effacer toute ma progression";msg.textContent="Progression effacée.";
 });
-initSync();setTimeout(()=>{if(!docRef) initSync();},2500);
 }

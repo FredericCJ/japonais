@@ -1,0 +1,113 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Mémoire du site (src/moteur/memoire.js), chargée après atelier.css et clavier.css sur toutes les pages :
+   compteurs du tableau de bord, bouton « Réviser mes erreurs », panneau « Statistiques, erreurs et sauvegarde »
+   (calendrier d'activité, chiffres, dernières erreurs, export et import), reprise, et tableau de bord de l'accueil.
+   Couleurs : seulement celles du site. Calendrier = une seule teinte (--accent), du clair au foncé,
+   chaque case a son détail au survol et le calendrier a un résumé lisible par les lecteurs d'écran. */
+
+.hero-action[hidden]{display:none}
+.hero-action.reprise{border-style:dashed}
+
+/* compteurs */
+.dash .nums small{display:block;margin-top:.3rem;font-size:.7rem;line-height:1.3;color:var(--ink-2)}
+.dash .nums .revoir{display:flex;flex-direction:column;align-items:stretch}
+.dash .nums button.reviser{margin-top:.45rem;min-height:2.1rem;padding:.2rem .5rem;font-size:.76rem;line-height:1.2}
+.dash .nums button.reviser:disabled{min-height:2.1rem;border-width:2px}
+
+/* panneau statistiques, erreurs et sauvegarde : collé sous la carte de maîtrise */
+.memoire-details{grid-area:memoire;margin-top:-1rem;border-top:0}
+.memoire-panel{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));
+  gap:1.1rem 1.8rem;
+  padding:.8rem 0 1.1rem;
+}
+.memoire-panel .donnees{grid-column:1/-1}
+h3.memoire-titre{margin:0 0 .55rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+
+/* calendrier d'activité : colonnes = semaines (lundi en haut), lignes = jours */
+.calendrier{
+  --case:1.05rem;
+  display:grid;
+  grid-template-columns:2.3rem repeat(var(--semaines,18),minmax(0,1fr));
+  grid-template-rows:1.05rem;
+  gap:.2rem;
+  width:100%;max-width:calc(2.3rem + var(--semaines,18) * (var(--case) + .2rem));
+  font-size:.64rem;line-height:1;color:var(--ink-2);
+}
+.cal-mois{grid-row:1;white-space:nowrap;align-self:end}
+.cal-jour{grid-column:1;align-self:center}
+.cal-j{display:block;width:var(--case,1rem);height:var(--case,1rem);box-sizing:border-box;border:1px solid var(--rule);background:#fff}
+.calendrier .cal-j{width:100%;height:auto;aspect-ratio:1}
+.cal-j[data-n="1"]{background:#c9d7f3;border-color:#9fb6e6}
+.cal-j[data-n="2"]{background:#86a5e3;border-color:#86a5e3}
+.cal-j[data-n="3"]{background:#3f6cc9;border-color:#3f6cc9}
+.cal-j[data-n="4"]{background:var(--accent);border-color:var(--accent)}
+.calendrier .cal-j[data-auj]{outline:2px solid var(--ink);outline-offset:1px}
+.cal-legende{display:flex;align-items:center;gap:.25rem;margin:.5rem 0 0;font-size:.68rem;color:var(--ink-2)}
+.cal-legende .cal-j{--case:.85rem}
+.cal-legende span:first-child{margin-right:.2rem}
+.cal-legende span:last-child{margin-left:.2rem}
+
+/* chiffres */
+dl.chiffres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:.45rem;margin:.8rem 0 0}
+dl.chiffres div{padding:.35rem .5rem;border-left:.25rem solid var(--ink);background:var(--panel)}
+dl.chiffres dt{font-size:.68rem;color:var(--ink-2)}
+dl.chiffres dd{margin:0;font-size:.86rem;font-weight:700}
+
+/* dernières erreurs */
+ol.liste-erreurs{list-style:none;margin:0;padding:0;display:grid;gap:.45rem;max-height:24rem;overflow:auto;scrollbar-gutter:stable}
+ol.liste-erreurs li{padding:.45rem .6rem;border:1px solid var(--ink);border-left:.32rem solid var(--bad);background:#fff;font-size:.8rem;line-height:1.45}
+ol.liste-erreurs li.vue{border-left-color:var(--ok)}
+ol.liste-erreurs li.aucune{border-left-color:var(--ink);color:var(--ink-2)}
+.err-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.2rem;font-size:.7rem;color:var(--ink-2)}
+.err-meta .chip{min-height:1.3rem;font-size:.68rem}
+.err-meta .etat{font-weight:700;color:var(--bad)}
+.err-meta .etat.ok{color:var(--ok)}
+.err-q{font-weight:600}
+.err-r>span:first-child,.err-s>span:first-child{display:inline-block;min-width:5.6rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.err-r>span:first-child{color:var(--bad)}
+.err-s>span:first-child{color:var(--ok)}
+.err-r>span:first-child::before{content:"✗ "}
+.err-s>span:first-child::before{content:"✓ "}
+
+/* sauvegarde */
+.donnees p{margin:0 0 .5rem;max-width:none;font-size:.8rem}
+.donnees-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+label.b{
+  display:inline-flex;align-items:center;position:relative;cursor:pointer;
+  min-height:2.55rem;padding:.38rem .8rem;border:2px solid var(--accent);border-radius:0;
+  background:#fff;color:var(--accent);font-size:.88rem;font-weight:600;
+}
+label.b:hover{box-shadow:inset 0 -3px 0 currentColor}
+label.b input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+label.b:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+.donnees-msg{min-height:1.2em;font-weight:600}
+.sync.alerte-sauvegarde{color:var(--bad);font-weight:700}
+
+/* accueil : tableau de bord du site dans le haut de page */
+.dash.dash-site{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"nums" "activite" "donnees" "sync";
+}
+.dash-site .activite{grid-area:activite;display:grid;gap:.5rem}
+.dash-site .calendrier{--case:1.35rem}
+.dash-site .donnees{grid-area:donnees;border-top:2px solid var(--ink);padding-top:.8rem}
+.dash-site .cal-aide{margin:0;font-size:.76rem;max-width:none;columns:2 18rem;column-gap:1.6rem}
+.dash-site .cal-aide p{margin:0 0 .45rem;max-width:none}
+@media (max-width:80rem){.dash.dash-site{grid-template-areas:"nums" "activite" "donnees" "sync"}}
+
+/* suivi de chaque page sur sa fiche */
+.fiche .suivi{display:grid;gap:.3rem;margin:0;font-size:.8rem;color:var(--ink-2)}
+.suivi-barre{display:block;height:.6rem;border:1px solid var(--ink);background:var(--panel)}
+.suivi-barre>span{display:block;height:100%;background:var(--c)}
+.suivi-texte b{color:var(--ink)}
+
+@media (forced-colors:active){
+  .cal-j{forced-color-adjust:none;border-color:CanvasText;background:Canvas}
+  .cal-j[data-n="1"],.cal-j[data-n="2"]{background:GrayText}
+  .cal-j[data-n="3"],.cal-j[data-n="4"]{background:CanvasText}
+  .suivi-barre>span{forced-color-adjust:none;background:CanvasText}
+}
