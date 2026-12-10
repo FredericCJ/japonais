@@ -188,7 +188,7 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 
 | Touche | Action |
 |---|---|
-| `j` / `k` | Exercice suivant / précédent ; un champ reçoit directement le curseur |
+| `j` / `k` | Exercice suivant / précédent (en mode normal, même sur un champ : `i` pour écrire) |
 | `n` / `Maj` + `N` | Exercice suivant / précédent pas encore fait (comme la recherche suivante de vim) |
 | `0` / `$` | Premier / dernier exercice de la série en cours |
 | `z` `z` | Centrer l'exercice en cours |
@@ -199,10 +199,10 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 | `p` | Reprendre où tu t'étais arrêté à la dernière visite |
 | `i` (ou `a`) | Mode insertion : écrire dans le champ de l'exercice |
 | `g` `i` | Prochain champ pas encore rempli, en mode insertion |
-| `Échap`, `Ctrl` + `[` | Sortir du champ (le focus passe sur l'exercice) |
+| `Échap`, `Ctrl` + `[` | Sortir du champ (le focus passe sur l'exercice). Si un mot japonais est en cours de saisie, le premier `Échap` l'annule (c'est l'IME qui le reçoit) et le second sort du champ |
 | `1` à `9` | Réponse n d'un QCM, ou morceau n d'une phrase à remettre en ordre (numéros affichés sur l'exercice actif) |
 | `x` (ou `Retour arrière`) | Ordre : reprendre le dernier morceau posé |
-| `Entrée` | Vérifier (champ, ordre) ; sur un exercice fini : le suivant pas encore fait |
+| `Entrée` | Écrire dans le champ, vérifier (ordre) ; sur un exercice fini : le suivant pas encore fait |
 | `Maj` + `K` | Indice (`K` = l'aide sur le mot sous le curseur, dans vim) |
 | `Maj` + `R` | Voir la réponse (compte comme une erreur) |
 | `Maj` + `O` | Nouvelle série, ou nouveau mur |
@@ -215,6 +215,7 @@ Règles à garder si on modifie `clavier.js` :
 
 - **Saisie japonaise d'abord.** Aucun raccourci pendant une composition IME (`isComposing`, `keyCode` 229), dans un champ (seuls `Échap` et `Ctrl` + `[` en ressortent), ni avec `Ctrl`, `Alt` ou `Cmd` (raccourcis du navigateur). `Entrée` et `Espace` gardent leur rôle sur un bouton ou un lien qui a le focus.
 - Les chiffres sont lus par position de touche (`e.code`) : ils marchent en AZERTY sans `Maj`, en QWERTY et en JIS. `$` est lu par caractère (en QWERTY et JIS, c'est `Maj` + `4`).
+- **Seuls `i`, `a`, `g` `i` et `Entrée` sur un champ passent en mode insertion.** Un mouvement (`j`, `k`, `n`, `0`, `$`, `Entrée` sur un exercice fini, `Maj` + `K`…) laisse toujours le focus sur l'exercice : sinon la touche suivante s'écrit dans le champ (bug signalé par Fred le 10 déc. 2026 : `Échap` puis `j` `j` écrivait « j » dans l'exercice suivant).
 - Une touche simple ne doit rien détruire : les actions qui effacent ou comptent une erreur (`Maj` + `R`, `Maj` + `O`) demandent `Maj`.
 - L'exercice actif, les numéros et la ligne d'état ne s'affichent qu'en « mode clavier » (classe `clavier` sur `<html>`, retirée au premier clic de souris).
 - L'aide doit tenir sans défiler aux quatre affichages (colonnes équilibrées, `clavier.css`) : garder des descriptions courtes.
