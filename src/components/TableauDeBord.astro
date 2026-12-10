@@ -2,8 +2,10 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-/* Tableau de bord : compteurs, carte de maîtrise repliable, barres par thème, réglages, état de la sauvegarde.
-   Les identifiants (n-today, heat, bars, seg-furi, seg-hint, sync…) sont ceux qu'attendent les moteurs. */
+/* Tableau de bord : compteurs, carte de maîtrise repliable, statistiques et erreurs repliables, barres par thème,
+   réglages, état de la sauvegarde. Les identifiants (heat, bars, seg-furi, seg-hint…) sont ceux qu'attendent les moteurs ;
+   les compteurs, le calendrier, les erreurs et la sauvegarde (n-*, calendrier, liste-erreurs, donnees-page, sync)
+   sont remplis par la mémoire commune (src/moteur/memoire.js). */
 interface Props {
   furi?: string;          // valeur du bouton « au-delà du niveau » : "connu" (moteur commun) ou "n4" (pages historiques)
   niveau?: string;
@@ -17,10 +19,10 @@ const { furi = "connu", niveau = "N5", libelleForme = "Forme demandée",
 ---
 <div class="dash" id="dash">
   <div class="nums">
-    <div><b id="n-today">0</b>réponses aujourd'hui</div>
-    <div><b id="n-acc">–</b>justes aujourd'hui</div>
-    <div><b id="n-days">0</b>jours d'entraînement</div>
-    <div><b id="n-total">0</b>réponses au total</div>
+    <div><b id="n-today">0</b>réponses aujourd'hui<small id="n-today-sub"></small></div>
+    <div><b id="n-serie">0</b>jours de suite<small id="n-serie-sub"></small></div>
+    <div><b id="n-total">0</b>réponses au total<small id="n-total-sub"></small></div>
+    <div class="revoir"><b id="n-revoir">0</b>exercices à revoir<button type="button" class="b reviser" id="btn-reviser" aria-keyshortcuts="r" disabled>Réviser mes erreurs</button></div>
   </div>
   {carte && <details class="mastery-details" id="carte-maitrise">
     <summary>
@@ -37,6 +39,30 @@ const { furi = "connu", niveau = "N5", libelleForme = "Forme demandée",
       </div>
     </div>
   </details>}
+  <details class="mastery-details memoire-details" id="stats-memoire">
+    <summary>
+      <span>Statistiques, erreurs et sauvegarde</span>
+      <small id="stats-resume">activité, temps, erreurs récentes</small>
+    </summary>
+    <div class="memoire-panel">
+      <div class="activite">
+        <h3 class="memoire-titre">Activité, 18 dernières semaines</h3>
+        <div class="calendrier" id="calendrier" role="img"></div>
+        <p class="cal-legende" aria-hidden="true"><span>moins</span><i class="cal-j" data-n="0"></i><i class="cal-j" data-n="1"></i><i class="cal-j" data-n="2"></i><i class="cal-j" data-n="3"></i><i class="cal-j" data-n="4"></i><span>plus</span></p>
+        <dl class="chiffres" id="chiffres"></dl>
+      </div>
+      <div class="erreurs">
+        <h3 class="memoire-titre">Dernières erreurs</h3>
+        <ol class="liste-erreurs" id="liste-erreurs"></ol>
+      </div>
+      <div class="donnees" id="donnees-page">
+        <h3 class="memoire-titre">Sauvegarde</h3>
+        <p>Ta progression reste dans ce navigateur, sur cet appareil. Pour la retrouver dans un autre navigateur ou dans la page téléchargée : exporte un fichier, puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu.</p>
+        <p class="donnees-actions"><button type="button" class="b" data-exporter>Exporter ma progression</button><label class="b fichier">Importer une sauvegarde<input type="file" accept="application/json,.json"></label></p>
+        <p class="donnees-msg" role="status"></p>
+      </div>
+    </div>
+  </details>
   <div class="bars" id="bars"></div>
   <div class="settings">
     <span>Furigana

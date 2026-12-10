@@ -2,7 +2,9 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-/* Accueil du site : liste des pages d'entraînement (src/catalogue.js). */
+/* Accueil du site : tableau de bord global (mémoire du navigateur, rempli par Memoire.accueil() de
+   src/moteur/memoire.js : compteurs, calendrier, reprise, export, import, effacement) et liste des pages
+   d'entraînement (src/catalogue.js), chacune avec son suivi. */
 import Base from "../layouts/Base.astro";
 import { PAGES } from "../catalogue.js";
 const base = import.meta.env.BASE_URL;
@@ -14,6 +16,33 @@ const niveaux = [...new Set(PAGES.map((p) => p.niveau))].join(", ");
   <div class="course-eyebrow" aria-label="Site"><span lang="ja">日本語</span><span>JLPT {niveaux}</span><span>{PAGES.length} pages</span></div>
   <h1>Entraînement au japonais</h1>
   <p class="lead">Une page par point de grammaire : leçon détaillée, nuances et cas d'usage, exercices corrigés après chaque thème, puis un grand mur d'exercices mélangés qui revient sur ce que tu rates. Ta progression est gardée dans ce navigateur, page par page.</p>
+  <div class="hero-actions" aria-label="Actions principales"><a class="hero-action primary" href="#pages">Choisir une leçon</a><a class="hero-action secondary reprise" id="reprendre" href="#pages" aria-keyshortcuts="p" hidden>Reprendre</a></div>
+  <div class="dash dash-site" id="dash">
+    <div class="nums">
+      <div><b id="g-today">0</b>réponses aujourd'hui<small id="g-today-sub"></small></div>
+      <div><b id="g-serie">0</b>jours de suite<small id="g-serie-sub"></small></div>
+      <div><b id="g-total">0</b>réponses au total<small id="g-total-sub"></small></div>
+      <div><b id="g-revoir">0</b>exercices à revoir<small id="g-revoir-sub"></small></div>
+    </div>
+    <div class="activite">
+      <h3 class="memoire-titre">Activité, toutes pages, 26 dernières semaines</h3>
+      <div class="cal-bloc">
+        <div class="calendrier" id="calendrier" role="img"></div>
+        <p class="cal-legende" aria-hidden="true"><span>moins</span><i class="cal-j" data-n="0"></i><i class="cal-j" data-n="1"></i><i class="cal-j" data-n="2"></i><i class="cal-j" data-n="3"></i><i class="cal-j" data-n="4"></i><span>plus</span></p>
+      </div>
+      <div class="cal-aide">
+        <p>Une case par jour, une colonne par semaine. Plus la case est foncée, plus tu as répondu ce jour-là. Survole une case pour le détail.</p>
+        <p>Un jour compte dès une réponse, ou dès cinq minutes de lecture d'une leçon. La série se poursuit tant que tu ne sautes pas de jour.</p>
+      </div>
+    </div>
+    <div class="donnees" id="donnees-site">
+      <h3 class="memoire-titre">Sauvegarde</h3>
+      <p>Ta progression reste dans ce navigateur, sur cet appareil : rien n'est envoyé nulle part. Pour la retrouver dans un autre navigateur, sur un autre ordinateur ou dans une page téléchargée, exporte un fichier puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu.</p>
+      <p class="donnees-actions"><button type="button" class="b" data-exporter>Exporter ma progression</button><label class="b fichier">Importer une sauvegarde<input type="file" accept="application/json,.json"></label><button type="button" class="b quiet" id="effacer-tout">Effacer toute ma progression</button></p>
+      <p class="donnees-msg" role="status"></p>
+    </div>
+    <div class="sync" id="sync">Progression enregistrée dans ce navigateur.</div>
+  </div>
 </header>
 </div>
 <main class="wrap" id="lesson">
@@ -22,10 +51,11 @@ const niveaux = [...new Set(PAGES.map((p) => p.niveau))].join(", ");
   <h2>Choisis une leçon</h2>
   <ul class="fiches">
     {PAGES.map((p) => (
-      <li class="fiche" style={`--c:var(--c${p.couleur})`}>
+      <li class="fiche" data-id={p.id} style={`--c:var(--c${p.couleur})`}>
         <div class="meta"><span>JLPT {p.niveau}</span><span class="chip t">{p.sujet}</span></div>
         <h3><a href={`${base}${p.id}/`}>{p.titre}</a></h3>
         <p>{p.resume}</p>
+        <p class="suivi"></p>
         <p class="ouvrir" aria-hidden="true">Ouvrir la page</p>
       </li>
     ))}
@@ -35,4 +65,5 @@ const niveaux = [...new Set(PAGES.map((p) => p.niveau))].join(", ");
   <p>Chaque page fonctionne aussi hors ligne : en bas de chaque page, « Télécharger cette page » donne un seul fichier HTML à ouvrir dans le navigateur.</p>
 </footer>
 </main>
+<script is:inline>Memoire.accueil();</script>
 </Base>

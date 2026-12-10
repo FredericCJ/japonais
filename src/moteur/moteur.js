@@ -10,7 +10,7 @@
    1. outils texte (furigana, comparaison des réponses, français)
    2. conjugaison (verbes, adjectifs, noms) et erreurs typiques
    3. fabriques d'exercices (gabarits, QCM, champs, ordre, situations…)
-   4. progression (navigateur + synchronisation du compte)
+   4. progression (mémoire commune du site : src/moteur/memoire.js)
    5. tirage pondéré (ce qui est raté revient plus souvent)
    6. interface (tableau de bord, carte, séries, mur)
    ===================================================================== */
@@ -418,59 +418,24 @@ function factories(){
   return out;
 }
 
-/* ---------- 4. progression ---------- */
-const LSKEY="gram-"+N.page.id+"-v1";
-let S={v:1,sk:{},days:{},set:{furi:"connu",hint:1}};
-function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function loadLocal(){try{const r=JSON.parse(localStorage.getItem(LSKEY));if(r&&r.v===1){S=Object.assign(S,r);S.set=Object.assign({furi:"connu",hint:1},r.set||{});}}catch(e){}}
-function merge(R){
-  if(!R||R.v!==1) return;
-  for(const k in R.sk||{}) if(!S.sk[k]||R.sk[k][1]>S.sk[k][1]) S.sk[k]=R.sk[k];
-  for(const d in R.days||{}) if(!S.days[d]||R.days[d][0]>S.days[d][0]) S.days[d]=R.days[d];
-}
-let docRef=null,remoteReady=false,pushTimer=null,pushing=false,dirty=false;
-function save(){try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){} dirty=true;schedulePush();}
-function schedulePush(){if(!remoteReady||!docRef) return;clearTimeout(pushTimer);pushTimer=setTimeout(push,4000);}
-async function push(){
-  if(pushing||!dirty||!remoteReady) return;
-  pushing=true;dirty=false;
-  try{await docRef.set({json:JSON.stringify(S),at:Date.now()});setSync("Progression enregistrée dans ce navigateur et synchronisée avec ton compte.");}
-  catch(e){dirty=true;setSync("Progression enregistrée dans ce navigateur. La synchronisation avec ton compte a échoué pour l'instant.");}
-  pushing=false;if(dirty) schedulePush();
-}
-function setSync(t){if(typeof document==="undefined") return;const el=document.getElementById("sync");if(el) el.textContent=t;}
-async function initSync(){
-  try{
-    if(!window.claude||typeof window.claude.use!=="function") return;
-    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
-    if(!db||!user) return;
-    const id=await user.id();if(!id) return;
-    docRef=db.collection("data/users/"+id).doc(N.page.id);
-    let snap=null;
-    for(let i=0;i<3;i++){snap=await docRef.get();if(!(snap.metadata&&snap.metadata.fromCache)) break;snap=null;await new Promise(r=>setTimeout(r,3000));}
-    if(!snap) return;
-    if(snap.exists){try{merge(JSON.parse(snap.data().json));}catch(e){}}
-    remoteReady=true;
-    try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}
-    if(window.renderDash) window.renderDash();
-    setSync("Progression enregistrée dans ce navigateur et synchronisée avec ton compte.");
-    if(Object.keys(S.sk).length){dirty=true;schedulePush();}
-  }catch(e){}
-}
+/* ---------- 4. progression ----------
+   Stockage, statistiques, erreurs et reprise : mémoire commune du site (src/moteur/memoire.js, window.Memoire),
+   clé gram-<page.id>-v1 dans ce navigateur. Hors navigateur (outils/verifier.cjs), seul S sert au tirage. */
+let S={v:1,sk:{},days:{},set:{furi:"connu",hint:1},err:[],meta:{}};
+const MEM=typeof Memoire!=="undefined"?Memoire:null;
+function save(){if(MEM) MEM.ecrire(N.page.id,S);}
 function box(id){return S.sk[id]?S.sk[id][0]:0;}
-function bump(id,score){
-  const s=S.sk[id]||[0,0,0,""];
-  s[1]++;if(score===1){s[0]=Math.min(5,s[0]+1);s[2]++;}else if(score===0) s[0]=Math.max(0,s[0]-2);
-  s[3]=today();S.sk[id]=s;
-}
-function record(id,score,cell){ // 1 = juste du premier coup, 0.5 = avec aide, 0 = faux
-  bump(id,score);if(cell) bump("@"+cell,score);
-  const d=S.days[today()]||[0,0];d[0]++;if(score===1) d[1]++;S.days[today()]=d;
-  save();if(typeof window!=="undefined"&&window.renderDash) window.renderDash();
+function du(id){return !!MEM&&MEM.du(S,id);} // raté et pas encore revu deux fois
+function record(id,score,cell,carte){ // 1 = juste du premier coup, 0.5 = avec aide, 0 = faux
+  if(!MEM) return;
+  MEM.noter(S,[id,cell?"@"+cell:null],score);
+  if(score<1) MEM.erreur(S,id,carte);
+  if(typeof window!=="undefined"&&window.renderDash) window.renderDash();
+  save();
 }
 
 /* ---------- 5. tirage ---------- */
-function weight(id){const b=box(id);return (6-b)*(6-b)+(S.sk[id]?0:6);}
+function weight(id){const b=box(id);return (6-b)*(6-b)+(S.sk[id]?0:6)+(du(id)?30:0);}
 function pickW(pool,wf){
   let tot=0;const w=pool.map(x=>{const v=wf(x);tot+=v;return v;});
   let r=Math.random()*tot;for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0) return i;}return pool.length-1;
@@ -500,7 +465,20 @@ function build(topic,n,mode,focus){
   }
   return shuffle(items).slice(0,n);
 }
-if(typeof module!=="undefined") module.exports={L,N,formes,fill,fillAll,fausses,regle,matcher,norm,kana,kanji,rb,build,factories,S,MOTS,accepted,cellOf,diagGab,mkFill,mkForme,mkSens,mkRegistre,mkSituation,mkRetour,mkTransfo,mkQcm,mkChamp,frTpl};
+// révision : les compétences ratées, chacune une fois (deux fois s'il y en a peu : les générées changent de mots)
+function buildRevision(skills){
+  if(!FACT) FACT=factories();
+  const used=new Set(),items=[],per=skills.length<=6?2:1;
+  skills.slice(0,24).forEach(sk=>{
+    const fs=FACT.filter(f=>f.skill===sk);if(!fs.length) return;
+    for(let i=0;i<per;i++){
+      const f=fs[rnd(fs.length)];if(i>0&&!f.gen) break;
+      const it=f.make(used,null);if(it){it.make=f;items.push(it);}
+    }
+  });
+  return shuffle(items);
+}
+if(typeof module!=="undefined") module.exports={buildRevision,L,N,formes,fill,fillAll,fausses,regle,matcher,norm,kana,kanji,rb,build,factories,S,MOTS,accepted,cellOf,diagGab,mkFill,mkForme,mkSens,mkRegistre,mkSituation,mkRetour,mkTransfo,mkQcm,mkChamp,frTpl};
 
 /* ---------- 6. interface ---------- */
 if(typeof document!=="undefined"){
@@ -527,11 +505,11 @@ function axisKeys(axis,cells,pos){
 }
 function renderDash(){
   if(!FACT) FACT=factories();
-  const d=S.days[today()]||[0,0];
-  document.getElementById("n-today").textContent=d[0];
-  document.getElementById("n-acc").textContent=d[0]?Math.round(100*d[1]/d[0])+" %":"–";
-  document.getElementById("n-days").textContent=Object.keys(S.days).length;
-  document.getElementById("n-total").textContent=Object.values(S.days).reduce((a,x)=>a+x[0],0);
+  if(MEM){ // compteurs, calendrier, erreurs ; maîtrise globale pour l'accueil
+    const all=[...new Set(FACT.map(f=>f.skill))];
+    MEM.maitrise(S,all.length?all.reduce((a,id)=>a+box(id),0)/(all.length*5):0);
+    MEM.tableau();
+  }
   const bars=document.getElementById("bars");bars.innerHTML="";
   N.themes.forEach(t=>{
     const ids=[...new Set(FACT.filter(f=>f.t===t.id).map(f=>f.skill))];if(!ids.length) return;
@@ -579,7 +557,7 @@ function renderItem(it,idx,W){
   const finish=(score,verdict,body)=>{
     done=true;card.classList.add(score===1?"ok":"bad");
     fb.innerHTML='<div class="verdict">'+verdict+"</div>"+body;
-    record(it.skill,score,it.cell);W.done++;if(score===1) W.right++;
+    record(it.skill,score,it.cell,card);W.done++;if(score===1) W.right++;
     if(score<1&&it.remake&&W.items.length<W.cap){const nx=it.remake(new Set());if(nx){nx.make=it.make;W.add(nx);fb.append($("div","why","Une variante a été ajoutée à la fin de la série."));}}
     W.update();
   };
@@ -683,14 +661,20 @@ function mountDrill(host){
   host.append(more);
   W.update=()=>{score.textContent=W.done+" / "+W.items.length+" faits · "+W.right+" justes du premier coup";};
   W.add=it=>{W.items.push(it);cards.append(renderItem(it,W.items.length,W));};
-  const fillW=k=>{build(W.topic,k,W.mode,isWall?wallFocus:null).forEach(W.add);W.cap=W.items.length+25;W.update();};
+  const fillW=k=>{(W.revision?buildRevision(MEM?MEM.aRevoir(S):W.revision):build(W.topic,k,W.mode,isWall?wallFocus:null)).forEach(W.add);W.cap=W.items.length+25;W.update();};
   const reset=()=>{cards.innerHTML="";W.items=[];W.done=0;W.right=0;fillW(isWall&&wallFocus?12:n);
     if(!W.items.length) cards.append($("div","why","Pas encore d'exercice de ce type pour ce thème."));};
   again.addEventListener("click",()=>{reset();host.scrollIntoView({block:"start"});});
   if(plus) plus.addEventListener("click",()=>fillW(isWall&&wallFocus?12:20));
   if(isWall){
+    W.setRevision=sk=>{ // « Réviser mes erreurs » (tableau de bord, touche r)
+      wallFocus=null;W.revision=sk;focusBar.hidden=false;
+      focusBar.innerHTML="<span>Révision de tes erreurs : <b>"+sk.length+"</b> exercice"+(sk.length>1?"s":"")+" à revoir. Chacun sort de la liste après deux réussites du premier coup.</span>";
+      const x=$("button","b quiet","Revenir au mur complet");x.type="button";x.addEventListener("click",()=>W.setFocus(null));focusBar.append(x);
+      reset();return W.items.length;
+    };
     W.setFocus=fc=>{
-      wallFocus=fc;
+      wallFocus=fc;W.revision=null;
       if(fc){const [a,b]=fc.split("|");focusBar.hidden=false;
         focusBar.innerHTML="<span>Série ciblée : <b>"+rb(cellLabel(N.carte.lignes,a))+"</b>, "+rb(cellLabel(N.carte.colonnes,b))+"</span>";
         const x=$("button","b quiet","Revenir au mur complet");x.type="button";x.addEventListener("click",()=>W.setFocus(null));focusBar.append(x);}
@@ -710,7 +694,7 @@ function rubyText(root){
   nodes.forEach(t=>{const s=document.createElement("span");s.innerHTML=rb(t.nodeValue.replace(/&/g,"&amp;").replace(/</g,"&lt;"));t.replaceWith(...s.childNodes);});
 }
 
-loadLocal();
+if(MEM) S=MEM.charger(N.page.id,{furi:"connu",hint:1});
 document.body.className="furi-"+S.set.furi;
 const lesson=document.getElementById("lesson");
 rubyText(lesson);rubyText(document.querySelector("header.top"));
@@ -748,6 +732,7 @@ furiSeg.querySelector('[data-v="connu"]').textContent="au-delà du "+N.page.nive
 document.getElementById("lab-forme").textContent=N.page.libelleForme;
 document.querySelector("#mur .drill.wall").dataset.n=N.page.mur;
 const resets=[...document.querySelectorAll(".drill")].map(mountDrill);
+if(MEM) MEM.brancher({id:N.page.id,S,reviser:sk=>wallW?wallW.setRevision(sk):0,rafraichir:renderDash});
 renderDash();
 const heat=document.getElementById("heat");
 if(heat) heat.addEventListener("click",e=>{
@@ -760,7 +745,8 @@ let armed=false;
 document.getElementById("reset").addEventListener("click",e=>{
   const msg=document.getElementById("reset-msg");
   if(!armed){armed=true;e.target.textContent="Confirmer l'effacement";msg.textContent="Clique encore une fois pour confirmer.";setTimeout(()=>{armed=false;e.target.textContent="Effacer toute ma progression";msg.textContent="";},6000);return;}
-  S.sk={};S.days={};save();renderDash();resets.forEach(r=>r());armed=false;e.target.textContent="Effacer toute ma progression";msg.textContent="Progression effacée.";
+  if(MEM) MEM.effacer(S);else{S.sk={};S.days={};}
+  if(wallW&&wallW.revision) wallW.setFocus(null);
+  save();renderDash();resets.forEach(r=>r());armed=false;e.target.textContent="Effacer toute ma progression";msg.textContent="Progression effacée.";
 });
-initSync();setTimeout(()=>{if(!docRef) initSync();},2500);
 }

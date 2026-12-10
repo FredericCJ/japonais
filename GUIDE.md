@@ -20,12 +20,14 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `src/layouts/PageEntrainement.astro` | Squelette d'une page au moteur commun : haut de page, tableau de bord, barre de thèmes, mur, pied de page, scripts | Non |
 | `src/layouts/Base.astro` | Socle de toutes les pages : écran cible, polices, style, lien d'évitement, comportement de la barre | Non |
 | `src/components/` | `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage` | Non |
-| `src/moteur/moteur.js` | Exercices, correction, rappels ciblés, indices, mur, carte de maîtrise, sauvegarde | Non |
+| `src/moteur/moteur.js` | Exercices, correction, rappels ciblés, indices, mur, carte de maîtrise, révision des erreurs | Non |
+| `src/moteur/memoire.js` | Mémoire du navigateur (toutes les pages) : progression, statistiques, erreurs à revoir, reprise, export et import | Non |
 | `src/moteur/atelier.js` | Thème courant surligné dans la barre, barre de progression de lecture | Non |
 | `src/moteur/clavier.js` | Navigation au clavier de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
 | `src/styles/style.css` | Style de base : trois écrans cibles, directive visuelle, composants des nuances | Non |
 | `src/styles/atelier.css` | Refonte « atelier », chargée après `style.css` et prioritaire | Non |
 | `src/styles/clavier.css` | Focus visible, exercice actif, numéros des réponses, fenêtre d'aide | Non |
+| `src/styles/memoire.css` | Compteurs, panneau « Statistiques, erreurs et sauvegarde », calendrier d'activité, tableau de bord de l'accueil | Non |
 | `modele/page.astro`, `modele/donnees.js` | Modèle complet commenté (obligation et permission) | Copier |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
 | `outils/captures-ecrans.cjs` | Captures aux trois écrans cibles, débordement, erreurs JavaScript | Non |
@@ -194,8 +196,10 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 | `i`, `Maj` + `R` | Indice, voir la réponse |
 | `Échap` | Sortir du champ de réponse (le focus passe sur l'exercice) |
 | `Maj` + `N` | Nouvelle série, ou nouveau mur |
-| `f`, `c` | Furigana (au-delà du niveau, partout, aucun), carte de maîtrise |
-| Accueil : `j` / `k`, `1` à `9` | Fiche suivante / précédente, ouvrir la page n |
+| `f`, `c`, `s` | Furigana (au-delà du niveau, partout, aucun), carte de maîtrise, statistiques et erreurs |
+| `p` | Reprendre où tu t'étais arrêté à la dernière visite |
+| `r` | Réviser mes erreurs (le mur ne garde que les exercices ratés pas encore revus) |
+| Accueil : `j` / `k`, `1` à `9`, `p` | Fiche suivante / précédente, ouvrir la page n, reprendre la dernière page |
 
 Règles à garder si on modifie `clavier.js` :
 
@@ -207,9 +211,47 @@ Règles à garder si on modifie `clavier.js` :
 
 Contrôle : après `npm run build`, parcourir une page au clavier seul (`t`, `j`, `1`-`9`, `Entrée`, `m`, `?`) et vérifier qu'écrire « jkmt » dans un champ, en romaji comme en kana, ne déclenche rien.
 
-## Progression et sauvegarde
+## Mémoire, statistiques et sauvegarde
 
-Les réponses sont gardées dans le navigateur (clé `gram-<page.id>-v1`) et synchronisées avec le compte Claude de Fred quand la page tourne aussi comme artifact Claude (sur GitHub Pages, seulement dans le navigateur). Chaque compétence a un niveau de 0 à 5 : juste du premier coup +1, faux −2. Les compétences faibles ou jamais vues sont tirées plus souvent. La carte de maîtrise colore chaque case et un clic lance une série ciblée.
+Tout est gardé **dans le navigateur** (`localStorage`), par `src/moteur/memoire.js`, chargé dans `<head>` de toutes les pages par `Base.astro` (avec `window.SITE`, la liste des pages du catalogue). Rien n'est envoyé nulle part : la progression est propre à chaque navigateur et à chaque appareil (choix de Fred, 10 déc. 2026). L'ancienne synchronisation avec le compte Claude (artifacts) est supprimée : elle ne marchait pas sur GitHub Pages.
+
+**Une clé par page** : `gram-<id>-v1` (`n5-conjugaison-v1` et `n5-modalites-v1` pour les deux pages historiques, clés d'origine gardées pour ne rien perdre). Contenu :
+
+| Champ | Contenu |
+|---|---|
+| `sk[compétence]` | `[niveau 0-5, réponses, justes du premier coup, dernier jour, heure de la dernière erreur, réussites depuis]`. Juste du premier coup +1, faux −2, aidé ±0. Les cases de la carte sont des compétences `@ligne\|colonne`. |
+| `days["AAAA-MM-JJ"]` | `[réponses, justes du premier coup, secondes d'activité]` (temps compté par tranches de 15 s, page visible et action dans les 2 dernières minutes) |
+| `err` | 150 dernières erreurs : compétence, thème, question, ta réponse, bonne réponse (furigana gardés), heure |
+| `meta` | `vu` (dernière visite), `pos` (section et position de lecture), `m` (maîtrise en %, affichée sur l'accueil) |
+| `set` | Réglages de la page (furigana, forme affichée) |
+
+**Ce que voit Fred :**
+
+- **Tableau de bord de chaque page** : réponses du jour (taux de réussite, temps), jours de suite (record, total de jours), réponses au total, exercices à revoir avec le bouton **Réviser mes erreurs**. Panneau repliable **Statistiques, erreurs et sauvegarde** : calendrier d'activité de 18 semaines, chiffres (série, record, temps total, réussite globale, meilleure journée), 12 dernières erreurs (question, ta réponse, bonne réponse, « à revoir » ou « ✓ revu »), export et import.
+- **Erreurs à revoir** : un exercice raté (ou réussi avec aide) est « à revoir » jusqu'à deux réussites du premier coup. Il revient plus souvent dans toutes les séries (poids +30), et « Réviser mes erreurs » (touche `r`) remplit le mur avec ces seuls exercices (refabriqués : les exercices générés changent de mots).
+- **Reprise** : la page retient la section et la position de lecture ; à la visite suivante, le bouton « Reprendre : <section> » (touche `p`) y ramène.
+- **Accueil** : tableau de bord de toutes les pages (compteurs, calendrier de 26 semaines), « Reprendre » vers la dernière page ouverte, et sur chaque fiche : maîtrise, réponses, taux, exercices à revoir, dernière visite.
+- **Export et import** (page et accueil) : un fichier `japonais-progression-AAAA-MM-JJ.json` avec toutes les pages de ce navigateur. L'import **fusionne** (par compétence, on garde l'état le plus avancé ; par jour, le maximum ; les erreurs sont réunies) : importer deux fois ne compte rien en double. C'est le moyen de passer d'un navigateur ou d'un appareil à l'autre, ou vers une page téléchargée (ouverte en `file://`, elle a sa propre mémoire).
+- **Effacement** : « Effacer toute ma progression » en bas d'une page (cette page) ou sur l'accueil (tout le site), en deux clics. Les autres onglets ouverts suivent (événement `storage`).
+- Si le navigateur refuse l'enregistrement (navigation privée stricte, mémoire pleine), le bas du tableau de bord le dit en rouge.
+
+**Brancher un moteur** (déjà fait dans `moteur.js` et les deux `app.js` historiques ; un nouveau moteur doit faire pareil) :
+
+```js
+const MEM=typeof Memoire!=="undefined"?Memoire:null;     // absent sous Node (outils/verifier.cjs)
+S=MEM.charger(id,{furi:"connu",hint:1});                 // état complet, réglages par défaut
+MEM.noter(S,[compétence,"@"+case],score);                // à chaque réponse : 1, 0.5 ou 0
+if(score<1) MEM.erreur(S,compétence,carte);              // lit la carte corrigée (.q, input.ans, .opts .wrong/.right, « Réponse : » dans .fb)
+MEM.ecrire(id,S);
+MEM.du(S,compétence)                                     // dans le poids du tirage
+MEM.brancher({id,S,reviser:compétences=>nbExercices,rafraichir:renderDash}); // une fois la page construite
+MEM.maitrise(S,0..1); MEM.tableau();                     // dans renderDash
+MEM.effacer(S);                                          // bouton d'effacement
+```
+
+Le tableau de bord (`TableauDeBord.astro`) porte les identifiants que remplit la mémoire : `n-today`, `n-serie`, `n-total`, `n-revoir` (et leurs `-sub`), `btn-reviser`, `stats-memoire`, `calendrier`, `chiffres`, `liste-erreurs`, `donnees-page`, `sync` ; le haut de page (`EnTete.astro`) porte `#reprendre`. La carte de maîtrise colore chaque case et un clic lance une série ciblée.
+
+Contrôle après modification : répondre faux à quelques exercices, recharger (compteurs, « à revoir », reprise), cliquer « Réviser mes erreurs », exporter, tout effacer depuis l'accueil, réimporter : les totaux reviennent à l'identique.
 
 ## Furigana
 
