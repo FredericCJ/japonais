@@ -37,8 +37,9 @@ const niveaux = [...new Set(PAGES.map((p) => p.niveau))].join(", ");
     </div>
     <div class="donnees" id="donnees-site">
       <h3 class="memoire-titre">Sauvegarde</h3>
-      <p>Ta progression reste dans ce navigateur, sur cet appareil : rien n'est envoyé nulle part. Pour la retrouver dans un autre navigateur, sur un autre ordinateur ou dans une page téléchargée, exporte un fichier puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu.</p>
-      <p class="donnees-actions"><button type="button" class="b" data-exporter>Exporter ma progression</button><label class="b fichier">Importer une sauvegarde<input type="file" accept="application/json,.json"></label><button type="button" class="b quiet" id="effacer-tout">Effacer toute ma progression</button></p>
+      <p>Ta progression reste dans ce navigateur, sur cet appareil : rien n'est envoyé nulle part. Pour la retrouver dans un autre navigateur, sur un autre ordinateur ou dans une page téléchargée, exporte un fichier puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu, qu'il s'agisse d'une page ou de tout le site.</p>
+      <p class="donnees-actions"><button type="button" class="b" data-exporter="site">Exporter tout le site</button><label class="b fichier">Importer une sauvegarde<input type="file" accept="application/json,.json"></label><button type="button" class="b quiet" data-effacer="site">Effacer tout le site</button></p>
+      <p class="donnees-note">Page par page : <a href="#sauvegarde">exporter ou effacer une seule page</a>. Effacer garde tes réglages et demande deux clics.</p>
       <p class="donnees-msg" role="status"></p>
     </div>
     <div class="sync" id="sync">Progression enregistrée dans ce navigateur.</div>
@@ -60,6 +61,27 @@ const niveaux = [...new Set(PAGES.map((p) => p.niveau))].join(", ");
       </li>
     ))}
   </ul>
+</section>
+<section id="sauvegarde" class="sauvegarde-pages" style="--c:var(--ink)">
+  <div class="kicker">Sauvegarde</div>
+  <h2>Ta progression, page par page</h2>
+  <p>Exporte une seule page (pour la reprendre dans un autre navigateur ou dans sa version téléchargée), ou efface-la pour repartir de zéro. Les boutons globaux sont dans le tableau de bord, en haut.</p>
+  <div class="tw">
+    <table class="table-sauvegarde">
+      <thead><tr><th scope="col">Page</th><th scope="col">Dans ce navigateur</th><th scope="col">Exporter</th><th scope="col">Effacer</th></tr></thead>
+      <tbody>
+        {PAGES.map((p) => (
+          <tr data-id={p.id}>
+            <th scope="row"><span class="chip t" style={`--c:var(--c${p.couleur})`}>{p.sujet}</span> <a href={`${base}${p.id}/`}>{p.titre}</a></th>
+            <td class="sauv-etat">–</td>
+            <td><button type="button" class="b ghost" data-exporter={p.id}>Exporter</button></td>
+            <td><button type="button" class="b quiet" data-effacer={p.id}>Effacer</button></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="donnees-msg" role="status"></p>
 </section>
 <footer>
   <p>Chaque page fonctionne aussi hors ligne : en bas de chaque page, « Télécharger cette page » donne un seul fichier HTML à ouvrir dans le navigateur.</p>

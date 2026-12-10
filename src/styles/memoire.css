@@ -84,7 +84,20 @@ label.b{
 label.b:hover{box-shadow:inset 0 -3px 0 currentColor}
 label.b input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 label.b:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+.donnees-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem 1.4rem;margin:.6rem 0 .4rem}
+.donnees-groupe{padding:.55rem .7rem .2rem;border-top:.25rem solid var(--ink);background:var(--panel)}
+.donnees-groupe h4{margin:0 0 .45rem;font-size:.78rem;font-weight:700}
+.donnees p.donnees-note{font-size:.74rem;color:var(--ink-2)}
 .donnees-msg{min-height:1.2em;font-weight:600}
+/* accueil : sauvegarde page par page */
+table.table-sauvegarde{width:100%}
+table.table-sauvegarde tbody th[scope=row]{background:#fff;color:var(--ink);font-weight:600;text-align:left;border-color:var(--rule)}
+table.table-sauvegarde tbody tr:nth-child(even) th[scope=row]{background:var(--panel)}
+table.table-sauvegarde tbody th a{color:var(--ink)}
+table.table-sauvegarde th[scope=row] .chip{margin-right:.35rem}
+table.table-sauvegarde td{vertical-align:middle}
+table.table-sauvegarde button.b{min-height:2.2rem;padding:.25rem .7rem;font-size:.8rem;white-space:nowrap}
+#sauvegarde .donnees-msg{margin-top:.6rem}
 .sync.alerte-sauvegarde{color:var(--bad);font-weight:700}
 
 /* accueil : tableau de bord du site dans le haut de page */

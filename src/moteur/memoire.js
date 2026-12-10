@@ -72,6 +72,7 @@
     const m=r.meta;
     if(m&&typeof m==="object"){
       if(+m.vu) S.meta.vu=+m.vu;
+      if(+m.raz) S.meta.raz=+m.raz;
       if(typeof m.m==="number") S.meta.m=Math.max(0,Math.min(100,Math.round(m.m)));
       if(m.pos&&typeof m.pos.id==="string") S.meta.pos={id:m.pos.id.slice(0,80),nom:String(m.pos.nom||"").slice(0,120),f:Math.max(0,Math.min(1,+m.pos.f||0)),d:+m.pos.d||0};
     }
@@ -92,6 +93,8 @@
 
   /* ---------- fusion (deux onglets, import) ---------- */
   function fusionner(S,R){ // R (déjà propre) entre dans S, sans rien perdre
+    // R a été effacé après la dernière mise à jour de S (autre onglet, accueil) : S repart de zéro, puis reçoit R
+    if((R.meta.raz||0)>(S.meta.raz||0)&&(R.meta.raz||0)>Math.max(S.meta.vu||0,S.meta.pos?S.meta.pos.d:0,...S.err.map(e=>e.d),0)) effacer(S,R.meta.raz);
     for(const k in R.sk){const a=S.sk[k],b=R.sk[k];
       if(!a||b[1]>a[1]||(b[1]===a[1]&&b[3]>a[3])) S.sk[k]=b.slice();}
     for(const d in R.days){const a=S.days[d]||[0,0,0],b=R.days[d];S.days[d]=[Math.max(a[0],b[0]),Math.max(a[1],b[1]),Math.max(a[2]||0,b[2]||0)];}
@@ -100,6 +103,7 @@
     S.err.sort((a,b)=>a.d-b.d);S.err=S.err.slice(-MAX_ERR);
     const m=S.meta,n=R.meta;
     if((n.vu||0)>(m.vu||0)){m.vu=n.vu;if(typeof n.m==="number") m.m=n.m;}
+    if((n.raz||0)>(m.raz||0)) m.raz=n.raz;
     if(n.pos&&(!m.pos||n.pos.d>m.pos.d)) m.pos=n.pos;
     for(const k in R.set) if(!(k in S.set)) S.set[k]=R.set[k];
     return S;
@@ -146,7 +150,7 @@
     S.err.push({k,t:m?m[1]:"",tn:chip?chip.textContent.trim():"",q:texte(q)+(ctx.length&&inp?" — "+ctx.join(" … "):""),r,s,d:Date.now()});
     if(S.err.length>MAX_ERR) S.err=S.err.slice(-MAX_ERR);
   }
-  function effacer(S){S.sk={};S.days={};S.err=[];S.meta={vu:Date.now()};}
+  function effacer(S,quand){const t=quand||Date.now();S.sk={};S.days={};S.err=[];S.meta={vu:t,raz:t};} // garde les réglages
 
   /* ---------- statistiques ---------- */
   const actif=x=>!!x&&(x[0]>0||(x[2]||0)>=300); // une réponse, ou 5 minutes de lecture
@@ -198,14 +202,15 @@
     if(dispo) for(let i=0;i<localStorage.length;i++){const id=idDeCle(localStorage.key(i));if(id) ids.add(id);}
     return [...ids];
   }
-  function exporter(){
+  function exporter(ids){ // ids : pages à exporter (par défaut : tout le site, dans ce navigateur)
     if(PAGE) sauverPage();
     const pages={};
-    idsConnus().forEach(id=>{const r=lire(id);if(r&&r.v===1) pages[id]=propre(r);});
-    const data={format:FORMAT,version:1,exporte:new Date().toISOString(),pages};
+    (ids||idsConnus()).forEach(id=>{const r=lire(id);if(r&&r.v===1) pages[id]=propre(r);});
+    if(!Object.keys(pages).length) return 0;
+    const data={format:FORMAT,version:1,exporte:new Date().toISOString(),portee:ids&&ids.length===1?"page":"site",pages};
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
-    a.download="japonais-progression-"+jour()+".json";
+    a.download="japonais-progression-"+(ids&&ids.length===1?ids[0]:"site")+"-"+jour()+".json";
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     return Object.keys(pages).length;
   }
@@ -222,17 +227,33 @@
     }
     return faits;
   }
-  function effacerTout(){
-    idsConnus().forEach(id=>{try{localStorage.removeItem(cle(id));}catch(e){}});
+  function effacerPage(id){ // garde les réglages ; les autres onglets suivent (meta.raz)
+    if(PAGE&&PAGE.id===id){effacer(PAGE.S);sauverPage();if(PAGE.reinitialiser) PAGE.reinitialiser();tableau();return;}
+    const S=charger(id);if(!lire(id)) return;effacer(S);ecrire(id,S);
   }
+  function effacerTout(){idsConnus().forEach(effacerPage);}
   const titreDe=id=>{const p=SITE.pages.find(x=>x.id===id);return p?p.sujet:id;};
-  // boutons Exporter / Importer (page et accueil) ; msg = zone de message (role="status")
+  /* boutons de sauvegarde (page et accueil), dans racine :
+     [data-exporter="site"] ou [data-exporter="<id>"], [data-effacer="site"] ou [data-effacer="<id>"] (deux clics),
+     input[type=file] (import, fusion) ; .donnees-msg = zone de message (role="status") */
   function brancherDonnees(racine,apres){
     if(!racine) return;
     const msg=racine.querySelector(".donnees-msg"),dire=t=>{if(msg) msg.textContent=t;};
-    const ex=racine.querySelector("[data-exporter]"),fi=racine.querySelector("input[type=file]");
-    if(!dispo){racine.querySelectorAll("button,input").forEach(b=>b.disabled=true);dire("Ce navigateur refuse l'enregistrement local : rien à exporter ni à importer.");return;}
-    if(ex) ex.addEventListener("click",()=>{const n=exporter();dire(n?"Fichier exporté : "+n+" page"+(n>1?"s":"")+". Garde-le, puis importe-le dans l'autre navigateur.":"Rien à exporter pour l'instant.");});
+    const fi=racine.querySelector("input[type=file]");
+    if(!dispo){racine.querySelectorAll("button,input").forEach(b=>b.disabled=true);dire("Ce navigateur refuse l'enregistrement local : rien à exporter, importer ni effacer.");return;}
+    racine.querySelectorAll("[data-exporter]").forEach(b=>b.addEventListener("click",()=>{
+      const v=b.dataset.exporter,n=exporter(v==="site"?null:[v]);
+      dire(!n?"Rien à exporter pour l'instant.":v==="site"?"Fichier exporté : "+n+" page"+(n>1?"s":"")+". Importe-le dans l'autre navigateur pour tout retrouver."
+        :"Fichier exporté : la page « "+titreDe(v)+" » seule. Importe-le dans l'autre navigateur pour la retrouver.");
+    }));
+    racine.querySelectorAll("[data-effacer]").forEach(b=>{
+      const v=b.dataset.effacer;
+      confirmer(b,b.textContent,()=>{
+        if(v==="site") effacerTout();else effacerPage(v);
+        dire(v==="site"?"Toute la progression de ce navigateur est effacée (réglages gardés).":"Progression de la page « "+titreDe(v)+" » effacée (réglages gardés).");
+        if(apres) apres();
+      },msg);
+    });
     if(fi) fi.addEventListener("change",async()=>{
       const f=fi.files&&fi.files[0];if(!f) return;
       try{const ids=await importer(f);dire(ids.length?"Progression importée et fusionnée : "+ids.map(titreDe).join(", ")+".":"Le fichier ne contient aucune page.");if(apres) apres();}
@@ -264,7 +285,8 @@
   const $=id=>document.getElementById(id);
   const ecrireTexte=(id,t)=>{const e=$(id);if(e) e.textContent=t;};
 
-  /* o = {id, S, reviser(compétences) → nombre d'exercices, rafraichir() (tableau de bord après import ou autre onglet)} */
+  /* o = {id, S, reviser(compétences) → nombre d'exercices, rafraichir() (tableau de bord après import ou autre onglet),
+         reinitialiser() (séries à refaire après un effacement)} */
   function brancher(o){
     PAGE=o;const S=o.S;
     const precedente=S.meta.pos||null;
@@ -286,7 +308,9 @@
     addEventListener("storage",e=>{
       if(e.key!==null&&e.key!==cle(o.id)) return;
       try{
+        const avant=S.meta.raz||0;
         if(e.key===null||e.newValue===null) effacer(S);else fusionner(S,propre(JSON.parse(e.newValue)));
+        if((S.meta.raz||0)>avant&&o.reinitialiser) o.reinitialiser();
         if(o.rafraichir) o.rafraichir();else tableau();
       }catch(x){}
     });
@@ -332,8 +356,10 @@
       if(n){const m=$("mur");if(m) m.scrollIntoView({block:"start"});}
     });
 
-    // sauvegarde
-    brancherDonnees($("donnees-page"));
+    // sauvegarde : panneau du tableau de bord et bouton du pied de page (cette page)
+    brancherDonnees($("donnees-page"),()=>{if(o.rafraichir) o.rafraichir();else tableau();});
+    const pied=$("reset");
+    if(pied) confirmer(pied,pied.textContent,()=>{effacerPage(o.id);if(o.rafraichir) o.rafraichir();const m=$("reset-msg");if(m) m.textContent="Progression de cette page effacée.";},$("reset-msg"));
   }
 
   function tableau(){
@@ -399,16 +425,21 @@
     etats.forEach(({p,S})=>{
       const el=document.querySelector('.fiche[data-id="'+p.id+'"] .suivi');if(!el) return;
       const s=stats([S]),n=aRevoir(S).length,m=typeof S.meta.m==="number"?S.meta.m:null;
-      if(!s.tot[0]&&!S.meta.vu){el.innerHTML='<span class="suivi-texte">Pas encore commencée</span>';return;}
+      if(!s.tot[0]){el.innerHTML='<span class="suivi-texte">'+(S.meta.vu?"Ouverte "+ilya(S.meta.vu)+", aucun exercice fait":"Pas encore commencée")+"</span>";return;}
       el.innerHTML=(m!==null?'<span class="suivi-barre" aria-hidden="true"><span style="width:'+m+'%"></span></span>':"")+
         '<span class="suivi-texte">'+(m!==null?"<b>Maîtrise "+m+" %</b> · ":"")+s.tot[0]+" réponse"+(s.tot[0]>1?"s":"")+" · "+pct(s.tot[1],s.tot[0])+" justes"+
         (n?" · <b>"+n+" à revoir</b>":"")+(S.meta.vu?" · vue "+ilya(S.meta.vu):"")+"</span>";
     });
+    // tableau « page par page »
+    etats.forEach(({p,S})=>{
+      const el=document.querySelector('#sauvegarde tr[data-id="'+p.id+'"] .sauv-etat');if(!el) return;
+      const s=stats([S]),n=aRevoir(S).length;
+      el.textContent=!lire(p.id)?"rien d'enregistré":!s.tot[0]&&!S.err.length?"aucun exercice fait"+(S.meta.vu?" · vue "+ilya(S.meta.vu):""):s.tot[0]+" réponse"+(s.tot[0]>1?"s":"")+" · "+s.jours+" jour"+(s.jours>1?"s":"")+" · "+n+" à revoir"+(S.meta.vu?" · vue "+ilya(S.meta.vu):"");
+    });
     etatSauvegarde();
-    const zone=$("donnees-site");
-    brancherDonnees(zone,()=>setTimeout(()=>location.reload(),1200));
-    const eff=$("effacer-tout");
-    if(eff) confirmer(eff,eff.textContent,()=>{effacerTout();const m=zone&&zone.querySelector(".donnees-msg");if(m) m.textContent="Toute la progression de ce navigateur est effacée.";setTimeout(()=>location.reload(),1200);},zone&&zone.querySelector(".donnees-msg"));
+    const recharger=()=>setTimeout(()=>location.reload(),1500);
+    brancherDonnees($("donnees-site"),recharger);
+    brancherDonnees($("sauvegarde"),recharger);
   }
 
   window.Memoire={cle,charger,lire,ecrire,propre,fusionner,noter,du,aRevoir,erreur,effacer,stats,maitrise,
