@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+#
+# SPDX-License-Identifier: MPL-2.0
+
 # Construit le site Astro et le publie sur GitHub Pages à chaque push sur main.
 # Réglage nécessaire une fois : Settings → Pages → Source : « GitHub Actions ».
 name: Publier sur GitHub Pages

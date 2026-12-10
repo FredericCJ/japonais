@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 // Contrôle de la directive visuelle : texte < 7:1, reflow à 320 px, texte à 200 %, espacements WCAG 1.4.12,
 // états juste/faux (captures /tmp/captures/<prefixe>-etats.png et -gris.png), erreurs JavaScript.
 // Usage : node outils/controle-ergonomie.cjs <chemin absolu de dist/<page>/index.html> <prefixe>

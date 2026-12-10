@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 /* =====================================================================
    Données : mots interrogatifs + か / も / でも (N5).
    Les phrases-cadres (CADRES) donnent le lexique : une entrée « か » et

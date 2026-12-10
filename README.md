@@ -1,4 +1,15 @@
+<!--
+SPDX-FileCopyrightText: 2026 FredericCJ
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
 # Entraînement au japonais
+
+[![Vérifier](https://github.com/FredericCJ/japonais/actions/workflows/verifier.yml/badge.svg)](https://github.com/FredericCJ/japonais/actions/workflows/verifier.yml)
+[![Publier sur GitHub Pages](https://github.com/FredericCJ/japonais/actions/workflows/deploy.yml/badge.svg)](https://github.com/FredericCJ/japonais/actions/workflows/deploy.yml)
+[![Site en ligne](https://img.shields.io/website?url=https%3A%2F%2Ffredericcj.github.io%2Fjaponais%2F&label=site&up_message=en%20ligne&down_message=hors%20ligne)](https://fredericcj.github.io/japonais/)
+[![Licence MPL-2.0](https://img.shields.io/badge/licence-MPL--2.0-blue)](LICENSE)
 
 Site d'entraînement au japonais de Fred, construit avec [Astro](https://astro.build/) et publié sur GitHub Pages :
 **https://fredericcj.github.io/japonais/**
@@ -12,3 +23,9 @@ npm run build    # site statique dans dist/
 ```
 
 Pour écrire une nouvelle page ou modifier le style, lire [GUIDE.md](GUIDE.md).
+
+## Licence
+
+Code et contenu sous [Mozilla Public License 2.0](LICENSE). <!-- REUSE-IgnoreStart -->
+Chaque fichier porte un en-tête SPDX (`SPDX-FileCopyrightText`, `SPDX-License-Identifier: MPL-2.0`), selon la [spécification REUSE](https://reuse.software/spec-3.3/) ; `reuse lint` le vérifie à chaque pull request.
+<!-- REUSE-IgnoreEnd -->

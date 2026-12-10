@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 /* =====================================================================
    Données d'une page de consolidation grammaire.
    EXEMPLE : obligation et permission (N5), tiré de la page modalites-n5.

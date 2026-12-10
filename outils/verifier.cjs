@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 /* Vérifie une page d'entraînement (moteur commun) avant publication.
    Usage : node outils/verifier.cjs <id>   (lit src/pages/<id>.astro et src/lecons/<id>/donnees.js)
    Contrôle : section nuances dans chaque thème, réponses acceptées par leur

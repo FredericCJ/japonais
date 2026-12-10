@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 /* Comportement du style atelier : thème courant dans la barre (aria-current) et barre de progression de lecture.
    À charger après le moteur de la page (qui peut fabriquer la barre de navigation). */
 (function(){
@@ -26,6 +29,7 @@
     const root=document.documentElement;
     const max=Math.max(1,root.scrollHeight-innerHeight);
     nav.style.setProperty("--page-progress",Math.min(100,Math.max(0,scrollY/max*100)).toFixed(2)+"%");
+    root.style.setProperty("--nav-h",nav.offsetHeight+"px");
     ticking=false;
   }
   addEventListener("scroll",()=>{if(!ticking){requestAnimationFrame(updateProgress);ticking=true;}},{passive:true});

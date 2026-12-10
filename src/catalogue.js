@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 // Liste des pages du site, dans l'ordre d'affichage de l'accueil.
 // id = nom du fichier src/pages/<id>.astro, et clé de sauvegarde de la progression : ne jamais le changer.
 export const PAGES = [

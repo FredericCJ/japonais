@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
 // Site d'entraînement au japonais, publié sur GitHub Pages depuis FredericCJ/japonais.
 import { defineConfig } from "astro/config";
 
