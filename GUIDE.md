@@ -22,8 +22,10 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `src/components/` | `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage` | Non |
 | `src/moteur/moteur.js` | Exercices, correction, rappels ciblés, indices, mur, carte de maîtrise, sauvegarde | Non |
 | `src/moteur/atelier.js` | Thème courant surligné dans la barre, barre de progression de lecture | Non |
+| `src/moteur/clavier.js` | Navigation au clavier de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
 | `src/styles/style.css` | Style de base : trois écrans cibles, directive visuelle, composants des nuances | Non |
 | `src/styles/atelier.css` | Refonte « atelier », chargée après `style.css` et prioritaire | Non |
+| `src/styles/clavier.css` | Focus visible, exercice actif, numéros des réponses, fenêtre d'aide | Non |
 | `modele/page.astro`, `modele/donnees.js` | Modèle complet commenté (obligation et permission) | Copier |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
 | `outils/captures-ecrans.cjs` | Captures aux trois écrans cibles, débordement, erreurs JavaScript | Non |
@@ -176,6 +178,35 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 
 `fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
 
+## Navigation au clavier
+
+`Base.astro` charge `clavier.js` et `clavier.css` sur **toutes** les pages : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#seg-furi`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.
+
+| Touche | Action |
+|---|---|
+| `?` | Aide des raccourcis (aussi : bouton « Raccourcis clavier » du pied de page) |
+| `t` / `Maj` + `T` | Thème suivant / précédent (au milieu d'un thème, `Maj` + `T` revient à son début) |
+| `m`, `l`, `h`, `a` | Le mur, début de la leçon, haut de page (tableau de bord), accueil du site |
+| `j` / `k` | Exercice suivant / précédent ; un champ reçoit directement le curseur |
+| `1` à `9` | Réponse n d'un QCM, ou morceau n d'une phrase à remettre en ordre (numéros affichés sur l'exercice actif) |
+| `Entrée` | Vérifier (champ, ordre) ; sur un exercice fini : passer au suivant non fait |
+| `Retour arrière` | Ordre : reprendre le dernier morceau posé |
+| `i`, `Maj` + `R` | Indice, voir la réponse |
+| `Échap` | Sortir du champ de réponse (le focus passe sur l'exercice) |
+| `Maj` + `N` | Nouvelle série, ou nouveau mur |
+| `f`, `c` | Furigana (au-delà du niveau, partout, aucun), carte de maîtrise |
+| Accueil : `j` / `k`, `1` à `9` | Fiche suivante / précédente, ouvrir la page n |
+
+Règles à garder si on modifie `clavier.js` :
+
+- **Saisie japonaise d'abord.** Aucun raccourci pendant une composition IME (`isComposing`, `keyCode` 229), dans un champ (seul `Échap` en ressort), ni avec `Ctrl`, `Alt` ou `Cmd` (raccourcis du navigateur). `Entrée` et `Espace` gardent leur rôle sur un bouton ou un lien qui a le focus.
+- Les chiffres sont lus par position de touche (`e.code`) : ils marchent en AZERTY sans `Maj`, en QWERTY et en JIS.
+- Une touche simple ne doit rien détruire : les actions qui effacent ou comptent une erreur (`Maj` + `R`, `Maj` + `N`) demandent `Maj`.
+- L'exercice actif et les numéros ne s'affichent qu'en « mode clavier » (classe `clavier` sur `<html>`, retirée au premier clic de souris).
+- Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()`, puis mettre à jour le tableau ci-dessus.
+
+Contrôle : après `npm run build`, parcourir une page au clavier seul (`t`, `j`, `1`-`9`, `Entrée`, `m`, `?`) et vérifier qu'écrire « jkmt » dans un champ, en romaji comme en kana, ne déclenche rien.
+
 ## Progression et sauvegarde
 
 Les réponses sont gardées dans le navigateur (clé `gram-<page.id>-v1`) et synchronisées avec le compte Claude de Fred quand la page tourne aussi comme artifact Claude (sur GitHub Pages, seulement dans le navigateur). Chaque compétence a un niveau de 0 à 5 : juste du premier coup +1, faux −2. Les compétences faibles ou jamais vues sont tirées plus souvent. La carte de maîtrise colore chaque case et un clic lance une série ciblée.
@@ -201,6 +232,6 @@ Les réponses sont gardées dans le navigateur (clé `gram-<page.id>-v1`) et syn
 
 **Style atelier (`atelier.css`, prioritaire) :** fond blanc, texte `#101114`, filets noirs, angles droits, étiquettes noires en capitales, tableau de bord encadré avec ombre portée plate, carte de maîtrise repliable, barre de thèmes avec thème courant en noir et progression de lecture, mode d'emploi en étapes numérotées, séries en « établi » (en-tête noir, liseré de couleur de thème, cartes blanches sur fond gris clair `#f3f4f6`). Là où il contredit la directive visuelle (fonds gris clair des séries et du mode d'emploi), le style atelier l'emporte.
 
-**Directive visuelle** (`visual_ergonomics_directive.xml` du projet) pour tout le reste : couleurs fortes et seulement fonctionnelles (`--c1` à `--c8` = thème, toujours avec son nom écrit ; `--accent` = interaction ; `--ok` / `--bad` = juste / faux, toujours avec ✓ / ✗ et un libellé), texte informatif ≥ 7:1, contours de contrôles ≥ 3:1, niveau 0 à 5 écrit dans les cases de la carte, focus clavier visible, mode « couleurs forcées » lisible. Pas de nouvelle couleur dans une leçon.
+**Directive visuelle** (`visual_ergonomics_directive.xml` du projet) pour tout le reste : couleurs fortes et seulement fonctionnelles (`--c1` à `--c8` = thème, toujours avec son nom écrit ; `--accent` = interaction ; `--ok` / `--bad` = juste / faux, toujours avec ✓ / ✗ et un libellé), texte informatif ≥ 7:1, contours de contrôles ≥ 3:1, niveau 0 à 5 écrit dans les cases de la carte, focus clavier visible (anneau bleu `--focus` de 3 px, `clavier.css`), mode « couleurs forcées » lisible. Pas de nouvelle couleur dans une leçon.
 
 **Contrôle avant livraison :** captures aux quatre affichages, `controle-ergonomie.cjs` (contraste < 7:1 = 0, erreurs JavaScript = 0 ; à 320 px, seuls les liens de la barre de thèmes dépassent, elle défile), puis parcourir un thème, sa section nuances et le mur. Indiquer dans le message de livraison ce qui a été mesuré.

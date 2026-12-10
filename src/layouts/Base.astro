@@ -4,10 +4,13 @@
 
 /* Socle commun de toutes les pages du site : écran cible, polices, style (style.css puis atelier.css,
    tous deux inclus dans la page pour qu'elle reste un fichier HTML autonome et téléchargeable),
-   lien d'évitement, et comportement de la barre de thèmes (atelier.js) chargé en dernier. */
+   lien d'évitement, comportement de la barre de thèmes (atelier.js), puis navigation au clavier
+   (clavier.js et clavier.css, sur toutes les pages, accueil compris) chargée tout à la fin. */
 import style from "../styles/style.css?raw";
 import atelier from "../styles/atelier.css?raw";
 import atelierJs from "../moteur/atelier.js?raw";
+import clavier from "../styles/clavier.css?raw";
+import clavierJs from "../moteur/clavier.js?raw";
 
 interface Props {
   titre: string;            // <title>
@@ -35,11 +38,13 @@ e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style is:inline set:html={style}></style>
 <style is:inline set:html={atelier}></style>
+<style is:inline set:html={clavier}></style>
 {stylePropre && <style is:inline set:html={stylePropre}></style>}
 </head>
 <body class={classeBody || undefined}>
 <a class="skip-link" href="#lesson">Aller directement à la leçon</a>
 <slot />
 {comportement && <script is:inline set:html={atelierJs}></script>}
+<script is:inline set:html={clavierJs}></script>
 </body>
 </html>
