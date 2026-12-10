@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
 Site d'entraînement au japonais de Fred, construit avec [Astro](https://astro.build/) et publié sur GitHub Pages :
 **https://fredericcj.github.io/japonais/**
 
-Chaque page traite un point de grammaire : leçon détaillée, nuances et cas d'usage, exercices corrigés après chaque thème, grand mur d'exercices mélangés, carte de maîtrise et progression gardée dans le navigateur.
+Chaque page traite un point de grammaire : leçon détaillée, nuances et cas d'usage, exercices corrigés après chaque thème, grand mur d'exercices mélangés, carte de maîtrise et progression gardée dans le navigateur. Tout se fait aussi au clavier : touche `?` sur n'importe quelle page pour la liste des raccourcis.
 
 ```sh
 npm install
