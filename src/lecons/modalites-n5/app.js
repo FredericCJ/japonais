@@ -567,16 +567,10 @@ lesson.querySelectorAll("section").forEach(sec=>{
   sec.querySelectorAll("p,li,td,h2,.ex div").forEach(el=>{if(el.innerHTML.includes("[")) el.innerHTML=rb(el.innerHTML);});
 });
 const resets=[...document.querySelectorAll(".drill")].map(mountDrill);
-if(MEM) MEM.brancher({id:"modalites-n5",S,reviser:sk=>wallW?wallW.setRevision(sk):0,rafraichir:renderDash});
+if(MEM) MEM.brancher({id:"modalites-n5",S,reviser:sk=>wallW?wallW.setRevision(sk):0,rafraichir:renderDash,
+  reinitialiser:()=>{if(wallW&&wallW.revision) wallW.finRevision();resets.forEach(r=>r());}});
 renderDash();
 seg("seg-furi",S.set.furi,v=>{S.set.furi=v;document.body.className="furi-"+v;save();});
 seg("seg-hint",S.set.hint?1:0,v=>{S.set.hint=+v;save();resets.forEach(r=>r());});
-let armed=false;
-document.getElementById("reset").addEventListener("click",e=>{
-  const msg=document.getElementById("reset-msg");
-  if(!armed){armed=true;e.target.textContent="Confirmer l'effacement";msg.textContent="Clique encore une fois pour confirmer.";setTimeout(()=>{armed=false;e.target.textContent="Effacer toute ma progression";msg.textContent="";},6000);return;}
-  if(MEM) MEM.effacer(S);else{S.sk={};S.days={};}
-  if(wallW) wallW.revision=null;
-  save();renderDash();resets.forEach(r=>r());armed=false;e.target.textContent="Effacer toute ma progression";msg.textContent="Progression effacée.";
-});
+// effacement (pied de page, panneau Sauvegarde, accueil, autre onglet) : géré par la mémoire, qui appelle reinitialiser
 }

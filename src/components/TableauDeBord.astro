@@ -7,6 +7,7 @@
    les compteurs, le calendrier, les erreurs et la sauvegarde (n-*, calendrier, liste-erreurs, donnees-page, sync)
    sont remplis par la mémoire commune (src/moteur/memoire.js). */
 interface Props {
+  id: string;             // page (clé de sauvegarde) : boutons « Exporter cette page », « Effacer cette page »
   furi?: string;          // valeur du bouton « au-delà du niveau » : "connu" (moteur commun) ou "n4" (pages historiques)
   niveau?: string;
   libelleForme?: string;  // libellé du réglage d'affichage de la forme
@@ -14,7 +15,7 @@ interface Props {
   ariaCarte?: string;
   carte?: boolean;        // false : page sans carte de maîtrise
 }
-const { furi = "connu", niveau = "N5", libelleForme = "Forme demandée",
+const { id, furi = "connu", niveau = "N5", libelleForme = "Forme demandée",
   resumeCarte = "clique une case pour lancer une série ciblée", ariaCarte = "Carte de maîtrise", carte = true } = Astro.props;
 ---
 <div class="dash" id="dash">
@@ -57,8 +58,22 @@ const { furi = "connu", niveau = "N5", libelleForme = "Forme demandée",
       </div>
       <div class="donnees" id="donnees-page">
         <h3 class="memoire-titre">Sauvegarde</h3>
-        <p>Ta progression reste dans ce navigateur, sur cet appareil. Pour la retrouver dans un autre navigateur ou dans la page téléchargée : exporte un fichier, puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu.</p>
-        <p class="donnees-actions"><button type="button" class="b" data-exporter>Exporter ma progression</button><label class="b fichier">Importer une sauvegarde<input type="file" accept="application/json,.json"></label></p>
+        <p>Ta progression reste dans ce navigateur, sur cet appareil. Pour la retrouver dans un autre navigateur ou dans la page téléchargée : exporte un fichier, puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu. Effacer garde tes réglages (furigana, forme affichée) et demande deux clics.</p>
+        <div class="donnees-grille">
+          <div class="donnees-groupe">
+            <h4>Cette page</h4>
+            <p class="donnees-actions"><button type="button" class="b" data-exporter={id}>Exporter cette page</button><button type="button" class="b quiet" data-effacer={id}>Effacer cette page</button></p>
+          </div>
+          <div class="donnees-groupe">
+            <h4>Tout le site, dans ce navigateur</h4>
+            <p class="donnees-actions"><button type="button" class="b ghost" data-exporter="site">Exporter tout le site</button><button type="button" class="b quiet" data-effacer="site">Effacer tout le site</button></p>
+          </div>
+          <div class="donnees-groupe">
+            <h4>Importer</h4>
+            <p class="donnees-actions"><label class="b fichier">Importer une sauvegarde<input type="file" accept="application/json,.json"></label></p>
+            <p class="donnees-note">Une page ou tout le site : chaque page du fichier est fusionnée avec la tienne.</p>
+          </div>
+        </div>
         <p class="donnees-msg" role="status"></p>
       </div>
     </div>

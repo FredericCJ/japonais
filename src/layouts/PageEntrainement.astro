@@ -31,7 +31,7 @@ if (donnees.toLowerCase().includes("</script")) throw new Error(id + " : donnees
 ---
 <Base titre={titre} description={description} classeBody="furi-connu">
   <EnTete niveau={f.niveau} sujet={f.sujet} titre={h1} chapeau={chapeau} debut={debut}>
-    <TableauDeBord niveau={f.niveau} />
+    <TableauDeBord id={id} niveau={f.niveau} />
   </EnTete>
 
   <nav class="bar" id="nav" aria-label="Thèmes"><div class="wrap"></div></nav>

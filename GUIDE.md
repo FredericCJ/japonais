@@ -231,8 +231,16 @@ Tout est gardé **dans le navigateur** (`localStorage`), par `src/moteur/memoire
 - **Erreurs à revoir** : un exercice raté (ou réussi avec aide) est « à revoir » jusqu'à deux réussites du premier coup. Il revient plus souvent dans toutes les séries (poids +30), et « Réviser mes erreurs » (touche `r`) remplit le mur avec ces seuls exercices (refabriqués : les exercices générés changent de mots).
 - **Reprise** : la page retient la section et la position de lecture ; à la visite suivante, le bouton « Reprendre : <section> » (touche `p`) y ramène.
 - **Accueil** : tableau de bord de toutes les pages (compteurs, calendrier de 26 semaines), « Reprendre » vers la dernière page ouverte, et sur chaque fiche : maîtrise, réponses, taux, exercices à revoir, dernière visite.
-- **Export et import** (page et accueil) : un fichier `japonais-progression-AAAA-MM-JJ.json` avec toutes les pages de ce navigateur. L'import **fusionne** (par compétence, on garde l'état le plus avancé ; par jour, le maximum ; les erreurs sont réunies) : importer deux fois ne compte rien en double. C'est le moyen de passer d'un navigateur ou d'un appareil à l'autre, ou vers une page téléchargée (ouverte en `file://`, elle a sa propre mémoire).
-- **Effacement** : « Effacer toute ma progression » en bas d'une page (cette page) ou sur l'accueil (tout le site), en deux clics. Les autres onglets ouverts suivent (événement `storage`).
+- **Export, import, effacement : global et par page** (demande de Fred, 10 déc. 2026). Chaque action existe pour **une page** et pour **tout le site** (toutes les pages enregistrées dans ce navigateur) :
+
+  | | Une page | Tout le site |
+  |---|---|---|
+  | Sur une page (panneau *Statistiques, erreurs et sauvegarde* → Sauvegarde) | « Exporter cette page », « Effacer cette page » (aussi en bas de page) | « Exporter tout le site », « Effacer tout le site » |
+  | Sur l'accueil | Section « Ta progression, page par page » (`#sauvegarde`) : Exporter et Effacer sur chaque ligne | Tableau de bord : « Exporter tout le site », « Effacer tout le site » |
+
+  Fichier : `japonais-progression-<id>-AAAA-MM-JJ.json` (une page) ou `japonais-progression-site-AAAA-MM-JJ.json`, même format (`format`, `version`, `portee`, `pages`). **Importer** (page et accueil) accepte les deux et **fusionne** chaque page du fichier (par compétence, l'état le plus avancé ; par jour, le maximum ; erreurs réunies) : importer deux fois ne compte rien en double. C'est le moyen de passer d'un navigateur ou d'un appareil à l'autre, ou vers une page téléchargée (ouverte en `file://`, elle a sa propre mémoire).
+- **Effacement** : deux clics (le bouton devient « Confirmer l'effacement » pendant 6 s), réglages gardés. L'état effacé garde la date de l'effacement (`meta.raz`) : un onglet déjà ouvert sur cette page repart de zéro aussitôt (événement `storage`) au lieu de réécrire l'ancienne progression, alors qu'un fichier exporté avant l'effacement peut toujours être réimporté.
+- Boutons dans le HTML : `data-exporter="<id>"` ou `"site"`, `data-effacer="<id>"` ou `"site"`, `input[type=file]`, et une zone `.donnees-msg` (`role="status"`) dans le même bloc ; `brancherDonnees(bloc)` de `memoire.js` les relie.
 - Si le navigateur refuse l'enregistrement (navigation privée stricte, mémoire pleine), le bas du tableau de bord le dit en rouge.
 
 **Brancher un moteur** (déjà fait dans `moteur.js` et les deux `app.js` historiques ; un nouveau moteur doit faire pareil) :
@@ -244,14 +252,16 @@ MEM.noter(S,[compétence,"@"+case],score);                // à chaque réponse 
 if(score<1) MEM.erreur(S,compétence,carte);              // lit la carte corrigée (.q, input.ans, .opts .wrong/.right, « Réponse : » dans .fb)
 MEM.ecrire(id,S);
 MEM.du(S,compétence)                                     // dans le poids du tirage
-MEM.brancher({id,S,reviser:compétences=>nbExercices,rafraichir:renderDash}); // une fois la page construite
+MEM.brancher({id,S,reviser:compétences=>nbExercices,rafraichir:renderDash,
+  reinitialiser:()=>{/* séries à refaire après un effacement */}}); // une fois la page construite
 MEM.maitrise(S,0..1); MEM.tableau();                     // dans renderDash
-MEM.effacer(S);                                          // bouton d'effacement
 ```
 
 Le tableau de bord (`TableauDeBord.astro`) porte les identifiants que remplit la mémoire : `n-today`, `n-serie`, `n-total`, `n-revoir` (et leurs `-sub`), `btn-reviser`, `stats-memoire`, `calendrier`, `chiffres`, `liste-erreurs`, `donnees-page`, `sync` ; le haut de page (`EnTete.astro`) porte `#reprendre`. La carte de maîtrise colore chaque case et un clic lance une série ciblée.
 
-Contrôle après modification : répondre faux à quelques exercices, recharger (compteurs, « à revoir », reprise), cliquer « Réviser mes erreurs », exporter, tout effacer depuis l'accueil, réimporter : les totaux reviennent à l'identique.
+Le bouton `#reset` du pied de page et tous les boutons de sauvegarde sont gérés par la mémoire : un moteur n'écrit plus de code d'effacement.
+
+Contrôle après modification : répondre faux à quelques exercices, recharger (compteurs, « à revoir », reprise), cliquer « Réviser mes erreurs », exporter une page puis le site, effacer une page (les autres restent intactes, un onglet ouvert sur elle suit), tout effacer, réimporter : les totaux reviennent à l'identique.
 
 ## Furigana
 
