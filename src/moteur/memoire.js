@@ -299,7 +299,7 @@
     ["keydown","pointerdown","input","scroll","wheel"].forEach(ev=>addEventListener(ev,bouge,{passive:true,capture:true}));
     clearInterval(minuteur);
     minuteur=setInterval(()=>{
-      if(document.visibilityState!=="visible"||Date.now()-derniere>120000) return;
+      if(document.visibilityState!=="visible"||Date.now()-derniere>120000||document.documentElement.classList.contains("verrou")) return; // verrou : barrière d'accès
       const j=jour(),d=S.days[j]||[0,0,0];d[2]=(d[2]||0)+PAS;S.days[j]=d;sauverPage();
       if(d[2]%60===0) tableau();
     },PAS*1000);

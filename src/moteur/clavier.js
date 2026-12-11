@@ -15,6 +15,7 @@
    #btn-reviser), et sur les fiches de l'accueil.
    Saisie japonaise : aucun raccourci pendant la composition IME (isComposing, keyCode 229), dans un champ
    (sauf Échap et Ctrl+[, qui en ressortent), ni avec Ctrl, Alt ou Cmd (les raccourcis du navigateur restent libres).
+   Barrière d'accès (barriere.js) : tant que <html class="verrou">, aucun raccourci (la clé s'écrit librement).
    Pour ajouter un raccourci : une ligne dans AIDE (aide affichée par « ? ») et un cas dans agir() ou SUITES. */
 (function(){
   "use strict";
@@ -120,6 +121,7 @@
     if(m&&e.key&&e.key.length===1) return m[1];
     return e.key&&e.key.length===1?(e.shiftKey&&/[a-z]/i.test(e.key)?e.key.toUpperCase():e.key.toLowerCase()):e.key;
   }
+  const verrou=()=>R.classList.contains("verrou"); // barrière d'accès : clé pas encore donnée
   const saisie=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   // Ctrl+[ = Échap dans vim (position de la touche, pour AZERTY et JIS)
   const echap=e=>e.key==="Escape"||(e.ctrlKey&&!e.altKey&&!e.metaKey&&(e.key==="["||e.code==="BracketLeft"));
@@ -130,7 +132,7 @@
     liens.forEach((a,i)=>{if(i<9) a.setAttribute("aria-keyshortcuts",String(i+1));});
     const aller=n=>{n=liens[Math.max(0,Math.min(liens.length-1,n))];modeClavier(true);n.focus();n.closest(".fiche").scrollIntoView({block:"nearest"});};
     D.addEventListener("keydown",e=>{
-      if(e.isComposing||e.keyCode===229) return;
+      if(e.isComposing||e.keyCode===229||verrou()) return;
       if(echap(e)&&attente){e.preventDefault();finAttente();return;}
       const k=touche(e);if(!k) return;
       if(aide.open){defilerAide(e);return;}
@@ -290,7 +292,7 @@
   const activable=t=>t&&t!==actif&&/^(BUTTON|A|SUMMARY)$/.test(t.tagName);
 
   D.addEventListener("keydown",e=>{
-    if(e.isComposing||e.keyCode===229) return; // composition au clavier japonais : jamais rien d'autre
+    if(e.isComposing||e.keyCode===229||verrou()) return; // composition au clavier japonais (ou barrière d'accès) : jamais rien d'autre
     const t=e.target;
     if(aide.open){defilerAide(e);return;} // Échap : fermeture native
     if(echap(e)){

@@ -5,6 +5,7 @@
 // états juste/faux (captures /tmp/captures/<prefixe>-etats.png et -gris.png), erreurs JavaScript.
 // Usage : node outils/controle-ergonomie.cjs <chemin absolu de dist/<page>/index.html> <prefixe>
 const { chromium } = require('playwright');
+const deverrouiller = require('./deverrouiller.cjs'); // barrière d'accès : page ouverte comme avec la clé
 const file=process.argv[2], pre=process.argv[3];
 const SCAN=()=>{
   const parse=c=>{const m=c.match(/[\d.]+/g).map(Number);return m;};
@@ -22,6 +23,7 @@ const SCAN=()=>{
   const b=await chromium.launch();
   let p=await b.newPage({viewport:{width:1920,height:1080},screen:{width:1920,height:1080}});
   const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+  await deverrouiller(p);
   await p.goto('file://'+file,{waitUntil:'networkidle'});
   // répondre à quelques exercices : un QCM juste, un faux, un champ faux deux fois
   await p.evaluate(()=>{
@@ -45,6 +47,7 @@ const SCAN=()=>{
   // reflow 320 px, texte 200 %, espacement WCAG
   for(const [nom,vw,css] of [["320px",320,""],["texte200",1920,"html{font-size:237.5% !important}"],["espacement",1920,"*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}"]]){
     p=await b.newPage({viewport:{width:vw,height:1000},screen:{width:1920,height:1080}});
+    await deverrouiller(p);
     await p.goto('file://'+file,{waitUntil:'networkidle'});
     if(css) await p.addStyleTag({content:css});
     await p.waitForTimeout(300);

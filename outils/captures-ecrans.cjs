@@ -8,6 +8,7 @@
 //   node outils/captures-ecrans.cjs dist/<page>/index.html <prefixe> [full] [dossier=/tmp/captures]
 const path = require("path");
 const { chromium } = require("playwright");
+const deverrouiller = require("./deverrouiller.cjs"); // barrière d'accès : page ouverte comme avec la clé (VERROU=1 pour la garder)
 // [nom, largeur et hauteur de la fenêtre, largeur et hauteur de l'écran]
 const VP = [["14", 2160, 1440], ["27", 2560, 1440], ["24", 1920, 1080], ["27d", 1263, 1290, 2560, 1440]];
 (async () => {
@@ -19,6 +20,7 @@ const VP = [["14", 2160, 1440], ["27", 2560, 1440], ["24", 1920, 1080], ["27d", 
     const err = [];
     p.on("pageerror", (e) => err.push(e.message));
     p.on("console", (m) => { if (m.type() === "error" && !/fonts\.g/.test(m.text())) err.push(m.text()); });
+    await deverrouiller(p);
     await p.goto("file://" + path.resolve(fichier), { waitUntil: "load" });
     await p.waitForTimeout(800);
     await p.screenshot({ path: `${dossier}/${pre}-${n}.png`, fullPage: full === "full" });
