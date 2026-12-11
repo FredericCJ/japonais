@@ -3,12 +3,18 @@
 
 /* Navigation au clavier façon vim, commune à toutes les pages du site (chargée par Base.astro, en dernier).
    Demande de Fred (10 déc. 2026) : se rapprocher des mouvements de vim, adaptés au site.
-   - Mode normal : j/k exercices, h/l thèmes (la barre des thèmes est horizontale), gg/G haut de page et mur,
-     d/u demi-écran, n/N exercice non fait suivant/précédent, 0/$ début/fin de la série, zz centrer.
+   - Mode normal, refonte du 11 déc. 2026 (demande de Fred) : hjkl ne bougent qu'entre PETITS éléments, selon la
+     disposition réelle à l'écran : h/l carte à gauche/à droite dans la même rangée (rien s'il n'y a qu'une carte
+     par rangée, arrêt au bord comme vim), j/k carte en dessous/au-dessus (la plus proche en colonne, d'une série à
+     l'autre). w/b carte suivante/précédente dans l'ordre de lecture, H/M/L carte en haut/au milieu/en bas de l'écran.
+     Les blocs et sections ont les mouvements de paragraphe et de section de vim : } / { bloc suivant/précédent
+     (mode d'emploi, cours, nuances, série, synthèse), ]] / [[ thème suivant/précédent, ]s / [s série suivante/
+     précédente. gg/G haut de page et mur, d/u demi-écran, n/N exercice non fait, 0/$ début/fin de la série, zz centrer.
    - Mode insertion : i, a, gi ou Entrée entrent dans le champ de l'exercice, Échap (ou Ctrl+[) en ressort.
      Les mouvements ne passent jamais en mode insertion (bug signalé par Fred : j après Échap s'écrivait dans le champ suivant).
    - Les chiffres 1 à 9 répondent (QCM, morceaux) : pas de compteur devant un mouvement.
-   - Préfixes g et z : la touche suivante complète la commande (gg, gl, gh, gi, zz), annulée après 1,5 s ou par Échap.
+   - Préfixes g, z, [ et ] : la touche suivante complète la commande (gg, gl, gh, gi, zz, ]], [[, ]s, [s), annulée
+     après 1,5 s ou par Échap. { } [ ] sont acceptés avec AltGr (AZERTY), que le navigateur voit comme Ctrl + Alt.
    Ne dépend d'aucun moteur : agit sur le DOM que fabriquent moteur.js et les moteurs historiques
    (.drill, .card, .opts, .tiles, button.b = Vérifier, button.b.ghost = Indice, button.b.quiet = Voir la réponse,
    .more = Nouvelle série, nav.bar = thèmes, #mur, #carte-maitrise, #stats-memoire, #seg-furi, #reprendre,
@@ -40,19 +46,23 @@
   /* ---------- aide des raccourcis ---------- */
   const AIDE=entrainement?[
     ["D'un exercice à l'autre",[
-      [["j"],"exercice suivant"],[["k"],"exercice précédent"],
-      [["n"],"exercice suivant pas encore fait"],[["Maj","N"],"exercice précédent pas encore fait"],
-      [["0"],"premier exercice de la série"],[["$"],"dernier exercice de la série"],
-      [["z","z"],"centrer l'exercice en cours"]]],
+      [["h j k l"],"exercice à gauche, en dessous, au-dessus, à droite"],
+      [["w"],"suivant dans l'ordre de lecture ; <kbd>b</kbd> : précédent"],
+      [["n"],"suivant pas encore fait ; <kbd>Maj</kbd> <kbd>N</kbd> : précédent"],
+      [["0"],"premier de la série ; <kbd>$</kbd> : dernier"],
+      [["Maj","H"],"en haut de l'écran ; <kbd>M</kbd> : au milieu ; <kbd>L</kbd> : en bas"],
+      [["zz"],"centrer l'exercice en cours"]]],
     ["Dans la page",[
-      [["l"],"thème suivant"],[["h"],"thème précédent, ou début du thème en cours"],
-      [["g","g"],"haut de page et tableau de bord"],[["Maj","G"],"le mur d'exercices, en bas"],
-      [["d"],"descendre d'un demi-écran"],[["u"],"remonter d'un demi-écran"],
-      [["g","l"],"début de la leçon"],[["g","h"],"accueil du site (toutes les pages)"],
+      [["}"],"bloc suivant (cours, nuances, série) ; <kbd>{</kbd> : précédent"],
+      [["]]"],"thème suivant ; <kbd>[[</kbd> : précédent ou début du thème"],
+      [["]s"],"série suivante ; <kbd>[s</kbd> : précédente"],
+      [["gg"],"haut de page ; <kbd>Maj</kbd> <kbd>G</kbd> : le mur, en bas"],
+      [["d"],"demi-écran plus bas ; <kbd>u</kbd> : plus haut"],
+      [["gl"],"début de la leçon ; <kbd>gh</kbd> : accueil du site"],
       [["p"],"reprendre où tu t'étais arrêté"]]],
     ["Répondre",[
       [["i"],"écrire dans le champ (mode insertion) ; aussi a"],
-      [["g","i"],"prochain champ pas encore rempli"],
+      [["gi"],"prochain champ pas encore rempli"],
       [["Échap"],"sortir du champ ; aussi Ctrl + [ (deux fois si un mot japonais est en cours de saisie)"],
       [["1","…","9"],"réponse n d'un QCM, ou morceau n d'une phrase à remettre en ordre"],
       [["x"],"reprendre le dernier morceau posé ; aussi Retour arrière"],
@@ -68,8 +78,9 @@
       [["?"],"afficher ou fermer cette aide"]]]
   ]:[
     ["Accueil",[
-      [["j"],"page suivante ; aussi l"],[["k"],"page précédente ; aussi h"],
-      [["g","g"],"première page"],[["Maj","G"],"dernière page"],
+      [["h j k l"],"fiche à gauche, en dessous, au-dessus, à droite"],
+      [["w"],"fiche suivante, dans l'ordre ; <kbd>b</kbd> : précédente"],
+      [["gg"],"première page ; <kbd>Maj</kbd> <kbd>G</kbd> : dernière"],
       [["Entrée"],"ouvrir la page sélectionnée"],
       [["1","…","9"],"ouvrir directement la page n"],[["p"],"reprendre la dernière page, où tu t'étais arrêté"],
       [["?"],"afficher ou fermer cette aide"]]]
@@ -80,10 +91,9 @@
   aide.innerHTML='<div class="aide-tete"><h2 id="aide-clavier-titre">Raccourcis clavier, façon vim</h2>'+
     '<span class="aide-mesure" title="Zone d\'affichage de cette fenêtre, en px CSS (cible du site : au moins 943 × 900)">Fenêtre <b data-mesure></b></span>'+
     '<button type="button" class="b quiet" data-fermer>Fermer <kbd>Échap</kbd></button></div>'+
-    '<p class="aide-intro"><b>Mode normal</b> : chaque touche est une commande. <b>Mode insertion</b> (<kbd>i</kbd>) : '+
-    'on écrit dans le champ, même au clavier japonais ; <kbd>Échap</kbd> en ressort. Le mode est écrit en bas à gauche, '+
-    'et l\'interrupteur « Raccourcis » en bas à droite les coupe ou les remet. '+
-    'Les chiffres répondent : pas de compteur devant un mouvement.</p>'+
+    '<p class="aide-intro"><b>Mode normal</b> : chaque touche est une commande. <b>Mode insertion</b> (<kbd>i</kbd>) : on écrit, '+
+    'même au clavier japonais ; <kbd>Échap</kbd> en ressort. Mode affiché en bas à gauche, interrupteur « Raccourcis » '+
+    'en bas à droite. Les chiffres répondent : pas de compteur.</p>'+
     '<div class="aide-groupes">'+AIDE.map(g=>'<div class="aide-groupe"><h3>'+g[0]+'</h3><dl>'+
       g[1].map(l=>"<dt>"+touches(l[0])+"</dt><dd>"+l[1]+"</dd>").join("")+"</dl></div>").join("")+"</div>";
   D.body.append(aide);
@@ -154,7 +164,11 @@
   function finAttente(){const a=attente;attente="";clearTimeout(minuteur);etat();return a;}
 
   function touche(e){
-    if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey) return null;
+    if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.metaKey) return null;
+    // { } [ ] : mouvements de bloc et de section. En AZERTY ils demandent AltGr, que le navigateur voit comme Ctrl + Alt :
+    // acceptés pour ces quatre signes seulement, avant la lecture des chiffres par position (AltGr + 4 = { en AZERTY)
+    if("{}[]".includes(e.key)&&e.key.length===1&&(!(e.ctrlKey||e.altKey)||(e.ctrlKey&&e.altKey))) return e.key;
+    if(e.ctrlKey||e.altKey) return null;
     if(e.key==="$") return "$"; // Maj + 4 en QWERTY et JIS : pas le chiffre 4
     // chiffres par position (claviers AZERTY : 1 demande Maj), lettres et signes par caractère
     const m=/^(?:Digit|Numpad)([0-9])$/.exec(e.code||"");
@@ -166,6 +180,28 @@
   // Ctrl+[ = Échap dans vim (position de la touche, pour AZERTY et JIS)
   const echap=e=>e.key==="Escape"||(e.ctrlKey&&!e.altKey&&!e.metaKey&&(e.key==="["||e.code==="BracketLeft"));
   etat(); // mode affiché dès le chargement (DÉSACTIVÉ tant que les raccourcis ne sont pas activés)
+
+  /* ---------- mouvements spatiaux (h j k l) ----------
+     Selon la disposition RÉELLE à l'écran (une, deux colonnes ou plus selon l'affichage) : une rangée = les éléments
+     dont le haut est à moins de 8 px l'un de l'autre. j/k : rangée suivante/précédente, élément le plus proche en
+     colonne ; h/l : élément voisin dans la même rangée, rien au bord (comme vim, pas de retour à la ligne). */
+  const centre=r=>(r.left+r.right)/2;
+  function spatial(L,x,dir){
+    const r=x.getBoundingClientRect(),cx=centre(r),T=8;
+    const autres=L.filter(c=>c!==x).map(c=>[c,c.getBoundingClientRect()]);
+    if(dir==="h"||dir==="l"){
+      const meme=autres.filter(([,q])=>Math.abs(q.top-r.top)<T&&(dir==="l"?centre(q)>cx+1:centre(q)<cx-1));
+      meme.sort((a,b)=>Math.abs(centre(a[1])-cx)-Math.abs(centre(b[1])-cx));
+      return meme.length?meme[0][0]:null;
+    }
+    const cand=autres.filter(([,q])=>dir==="j"?q.top>r.top+T:q.top<r.top-T);
+    if(!cand.length) return null;
+    const bord=dir==="j"?Math.min(...cand.map(([,q])=>q.top)):Math.max(...cand.map(([,q])=>q.top));
+    const rangee=cand.filter(([,q])=>Math.abs(q.top-bord)<T);
+    rangee.sort((a,b)=>Math.abs(centre(a[1])-cx)-Math.abs(centre(b[1])-cx));
+    return rangee[0][0];
+  }
+  const BORD={h:"Rien à gauche",l:"Rien à droite",j:"Rien en dessous",k:"Rien au-dessus"};
 
   /* ---------- accueil ---------- */
   if(accueil){
@@ -182,8 +218,12 @@
       const i=liens.indexOf(D.activeElement);
       if(attente){e.preventDefault();if(finAttente()+k==="gg") aller(0);return;}
       if(k==="g"){e.preventDefault();modeClavier(true);attendre("g");return;}
-      if(k==="j"||k==="l"){e.preventDefault();aller(i+1);}
-      else if(k==="k"||k==="h"){e.preventDefault();aller(i<0?0:i-1);}
+      if("hjkl".includes(k)&&k.length===1){e.preventDefault();
+        if(i<0){aller(0);return;}
+        const f=spatial(liens.map(a=>a.closest(".fiche")),liens[i].closest(".fiche"),k);
+        if(f) aller(liens.indexOf(f.querySelector("h3 a")));else dire(BORD[k]);}
+      else if(k==="w"){e.preventDefault();aller(i+1);}
+      else if(k==="b"){e.preventDefault();aller(i<0?0:i-1);}
       else if(k==="G"){e.preventDefault();aller(liens.length-1);}
       else if(/^[1-9]$/.test(k)&&liens[+k-1]){e.preventDefault();location.href=liens[+k-1].href;}
       else if(k==="p"){const r=D.getElementById("reprendre");if(r&&!r.hidden){e.preventDefault();location.href=r.href;}}
@@ -240,7 +280,9 @@
     if(!focus) return;
     const inp=champ&&!fini(c)?c.querySelector("input.ans:not(:disabled)"):null;
     (inp||c).focus({preventScroll:true});
-    if(!dansVue(c)||c.getBoundingClientRect().bottom>basUtile()) c.scrollIntoView({block:"center"});
+    // pas entièrement dans la zone utile (sous la barre de thèmes, au-dessus du pied d'état) : on le centre
+    const r=c.getBoundingClientRect();
+    if(r.top<hautUtile()-1||r.bottom>basUtile()+1) c.scrollIntoView({block:"center"});
   }
   // l'exercice actif suit aussi la souris et la touche Tab
   D.addEventListener("focusin",e=>{const c=e.target.closest&&e.target.closest(".drill .card");if(c&&c!==actif) activer(c,{focus:false});});
@@ -275,6 +317,57 @@
     const y=hautUtile();
     if(dir>0) return L.find(c=>c.getBoundingClientRect().top>=y-2)||L[L.length-1];
     return [...L].reverse().find(c=>c.getBoundingClientRect().top<y)||L[0];
+  }
+  // h j k l : voisine à l'écran. Sans exercice actif visible : après un saut de bloc ou de section (depart),
+  // le premier exercice qui suit (j, l) ou qui précède (k, h) ; sinon le premier exercice visible à l'écran.
+  function voisineSpatiale(k){
+    const L=cartes();if(!L.length) return null;
+    if(actif&&actif.isConnected&&dansVue(actif)) return spatial(L,actif,k)||(dire(BORD[k]),null);
+    if(depart) return voisine("jl".includes(k)?1:-1);
+    return courante()||voisine("jl".includes(k)?1:-1);
+  }
+  // H M L : exercice en haut, au milieu, en bas de la zone utile
+  function ecran(k){
+    const h=hautUtile(),b=basUtile(),V=cartes().filter(c=>{const r=c.getBoundingClientRect();return r.top>=h-2&&r.bottom<=b+2;});
+    const P=V.length?V:cartes().filter(dansVue);if(!P.length) return null;
+    if(k==="H") return P[0];
+    if(k==="L") return P.reduce((a,c)=>c.getBoundingClientRect().top>a.getBoundingClientRect().top+8||(Math.abs(c.getBoundingClientRect().top-a.getBoundingClientRect().top)<8&&c.getBoundingClientRect().left<a.getBoundingClientRect().left)?c:a);
+    const m=(h+b)/2,d=c=>{const r=c.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-m);};
+    return P.reduce((a,c)=>d(c)<d(a)-1?c:a);
+  }
+  // blocs (mouvements de paragraphe } {) : mode d'emploi, cours, nuances, séries, sections sans cours (synthèse…),
+  // dans l'ordre du document. Bloc courant : celui de l'exercice actif, sinon le dernier dont le haut a passé le haut
+  // de la zone utile. En pleine largeur, cours et série sont côte à côte : } passe de l'un à l'autre sans défiler.
+  function blocs(){
+    // une section découpée en cours et nuances ne compte pas elle-même ; une section de texte (avec ou sans série), oui
+    return [...new Set(D.querySelectorAll("#mode-emploi, #lesson section, .cours, .nuances, .drill"))].filter(visible)
+      .filter(b=>!(b.matches("section")&&b.querySelector(".cours, .nuances")));
+  }
+  function blocCourant(B){
+    if(actif&&actif.isConnected&&dansVue(actif)){const d=actif.closest(".drill");const i=B.indexOf(d);if(i>=0) return i;}
+    if(depart&&B.includes(depart)) return B.indexOf(depart);
+    const y=hautUtile()+8;let i=-1;B.forEach((b,j)=>{if(b.getBoundingClientRect().top<=y) i=j;});return i;
+  }
+  function bloc(dir){
+    const B=blocs();if(!B.length) return;
+    const i=blocCourant(B);let n=i+dir;
+    if(dir<0&&i>=0&&B[i].getBoundingClientRect().top<hautUtile()-8&&!(actif&&B[i].contains(actif))) n=i; // au milieu d'un bloc : revenir à son début
+    if(n<0||n>=B.length){dire(dir>0?"Dernier bloc de la page":"Premier bloc de la page");return;}
+    const b=B[n],t=b.querySelector(":scope>.drill-head, :scope>h2, :scope>h3")||b;
+    allerA(b,t);
+    dire(b.matches(".drill")?"Série : "+(b.dataset.title||""):b.matches(".nuances")?"Nuances et cas d'usage":(t.textContent||"").trim().slice(0,80));
+  }
+  // ]s [s : série suivante ou précédente, son premier exercice actif
+  function serieVoisine(dir){
+    const S=[...D.querySelectorAll(".drill")].filter(visible);if(!S.length) return;
+    let i;
+    if(actif&&actif.isConnected&&dansVue(actif)) i=S.indexOf(actif.closest(".drill"));
+    else{const y=hautUtile()+8;i=-1;S.forEach((d,j)=>{if(d.getBoundingClientRect().top<=y) i=j;});if(dir<0&&i>=0&&S[i].getBoundingClientRect().top<hautUtile()-8) i++;}
+    const n=i+dir;
+    if(n<0||n>=S.length){dire(dir>0?"Dernière série de la page":"Première série de la page");return;}
+    S[n].scrollIntoView({block:"start"});
+    const c=[...S[n].querySelectorAll(".card")].find(visible);
+    if(c) activer(c);dire("Série : "+(S[n].dataset.title||""));
   }
   function suivanteNonFaite(){
     const L=cartes(),i=actif?L.indexOf(actif):-1;
@@ -348,7 +441,7 @@
       return;
     }
     if((k==="Enter"||k===" ")&&activable(t)) return; // Entrée et Espace gardent leur rôle sur un bouton ou un lien
-    if(k==="g"||k==="z"){e.preventDefault();modeClavier(true);attendre(k);return;}
+    if(k==="g"||k==="z"||k==="["||k==="]"){e.preventDefault();modeClavier(true);attendre(k);return;}
     if(agir(k)!==false){e.preventDefault();if(k!=="?") modeClavier(true);}
   });
 
@@ -363,19 +456,23 @@
       const c=L.slice(Math.max(0,i)).find(ok)||L.find(ok);
       if(c) activer(c,{champ:true});else dire("Plus aucun exercice à écrire dans cette page");
     },
-    zz(){const x=actif||courante();if(x){activer(x,{focus:false});x.scrollIntoView({block:"center"});}}
+    zz(){const x=actif||courante();if(x){activer(x,{focus:false});x.scrollIntoView({block:"center"});}},
+    "]]"(){theme(1);},"[["(){theme(-1);},
+    "]s"(){serieVoisine(1);},"[s"(){serieVoisine(-1);}
   };
 
   function agir(k){
     const c=()=>{const x=courante();if(x&&x!==actif) activer(x,{focus:false});return x;};
     switch(k){
       case "?":basculerAide();return;
-      case "j":activer(voisine(1));return;
-      case "k":activer(voisine(-1));return;
+      case "h":case "j":case "k":case "l":{const x=voisineSpatiale(k);if(x) activer(x);return;}
+      case "w":activer(voisine(1));return;
+      case "b":activer(voisine(-1));return;
+      case "H":case "M":case "L":{const x=ecran(k);if(x) activer(x);else dire("Aucun exercice à l'écran");return;}
+      case "}":bloc(1);return;
+      case "{":bloc(-1);return;
       case "n":{const x=nonFaite(1);if(x) activer(x);else dire("Plus aucun exercice à faire plus bas");return;}
       case "N":{const x=nonFaite(-1);if(x) activer(x);else dire("Plus aucun exercice à faire plus haut");return;}
-      case "l":theme(1);return;
-      case "h":theme(-1);return;
       case "G":allerA(D.getElementById("mur"));dire("Le mur d'exercices");return;
       case "d":case "u":lacher();depart=null;scrollBy({top:(k==="d"?1:-1)*Math.round((basUtile()-hautUtile())/2)});return;
       case "c":{const d=D.getElementById("carte-maitrise");if(!d) return false;d.open=!d.open;const s=d.querySelector("summary");

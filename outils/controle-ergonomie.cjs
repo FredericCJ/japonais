@@ -71,7 +71,11 @@ const SCAN=()=>{
     await p.goto('file://'+file,{waitUntil:'networkidle'});
     const r=await p.evaluate(()=>{const W=document.documentElement.clientWidth;const nav=document.querySelector('nav.bar');
       return {base:getComputedStyle(document.documentElement).fontSize,debord:document.documentElement.scrollWidth-W,barre:nav?nav.offsetHeight:0};});
-    await p.keyboard.press('Shift+Slash');await p.waitForTimeout(200);
+    // la touche ? n'agit pas dans un champ : on part du corps de la page, puis on attend que l'aide soit ouverte
+    await p.evaluate(()=>{if(document.activeElement&&document.activeElement!==document.body) document.activeElement.blur();});
+    await p.keyboard.press('Shift+Slash');
+    await p.waitForFunction(()=>{const d=document.querySelector('dialog.aide-clavier');return d&&d.open;},null,{timeout:2000}).catch(async()=>{
+      r.focus=await p.evaluate(()=>{const a=document.activeElement;return a?a.tagName+'.'+a.className:'';});});
     r.aide=await p.evaluate(()=>{const d=document.querySelector('dialog.aide-clavier');if(!d||!d.open) return 'absente';
       return d.scrollHeight>d.clientHeight+1?'DÉFILE ('+d.scrollHeight+' > '+d.clientHeight+' px)':'tient sans défiler';});
     console.log('Affichage '+nom,JSON.stringify(r));
