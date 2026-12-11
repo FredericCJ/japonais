@@ -190,7 +190,7 @@ nav.bar{
   z-index:30;
   border-top:2px solid var(--ink);
   border-bottom:2px solid var(--ink);
-  background:rgba(255,255,255,.98);
+  background:#fff; /* opaque : le texte qui défile dessous ne transparaît pas */
   box-shadow:0 .18rem 0 rgba(16,17,20,.12);
 }
 nav.bar::after{
@@ -426,12 +426,28 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
   #mode-emploi ul{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* Demi-écran du 27" (règle de Fred, 10 déc. 2026) : 2560×1440 sans mise à l'échelle, fenêtre de 1280 px
-   de large (≈1263 px utiles avec une barre de défilement), taille de base 24 px comme en plein écran.
-   Le haut de page passe sur une colonne (titre, chapeau, actions, puis tableau de bord sur toute la
-   largeur, compteurs sur une ligne, barres et réglages côte à côte) ; la barre de thèmes passe à la
-   ligne au lieu de défiler, pour que tous les thèmes et le mur restent visibles. */
-@media (min-width:62.01rem) and (max-width:82rem){
+@media (max-width:62rem){
+  header.top{
+    grid-template-columns:1fr;
+    grid-template-areas:"eyebrow" "title" "lead" "actions" "dashboard";
+  }
+  header.top h1{max-width:17ch}
+  .dash{margin-top:.5rem;box-shadow:.3rem .3rem 0 var(--panel-2)}
+  section>h2{max-width:34ch}
+}
+
+/* Demi-écran (règles de Fred, 10 et 11 déc. 2026) : navigateur sur la moitié gauche ou droite de l'écran, sans
+   mise à l'échelle, même taille de base qu'en plein écran (le script de tête reconnaît l'écran physique).
+     moitié du 27" 2560×1440 : fenêtre de 1280 px, ≈1263 px utiles, base 24 px → ≈52,6 rem de large
+     moitié du 24" 1920×1080 : fenêtre de  960 px, ≈ 943 px utiles, base 19 px → ≈49,6 rem
+     moitié du 14" 2160×1440 : fenêtre de 1080 px, ≈1063 px utiles, base 27 px → ≈39,4 rem (le plus étroit)
+   Ce bloc vaut pour toute fenêtre de 800 à 1312 px (les rem des requêtes @media valent 16 px) et passe APRÈS le
+   bloc 62 rem pour l'emporter sur lui. Le haut de page passe sur une colonne (titre, chapeau, actions, puis
+   tableau de bord sur toute la largeur, compteurs sur une ligne, barres et réglages côte à côte) ; la barre de
+   thèmes va à la ligne au lieu de défiler, chaque ligne remplit la largeur, pour que tous les thèmes et le mur
+   restent visibles. Chaque bloc cours ou nuances est suivi de sa série (container lecon < 68 rem).
+   L'aide « ? » a ses propres règles de demi-écran dans clavier.css (chargé après ce fichier). */
+@media (min-width:50rem) and (max-width:82rem){
   header.top{
     grid-template-columns:minmax(0,1fr);
     grid-template-areas:"eyebrow" "title" "lead" "actions" "dashboard";
@@ -441,27 +457,44 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
   header.top .lead{max-width:62ch}
   .dash{
     margin-top:.6rem;
+    box-shadow:.45rem .45rem 0 var(--panel-2);
     grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
     grid-template-areas:"nums nums" "bars settings" "mastery mastery" "memoire memoire" "sync sync";
   }
   .dash .nums{grid-template-columns:repeat(4,minmax(0,1fr))}
   nav.bar .wrap{flex-wrap:wrap;overflow-x:visible}
-  nav.bar a{min-height:2.6rem;padding:.35rem .75rem;border-bottom:1px solid var(--rule)}
+  nav.bar a{flex:1 1 auto;min-height:2.6rem;padding:.35rem .75rem;border-bottom:1px solid var(--rule)}
+  nav.bar .wrap::after{content:"";flex:999 1 0} /* la dernière ligne ne s'étire pas : ses liens gardent leur largeur */
   nav.bar a:first-child{border-left:0}
-  #mode-emploi ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
-  /* la barre sur deux lignes est plus haute : les ancres tombent sous elle (--nav-h, posé par atelier.js) */
+  section>h2{max-width:30ch}
+  #mode-emploi ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mode-emploi>p{margin-right:1rem}
+  /* la barre sur plusieurs lignes est plus haute : les ancres tombent sous elle (--nav-h, posé par atelier.js) */
   html{scroll-padding-top:calc(var(--nav-h,6rem) + .5rem)}
   section{scroll-margin-top:0}
-}
 
-@media (max-width:62rem){
-  header.top{
-    grid-template-columns:1fr;
-    grid-template-areas:"eyebrow" "title" "lead" "actions" "dashboard";
+  /* Le plus étroit en rem (moitié du 14", ou zoom fort) : moins de 44 rem de large. Mêmes tailles de texte,
+     marges et cadres resserrés pour garder la place au contenu. */
+  @container page (max-width:44rem){
+    .wrap{padding-left:1rem;padding-right:1rem}
+    header.top{padding-top:1.3rem;row-gap:.7rem}
+    .dash{padding:2rem .9rem .9rem;gap:.9rem 1rem}
+    .dash .nums{gap:.4rem}
+    .dash .nums div{padding:.5rem .55rem .55rem}
+    .barrow{grid-template-columns:minmax(5.5rem,7rem) 1fr 2.8rem;gap:.45rem}
+    nav.bar a{min-height:2.25rem;padding:.25rem .6rem}
+    nav.bar a::before{margin-right:.35rem}
+    section{padding-top:2rem}
+    #mode-emploi>h2{margin-left:.8rem}
+    #mode-emploi>p{margin-left:.8rem}
+    #mode-emploi ul{padding:0 .8rem;gap:.6rem}
+    #mode-emploi li{min-height:0;padding:2.4rem .75rem .75rem}
+    .tw{margin-left:0;margin-right:0}
+    th,td{padding:.45rem .5rem}
+    .drill{padding:.8rem}
+    .drill-head{margin:-.8rem -.8rem .8rem;padding:.6rem .8rem .55rem}
+    .card{padding:.85rem}
   }
-  header.top h1{max-width:17ch}
-  .dash{margin-top:.5rem;box-shadow:.3rem .3rem 0 var(--panel-2)}
-  section>h2{max-width:34ch}
 }
 
 @media (max-width:48rem){

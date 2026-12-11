@@ -34,8 +34,8 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `outils/cle.cjs` | `npm run cle` : définir, changer ou retirer la clé d'accès | Non |
 | `outils/verifier-barriere.cjs` | Contrôle (CI) : chaque page construite porte la barrière d'accès | Non |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
-| `outils/captures-ecrans.cjs` | Captures aux trois écrans cibles, débordement, erreurs JavaScript | Non |
-| `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états | Non |
+| `outils/captures-ecrans.cjs` | Captures aux six affichages (plein écran et demi-écran), débordement, erreurs JavaScript | Non |
+| `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états ; aux six affichages, débordement et aide clavier sans défilement | Non |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | Licence MPL-2.0 et déclarations REUSE | Non |
 
 `conjugaison-n5` et `modalites-n5` sont des pages historiques : elles gardent leur propre moteur (`src/lecons/<id>/app.js`) mais utilisent le même socle, le même style et les mêmes composants (`Base`, `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage`).
@@ -51,7 +51,7 @@ Chaque page construite (`dist/<id>/index.html`) est **un seul fichier HTML auton
 5. **Remplir les données** de `src/lecons/<id>/donnees.js` (voir plus bas).
 6. **Vérifier** : `node outils/verifier.cjs <id>`. Corriger toutes les `ERREUR`, lire les `ATTENTION`.
 7. **Construire** : `npm run build` (sortie dans `dist/`), puis `npm run verifier-barriere` (la page doit porter la barrière d'accès, donc utiliser `Base`).
-8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les quatre captures (14, 27, 24 et 27d = demi-27") dans `/tmp/captures/`, et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
+8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les six captures (plein écran 14, 27, 24 et demi-écran 14d, 27d, 24d) dans `/tmp/captures/` (`ECRANS=14d,24d` pour n'en refaire que certaines), et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
 9. **En-têtes SPDX** (obligatoire pour tout fichier nouveau ou modifié) : en tête de fichier, `SPDX-FileCopyrightText: 2026 FredericCJ` et `SPDX-License-Identifier: MPL-2.0`, en commentaire du langage (`//` en JS et dans le frontmatter des `.astro`, `/* */` en CSS, `<!-- -->` en Markdown, `#` en YAML). Un fichier qui ne peut pas porter de commentaire (JSON) se déclare dans `REUSE.toml`. Contrôle : `reuse lint` (fait aussi en CI).
 10. **Publier** : commit sur une branche, pull request vers `main`. Une fois fusionnée, la page est en ligne à `https://fredericcj.github.io/japonais/<id>/`.
 11. **Livrer aussi le fichier** : copier `dist/<id>/index.html` dans `telechargements/<id>.html` du projet et le joindre au message (règle du projet).
@@ -222,7 +222,7 @@ Règles à garder si on modifie `clavier.js` :
 - **Seuls `i`, `a`, `g` `i` et `Entrée` sur un champ passent en mode insertion.** Un mouvement (`j`, `k`, `n`, `0`, `$`, `Entrée` sur un exercice fini, `Maj` + `K`…) laisse toujours le focus sur l'exercice : sinon la touche suivante s'écrit dans le champ (bug signalé par Fred le 10 déc. 2026 : `Échap` puis `j` `j` écrivait « j » dans l'exercice suivant).
 - Une touche simple ne doit rien détruire : les actions qui effacent ou comptent une erreur (`Maj` + `R`, `Maj` + `O`) demandent `Maj`.
 - L'exercice actif, les numéros et la ligne d'état ne s'affichent qu'en « mode clavier » (classe `clavier` sur `<html>`, retirée au premier clic de souris).
-- L'aide doit tenir sans défiler aux quatre affichages (colonnes équilibrées, `clavier.css`) : garder des descriptions courtes.
+- L'aide doit tenir sans défiler aux six affichages (colonnes équilibrées ; en demi-écran, deux colonnes resserrées, `clavier.css`) : garder des descriptions courtes. Le cas le plus juste est le demi-14" (≈39 × 46 rem) ; `controle-ergonomie.cjs` le mesure.
 - Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()` (une touche) ou `SUITES` (deux touches, préfixe `g` ou `z`), puis mettre à jour le tableau ci-dessus.
 
 Contrôle : après `npm run build`, parcourir une page au clavier seul (`l`, `j`, `1`-`9`, `Entrée`, `n`, `g` `i`, `Échap`, `Maj` + `G`, `?`) et vérifier qu'écrire « jkgG » dans un champ, en romaji comme en kana, ne déclenche rien.
@@ -308,21 +308,25 @@ Contrôle après modification : répondre faux à quelques exercices, recharger 
 
 ## Écrans et design (règles permanentes de Fred)
 
-**Quatre affichages, sans mise à l'échelle, toute la largeur utilisée, lisibilité maximale :**
+**Six affichages, sans mise à l'échelle, toute la largeur utilisée, lisibilité maximale.** Fred travaille souvent avec le navigateur sur une moitié d'écran : chaque écran compte donc deux fois, en plein écran et en demi-écran.
 
 | Écran | Définition | Taille de base |
 |---|---|---|
 | Portable 14", 3:2 | 2160 × 1440 (185 ppp, ~50 cm) | 27 px |
 | Moniteur 27", 16:9 | 2560 × 1440 (109 ppp, ~70 cm) | 24 px |
 | Moniteur 24", 16:9 | 1920 × 1080 (92 ppp, ~65 cm) | 19 px |
-| Moitié du 27" (fenêtre de 1280 px de large, ~1263 px utiles) | 2560 × 1440 | 24 px |
+| Moitié du 14" (fenêtre de 1080 px, ~1063 px utiles ≈ 39 rem) | 2160 × 1440 | 27 px |
+| Moitié du 27" (fenêtre de 1280 px, ~1263 px utiles ≈ 53 rem) | 2560 × 1440 | 24 px |
+| Moitié du 24" (fenêtre de 960 px, ~943 px utiles ≈ 50 rem) | 1920 × 1080 | 19 px |
 
 - Le script de tête (`Base.astro`) reconnaît l'écran par sa définition physique (`screen` × `devicePixelRatio`) et pose `<html data-ecran="14|27|24">`. Tout est en `rem`.
-- **Demi-écran du 27"** (règle de Fred, 10 déc. 2026) : même taille de base qu'en plein écran (24 px). Entre 62 et 82 rem de large (992 à 1312 px), `atelier.css` passe le haut de page sur une colonne (titre, chapeau, actions, puis tableau de bord sur toute la largeur), la barre de thèmes va à la ligne au lieu de défiler, et chaque bloc cours ou nuances est suivi de sa série (cartes sur deux colonnes).
+- **Demi-écran** (règles de Fred, 10 déc. 2026 pour le 27", 11 déc. 2026 pour le 14" et le 24") : même taille de base qu'en plein écran de cet écran. Un seul bloc d'`atelier.css`, `@media (min-width:50rem) and (max-width:82rem)` (fenêtre de 800 à 1312 px ; dans une requête `@media`, 1 rem = 16 px), placé après le bloc 62 rem pour l'emporter : haut de page sur une colonne (titre, chapeau, actions, puis tableau de bord sur toute la largeur, quatre compteurs sur une ligne, barres et réglages côte à côte), barre de thèmes qui va à la ligne au lieu de défiler (chaque ligne remplit la largeur, sauf la dernière) et ancres décalées de sa hauteur (`--nav-h`), mode d'emploi sur deux colonnes, chaque bloc cours ou nuances suivi de sa série. Le demi-24" a ses cartes sur deux colonnes comme le demi-27" ; le demi-14", le plus étroit en rem, sur une colonne.
+- **Le plus étroit en rem** (demi-14", ou un zoom fort) : `@container page (max-width:44rem)` imbriqué dans ce bloc (dans une requête `@container`, 1 rem = la vraie taille de base). Mêmes tailles de texte, seulement des marges, cadres et cellules de tableau resserrés.
+- Ne jamais ajouter de règle de mise en page qui ne vaille qu'en plein écran sans regarder les trois demi-écrans, et inversement.
 - Pleine largeur : haut de page sur deux colonnes (titre et actions, tableau de bord), barre de thèmes collante, puis chaque bloc « cours + série » et « nuances + série » sur deux colonnes (`colonnes()` dans le moteur : la série doit être le **dernier enfant** de `.cours` ou de `.nuances`).
 
 **Style atelier (`atelier.css`, prioritaire) :** fond blanc, texte `#101114`, filets noirs, angles droits, étiquettes noires en capitales, tableau de bord encadré avec ombre portée plate, carte de maîtrise repliable, barre de thèmes avec thème courant en noir et progression de lecture, mode d'emploi en étapes numérotées, séries en « établi » (en-tête noir, liseré de couleur de thème, cartes blanches sur fond gris clair `#f3f4f6`). Là où il contredit la directive visuelle (fonds gris clair des séries et du mode d'emploi), le style atelier l'emporte.
 
 **Directive visuelle** (`visual_ergonomics_directive.xml` du projet) pour tout le reste : couleurs fortes et seulement fonctionnelles (`--c1` à `--c8` = thème, toujours avec son nom écrit ; `--accent` = interaction ; `--ok` / `--bad` = juste / faux, toujours avec ✓ / ✗ et un libellé), texte informatif ≥ 7:1, contours de contrôles ≥ 3:1, niveau 0 à 5 écrit dans les cases de la carte, focus clavier visible (anneau bleu `--focus` de 3 px, `clavier.css`), mode « couleurs forcées » lisible. Pas de nouvelle couleur dans une leçon.
 
-**Contrôle avant livraison :** captures aux quatre affichages, `controle-ergonomie.cjs` (contraste < 7:1 = 0, erreurs JavaScript = 0 ; à 320 px, seuls les liens de la barre de thèmes dépassent, elle défile), puis parcourir un thème, sa section nuances et le mur. Indiquer dans le message de livraison ce qui a été mesuré.
+**Contrôle avant livraison :** captures aux six affichages, `controle-ergonomie.cjs` (contraste < 7:1 = 0, erreurs JavaScript = 0 ; aux six affichages, débordement 0 et aide « tient sans défiler » ; à 320 px, seuls les liens de la barre de thèmes dépassent, elle défile), puis parcourir un thème, sa section nuances et le mur. Indiquer dans le message de livraison ce qui a été mesuré.

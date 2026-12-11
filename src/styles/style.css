@@ -3,7 +3,8 @@
 
 /* Style commun des pages de consolidation grammaire (template), révision du 9 déc. 2026.
    Règles du projet : 3 écrans cibles sans mise à l'échelle (2160×1440 14" 3:2, 2560×1440 27" 16:9,
-   1920×1080 24" 16:9), toute la largeur utilisée, et la directive visual_ergonomics_directive.xml :
+   1920×1080 24" 16:9), chacun en plein écran et en demi-écran (fenêtre de la moitié de la largeur :
+   voir le bloc « Demi-écran » d'atelier.css), toute la largeur utilisée, et la directive visual_ergonomics_directive.xml :
    fond blanc, texte noir, couleurs fortes et seulement fonctionnelles, texte informatif ≥ 7:1,
    contours de contrôles et d'états ≥ 3:1, jamais la couleur seule.
 
