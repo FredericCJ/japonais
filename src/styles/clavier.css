@@ -3,7 +3,7 @@
 
 /* Navigation au clavier (src/moteur/clavier.js), chargée après atelier.css sur toutes les pages.
    Focus visible partout (bleu --focus, 3 px, ≥ 3:1 sur blanc), exercice actif encadré, numéros des
-   réponses sur l'exercice actif, touches <kbd>, fenêtre d'aide « ? », ligne d'état façon vim. Seulement des couleurs existantes. */
+   réponses sur l'exercice actif, touches <kbd>, fenêtre d'aide « ? ». La ligne d'état façon vim est le pied d'état (pied.css). Seulement des couleurs existantes. */
 
 /* focus clavier : un seul anneau, bien visible, pour tous les éléments interactifs */
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
@@ -36,11 +36,10 @@ kbd{
   font-family:var(--f-body);font-size:.8em;font-weight:700;line-height:1.35;text-align:center;white-space:nowrap;
 }
 button.b kbd{border-color:currentColor;background:transparent;color:inherit;margin-left:.35em}
-footer .raccourcis{margin-top:.4rem}
 
 /* fenêtre d'aide */
 dialog.aide-clavier{
-  width:min(72rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto;
+  width:min(100rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto;
   margin:auto;padding:0;
   border:3px solid var(--ink);border-top:.55rem solid var(--accent);border-radius:0;
   background:#fff;color:var(--ink);box-shadow:.55rem .55rem 0 var(--ink);
@@ -53,13 +52,16 @@ dialog.aide-clavier::backdrop{background:rgba(16,17,20,.55)}
 .aide-tete h2{margin:0;color:#fff;font-size:1.35rem}
 .aide-tete button.b.quiet{border-color:#fff}
 .aide-intro{margin:1rem 1.2rem 0;max-width:none;font-size:.92rem}
-/* colonnes équilibrées (pas de grille) : l'aide tient sans défiler au demi-27" */
-.aide-groupes{columns:19rem;column-gap:2rem;padding:1rem 1.2rem 1.3rem}
+/* colonnes équilibrées (pas de grille). En plein écran, jusqu'à quatre colonnes sur toute la largeur : l'aide tient
+   sans défiler dans la hauteur utile réelle (47 rem au 14" et au 24", onglets, adresse et favoris déduits). */
+.aide-groupes{columns:4 16rem;column-gap:2rem;padding:1rem 1.2rem 1.3rem}
 .aide-groupe{min-width:0;break-inside:avoid;margin-bottom:1.1rem}
 .aide-groupes h3{margin:0 0 .5rem;padding-bottom:.3rem;border-bottom:3px solid var(--ink);font-size:1rem;text-transform:uppercase;letter-spacing:.06em}
 .aide-groupes dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.45rem .8rem;margin:0;font-size:.9rem}
 .aide-groupes dt{margin:0;white-space:nowrap}
 .aide-groupes dd{margin:0}
+/* taille de la zone d'affichage (pour vérifier la hauteur utile, GUIDE.md) : discrète, dans l'en-tête noir */
+.aide-mesure{margin-left:auto;font-size:.8rem;color:#fff;font-variant-numeric:tabular-nums}
 
 /* Demi-écran (moitié du 14", du 27" ou du 24", fenêtre de 800 à 1312 px, voir atelier.css) : l'aide doit tenir
    sans défiler alors qu'il n'y a que 47 à 54 rem de haut. Fenêtre presque plein cadre, deux colonnes, texte et
@@ -70,8 +72,10 @@ dialog.aide-clavier::backdrop{background:rgba(16,17,20,.55)}
   .aide-tete h2{font-size:1.2rem}
   .aide-intro{margin:.7rem 1rem 0;font-size:.88rem;line-height:1.45}
   .aide-groupes{columns:2 16rem;column-gap:1.4rem;padding:.7rem 1rem .5rem}
-  .aide-groupe{margin-bottom:.7rem}
-  .aide-groupes h3{margin-bottom:.35rem;padding-bottom:.2rem;font-size:.88rem}
+  /* hauteur utile réelle (47 rem au demi-14" et au demi-24") : un groupe peut continuer dans la colonne suivante,
+     pour équilibrer les deux colonnes ; son titre reste avec ses premières lignes */
+  .aide-groupe{margin-bottom:.7rem;break-inside:auto}
+  .aide-groupes h3{break-after:avoid;margin-bottom:.35rem;padding-bottom:.2rem;font-size:.88rem}
   .aide-groupes dl{gap:.25rem .6rem;font-size:.88rem;line-height:1.4}
   @container page (max-width:44rem){
     .aide-intro{font-size:.82rem}
@@ -80,14 +84,6 @@ dialog.aide-clavier::backdrop{background:rgba(16,17,20,.55)}
     .aide-groupes dl{gap:.2rem .5rem;font-size:.82rem;line-height:1.35}
   }
 }
-
-/* ligne d'état façon vim (bas de l'écran, à gauche) : « -- INSERTION -- » ou préfixe en attente (g, z) */
-.ligne-vim{
-  position:fixed;left:.5rem;bottom:.5rem;z-index:60;pointer-events:none;
-  padding:.15rem .6rem;border:2px solid var(--ink);background:var(--ink);color:#fff;
-  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.8rem;font-weight:700;letter-spacing:.04em;
-}
-.ligne-vim[hidden]{display:none}
 
 /* texte réservé aux lecteurs d'écran */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -98,5 +94,4 @@ dialog.aide-clavier::backdrop{background:rgba(16,17,20,.55)}
   html.clavier .card.actif .opts button[data-touche]::before,
   html.clavier .card.actif .tiles:not(.line) button[data-touche]::before{forced-color-adjust:none;background:CanvasText;color:Canvas}
   dialog.aide-clavier{border-color:CanvasText}
-  .ligne-vim{forced-color-adjust:none;background:CanvasText;color:Canvas;border-color:CanvasText}
 }

@@ -1,0 +1,62 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Pied d'état collant, comme la ligne d'état de vim (demande de Fred, 11 déc. 2026), sur toutes les pages.
+   Le HTML est écrit par Base.astro (#pied-etat) ; ce script, chargé avant clavier.js, le fait vivre :
+   - à gauche, le mode de saisie (NORMAL ou INSERTION), que clavier.js met à jour, puis le nom de la page ;
+   - à droite, la commande en attente (g, z…, comme « showcmd »), la position dans la page (Haut, Bas, Tout ou %)
+     et le bouton d'aide des raccourcis « ? » (ajouté par clavier.js quand la page a une aide) ;
+   - la hauteur du pied est publiée dans --pied-h : le corps a autant de marge en bas, et le défilement
+     (scroll-padding-bottom, mouvements de clavier.js) en tient compte, pour que rien ne soit caché dessous.
+   Extensible : window.PiedEtat.ajouter(nom, élément, "gauche"|"centre"|"droite") pose un élément dans une zone
+   (placé avant la position et l'aide), PiedEtat.retirer(nom) l'enlève. Rien n'y est écrit tant que la barrière
+   d'accès est fermée : barriere.css cache tout le corps, pied compris. */
+(function(){
+  "use strict";
+  const D=document,R=D.documentElement,pied=D.getElementById("pied-etat");
+  if(!pied) return;
+  const mode=pied.querySelector(".pied-mode"),cmd=pied.querySelector(".pied-cmd"),pos=pied.querySelector(".pied-pos");
+  const zone=z=>pied.querySelector('[data-zone="'+z+'"]')||pied.querySelector('[data-zone="droite"]');
+
+  // hauteur publiée (le pied peut passer sur deux lignes avec un zoom fort)
+  const publier=()=>R.style.setProperty("--pied-h",pied.offsetHeight+"px");
+  if(window.ResizeObserver) new ResizeObserver(publier).observe(pied);
+  publier();
+
+  // position dans la page, comme vim : Haut, Bas, Tout, ou pourcentage
+  let prevu=false;
+  function position(){
+    prevu=false;
+    const max=R.scrollHeight-innerHeight;
+    pos.textContent=max<=2?"Tout":scrollY<=2?"Haut":scrollY>=max-2?"Bas":Math.round(scrollY/max*100)+" %";
+  }
+  const plus=()=>{if(!prevu){prevu=true;requestAnimationFrame(position);}};
+  addEventListener("scroll",plus,{passive:true});
+  addEventListener("resize",plus,{passive:true});
+  if(window.ResizeObserver) new ResizeObserver(plus).observe(D.body);
+  position();
+
+  const noms={};
+  window.PiedEtat={
+    // "normal" ou "insertion"
+    mode(m){
+      const ins=m==="insertion";
+      if(pied.dataset.mode===(ins?"insertion":"normal")) return;
+      pied.dataset.mode=ins?"insertion":"normal";
+      mode.textContent=ins?"INSERTION":"NORMAL";
+    },
+    // commande en attente (préfixe g ou z), vide pour l'effacer
+    commande(t){cmd.textContent=t||"";cmd.hidden=!t;},
+    // hauteur du pied en px (pour les calculs de défilement)
+    hauteur(){return pied.getBoundingClientRect().height;},
+    ajouter(nom,el,z){
+      this.retirer(nom);
+      const n=el.nodeType?el:Object.assign(D.createElement("span"),{textContent:String(el)});
+      n.classList.add("pied-item");n.dataset.pied=nom;noms[nom]=n;
+      const zz=zone(z||"droite");
+      if(zz.dataset.zone==="droite") zz.insertBefore(n,cmd);else zz.append(n);
+      return n;
+    },
+    retirer(nom){if(noms[nom]){noms[nom].remove();delete noms[nom];}}
+  };
+})();

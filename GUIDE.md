@@ -28,12 +28,14 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `src/moteur/clavier.js` | Navigation au clavier façon vim de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
 | `src/styles/style.css` | Style de base : trois écrans cibles, directive visuelle, composants des nuances | Non |
 | `src/styles/atelier.css` | Refonte « atelier », chargée après `style.css` et prioritaire | Non |
-| `src/styles/clavier.css` | Focus visible, exercice actif, numéros des réponses, ligne d'état, fenêtre d'aide | Non |
+| `src/styles/clavier.css` | Focus visible, exercice actif, numéros des réponses, fenêtre d'aide | Non |
+| `src/moteur/pied.js`, `src/styles/pied.css` | Pied d'état collant façon vim, sur toutes les pages : mode NORMAL ou INSERTION, nom de la page, position, bouton d'aide « ? », zones libres pour de futurs usages | Non |
 | `src/styles/memoire.css` | Compteurs, panneau « Statistiques, erreurs et sauvegarde », calendrier d'activité, tableau de bord de l'accueil | Non |
 | `modele/page.astro`, `modele/donnees.js` | Modèle complet commenté (obligation et permission) | Copier |
 | `outils/cle.cjs` | `npm run cle` : définir, changer ou retirer la clé d'accès | Non |
-| `outils/verifier-barriere.cjs` | Contrôle (CI) : chaque page construite porte la barrière d'accès | Non |
+| `outils/verifier-barriere.cjs` | Contrôle (CI) : chaque page construite porte la barrière d'accès et le pied d'état | Non |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
+| `outils/affichages.cjs` | Les six affichages cibles (largeur et **hauteur utile réelle**), partagés par les deux outils suivants | Non |
 | `outils/captures-ecrans.cjs` | Captures aux six affichages (plein écran et demi-écran), débordement, erreurs JavaScript | Non |
 | `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états ; aux six affichages, débordement et aide clavier sans défilement | Non |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | Licence MPL-2.0 et déclarations REUSE | Non |
@@ -51,7 +53,7 @@ Chaque page construite (`dist/<id>/index.html`) est **un seul fichier HTML auton
 5. **Remplir les données** de `src/lecons/<id>/donnees.js` (voir plus bas).
 6. **Vérifier** : `node outils/verifier.cjs <id>`. Corriger toutes les `ERREUR`, lire les `ATTENTION`.
 7. **Construire** : `npm run build` (sortie dans `dist/`), puis `npm run verifier-barriere` (la page doit porter la barrière d'accès, donc utiliser `Base`).
-8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les six captures (plein écran 14, 27, 24 et demi-écran 14d, 27d, 24d) dans `/tmp/captures/` (`ECRANS=14d,24d` pour n'en refaire que certaines), et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
+8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les six captures (plein écran 14, 27, 24 et demi-écran 14d, 27d, 24d, à la hauteur utile réelle : 1260 ou 900 px, voir « Hauteur utile ») dans `/tmp/captures/` (`ECRANS=14d,24d` pour n'en refaire que certaines), et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
 9. **En-têtes SPDX** (obligatoire pour tout fichier nouveau ou modifié) : en tête de fichier, `SPDX-FileCopyrightText: 2026 FredericCJ` et `SPDX-License-Identifier: MPL-2.0`, en commentaire du langage (`//` en JS et dans le frontmatter des `.astro`, `/* */` en CSS, `<!-- -->` en Markdown, `#` en YAML). Un fichier qui ne peut pas porter de commentaire (JSON) se déclare dans `REUSE.toml`. Contrôle : `reuse lint` (fait aussi en CI).
 10. **Publier** : commit sur une branche, pull request vers `main`. Une fois fusionnée, la page est en ligne à `https://fredericcj.github.io/japonais/<id>/`.
 11. **Livrer aussi le fichier** : copier `dist/<id>/index.html` dans `telechargements/<id>.html` du projet et le joindre au message (règle du projet).
@@ -188,7 +190,7 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 
 `Base.astro` charge `clavier.js` et `clavier.css` sur **toutes** les pages : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#stats-memoire`, `#seg-furi`, `#reprendre`, `#btn-reviser`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.
 
-**Schéma vim** (demande de Fred, 10 déc. 2026) : un **mode normal**, où chaque touche est une commande, et un **mode insertion** dans un champ de réponse (`i`), d'où `Échap` ou `Ctrl` + `[` ressortent. Une ligne d'état en bas à gauche affiche `-- INSERTION --` ou le préfixe en attente (`g`, `z`, annulé après 1,5 s ou par `Échap`). Adaptations au site : les exercices sont les « lignes » (`j`/`k`), la barre des thèmes est horizontale (`h`/`l`), le mur est la fin de la page (`G`), et les chiffres répondent aux QCM, donc pas de compteur devant un mouvement.
+**Schéma vim** (demande de Fred, 10 déc. 2026) : un **mode normal**, où chaque touche est une commande, et un **mode insertion** dans un champ de réponse (`i`), d'où `Échap` ou `Ctrl` + `[` ressortent. Le pied d'état (voir plus bas) affiche le mode en cours, `NORMAL` ou `INSERTION`, et à droite le préfixe en attente (`g`, `z`, annulé après 1,5 s ou par `Échap`), comme `showcmd`. Adaptations au site : les exercices sont les « lignes » (`j`/`k`), la barre des thèmes est horizontale (`h`/`l`), le mur est la fin de la page (`G`), et les chiffres répondent aux QCM, donc pas de compteur devant un mouvement.
 
 | Touche | Action |
 |---|---|
@@ -212,7 +214,7 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 | `Maj` + `O` | Nouvelle série, ou nouveau mur |
 | `r` | Réviser mes erreurs (le mur ne garde que les exercices ratés pas encore revus) |
 | `f`, `c`, `s` | Furigana (au-delà du niveau, partout, aucun), carte de maîtrise, statistiques et erreurs |
-| `?` | Aide des raccourcis (aussi : bouton « Raccourcis clavier » du pied de page) ; dans l'aide, `j` `k` `d` `u` `G` la font défiler |
+| `?` | Aide des raccourcis (aussi : bouton « ? Aide » à droite du pied d'état) ; dans l'aide, `j` `k` `d` `u` `G` la font défiler |
 | Accueil : `j`/`l`, `k`/`h`, `g` `g`, `Maj` + `G`, `1` à `9`, `p` | Fiche suivante, précédente, première, dernière, ouvrir la page n, reprendre la dernière page |
 
 Règles à garder si on modifie `clavier.js` :
@@ -221,11 +223,27 @@ Règles à garder si on modifie `clavier.js` :
 - Les chiffres sont lus par position de touche (`e.code`) : ils marchent en AZERTY sans `Maj`, en QWERTY et en JIS. `$` est lu par caractère (en QWERTY et JIS, c'est `Maj` + `4`).
 - **Seuls `i`, `a`, `g` `i` et `Entrée` sur un champ passent en mode insertion.** Un mouvement (`j`, `k`, `n`, `0`, `$`, `Entrée` sur un exercice fini, `Maj` + `K`…) laisse toujours le focus sur l'exercice : sinon la touche suivante s'écrit dans le champ (bug signalé par Fred le 10 déc. 2026 : `Échap` puis `j` `j` écrivait « j » dans l'exercice suivant).
 - Une touche simple ne doit rien détruire : les actions qui effacent ou comptent une erreur (`Maj` + `R`, `Maj` + `O`) demandent `Maj`.
-- L'exercice actif, les numéros et la ligne d'état ne s'affichent qu'en « mode clavier » (classe `clavier` sur `<html>`, retirée au premier clic de souris).
-- L'aide doit tenir sans défiler aux six affichages (colonnes équilibrées ; en demi-écran, deux colonnes resserrées, `clavier.css`) : garder des descriptions courtes. Le cas le plus juste est le demi-14" (≈39 × 46 rem) ; `controle-ergonomie.cjs` le mesure.
+- Le mode du pied d'état est toujours affiché (un clic dans un champ passe aussi en INSERTION). L'exercice actif et les numéros ne s'affichent qu'en « mode clavier » (classe `clavier` sur `<html>`, retirée au premier clic de souris).
+- L'aide doit tenir sans défiler aux six affichages, **à la hauteur utile réelle** (900 px pour les écrans 1080, 1260 pour les écrans 1440 : environ 47 rem au 14" et au 24") : jusqu'à quatre colonnes en plein écran, deux en demi-écran où un groupe peut continuer dans la colonne suivante (`clavier.css`). Garder des descriptions courtes, et pas plus de dix lignes par groupe. Le cas le plus juste est le demi-14" (≈39 × 47 rem) ; `controle-ergonomie.cjs` le mesure. L'en-tête de l'aide affiche la taille de la zone d'affichage de la fenêtre (pour vérifier la hauteur utile, voir « Hauteur utile »).
+- Les mouvements visent la **zone utile** : entre la barre de thèmes collante (`hautUtile()`) et le pied d'état (`basUtile()`). `d` / `u` font défiler de la moitié de cette zone.
 - Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()` (une touche) ou `SUITES` (deux touches, préfixe `g` ou `z`), puis mettre à jour le tableau ci-dessus.
 
 Contrôle : après `npm run build`, parcourir une page au clavier seul (`l`, `j`, `1`-`9`, `Entrée`, `n`, `g` `i`, `Échap`, `Maj` + `G`, `?`) et vérifier qu'écrire « jkgG » dans un champ, en romaji comme en kana, ne déclenche rien.
+
+## Pied d'état façon vim
+
+Demande de Fred (11 déc. 2026) : un pied collant sur **tout le site**, comme la ligne d'état de vim, qui servira aussi à de futurs usages. Il est écrit dans `Base.astro` (`#pied-etat`), donc présent sur l'accueil et sur toute page future ; `outils/verifier-barriere.cjs` refuse une page qui ne le porte pas.
+
+| Zone | Contenu |
+|---|---|
+| Gauche | Mode : `NORMAL` (jaune) ou `INSERTION` (bleu), tenu à jour par `clavier.js` ; nom de la page (son `id`, ou `accueil`), comme le nom du fichier dans vim |
+| Centre | Libre, pour de futurs usages |
+| Droite | Commande en attente (`g`, `z`) ; position dans la page (`Haut`, `Bas`, `Tout` ou un pourcentage, comme vim) ; bouton `? Aide` (aide des raccourcis) |
+
+- **Rien n'est caché dessous** : sa hauteur (1,75 rem, une ligne) est publiée dans `--pied-h` ; le corps garde cette marge en bas, `scroll-padding-bottom` arrête le défilement au-dessus, et les mouvements clavier comptent avec (`basUtile()`).
+- **Barrière** : tant que la clé n'a pas été donnée, `barriere.css` cache tout le corps, pied compris ; il n'apparaît qu'après la clé.
+- **Ajouter quelque chose** : `PiedEtat.ajouter("nom", élément ou texte, "gauche" | "centre" | "droite")` (à droite, l'élément se place avant la position et l'aide), `PiedEtat.retirer("nom")`. Autres fonctions : `PiedEtat.mode("normal" | "insertion")`, `PiedEtat.commande("g")`, `PiedEtat.hauteur()`. Garder une seule ligne, des textes courts, et les couleurs existantes.
+- Très étroit (moins de 40 rem en `@media`, reflow 320 px) : seuls le mode et l'aide restent. À l'impression, il disparaît.
 
 ## Clé d'accès (barrière, pas un chiffrement)
 
@@ -323,6 +341,39 @@ Contrôle après modification : répondre faux à quelques exercices, recharger 
 - **Demi-écran** (règles de Fred, 10 déc. 2026 pour le 27", 11 déc. 2026 pour le 14" et le 24") : même taille de base qu'en plein écran de cet écran. Un seul bloc d'`atelier.css`, `@media (min-width:50rem) and (max-width:82rem)` (fenêtre de 800 à 1312 px ; dans une requête `@media`, 1 rem = 16 px), placé après le bloc 62 rem pour l'emporter : haut de page sur une colonne (titre, chapeau, actions, puis tableau de bord sur toute la largeur, quatre compteurs sur une ligne, barres et réglages côte à côte), barre de thèmes qui va à la ligne au lieu de défiler (chaque ligne remplit la largeur, sauf la dernière) et ancres décalées de sa hauteur (`--nav-h`), mode d'emploi sur deux colonnes, chaque bloc cours ou nuances suivi de sa série. Le demi-24" a ses cartes sur deux colonnes comme le demi-27" ; le demi-14", le plus étroit en rem, sur une colonne.
 - **Le plus étroit en rem** (demi-14", ou un zoom fort) : `@container page (max-width:44rem)` imbriqué dans ce bloc (dans une requête `@container`, 1 rem = la vraie taille de base). Mêmes tailles de texte, seulement des marges, cadres et cellules de tableau resserrés.
 - Ne jamais ajouter de règle de mise en page qui ne vaille qu'en plein écran sans regarder les trois demi-écrans, et inversement.
+
+### Hauteur utile (règle de Fred, 11 déc. 2026)
+
+La hauteur qui compte n'est pas celle de l'écran mais celle de la **zone d'affichage** du navigateur. Conditions : Windows 11, mise à l'échelle 100 %, barre des tâches par défaut en bas, Chrome, Edge ou Firefox avec leurs réglages par défaut, **onglets, barre d'adresse et barre de favoris affichés**, fenêtre maximisée ou ancrée sur une moitié d'écran. La cible de conception est l'**infimum** des zones d'affichage (la plus grande zone contenue dans toutes, pour l'ordre « plus petit en largeur et en hauteur ») : **943 × 900 px**. Tout doit être pensé pour elle.
+
+| Élément (px CSS à 100 %) | Chrome | Edge | Firefox | Source |
+|---|---|---|---|---|
+| Barre des tâches de Windows 11 | 48 | 48 | 48 | Taille par défaut de Windows 11 à 100 % |
+| Onglets | 40 (41, dont 1 qui chevauche la barre d'adresse) | ≈ 40 | ≈ 44 (onglet 36 + marges 2 × 4) | Chromium `layout_constants.cc` (`kTabHeight` 34 + 1, `kTabStripPadding` 6) ; Firefox, thème Proton |
+| Barre d'adresse | 46 (bouton 34 + marges 2 × 6) | ≈ 40 à 46 | ≈ 40 | Chromium (`kToolbarButtonHeight` 34, `TOOLBAR_INTERIOR_MARGIN` 6) ; Proton |
+| Barre de favoris | 34 (bouton 28 + marge 6) | ≈ 30 à 34 | ≈ 28 | Chromium (`kBookmarkBarHeight`) ; Proton |
+| Filet sous l'interface | 1 | 1 | 1 | |
+| **Zone d'affichage, fenêtre maximisée sur 1080** | **≈ 911** | **≈ 905 à 915** | **≈ 919** | 1080 − 48 − interface |
+| Fenêtre ancrée sur une moitié (non maximisée : bande de saisie au-dessus des onglets, ≈ 8 à 9 px) | ≈ 902 | ≈ 897 à 906 | ≈ 911 | |
+
+Les mesures publiques concordent : la zone d'affichage la plus fréquente sur ordinateur est 1920 × 920 (screensize.net, relevés arrondis à 40 px près). Edge n'a pas de constantes publiques : ses valeurs sont estimées d'après Chromium, dont il dérive.
+
+**Règle retenue** : budget de **48 + 132 = 180 px** retiré de la hauteur de l'écran, qui couvre Chrome ancré et une marge pour Edge. Écrans 1080 (24") : **900 px** de haut ; écrans 1440 (14", 27") : **1260 px**. Ces valeurs sont dans `outils/affichages.cjs`, utilisé par `captures-ecrans.cjs` et `controle-ergonomie.cjs` (anciennement 1440 et 1080, soit la hauteur de l'écran, et 1290 / 930 pour les demi-écrans).
+
+| Affichage | Zone d'affichage contrôlée | En rem | Moins la barre de thèmes et le pied d'état |
+|---|---|---|---|
+| 14" plein / demi | 2160 / 1063 × 1260 | 80 / 39 × 46,7 | ≈ 1130 / 1030 à 1090 px |
+| 27" plein / demi | 2560 / 1263 × 1260 | 107 / 53 × 52,5 | ≈ 1140 / 1090 à 1150 px |
+| 24" plein / demi | 1920 / 943 × 900 | 101 / 50 × 47,4 | ≈ 806 / 781 px |
+
+**Vérifier sur une vraie machine** : ouvrir l'aide (`?`), l'en-tête affiche « Fenêtre L × H » ; ou taper `innerWidth + " × " + innerHeight` dans la console (F12). Si un navigateur donne moins de 900 sur un écran 1080 (ou moins de 1260 sur un 1440), baisser `INTERFACE_NAVIGATEUR` dans `outils/affichages.cjs` et refaire les contrôles.
+
+**Ce qui est optimisé pour cette hauteur** :
+- l'aide « ? » tient sans défiler aux six affichages (quatre colonnes en plein écran ; en demi-écran, groupes qui continuent d'une colonne à l'autre) ;
+- sur les écrans 1080 (`@media (max-height:60rem)`, soit une zone d'au plus 960 px), les lignes de la barre de thèmes passent de 2,6 à 2,15 rem : au demi-24", la barre fait 86 px au lieu de 103 ;
+- chaque exercice tient entier dans la zone utile (le plus haut : ≈ 640 px au 24" pour 781 à 806 px utiles) ;
+- le pied d'état ne prend que 1,75 rem (33 px au 24", moins de 4 % de la hauteur).
+Toute nouvelle règle de mise en page se contrôle à ces hauteurs : un élément qui doit se lire d'un coup d'œil (exercice, fenêtre, aide) doit tenir dans la zone utile.
 - Pleine largeur : haut de page sur deux colonnes (titre et actions, tableau de bord), barre de thèmes collante, puis chaque bloc « cours + série » et « nuances + série » sur deux colonnes (`colonnes()` dans le moteur : la série doit être le **dernier enfant** de `.cours` ou de `.nuances`).
 
 **Style atelier (`atelier.css`, prioritaire) :** fond blanc, texte `#101114`, filets noirs, angles droits, étiquettes noires en capitales, tableau de bord encadré avec ombre portée plate, carte de maîtrise repliable, barre de thèmes avec thème courant en noir et progression de lecture, mode d'emploi en étapes numérotées, séries en « établi » (en-tête noir, liseré de couleur de thème, cartes blanches sur fond gris clair `#f3f4f6`). Là où il contredit la directive visuelle (fonds gris clair des séries et du mode d'emploi), le style atelier l'emporte.
