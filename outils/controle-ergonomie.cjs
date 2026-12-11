@@ -66,6 +66,8 @@ const SCAN=()=>{
     p=await b.newPage({viewport:{width:w,height:h},screen:{width:sw,height:sh},reducedMotion:'reduce'});
     p.on('pageerror',e=>errs.push(nom+' : '+e.message));
     await deverrouiller(p);
+    // raccourcis clavier activés (désactivés par défaut, interrupteur du pied d'état) : la touche ? doit ouvrir l'aide
+    await p.addInitScript(()=>{try{localStorage.setItem('japonais-clavier','oui');}catch(e){}});
     await p.goto('file://'+file,{waitUntil:'networkidle'});
     const r=await p.evaluate(()=>{const W=document.documentElement.clientWidth;const nav=document.querySelector('nav.bar');
       return {base:getComputedStyle(document.documentElement).fontSize,debord:document.documentElement.scrollWidth-W,barre:nav?nav.offsetHeight:0};});

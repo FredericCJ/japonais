@@ -4,8 +4,8 @@
 /* Pied d'état collant, comme la ligne d'état de vim (demande de Fred, 11 déc. 2026), sur toutes les pages.
    Le HTML est écrit par Base.astro (#pied-etat) ; ce script, chargé avant clavier.js, le fait vivre :
    - à gauche, le mode de saisie (NORMAL ou INSERTION), que clavier.js met à jour, puis le nom de la page ;
-   - à droite, la commande en attente (g, z…, comme « showcmd »), la position dans la page (Haut, Bas, Tout ou %)
-     et le bouton d'aide des raccourcis « ? » (ajouté par clavier.js quand la page a une aide) ;
+   - à droite, la commande en attente (g, z…, comme « showcmd »), la position dans la page (Haut, Bas, Tout ou %),
+     l'interrupteur « Raccourcis : oui / non » et le bouton d'aide « ? » (ajoutés par clavier.js quand la page a une aide) ;
    - la hauteur du pied est publiée dans --pied-h : le corps a autant de marge en bas, et le défilement
      (scroll-padding-bottom, mouvements de clavier.js) en tient compte, pour que rien ne soit caché dessous.
    Extensible : window.PiedEtat.ajouter(nom, élément, "gauche"|"centre"|"droite") pose un élément dans une zone
@@ -38,12 +38,13 @@
 
   const noms={};
   window.PiedEtat={
-    // "normal" ou "insertion"
+    // "normal", "insertion" ou "desactive" (navigation au clavier coupée par l'interrupteur du pied)
     mode(m){
-      const ins=m==="insertion";
-      if(pied.dataset.mode===(ins?"insertion":"normal")) return;
-      pied.dataset.mode=ins?"insertion":"normal";
-      mode.textContent=ins?"INSERTION":"NORMAL";
+      m=m==="insertion"||m==="desactive"?m:"normal";
+      if(pied.dataset.mode===m) return;
+      pied.dataset.mode=m;
+      mode.textContent={normal:"NORMAL",insertion:"INSERTION",desactive:"DÉSACTIVÉ"}[m];
+      mode.title=m==="desactive"?"Navigation au clavier désactivée (interrupteur « Raccourcis » à droite)":"";
     },
     // commande en attente (préfixe g ou z), vide pour l'effacer
     commande(t){cmd.textContent=t||"";cmd.hidden=!t;},

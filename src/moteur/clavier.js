@@ -18,6 +18,10 @@
    Barrière d'accès (barriere.js) : tant que <html class="verrou">, aucun raccourci (la clé s'écrit librement).
    Pied d'état (pied.js, chargé avant) : le mode (NORMAL ou INSERTION) et la commande en attente y sont affichés,
    avec le bouton d'aide « ? ». Il occupe le bas de la fenêtre : les mouvements visent la hauteur utile (basUtile()).
+   Interrupteur « Raccourcis : oui / non » dans le pied d'état (demande de Fred, 11 déc. 2026) : DÉSACTIVÉ par défaut,
+   on l'active soi-même (opt-in). Choix gardé dans ce navigateur (localStorage « japonais-clavier » = "oui" quand c'est
+   activé, suivi par les autres onglets). Coupé : aucun raccourci, pas même « ? » (le bouton d'aide reste cliquable),
+   mode DÉSACTIVÉ dans le pied.
    Pour ajouter un raccourci : une ligne dans AIDE (aide affichée par « ? ») et un cas dans agir() ou SUITES. */
 (function(){
   "use strict";
@@ -25,6 +29,10 @@
   const P=window.PiedEtat||{mode(){},commande(){},hauteur(){return 0;}};
   // bas de la zone utile : la fenêtre moins le pied d'état collant
   const basUtile=()=>innerHeight-P.hauteur();
+  // interrupteur des raccourcis : coupés par défaut, activés seulement si ce navigateur l'a choisi (opt-in)
+  const CLE_CLAVIER="japonais-clavier";
+  const lireChoix=()=>{try{return localStorage.getItem(CLE_CLAVIER)==="oui";}catch(e){return false;}};
+  let actifClavier=lireChoix();
   const entrainement=!!D.querySelector(".drill");
   const accueil=!entrainement&&!!D.querySelector(".fiches");
   if(!entrainement&&!accueil) return;
@@ -73,7 +81,8 @@
     '<span class="aide-mesure" title="Zone d\'affichage de cette fenêtre, en px CSS (cible du site : au moins 943 × 900)">Fenêtre <b data-mesure></b></span>'+
     '<button type="button" class="b quiet" data-fermer>Fermer <kbd>Échap</kbd></button></div>'+
     '<p class="aide-intro"><b>Mode normal</b> : chaque touche est une commande. <b>Mode insertion</b> (<kbd>i</kbd>) : '+
-    'on écrit dans le champ, même au clavier japonais ; <kbd>Échap</kbd> en ressort. Le mode est écrit en bas à gauche. '+
+    'on écrit dans le champ, même au clavier japonais ; <kbd>Échap</kbd> en ressort. Le mode est écrit en bas à gauche, '+
+    'et l\'interrupteur « Raccourcis » en bas à droite les coupe ou les remet. '+
     'Les chiffres répondent : pas de compteur devant un mouvement.</p>'+
     '<div class="aide-groupes">'+AIDE.map(g=>'<div class="aide-groupe"><h3>'+g[0]+'</h3><dl>'+
       g[1].map(l=>"<dt>"+touches(l[0])+"</dt><dd>"+l[1]+"</dd>").join("")+"</dl></div>").join("")+"</div>";
@@ -91,9 +100,32 @@
     else if(pas){e.preventDefault();aide.scrollBy({top:pas});}
   }
 
-  // bouton d'aide, à droite du pied d'état (toujours visible)
+  // à droite du pied d'état (toujours visibles) : interrupteur des raccourcis, puis bouton d'aide
   const zoneAide=D.querySelector('#pied-etat [data-zone="droite"]');
+  const inter=D.createElement("button");
+  inter.type="button";inter.className="pied-clavier";inter.setAttribute("role","switch");
+  inter.innerHTML='<span class="case" aria-hidden="true"></span><span class="etiquette">Raccourcis :</span> <b></b>';
+  inter.setAttribute("aria-label","Navigation au clavier façon vim");
+  function montrerChoix(){
+    inter.setAttribute("aria-checked",String(actifClavier));
+    inter.querySelector("b").textContent=actifClavier?"oui":"non";
+    inter.title=actifClavier?"Navigation au clavier activée : clique pour la couper":"Navigation au clavier coupée : clique pour la réactiver";
+  }
+  function choisirClavier(on,{garder=true}={}){
+    actifClavier=on;
+    if(garder){try{if(on) localStorage.setItem(CLE_CLAVIER,"oui");else localStorage.removeItem(CLE_CLAVIER);}catch(e){}}
+    if(!on){
+      attente="";clearTimeout(minuteur);
+      R.classList.remove("clavier");
+      D.querySelectorAll(".card.actif").forEach(c=>c.classList.remove("actif"));
+    }
+    montrerChoix();etat();
+    if(garder) dire(on?"Navigation au clavier activée":"Navigation au clavier désactivée");
+  }
+  inter.addEventListener("click",()=>choisirClavier(!actifClavier));
+  addEventListener("storage",e=>{if(e.key===CLE_CLAVIER||e.key===null){const v=lireChoix();if(v!==actifClavier) choisirClavier(v,{garder:false});}});
   if(zoneAide){
+    montrerChoix();zoneAide.append(inter);
     const b=D.createElement("button");
     b.type="button";b.className="pied-aide";b.setAttribute("aria-keyshortcuts","Shift+?");b.setAttribute("aria-haspopup","dialog");
     b.innerHTML="<kbd>?</kbd> Aide";b.title="Raccourcis clavier";b.setAttribute("aria-label","Raccourcis clavier (touche ?)");
@@ -114,8 +146,8 @@
   let attente="",minuteur=0;
   const insertion=()=>{const a=D.activeElement;return !!a&&saisie(a)&&!!a.closest(".card");};
   function etat(){
-    P.mode(insertion()?"insertion":"normal");
-    P.commande(attente);
+    P.mode(!actifClavier?"desactive":insertion()?"insertion":"normal");
+    P.commande(actifClavier?attente:"");
   }
   D.addEventListener("focusin",()=>setTimeout(etat));D.addEventListener("focusout",()=>setTimeout(etat));
   function attendre(k){attente=k;clearTimeout(minuteur);minuteur=setTimeout(()=>{attente="";etat();},1500);etat();}
@@ -133,6 +165,7 @@
   const saisie=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   // Ctrl+[ = Échap dans vim (position de la touche, pour AZERTY et JIS)
   const echap=e=>e.key==="Escape"||(e.ctrlKey&&!e.altKey&&!e.metaKey&&(e.key==="["||e.code==="BracketLeft"));
+  etat(); // mode affiché dès le chargement (DÉSACTIVÉ tant que les raccourcis ne sont pas activés)
 
   /* ---------- accueil ---------- */
   if(accueil){
@@ -140,7 +173,7 @@
     liens.forEach((a,i)=>{if(i<9) a.setAttribute("aria-keyshortcuts",String(i+1));});
     const aller=n=>{n=liens[Math.max(0,Math.min(liens.length-1,n))];modeClavier(true);n.focus();n.closest(".fiche").scrollIntoView({block:"nearest"});};
     D.addEventListener("keydown",e=>{
-      if(e.isComposing||e.keyCode===229||verrou()) return;
+      if(!actifClavier||e.isComposing||e.keyCode===229||verrou()) return;
       if(echap(e)&&attente){e.preventDefault();finAttente();return;}
       const k=touche(e);if(!k) return;
       if(aide.open){defilerAide(e);return;}
@@ -300,7 +333,7 @@
   const activable=t=>t&&t!==actif&&/^(BUTTON|A|SUMMARY)$/.test(t.tagName);
 
   D.addEventListener("keydown",e=>{
-    if(e.isComposing||e.keyCode===229||verrou()) return; // composition au clavier japonais (ou barrière d'accès) : jamais rien d'autre
+    if(!actifClavier||e.isComposing||e.keyCode===229||verrou()) return; // raccourcis coupés par l'interrupteur, composition au clavier japonais (ou barrière d'accès) : jamais rien d'autre
     const t=e.target;
     if(aide.open){defilerAide(e);return;} // Échap : fermeture native
     if(echap(e)){
