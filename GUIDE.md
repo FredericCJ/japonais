@@ -190,6 +190,8 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 
 `Base.astro` charge `clavier.js` et `clavier.css` sur **toutes** les pages : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#stats-memoire`, `#seg-furi`, `#reprendre`, `#btn-reviser`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.
 
+**Désactivée par défaut, à activer soi-même** (choix de Fred, 11 déc. 2026) : l'interrupteur « Raccourcis : oui / non » du pied d'état l'active ou la coupe. Le choix est gardé dans ce navigateur (`localStorage` « japonais-clavier » = `oui` quand c'est activé ; sans cette entrée, c'est coupé), vaut pour toutes les pages et suit les autres onglets ouverts. Tant que c'est coupé, aucune touche n'agit (pas même `?`), le pied affiche le mode `DÉSACTIVÉ` (gris), et le bouton `? Aide` reste cliquable. « Effacer tout le site » ne touche pas à ce réglage. `controle-ergonomie.cjs` active les raccourcis avant d'ouvrir l'aide avec `?`.
+
 **Schéma vim** (demande de Fred, 10 déc. 2026) : un **mode normal**, où chaque touche est une commande, et un **mode insertion** dans un champ de réponse (`i`), d'où `Échap` ou `Ctrl` + `[` ressortent. Le pied d'état (voir plus bas) affiche le mode en cours, `NORMAL` ou `INSERTION`, et à droite le préfixe en attente (`g`, `z`, annulé après 1,5 s ou par `Échap`), comme `showcmd`. Adaptations au site : les exercices sont les « lignes » (`j`/`k`), la barre des thèmes est horizontale (`h`/`l`), le mur est la fin de la page (`G`), et les chiffres répondent aux QCM, donc pas de compteur devant un mouvement.
 
 | Touche | Action |
@@ -228,7 +230,7 @@ Règles à garder si on modifie `clavier.js` :
 - Les mouvements visent la **zone utile** : entre la barre de thèmes collante (`hautUtile()`) et le pied d'état (`basUtile()`). `d` / `u` font défiler de la moitié de cette zone.
 - Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()` (une touche) ou `SUITES` (deux touches, préfixe `g` ou `z`), puis mettre à jour le tableau ci-dessus.
 
-Contrôle : après `npm run build`, parcourir une page au clavier seul (`l`, `j`, `1`-`9`, `Entrée`, `n`, `g` `i`, `Échap`, `Maj` + `G`, `?`) et vérifier qu'écrire « jkgG » dans un champ, en romaji comme en kana, ne déclenche rien.
+Contrôle : après `npm run build`, activer l'interrupteur « Raccourcis » du pied, puis parcourir une page au clavier seul (`l`, `j`, `1`-`9`, `Entrée`, `n`, `g` `i`, `Échap`, `Maj` + `G`, `?`) et vérifier qu'écrire « jkgG » dans un champ, en romaji comme en kana, ne déclenche rien.
 
 ## Pied d'état façon vim
 
@@ -236,14 +238,14 @@ Demande de Fred (11 déc. 2026) : un pied collant sur **tout le site**, comme la
 
 | Zone | Contenu |
 |---|---|
-| Gauche | Mode : `NORMAL` (jaune) ou `INSERTION` (bleu), tenu à jour par `clavier.js` ; nom de la page (son `id`, ou `accueil`), comme le nom du fichier dans vim |
+| Gauche | Mode : `NORMAL` (jaune), `INSERTION` (bleu) ou `DÉSACTIVÉ` (gris, raccourcis coupés), tenu à jour par `clavier.js` ; nom de la page (son `id`, ou `accueil`), comme le nom du fichier dans vim |
 | Centre | Libre, pour de futurs usages |
-| Droite | Commande en attente (`g`, `z`) ; position dans la page (`Haut`, `Bas`, `Tout` ou un pourcentage, comme vim) ; bouton `? Aide` (aide des raccourcis) |
+| Droite | Commande en attente (`g`, `z`) ; position dans la page (`Haut`, `Bas`, `Tout` ou un pourcentage, comme vim) ; interrupteur « Raccourcis : oui / non » (navigation au clavier, coupée par défaut) ; bouton `? Aide` (aide des raccourcis) |
 
 - **Rien n'est caché dessous** : sa hauteur (1,75 rem, une ligne) est publiée dans `--pied-h` ; le corps garde cette marge en bas, `scroll-padding-bottom` arrête le défilement au-dessus, et les mouvements clavier comptent avec (`basUtile()`).
 - **Barrière** : tant que la clé n'a pas été donnée, `barriere.css` cache tout le corps, pied compris ; il n'apparaît qu'après la clé.
 - **Ajouter quelque chose** : `PiedEtat.ajouter("nom", élément ou texte, "gauche" | "centre" | "droite")` (à droite, l'élément se place avant la position et l'aide), `PiedEtat.retirer("nom")`. Autres fonctions : `PiedEtat.mode("normal" | "insertion")`, `PiedEtat.commande("g")`, `PiedEtat.hauteur()`. Garder une seule ligne, des textes courts, et les couleurs existantes.
-- Très étroit (moins de 40 rem en `@media`, reflow 320 px) : seuls le mode et l'aide restent. À l'impression, il disparaît.
+- Très étroit (moins de 40 rem en `@media`, reflow 320 px) : seuls le mode, l'interrupteur (« oui » / « non ») et l'aide restent. À l'impression, il disparaît.
 
 ## Clé d'accès (barrière, pas un chiffrement)
 
