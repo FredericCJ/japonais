@@ -8,4 +8,4 @@
    au début et à la fin et normalisation Unicode NFC. Vide = pas de barrière.
    Ne jamais écrire la clé elle-même ici ni ailleurs dans le dépôt : seulement son empreinte.
    Pour la changer : npm run cle (la clé est demandée sans s'afficher), voir GUIDE.md. */
-export const EMPREINTE_CLE = "";
+export const EMPREINTE_CLE = "6e64ba8ce672c7c6037d25807e91067b13af1c200c5fe640e7cbfb65b1402053";
