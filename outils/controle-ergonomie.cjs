@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Contrôle de la directive visuelle : texte < 7:1, reflow à 320 px, texte à 200 %, espacements WCAG 1.4.12,
-// états juste/faux (captures /tmp/captures/<prefixe>-etats.png et -gris.png), erreurs JavaScript.
+// états juste/faux (captures /tmp/captures/<prefixe>-etats.png et -gris.png), erreurs JavaScript,
+// et aux six affichages (plein écran et demi-écran des 14", 27" et 24") : débordement horizontal,
+// hauteur de la barre de thèmes, et aide clavier « ? » qui doit tenir sans défiler.
 // Usage : node outils/controle-ergonomie.cjs <chemin absolu de dist/<page>/index.html> <prefixe>
 const { chromium } = require('playwright');
 const deverrouiller = require('./deverrouiller.cjs'); // barrière d'accès : page ouverte comme avec la clé
@@ -56,6 +58,22 @@ const SCAN=()=>{
       return {sw:document.documentElement.scrollWidth,W,over,clip};});
     console.log(nom,JSON.stringify(r));
     await p.screenshot({path:`/tmp/captures/${pre}-${nom}.png`});
+    await p.close();
+  }
+  // six affichages : [nom, fenêtre utile (largeur, hauteur), écran physique]. Demi = moitié de la largeur de l'écran.
+  const SIX=[["14",2160,1440,2160,1440],["27",2560,1440,2560,1440],["24",1920,1080,1920,1080],
+    ["14d",1063,1290,2160,1440],["27d",1263,1290,2560,1440],["24d",943,930,1920,1080]];
+  for(const [nom,w,h,sw,sh] of SIX){
+    p=await b.newPage({viewport:{width:w,height:h},screen:{width:sw,height:sh},reducedMotion:'reduce'});
+    p.on('pageerror',e=>errs.push(nom+' : '+e.message));
+    await deverrouiller(p);
+    await p.goto('file://'+file,{waitUntil:'networkidle'});
+    const r=await p.evaluate(()=>{const W=document.documentElement.clientWidth;const nav=document.querySelector('nav.bar');
+      return {base:getComputedStyle(document.documentElement).fontSize,debord:document.documentElement.scrollWidth-W,barre:nav?nav.offsetHeight:0};});
+    await p.keyboard.press('Shift+Slash');await p.waitForTimeout(200);
+    r.aide=await p.evaluate(()=>{const d=document.querySelector('dialog.aide-clavier');if(!d||!d.open) return 'absente';
+      return d.scrollHeight>d.clientHeight+1?'DÉFILE ('+d.scrollHeight+' > '+d.clientHeight+' px)':'tient sans défiler';});
+    console.log('Affichage '+nom,JSON.stringify(r));
     await p.close();
   }
   console.log('Erreurs :',errs);
