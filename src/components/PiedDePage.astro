@@ -4,12 +4,12 @@
 
 /* Pied de page commun : rappel sur la correction, retour à l'accueil, téléchargement de la page
    (fichier HTML autonome) et effacement de la progression de cette page (bouton #reset, géré par la mémoire, src/moteur/memoire.js). */
-interface Props { id: string }
-const { id } = Astro.props;
+interface Props { id: string; l?: Record<string, string> } // l : libellés propres à la page (piedNote, piedAccueil, piedTelecharger, piedEffacer)
+const { id, l = {} } = Astro.props;
 const accueil = new URL(import.meta.env.BASE_URL, Astro.site).href;
 ---
 <footer>
-  <p><slot>Les exercices à écrire acceptent les kana comme les kanji. Un よ ou un ね final ne compte pas comme une erreur.</slot></p>
-  <p class="liens-pied"><a href={accueil}>Toutes les pages d'entraînement</a> · <a href={`${accueil}${id}/`} download={`${id}.html`}>Télécharger cette page (un seul fichier HTML)</a></p>
-  <p><button type="button" class="b quiet" id="reset">Effacer la progression de cette page</button> <span id="reset-msg"></span></p>
+  {l.piedNote ? <p set:html={l.piedNote} /> : <p><slot>Les exercices à écrire acceptent les kana comme les kanji. Un よ ou un ね final ne compte pas comme une erreur.</slot></p>}
+  <p class="liens-pied"><a href={accueil}>{l.piedAccueil ?? "Toutes les pages d'entraînement"}</a> · <a href={`${accueil}${id}/`} download={`${id}.html`}>{l.piedTelecharger ?? "Télécharger cette page (un seul fichier HTML)"}</a></p>
+  <p><button type="button" class="b quiet" id="reset">{l.piedEffacer ?? "Effacer la progression de cette page"}</button> <span id="reset-msg"></span></p>
 </footer>

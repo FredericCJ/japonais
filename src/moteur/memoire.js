@@ -37,6 +37,10 @@
   // texte gardé avec ses furigana [漢字|かな] (|c = kanji du niveau, furigana masqués selon le réglage)
   const ruby=s=>esc(s).replace(/\[([^|\]]+)\|([^|\]]*)(\|c)?\]/g,(m,b,r,c)=>"<ruby"+(c?' class="connu"':"")+">"+b+"<rt>"+r+"</rt></ruby>");
   const pct=(a,b)=>b?Math.round(100*a/b)+" %":"–";
+  /* Textes du tableau de bord d'une page : window.TEXTES_PAGE (posé par PageEntrainement quand la page a des libellés
+     propres, page de démonstration en japonais) remplace ces quelques phrases, pour cette page seulement. */
+  const TP=k=>typeof window!=="undefined"&&window.TEXTES_PAGE&&window.TEXTES_PAGE[k]!=null?window.TEXTES_PAGE[k]:null;
+  const tp=(k,def,v)=>{const m=TP(k);return m==null?def:String(m).replace(/\{(\w+)\}/g,(x,y)=>v&&v[y]!=null?v[y]:x);};
   function duree(sec){
     const m=Math.round((sec||0)/60);
     if(m<60) return m+" min";
@@ -143,6 +147,7 @@
     const faux=carte.querySelector(".opts .wrong"),juste=carte.querySelector(".opts .right"),ligne=carte.querySelector(".tiles.line");
     let r=inp?inp.value.trim():faux?texte(faux):ligne?[...ligne.children].map(texte).join(" "):"";
     let s=juste?texte(juste):"";
+    if(!s&&fb){const r2=fb.querySelector("[data-reponse] .jp");if(r2) s=texte(r2);} // moteur commun, libellé « Réponse : » traduit ou non
     if(!s&&fb){const d=[...fb.querySelectorAll("div")].find(x=>/^\s*Réponse\s*:/.test(x.textContent));if(d) s=texte(d).replace(/^Réponse\s*:\s*/,"");}
     if(!r) r="(réponse affichée)";
     const ctx=[...carte.querySelectorAll(".row .ctx")].map(texte);
@@ -264,7 +269,7 @@
   function confirmer(bouton,libelle,action,msg){ // deux clics, sans fenêtre de confirmation
     let arme=false,t=null;
     bouton.addEventListener("click",()=>{
-      if(!arme){arme=true;bouton.textContent="Confirmer l'effacement";if(msg) msg.textContent="Clique encore une fois pour confirmer.";
+      if(!arme){arme=true;bouton.textContent=tp("confirmer","Confirmer l'effacement");if(msg) msg.textContent=tp("confirmerMsg","Clique encore une fois pour confirmer.");
         t=setTimeout(()=>{arme=false;bouton.textContent=libelle;if(msg) msg.textContent="";},6000);return;}
       clearTimeout(t);arme=false;bouton.textContent=libelle;action();
     });
@@ -275,7 +280,7 @@
     el.classList.toggle("alerte-sauvegarde",!dispo||ecritureRatee);
     el.textContent=!dispo?"Ce navigateur refuse l'enregistrement local (navigation privée ou fichier bloqué) : ta progression sera perdue en fermant la page."
       :ecritureRatee?"Enregistrement impossible pour l'instant (mémoire du navigateur pleine). Exporte ta progression pour ne rien perdre."
-      :PAGE?"Progression enregistrée dans ce navigateur, sur cet appareil. Pour la retrouver ailleurs : Statistiques, erreurs et sauvegarde → Exporter, puis Importer de l'autre côté."
+      :PAGE?tp("sync","Progression enregistrée dans ce navigateur, sur cet appareil. Pour la retrouver ailleurs : Statistiques, erreurs et sauvegarde → Exporter, puis Importer de l'autre côté.")
       :"Progression enregistrée dans ce navigateur, sur cet appareil.";
   }
 
@@ -338,7 +343,7 @@
       const utile=sec&&(sec!==sections[0]||precedente.f>.15);
       if(utile){
         rep.hidden=false;rep.href="#"+sec.id;
-        rep.innerHTML="Reprendre : "+esc(nomDe(sec));
+        rep.innerHTML=tp("reprendre","Reprendre : ")+esc(nomDe(sec));
         rep.title="Revenir où tu t'étais arrêté ("+ilya(precedente.d)+")";
         rep.addEventListener("click",e=>{
           e.preventDefault();
@@ -359,24 +364,24 @@
     // sauvegarde : panneau du tableau de bord et bouton du pied de page (cette page)
     brancherDonnees($("donnees-page"),()=>{if(o.rafraichir) o.rafraichir();else tableau();});
     const pied=$("reset");
-    if(pied) confirmer(pied,pied.textContent,()=>{effacerPage(o.id);if(o.rafraichir) o.rafraichir();const m=$("reset-msg");if(m) m.textContent="Progression de cette page effacée.";},$("reset-msg"));
+    if(pied) confirmer(pied,pied.textContent,()=>{effacerPage(o.id);if(o.rafraichir) o.rafraichir();const m=$("reset-msg");if(m) m.textContent=tp("efface","Progression de cette page effacée.");},$("reset-msg"));
   }
 
   function tableau(){
     if(!PAGE) return;
     const S=PAGE.S,st=stats([S]);
     ecrireTexte("n-today",st.auj[0]);
-    ecrireTexte("n-today-sub",st.auj[0]||st.auj[2]>=60?pct(st.auj[1],st.auj[0])+" justes · "+duree(st.auj[2]):"rien encore aujourd'hui");
+    ecrireTexte("n-today-sub",st.auj[0]||st.auj[2]>=60?tp("justes","{pct} justes · {duree}",{pct:pct(st.auj[1],st.auj[0]),duree:duree(st.auj[2])}):tp("rienAujourdhui","rien encore aujourd'hui"));
     ecrireTexte("n-acc",pct(st.auj[1],st.auj[0]));
     ecrireTexte("n-serie",st.serie);
-    ecrireTexte("n-serie-sub","record "+st.record+" · "+st.jours+" jour"+(st.jours>1?"s":"")+" en tout");
+    ecrireTexte("n-serie-sub",tp("record","record {record} · {jours} jour{s} en tout",{record:st.record,jours:st.jours,s:st.jours>1?"s":""}));
     ecrireTexte("n-days",st.jours);
     ecrireTexte("n-total",st.tot[0]);
-    ecrireTexte("n-total-sub",st.tot[0]||st.tot[2]>=60?pct(st.tot[1],st.tot[0])+" justes · "+duree(st.tot[2]):"pas encore commencé");
+    ecrireTexte("n-total-sub",st.tot[0]||st.tot[2]>=60?tp("justes","{pct} justes · {duree}",{pct:pct(st.tot[1],st.tot[0]),duree:duree(st.tot[2])}):tp("pasCommence","pas encore commencé"));
     const l=aRevoir(S);
     ecrireTexte("n-revoir",l.length);
     const rev=$("btn-reviser");if(rev) rev.disabled=!l.length;
-    ecrireTexte("stats-resume",st.jours+" jour"+(st.jours>1?"s":"")+" d'activité · "+duree(st.tot[2])+" · "+S.err.length+" erreur"+(S.err.length>1?"s":"")+" en mémoire");
+    ecrireTexte("stats-resume",tp("statsResume","{jours} jour{s} d'activité · {duree} · {err} erreur{se} en mémoire",{jours:st.jours,s:st.jours>1?"s":"",duree:duree(st.tot[2]),err:S.err.length,se:S.err.length>1?"s":""}));
     calendrier($("calendrier"),st.J,SEMAINES_PAGE);
     const ch=$("chiffres");
     if(ch) ch.innerHTML=[
