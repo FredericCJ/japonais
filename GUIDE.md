@@ -192,15 +192,27 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 
 **Désactivée par défaut, à activer soi-même** (choix de Fred, 11 déc. 2026) : l'interrupteur « Raccourcis : oui / non » du pied d'état l'active ou la coupe. Le choix est gardé dans ce navigateur (`localStorage` « japonais-clavier » = `oui` quand c'est activé ; sans cette entrée, c'est coupé), vaut pour toutes les pages et suit les autres onglets ouverts. Tant que c'est coupé, aucune touche n'agit (pas même `?`), le pied affiche le mode `DÉSACTIVÉ` (gris), et le bouton `? Aide` reste cliquable. « Effacer tout le site » ne touche pas à ce réglage. `controle-ergonomie.cjs` active les raccourcis avant d'ouvrir l'aide avec `?`.
 
-**Schéma vim** (demande de Fred, 10 déc. 2026) : un **mode normal**, où chaque touche est une commande, et un **mode insertion** dans un champ de réponse (`i`), d'où `Échap` ou `Ctrl` + `[` ressortent. Le pied d'état (voir plus bas) affiche le mode en cours, `NORMAL` ou `INSERTION`, et à droite le préfixe en attente (`g`, `z`, annulé après 1,5 s ou par `Échap`), comme `showcmd`. Adaptations au site : les exercices sont les « lignes » (`j`/`k`), la barre des thèmes est horizontale (`h`/`l`), le mur est la fin de la page (`G`), et les chiffres répondent aux QCM, donc pas de compteur devant un mouvement.
+**Schéma vim** (demande de Fred, 10 déc. 2026) : un **mode normal**, où chaque touche est une commande, et un **mode insertion** dans un champ de réponse (`i`), d'où `Échap` ou `Ctrl` + `[` ressortent. Le pied d'état (voir plus bas) affiche le mode en cours, `NORMAL` ou `INSERTION`, et à droite le préfixe en attente (`g`, `z`, `[`, `]`, annulé après 1,5 s ou par `Échap`), comme `showcmd`. Le mur est la fin de la page (`G`), et les chiffres répondent aux QCM, donc pas de compteur devant un mouvement.
+
+**Refonte des mouvements** (demande de Fred, 11 déc. 2026, une fois les six affichages fixés) : `h` `j` `k` `l` ne bougent qu'entre **petits éléments** (les exercices, et les fiches sur l'accueil), **selon la disposition réelle à l'écran** ; les blocs et les sections ont les mouvements de paragraphe et de section de vim.
+
+- **Spatial** (`spatial()` dans `clavier.js`) : une rangée = les éléments dont le haut est à moins de 8 px l'un de l'autre. `h` / `l` : voisin dans la même rangée ; rien s'il n'y a qu'un élément par rangée (demi-14", mur étroit…) et arrêt au bord, comme vim (pas de retour à la ligne). `j` / `k` : rangée suivante / précédente, élément le plus proche en colonne ; on passe ainsi d'une série à la suivante. Sans exercice actif à l'écran, `h` `j` `k` `l` prennent le premier exercice visible (ou, juste après un saut de bloc ou de section, le premier qui suit).
+- **Ordre de lecture** : `w` / `b` (le mot suivant / précédent de vim) passent à l'exercice suivant / précédent dans l'ordre du document, ce que faisaient `j` / `k` avant.
+- **Blocs** (`}` / `{`, les paragraphes de vim) : mode d'emploi, cours, nuances, chaque série, synthèse, mur ; dans les pages historiques, le texte de chaque thème. `{` au milieu d'un bloc revient à son début. En pleine largeur, cours et série sont côte à côte : `}` passe de l'un à l'autre.
+- **Sections** (`]]` / `[[`) : thème suivant / précédent (anciennement `l` / `h`) ; `[[` au milieu d'un thème revient à son début. **Séries** (`]s` / `[s`) : série suivante / précédente, son premier exercice actif.
+- **AltGr** : en AZERTY, `{` `}` `[` `]` demandent AltGr, que le navigateur voit comme `Ctrl` + `Alt`. Ces quatre signes, et eux seuls, sont acceptés avec `Ctrl` + `Alt`, et lus par caractère avant les chiffres (AltGr + 4 = `{`). `(` et `)` ne sont pas utilisés : en AZERTY ce sont les touches des chiffres 5 et 6, qui répondent aux QCM.
 
 | Touche | Action |
 |---|---|
-| `j` / `k` | Exercice suivant / précédent (en mode normal, même sur un champ : `i` pour écrire) |
+| `h` / `j` / `k` / `l` | Exercice à gauche / en dessous / au-dessus / à droite, selon la disposition à l'écran (en mode normal, même sur un champ : `i` pour écrire) |
+| `w` / `b` | Exercice suivant / précédent dans l'ordre de lecture |
+| `Maj` + `H` / `M` / `L` | Exercice en haut / au milieu / en bas de l'écran |
 | `n` / `Maj` + `N` | Exercice suivant / précédent pas encore fait (comme la recherche suivante de vim) |
 | `0` / `$` | Premier / dernier exercice de la série en cours |
 | `z` `z` | Centrer l'exercice en cours |
-| `l` / `h` | Thème suivant / précédent (au milieu d'un thème, `h` revient à son début) |
+| `}` / `{` | Bloc suivant / précédent : mode d'emploi, cours, nuances, série, synthèse (au milieu d'un bloc, `{` revient à son début) |
+| `]` `]` / `[` `[` | Thème suivant / précédent (au milieu d'un thème, `[[` revient à son début) |
+| `]` `s` / `[` `s` | Série d'exercices suivante / précédente, son premier exercice actif |
 | `g` `g` / `Maj` + `G` | Haut de page (tableau de bord) / le mur, en bas |
 | `d` / `u` | Demi-écran vers le bas / le haut (comme `Ctrl` + `d` / `Ctrl` + `u`, sans `Ctrl` pour laisser le navigateur) |
 | `g` `l`, `g` `h` | Début de la leçon, accueil du site |
@@ -217,20 +229,20 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 | `r` | Réviser mes erreurs (le mur ne garde que les exercices ratés pas encore revus) |
 | `f`, `c`, `s` | Furigana (au-delà du niveau, partout, aucun), carte de maîtrise, statistiques et erreurs |
 | `?` | Aide des raccourcis (aussi : bouton « ? Aide » à droite du pied d'état) ; dans l'aide, `j` `k` `d` `u` `G` la font défiler |
-| Accueil : `j`/`l`, `k`/`h`, `g` `g`, `Maj` + `G`, `1` à `9`, `p` | Fiche suivante, précédente, première, dernière, ouvrir la page n, reprendre la dernière page |
+| Accueil : `h` `j` `k` `l`, `w`/`b`, `g` `g`, `Maj` + `G`, `1` à `9`, `p` | Fiche à gauche, en dessous, au-dessus, à droite ; suivante, précédente dans l'ordre ; première, dernière ; ouvrir la page n ; reprendre la dernière page |
 
 Règles à garder si on modifie `clavier.js` :
 
-- **Saisie japonaise d'abord.** Aucun raccourci pendant une composition IME (`isComposing`, `keyCode` 229), dans un champ (seuls `Échap` et `Ctrl` + `[` en ressortent), ni avec `Ctrl`, `Alt` ou `Cmd` (raccourcis du navigateur). `Entrée` et `Espace` gardent leur rôle sur un bouton ou un lien qui a le focus.
+- **Saisie japonaise d'abord.** Aucun raccourci pendant une composition IME (`isComposing`, `keyCode` 229), dans un champ (seuls `Échap` et `Ctrl` + `[` en ressortent), ni avec `Ctrl`, `Alt` ou `Cmd` (raccourcis du navigateur), sauf AltGr pour `{` `}` `[` `]`. `Entrée` et `Espace` gardent leur rôle sur un bouton ou un lien qui a le focus.
 - Les chiffres sont lus par position de touche (`e.code`) : ils marchent en AZERTY sans `Maj`, en QWERTY et en JIS. `$` est lu par caractère (en QWERTY et JIS, c'est `Maj` + `4`).
-- **Seuls `i`, `a`, `g` `i` et `Entrée` sur un champ passent en mode insertion.** Un mouvement (`j`, `k`, `n`, `0`, `$`, `Entrée` sur un exercice fini, `Maj` + `K`…) laisse toujours le focus sur l'exercice : sinon la touche suivante s'écrit dans le champ (bug signalé par Fred le 10 déc. 2026 : `Échap` puis `j` `j` écrivait « j » dans l'exercice suivant).
+- **Seuls `i`, `a`, `g` `i` et `Entrée` sur un champ passent en mode insertion.** Un mouvement (`h` `j` `k` `l`, `w`, `b`, `n`, `0`, `$`, `Maj` + `H` `M` `L`, `]s`, `Entrée` sur un exercice fini, `Maj` + `K`…) laisse toujours le focus sur l'exercice : sinon la touche suivante s'écrit dans le champ (bug signalé par Fred le 10 déc. 2026 : `Échap` puis `j` `j` écrivait « j » dans l'exercice suivant).
 - Une touche simple ne doit rien détruire : les actions qui effacent ou comptent une erreur (`Maj` + `R`, `Maj` + `O`) demandent `Maj`.
 - Le mode du pied d'état est toujours affiché (un clic dans un champ passe aussi en INSERTION). L'exercice actif et les numéros ne s'affichent qu'en « mode clavier » (classe `clavier` sur `<html>`, retirée au premier clic de souris).
-- L'aide doit tenir sans défiler aux six affichages, **à la hauteur utile réelle** (900 px pour les écrans 1080, 1260 pour les écrans 1440 : environ 47 rem au 14" et au 24") : jusqu'à quatre colonnes en plein écran, deux en demi-écran où un groupe peut continuer dans la colonne suivante (`clavier.css`). Garder des descriptions courtes, et pas plus de dix lignes par groupe. Le cas le plus juste est le demi-14" (≈39 × 47 rem) ; `controle-ergonomie.cjs` le mesure. L'en-tête de l'aide affiche la taille de la zone d'affichage de la fenêtre (pour vérifier la hauteur utile, voir « Hauteur utile »).
+- L'aide doit tenir sans défiler aux six affichages, **à la hauteur utile réelle** (900 px pour les écrans 1080, 1260 pour les écrans 1440 : environ 47 rem au 14" et au 24") : jusqu'à quatre colonnes en plein écran, deux en demi-écran où un groupe peut continuer dans la colonne suivante (`clavier.css`). Garder des descriptions courtes, une touche et son inverse sur la même ligne (« `w` suivant ; `b` : précédent »), et pas plus de dix lignes par groupe. Le cas le plus juste est le demi-14" (≈39 × 47 rem) ; `controle-ergonomie.cjs` le mesure. L'en-tête de l'aide affiche la taille de la zone d'affichage de la fenêtre (pour vérifier la hauteur utile, voir « Hauteur utile »).
 - Les mouvements visent la **zone utile** : entre la barre de thèmes collante (`hautUtile()`) et le pied d'état (`basUtile()`). `d` / `u` font défiler de la moitié de cette zone.
-- Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()` (une touche) ou `SUITES` (deux touches, préfixe `g` ou `z`), puis mettre à jour le tableau ci-dessus.
+- Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()` (une touche) ou `SUITES` (deux touches, préfixe `g`, `z`, `[` ou `]`), puis mettre à jour le tableau ci-dessus.
 
-Contrôle : après `npm run build`, activer l'interrupteur « Raccourcis » du pied, puis parcourir une page au clavier seul (`l`, `j`, `1`-`9`, `Entrée`, `n`, `g` `i`, `Échap`, `Maj` + `G`, `?`) et vérifier qu'écrire « jkgG » dans un champ, en romaji comme en kana, ne déclenche rien.
+Contrôle : après `npm run build`, activer l'interrupteur « Raccourcis » du pied, puis parcourir une page au clavier seul, en plein écran (deux exercices par rangée) et au demi-14" (un seul) : `]s`, `l`, `j`, `h`, `k`, `w`, `}`, `]]`, `1`-`9`, `Entrée`, `n`, `g` `i`, `Échap`, `Maj` + `G`, `?`) et vérifier qu'écrire « jkgG » dans un champ, en romaji comme en kana, ne déclenche rien.
 
 ## Pied d'état façon vim
 
