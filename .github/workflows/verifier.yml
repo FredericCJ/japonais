@@ -32,6 +32,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Barrière d'accès sur chaque page (accueil et pages futures comprises)
+        run: node outils/verifier-barriere.cjs
       - name: Vérifier les données des pages
         run: |
           for f in src/lecons/*/donnees.js; do

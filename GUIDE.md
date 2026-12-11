@@ -32,6 +32,7 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `src/styles/memoire.css` | Compteurs, panneau « Statistiques, erreurs et sauvegarde », calendrier d'activité, tableau de bord de l'accueil | Non |
 | `modele/page.astro`, `modele/donnees.js` | Modèle complet commenté (obligation et permission) | Copier |
 | `outils/cle.cjs` | `npm run cle` : définir, changer ou retirer la clé d'accès | Non |
+| `outils/verifier-barriere.cjs` | Contrôle (CI) : chaque page construite porte la barrière d'accès | Non |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
 | `outils/captures-ecrans.cjs` | Captures aux trois écrans cibles, débordement, erreurs JavaScript | Non |
 | `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états | Non |
@@ -49,7 +50,7 @@ Chaque page construite (`dist/<id>/index.html`) est **un seul fichier HTML auton
 4. **Écrire la leçon dans `src/pages/<id>.astro`** : propriétés `titre` (onglet), `description` (recherche), `h1`, `chapeau`, `debut` (ancre du premier thème), puis le mode d'emploi (`<section id="mode-emploi">` avec une liste de 3 à 5 étapes), une `<section data-t="…">` par thème avec son cours, sa section nuances et ses séries, puis une synthèse. Le mur et le pied de page sont ajoutés par le layout. Ne pas écrire d'accolades `{` `}` dans le texte (Astro les lit comme du code) : utiliser `&#123;` et `&#125;`.
 5. **Remplir les données** de `src/lecons/<id>/donnees.js` (voir plus bas).
 6. **Vérifier** : `node outils/verifier.cjs <id>`. Corriger toutes les `ERREUR`, lire les `ATTENTION`.
-7. **Construire** : `npm run build` (sortie dans `dist/`).
+7. **Construire** : `npm run build` (sortie dans `dist/`), puis `npm run verifier-barriere` (la page doit porter la barrière d'accès, donc utiliser `Base`).
 8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les quatre captures (14, 27, 24 et 27d = demi-27") dans `/tmp/captures/`, et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
 9. **En-têtes SPDX** (obligatoire pour tout fichier nouveau ou modifié) : en tête de fichier, `SPDX-FileCopyrightText: 2026 FredericCJ` et `SPDX-License-Identifier: MPL-2.0`, en commentaire du langage (`//` en JS et dans le frontmatter des `.astro`, `/* */` en CSS, `<!-- -->` en Markdown, `#` en YAML). Un fichier qui ne peut pas porter de commentaire (JSON) se déclare dans `REUSE.toml`. Contrôle : `reuse lint` (fait aussi en CI).
 10. **Publier** : commit sur une branche, pull request vers `main`. Une fois fusionnée, la page est en ligne à `https://fredericcj.github.io/japonais/<id>/`.
@@ -235,6 +236,7 @@ Demande de Fred (11 déc. 2026) : **limiter l'audience**, rien de plus. Rien n'e
 - Le navigateur hache la clé tapée (Web Crypto, SHA-256) et la compare à l'empreinte. Bonne clé : l'empreinte est gardée dans `localStorage` (`japonais-cle`), la page s'ouvre tout de suite, et toutes les autres pages s'ouvrent directement. Changer l'empreinte redemande la clé partout. « Effacer tout le site » ne touche pas à cette entrée.
 - Une page téléchargée (`file://`) demande la clé une fois. Il faut `https`, `localhost` ou `file://` (Web Crypto) ; sur une adresse en `http` simple, la fenêtre le dit.
 - Tant que c'est verrouillé, `clavier.js` ne fait rien (la clé s'écrit librement, une lettre tapée hors du champ y ramène) et le chronomètre de `memoire.js` ne compte pas.
+- **Toutes les pages sont protégées, accueil compris, et toute page ajoutée plus tard** (demande de Fred, 11 déc. 2026) : la barrière vit dans `Base.astro`, donc une page doit **toujours** utiliser `Base` (directement ou par `PageEntrainement`). `outils/verifier-barriere.cjs` (`npm run verifier-barriere`, lancé par la CI après le build) refuse toute page de `dist/` sans `<html class="verrou">`, sans la fenêtre de la clé ou sans l'empreinte en cours.
 - Les outils de contrôle (`captures-ecrans.cjs`, `controle-ergonomie.cjs`) ouvrent les pages comme avec la clé (`outils/deverrouiller.cjs`) ; `VERROU=1` devant la commande garde la barrière pour la contrôler elle-même.
 
 **Définir ou changer la clé :**
