@@ -472,6 +472,12 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
   /* la barre sur plusieurs lignes est plus haute : les ancres tombent sous elle (--nav-h, posé par atelier.js) */
   html{scroll-padding-top:calc(var(--nav-h,6rem) + .5rem)}
   section{scroll-margin-top:0}
+  /* Hauteur utile la plus juste (règle de Fred du 11 déc. 2026, voir GUIDE.md « Hauteur utile ») : écrans 1080,
+     900 px de zone d'affichage avec onglets, adresse et favoris, moins le pied d'état. Les lignes de la barre de
+     thèmes passent de 2,6 à 2,15 rem (≈ 41 px, cible encore confortable) : un cinquième de hauteur rendu au contenu. */
+  @media (max-height:60rem){
+    nav.bar a{min-height:2.15rem;padding-top:.2rem;padding-bottom:.2rem}
+  }
 
   /* Le plus étroit en rem (moitié du 14", ou zoom fort) : moins de 44 rem de large. Mêmes tailles de texte,
      marges et cadres resserrés pour garder la place au contenu. */

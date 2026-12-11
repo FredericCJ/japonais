@@ -61,8 +61,7 @@ const SCAN=()=>{
     await p.close();
   }
   // six affichages : [nom, fenêtre utile (largeur, hauteur), écran physique]. Demi = moitié de la largeur de l'écran.
-  const SIX=[["14",2160,1440,2160,1440],["27",2560,1440,2560,1440],["24",1920,1080,1920,1080],
-    ["14d",1063,1290,2160,1440],["27d",1263,1290,2560,1440],["24d",943,930,1920,1080]];
+  const SIX=require('./affichages.cjs').AFFICHAGES;
   for(const [nom,w,h,sw,sh] of SIX){
     p=await b.newPage({viewport:{width:w,height:h},screen:{width:sw,height:sh},reducedMotion:'reduce'});
     p.on('pageerror',e=>errs.push(nom+' : '+e.message));

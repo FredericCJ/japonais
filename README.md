@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
 Site d'entraînement au japonais de Fred, construit avec [Astro](https://astro.build/) et publié sur GitHub Pages :
 **https://fredericcj.github.io/japonais/**
 
-Chaque page traite un point de grammaire : leçon détaillée, nuances et cas d'usage, exercices corrigés après chaque thème, grand mur d'exercices mélangés, carte de maîtrise, progression, statistiques et erreurs à revoir gardées dans le navigateur (reprise où tu t'étais arrêté, export et import d'un fichier pour changer d'appareil). Tout se fait aussi au clavier, avec des touches à la vim (`j`/`k`, `h`/`l`, `gg`/`G`, `i`/`Échap`…) : touche `?` sur n'importe quelle page pour la liste des raccourcis.
+Chaque page traite un point de grammaire : leçon détaillée, nuances et cas d'usage, exercices corrigés après chaque thème, grand mur d'exercices mélangés, carte de maîtrise, progression, statistiques et erreurs à revoir gardées dans le navigateur (reprise où tu t'étais arrêté, export et import d'un fichier pour changer d'appareil). Tout se fait aussi au clavier, avec des touches à la vim (`j`/`k`, `h`/`l`, `gg`/`G`, `i`/`Échap`…) : touche `?` (ou le bouton « ? Aide » du pied d'état) sur n'importe quelle page pour la liste des raccourcis. Le pied d'état, en bas de chaque page comme la ligne d'état de vim, affiche le mode en cours (NORMAL ou INSERTION) et la position dans la page.
 
 ```sh
 npm install

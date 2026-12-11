@@ -16,10 +16,15 @@
    Saisie japonaise : aucun raccourci pendant la composition IME (isComposing, keyCode 229), dans un champ
    (sauf Échap et Ctrl+[, qui en ressortent), ni avec Ctrl, Alt ou Cmd (les raccourcis du navigateur restent libres).
    Barrière d'accès (barriere.js) : tant que <html class="verrou">, aucun raccourci (la clé s'écrit librement).
+   Pied d'état (pied.js, chargé avant) : le mode (NORMAL ou INSERTION) et la commande en attente y sont affichés,
+   avec le bouton d'aide « ? ». Il occupe le bas de la fenêtre : les mouvements visent la hauteur utile (basUtile()).
    Pour ajouter un raccourci : une ligne dans AIDE (aide affichée par « ? ») et un cas dans agir() ou SUITES. */
 (function(){
   "use strict";
   const D=document,R=D.documentElement;
+  const P=window.PiedEtat||{mode(){},commande(){},hauteur(){return 0;}};
+  // bas de la zone utile : la fenêtre moins le pied d'état collant
+  const basUtile=()=>innerHeight-P.hauteur();
   const entrainement=!!D.querySelector(".drill");
   const accueil=!entrainement&&!!D.querySelector(".fiches");
   if(!entrainement&&!accueil) return;
@@ -43,7 +48,8 @@
       [["Échap"],"sortir du champ ; aussi Ctrl + [ (deux fois si un mot japonais est en cours de saisie)"],
       [["1","…","9"],"réponse n d'un QCM, ou morceau n d'une phrase à remettre en ordre"],
       [["x"],"reprendre le dernier morceau posé ; aussi Retour arrière"],
-      [["Entrée"],"écrire (champ), vérifier (ordre) ; exercice fini : le suivant pas encore fait"],
+      [["Entrée"],"écrire (champ), vérifier (ordre) ; exercice fini : le suivant pas encore fait"]]],
+    ["Aide et révision",[
       [["Maj","K"],"indice (K : l'aide sur le mot, dans vim)"],
       [["Maj","R"],"voir la réponse (compte comme une erreur)"],
       [["Maj","O"],"nouvelle série, ou nouveau mur"],
@@ -64,16 +70,19 @@
   const aide=D.createElement("dialog");
   aide.className="aide-clavier";aide.id="aide-clavier";aide.setAttribute("aria-labelledby","aide-clavier-titre");
   aide.innerHTML='<div class="aide-tete"><h2 id="aide-clavier-titre">Raccourcis clavier, façon vim</h2>'+
+    '<span class="aide-mesure" title="Zone d\'affichage de cette fenêtre, en px CSS (cible du site : au moins 943 × 900)">Fenêtre <b data-mesure></b></span>'+
     '<button type="button" class="b quiet" data-fermer>Fermer <kbd>Échap</kbd></button></div>'+
-    '<p class="aide-intro">Comme dans vim : <b>mode normal</b>, où chaque touche est une commande, et <b>mode insertion</b> dans un champ '+
-    '(<kbd>i</kbd>), où les touches et le clavier japonais ne font qu\'écrire ; <kbd>Échap</kbd> en ressort. '+
-    'Les chiffres répondent, donc pas de compteur devant un mouvement.</p>'+
+    '<p class="aide-intro"><b>Mode normal</b> : chaque touche est une commande. <b>Mode insertion</b> (<kbd>i</kbd>) : '+
+    'on écrit dans le champ, même au clavier japonais ; <kbd>Échap</kbd> en ressort. Le mode est écrit en bas à gauche. '+
+    'Les chiffres répondent : pas de compteur devant un mouvement.</p>'+
     '<div class="aide-groupes">'+AIDE.map(g=>'<div class="aide-groupe"><h3>'+g[0]+'</h3><dl>'+
       g[1].map(l=>"<dt>"+touches(l[0])+"</dt><dd>"+l[1]+"</dd>").join("")+"</dl></div>").join("")+"</div>";
   D.body.append(aide);
   aide.querySelector("[data-fermer]").addEventListener("click",()=>aide.close());
   aide.addEventListener("click",e=>{if(e.target===aide) aide.close();}); // clic sur le fond
-  const basculerAide=()=>{if(aide.open) aide.close();else aide.showModal();};
+  const mesure=aide.querySelector("[data-mesure]");
+  const ouvrirAide=()=>{mesure.textContent=innerWidth+" × "+innerHeight;aide.showModal();};
+  const basculerAide=()=>{if(aide.open) aide.close();else ouvrirAide();};
   // dans l'aide : ? ferme, j/k/d/u/G font défiler (petits écrans)
   function defilerAide(e){
     const k=touche(e);if(!k) return;
@@ -82,13 +91,13 @@
     else if(pas){e.preventDefault();aide.scrollBy({top:pas});}
   }
 
-  // bouton visible dans le pied de page
-  const pied=D.querySelector("footer");
-  if(pied){
-    const p=D.createElement("p"),b=D.createElement("button");
-    b.type="button";b.className="b quiet";b.setAttribute("aria-keyshortcuts","Shift+?");
-    b.innerHTML="Raccourcis clavier <kbd>?</kbd>";b.addEventListener("click",()=>aide.showModal());
-    p.className="raccourcis";p.append(b);pied.append(p);
+  // bouton d'aide, à droite du pied d'état (toujours visible)
+  const zoneAide=D.querySelector('#pied-etat [data-zone="droite"]');
+  if(zoneAide){
+    const b=D.createElement("button");
+    b.type="button";b.className="pied-aide";b.setAttribute("aria-keyshortcuts","Shift+?");b.setAttribute("aria-haspopup","dialog");
+    b.innerHTML="<kbd>?</kbd> Aide";b.title="Raccourcis clavier";b.setAttribute("aria-label","Raccourcis clavier (touche ?)");
+    b.addEventListener("click",ouvrirAide);zoneAide.append(b);
   }
 
   // annonces pour les lecteurs d'écran
@@ -96,18 +105,17 @@
   voix.className="sr-only";voix.setAttribute("aria-live","polite");D.body.append(voix);
   const dire=t=>{voix.textContent="";setTimeout(()=>{voix.textContent=t;},30);};
 
-  // mode clavier : surlignage de l'exercice actif, numéros des réponses et ligne d'état, seulement après une touche
+  // mode clavier : surlignage de l'exercice actif et numéros des réponses, seulement après une touche
   const modeClavier=on=>{R.classList.toggle("clavier",on);etat();};
   D.addEventListener("pointerdown",()=>modeClavier(false),{passive:true});
 
-  // ligne d'état, comme celle de vim : « -- INSERTION -- » dans un champ, préfixe en attente (g, z)
-  const ligneEtat=D.createElement("div");
-  ligneEtat.className="ligne-vim";ligneEtat.setAttribute("aria-hidden","true");ligneEtat.hidden=true;D.body.append(ligneEtat);
+  // pied d'état, comme la ligne d'état de vim : INSERTION dans un champ de réponse (même ouvert à la souris),
+  // NORMAL ailleurs ; préfixe en attente (g, z) à droite, comme « showcmd »
   let attente="",minuteur=0;
   const insertion=()=>{const a=D.activeElement;return !!a&&saisie(a)&&!!a.closest(".card");};
   function etat(){
-    const t=attente||(insertion()?"-- INSERTION --":"");
-    ligneEtat.textContent=t;ligneEtat.hidden=!t||!R.classList.contains("clavier");
+    P.mode(insertion()?"insertion":"normal");
+    P.commande(attente);
   }
   D.addEventListener("focusin",()=>setTimeout(etat));D.addEventListener("focusout",()=>setTimeout(etat));
   function attendre(k){attente=k;clearTimeout(minuteur);minuteur=setTimeout(()=>{attente="";etat();},1500);etat();}
@@ -157,7 +165,7 @@
   const cartes=()=>[...D.querySelectorAll(".drill .card")].filter(visible);
   const nav=D.querySelector("nav.bar");
   const hautUtile=()=>{const r=nav&&nav.getBoundingClientRect();return r&&getComputedStyle(nav).position==="sticky"&&r.top<=1?r.bottom:0;};
-  const dansVue=el=>{const r=el.getBoundingClientRect();return r.bottom>hautUtile()&&r.top<innerHeight;};
+  const dansVue=el=>{const r=el.getBoundingClientRect();return r.bottom>hautUtile()&&r.top<basUtile();};
   const pool=c=>{const t=c.querySelectorAll(".tiles");return t.length?[...t].find(x=>!x.classList.contains("line")):null;};
   const ligne=c=>c.querySelector(".tiles.line");
   const boutons=c=>({
@@ -199,7 +207,7 @@
     if(!focus) return;
     const inp=champ&&!fini(c)?c.querySelector("input.ans:not(:disabled)"):null;
     (inp||c).focus({preventScroll:true});
-    if(!dansVue(c)||c.getBoundingClientRect().bottom>innerHeight) c.scrollIntoView({block:"center"});
+    if(!dansVue(c)||c.getBoundingClientRect().bottom>basUtile()) c.scrollIntoView({block:"center"});
   }
   // l'exercice actif suit aussi la souris et la touche Tab
   D.addEventListener("focusin",e=>{const c=e.target.closest&&e.target.closest(".drill .card");if(c&&c!==actif) activer(c,{focus:false});});
@@ -225,7 +233,7 @@
   function courante(){
     if(actif&&actif.isConnected&&dansVue(actif)) return actif;
     const L=cartes();
-    return L.find(c=>{const r=c.getBoundingClientRect();return r.top>=hautUtile()-2&&r.top<innerHeight;})||L.find(dansVue)||null;
+    return L.find(c=>{const r=c.getBoundingClientRect();return r.top>=hautUtile()-2&&r.top<basUtile();})||L.find(dansVue)||null;
   }
   function voisine(dir){
     const L=cartes();if(!L.length) return null;
@@ -336,7 +344,7 @@
       case "l":theme(1);return;
       case "h":theme(-1);return;
       case "G":allerA(D.getElementById("mur"));dire("Le mur d'exercices");return;
-      case "d":case "u":lacher();depart=null;scrollBy({top:(k==="d"?1:-1)*Math.round(innerHeight/2)});return;
+      case "d":case "u":lacher();depart=null;scrollBy({top:(k==="d"?1:-1)*Math.round((basUtile()-hautUtile())/2)});return;
       case "c":{const d=D.getElementById("carte-maitrise");if(!d) return false;d.open=!d.open;const s=d.querySelector("summary");
         if(d.open) d.scrollIntoView({block:"nearest"});s.focus({preventScroll:true});dire(d.open?"Carte de maîtrise ouverte":"Carte de maîtrise fermée");return;}
       case "s":{const d=D.getElementById("stats-memoire");if(!d) return false;d.open=!d.open;const s=d.querySelector("summary");

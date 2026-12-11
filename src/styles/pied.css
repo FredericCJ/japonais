@@ -1,0 +1,61 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Pied d'état collant, façon ligne d'état de vim (src/moteur/pied.js), sur toutes les pages.
+   Une seule ligne noire en bas de la fenêtre : mode (NORMAL sur jaune, INSERTION sur bleu), nom de la page,
+   zone libre au centre (usages futurs), commande en attente, position, bouton d'aide « ? ».
+   Hauteur fixe de 1,75 rem (≈ 33 px au 24", 42 au 27", 47 au 14", la même taille physique partout) : sur la
+   hauteur utile la plus juste (900 px, voir GUIDE.md), il prend moins de 4 %. Le corps garde --pied-h de marge
+   en bas et le défilement s'arrête au-dessus (scroll-padding-bottom) : il ne cache jamais rien.
+   Seulement des couleurs existantes ; contrastes du texte ≥ 7:1. */
+:root{--pied-h:1.75rem}
+body{padding-bottom:var(--pied-h)}
+html{scroll-padding-bottom:calc(var(--pied-h) + .5rem)}
+
+.pied-etat{
+  position:fixed;left:0;right:0;bottom:0;z-index:30; /* au-dessus du liseré de couleurs (20), sous le lien d'évitement (100) */
+  display:flex;align-items:stretch;gap:0;
+  min-height:1.75rem;
+  background:var(--ink);color:#fff;
+  border-top:2px solid var(--ink);
+  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Noto Sans JP",monospace;
+  font-size:.8rem;line-height:1.2;letter-spacing:.02em;
+}
+.pied-zone{display:flex;align-items:stretch;min-width:0}
+.pied-zone[data-zone="gauche"]{flex:0 1 auto}
+.pied-zone[data-zone="centre"]{flex:1 1 auto;justify-content:center}
+.pied-zone[data-zone="droite"]{flex:0 0 auto;margin-left:auto}
+.pied-zone>*{display:flex;align-items:center;padding:0 .75rem;white-space:nowrap}
+.pied-zone>[hidden]{display:none}
+
+/* mode, comme les lignes d'état colorées de vim : jaune en mode normal, bleu en mode insertion */
+.pied-mode{min-width:7.5em;justify-content:center;background:var(--yellow);color:var(--ink);font-weight:700;letter-spacing:.06em}
+.pied-etat[data-mode="insertion"] .pied-mode{background:var(--accent);color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.pied-page{overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--ink-2)}
+.pied-cmd{min-width:2.5em;justify-content:center;font-weight:700;background:#fff;color:var(--ink)}
+.pied-pos{min-width:4.5em;justify-content:flex-end;border-left:1px solid var(--ink-2);font-variant-numeric:tabular-nums}
+.pied-item{border-left:1px solid var(--ink-2)}
+
+/* bouton d'aide : cible de 1,75 rem de haut (≥ 24 px partout, WCAG 2.5.8) */
+.pied-etat button.pied-aide{
+  display:flex;align-items:center;gap:.45em;margin:0;padding:0 .85rem;
+  border:0;border-left:2px solid #fff;border-radius:0;background:var(--ink);color:#fff;
+  font:inherit;font-weight:700;cursor:pointer;
+}
+.pied-etat button.pied-aide:hover{background:var(--ink-2);text-decoration:underline}
+.pied-etat button.pied-aide:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.pied-etat button.pied-aide kbd{border-color:#fff;background:#fff;color:var(--ink);font-size:.95em}
+
+/* très étroit (reflow 320 px, zoom fort) : on garde le mode et l'aide, le reste se replie */
+@media (max-width:40rem){
+  .pied-page,.pied-pos{display:none}
+  .pied-zone[data-zone="centre"]{display:none}
+}
+
+@media print{.pied-etat{display:none}body{padding-bottom:0}}
+
+@media (forced-colors:active){
+  .pied-etat{border-top-color:CanvasText}
+  .pied-mode{forced-color-adjust:none;background:CanvasText;color:Canvas}
+  .pied-etat[data-mode="insertion"] .pied-mode{background:Highlight;color:HighlightText}
+}
