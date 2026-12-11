@@ -11,7 +11,8 @@
     "verifier": "node outils/verifier.cjs",
     "captures": "node outils/captures-ecrans.cjs",
     "ergonomie": "node outils/controle-ergonomie.cjs",
-    "cle": "node outils/cle.cjs"
+    "cle": "node outils/cle.cjs",
+    "verifier-barriere": "node outils/verifier-barriere.cjs"
   },
   "dependencies": {
     "astro": "^7.4.14"
