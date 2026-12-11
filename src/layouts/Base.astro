@@ -7,7 +7,9 @@
    lien d'évitement, comportement de la barre de thèmes (atelier.js), puis navigation au clavier
    (clavier.js et clavier.css, sur toutes les pages, accueil compris) chargée tout à la fin.
    La mémoire (memoire.js : progression, statistiques, erreurs, reprise, export) est chargée dans <head>,
-   avec la liste des pages du site (window.SITE), avant les moteurs qui l'utilisent. */
+   avec la liste des pages du site (window.SITE), avant les moteurs qui l'utilisent.
+   Barrière d'accès (barriere.js et barriere.css, seulement si src/cle.js définit une empreinte) : chargée dans
+   <head> avant tout le reste, elle cache le contenu jusqu'à ce que la bonne clé ait été donnée dans ce navigateur. */
 import style from "../styles/style.css?raw";
 import atelier from "../styles/atelier.css?raw";
 import atelierJs from "../moteur/atelier.js?raw";
@@ -15,7 +17,10 @@ import clavier from "../styles/clavier.css?raw";
 import clavierJs from "../moteur/clavier.js?raw";
 import memoire from "../styles/memoire.css?raw";
 import memoireJs from "../moteur/memoire.js?raw";
+import barriere from "../styles/barriere.css?raw";
+import barriereJs from "../moteur/barriere.js?raw";
 import { PAGES } from "../catalogue.js";
+import { EMPREINTE_CLE } from "../cle.js";
 
 interface Props {
   titre: string;            // <title>
@@ -29,17 +34,22 @@ const site = "window.SITE=" + JSON.stringify({
   base: import.meta.env.BASE_URL.replace(/\/?$/, "/"),
   pages: PAGES.map(({ id, niveau, sujet, titre }) => ({ id, niveau, sujet, titre })),
 }).replace(/</g, "\\u003c") + ";";
+const empreinte = (EMPREINTE_CLE || "").trim().toLowerCase();
+if (empreinte && !/^[0-9a-f]{64}$/.test(empreinte))
+  throw new Error("src/cle.js : EMPREINTE_CLE doit être un SHA-256 en hexadécimal (64 caractères), ou vide. Utiliser npm run cle.");
+const configBarriere = "window.BARRIERE=" + JSON.stringify({ empreinte, stockage: "japonais-cle" }) + ";";
 const ecran = `(function(){var d=window.devicePixelRatio||1,a=Math.round(Math.max(screen.width,screen.height)*d),b=Math.round(Math.min(screen.width,screen.height)*d),
 e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(e)document.documentElement.setAttribute("data-ecran",e);})();`;
 ---
 <!DOCTYPE html>
 <Fragment set:html={"<!--\n  SPDX-FileCopyrightText: 2026 FredericCJ\n  SPDX-License-Identifier: MPL-2.0\n  Source : https://github.com/FredericCJ/japonais\n-->"} />
-<html lang="fr">
+<html lang="fr" class={empreinte ? "verrou" : undefined}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Écran cible (définition physique, sans mise à l'échelle) → taille de base, voir style.css -->
 <script is:inline set:html={ecran}></script>
+{empreinte && <script is:inline set:html={configBarriere + barriereJs}></script>}
 <title>{titre}</title>
 <meta name="description" content={description}>
 <meta name="claude:search" content={description}>
@@ -49,11 +59,29 @@ e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(
 <style is:inline set:html={atelier}></style>
 <style is:inline set:html={clavier}></style>
 <style is:inline set:html={memoire}></style>
+{empreinte && <style is:inline set:html={barriere}></style>}
 {stylePropre && <style is:inline set:html={stylePropre}></style>}
 <script is:inline set:html={site}></script>
 <script is:inline set:html={memoireJs}></script>
 </head>
 <body class={classeBody || undefined}>
+{empreinte && (
+<div class="barriere" id="barriere" role="dialog" aria-modal="true" aria-labelledby="barriere-titre" aria-describedby="barriere-texte">
+  <div class="barriere-boite">
+    <div class="course-eyebrow"><span lang="ja">日本語</span><span>Accès réservé</span></div>
+    <h1 id="barriere-titre">Entraînement au japonais</h1>
+    <p class="barriere-lead" id="barriere-texte">Ce site est réservé aux personnes qui ont la clé. Entre-la une seule fois : ce navigateur s'en souviendra pour toutes les pages.</p>
+    <form autocomplete="on">
+      <input class="barriere-id" type="text" name="username" autocomplete="username" value="japonais" tabindex="-1" aria-hidden="true">
+      <label for="barriere-cle">Clé d'accès</label>
+      <div class="barriere-ligne"><input id="barriere-cle" name="password" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off"><button class="b" type="submit">Entrer</button></div>
+    </form>
+    <p class="barriere-msg" role="alert"></p>
+    <p class="barriere-note">La clé est vérifiée dans ce navigateur : rien n'est envoyé nulle part.</p>
+    <noscript><p class="barriere-msg">Active JavaScript pour entrer la clé.</p></noscript>
+  </div>
+</div>
+)}
 <a class="skip-link" href="#lesson">Aller directement à la leçon</a>
 <slot />
 {comportement && <script is:inline set:html={atelierJs}></script>}

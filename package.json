@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "verifier": "node outils/verifier.cjs",
     "captures": "node outils/captures-ecrans.cjs",
-    "ergonomie": "node outils/controle-ergonomie.cjs"
+    "ergonomie": "node outils/controle-ergonomie.cjs",
+    "cle": "node outils/cle.cjs"
   },
   "dependencies": {
     "astro": "^7.4.14"

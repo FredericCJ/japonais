@@ -1,0 +1,49 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Barrière d'accès (src/moteur/barriere.js) : tant que <html class="verrou">, le contenu est caché
+   (visibility et non display, pour que les moteurs mesurent la page normalement) et seule la fenêtre
+   de la clé s'affiche, dans le style atelier. Seulement des couleurs existantes. */
+html.verrou{overflow:hidden}
+html.verrou body>:not(.barriere){visibility:hidden}
+html:not(.verrou) .barriere{display:none}
+.barriere{
+  position:fixed;inset:0;z-index:10; /* sous le liseré de couleurs (body::before, z-index 20) */
+  display:grid;place-items:center;overflow:auto;
+  padding:2rem var(--content-gutter);
+  background:var(--paper);border-top:.45rem solid var(--accent);
+}
+.barriere-boite{
+  width:min(100%,38rem);
+  padding:2rem 2rem 1.5rem;
+  border:3px solid var(--ink);background:#fff;
+  box-shadow:.45rem .45rem 0 var(--panel-2);
+}
+.barriere .course-eyebrow{margin:0 0 1rem}
+.barriere h1{
+  margin:0 0 1rem;max-width:none;
+  font-size:2.6rem;line-height:1.05;letter-spacing:-.03em;
+}
+.barriere-lead{
+  margin:0 0 1.5rem;padding-left:1rem;
+  border-left:.36rem solid var(--accent);
+  font-size:1.03rem;line-height:1.62;
+}
+.barriere label{display:block;margin-bottom:.35rem;font-weight:700}
+.barriere-ligne{display:flex;gap:.55rem}
+.barriere input[type=password]{
+  flex:1 1 auto;min-width:0;min-height:2.85rem;
+  padding:.42rem .65rem;
+  font:inherit;font-size:1.1rem;color:var(--ink);
+  border:2px solid var(--ink);border-radius:0;background:#fff;
+}
+.barriere input[type=password]:focus{border-color:var(--focus);outline:3px solid var(--focus);outline-offset:2px}
+.barriere input[aria-invalid=true]{border-color:var(--bad)}
+.barriere button.b{min-height:2.85rem;padding:.42rem 1.2rem;font-size:1rem}
+.barriere button.b:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.barriere-msg{min-height:1.6em;margin:.6rem 0 0;font-weight:700;color:var(--bad)}
+.barriere-msg:empty{min-height:1.6em}
+.barriere-note{margin:.4rem 0 0;font-size:.88rem;color:var(--muted)}
+.barriere-id{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;padding:0}
+@media (max-width:30rem){.barriere-ligne{flex-direction:column}.barriere h1{font-size:2rem}}
+@media (forced-colors:active){.barriere-boite{border-color:CanvasText}}

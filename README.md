@@ -22,6 +22,8 @@ npm run dev      # http://localhost:4321/japonais/
 npm run build    # site statique dans dist/
 ```
 
+L'accès au site publié passe par une clé (une simple barrière pour limiter l'audience, pas un chiffrement : le contenu reste en clair ici). Seule son empreinte SHA-256 est dans le dépôt (`src/cle.js`) ; `npm run cle` la définit ou la change.
+
 Pour écrire une nouvelle page ou modifier le style, lire [GUIDE.md](GUIDE.md).
 
 ## Licence

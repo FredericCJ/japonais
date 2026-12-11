@@ -23,12 +23,15 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `src/moteur/moteur.js` | Exercices, correction, rappels ciblés, indices, mur, carte de maîtrise, révision des erreurs | Non |
 | `src/moteur/memoire.js` | Mémoire du navigateur (toutes les pages) : progression, statistiques, erreurs à revoir, reprise, export et import | Non |
 | `src/moteur/atelier.js` | Thème courant surligné dans la barre, barre de progression de lecture | Non |
+| `src/cle.js` | Empreinte SHA-256 de la clé d'accès du site (vide = pas de barrière), écrite par `npm run cle` | Non |
+| `src/moteur/barriere.js`, `src/styles/barriere.css` | Barrière d'accès : fenêtre de la clé, contenu caché tant qu'elle n'a pas été donnée | Non |
 | `src/moteur/clavier.js` | Navigation au clavier façon vim de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
 | `src/styles/style.css` | Style de base : trois écrans cibles, directive visuelle, composants des nuances | Non |
 | `src/styles/atelier.css` | Refonte « atelier », chargée après `style.css` et prioritaire | Non |
 | `src/styles/clavier.css` | Focus visible, exercice actif, numéros des réponses, ligne d'état, fenêtre d'aide | Non |
 | `src/styles/memoire.css` | Compteurs, panneau « Statistiques, erreurs et sauvegarde », calendrier d'activité, tableau de bord de l'accueil | Non |
 | `modele/page.astro`, `modele/donnees.js` | Modèle complet commenté (obligation et permission) | Copier |
+| `outils/cle.cjs` | `npm run cle` : définir, changer ou retirer la clé d'accès | Non |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
 | `outils/captures-ecrans.cjs` | Captures aux trois écrans cibles, débordement, erreurs JavaScript | Non |
 | `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états | Non |
@@ -222,6 +225,28 @@ Règles à garder si on modifie `clavier.js` :
 - Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()` (une touche) ou `SUITES` (deux touches, préfixe `g` ou `z`), puis mettre à jour le tableau ci-dessus.
 
 Contrôle : après `npm run build`, parcourir une page au clavier seul (`l`, `j`, `1`-`9`, `Entrée`, `n`, `g` `i`, `Échap`, `Maj` + `G`, `?`) et vérifier qu'écrire « jkgG » dans un champ, en romaji comme en kana, ne déclenche rien.
+
+## Clé d'accès (barrière, pas un chiffrement)
+
+Demande de Fred (11 déc. 2026) : **limiter l'audience**, rien de plus. Rien n'est confidentiel ; le contenu reste en clair dans le dépôt public et dans les pages publiées, et quiconque veut vraiment le lire peut télécharger le site et retirer la barrière de son côté. C'est accepté.
+
+- `src/cle.js` contient seulement `EMPREINTE_CLE` : le SHA-256 (hexadécimal, 64 caractères) de la clé, après normalisation Unicode NFC et suppression des espaces des bords. Vide = pas de barrière (rien n'est ajouté aux pages). **La clé elle-même n'est jamais écrite dans le dépôt.**
+- `Base.astro` pose `<html class="verrou">` et charge `barriere.js` puis `barriere.css` dans `<head>`, avant le corps : le contenu est caché (`visibility:hidden`, la page reste mise en page normalement pour les moteurs) et seule la fenêtre de la clé s'affiche. Pas de flash de contenu.
+- Le navigateur hache la clé tapée (Web Crypto, SHA-256) et la compare à l'empreinte. Bonne clé : l'empreinte est gardée dans `localStorage` (`japonais-cle`), la page s'ouvre tout de suite, et toutes les autres pages s'ouvrent directement. Changer l'empreinte redemande la clé partout. « Effacer tout le site » ne touche pas à cette entrée.
+- Une page téléchargée (`file://`) demande la clé une fois. Il faut `https`, `localhost` ou `file://` (Web Crypto) ; sur une adresse en `http` simple, la fenêtre le dit.
+- Tant que c'est verrouillé, `clavier.js` ne fait rien (la clé s'écrit librement, une lettre tapée hors du champ y ramène) et le chronomètre de `memoire.js` ne compte pas.
+- Les outils de contrôle (`captures-ecrans.cjs`, `controle-ergonomie.cjs`) ouvrent les pages comme avec la clé (`outils/deverrouiller.cjs`) ; `VERROU=1` devant la commande garde la barrière pour la contrôler elle-même.
+
+**Définir ou changer la clé :**
+
+```sh
+npm run cle                                   # demande la clé deux fois, sans l'afficher, écrit l'empreinte
+printf '%s' 'ma clé' | npm run cle            # même chose depuis l'entrée standard
+npm run cle -- --empreinte <64 caractères>    # empreinte déjà calculée ailleurs
+npm run cle -- --aucune                       # retirer la barrière
+```
+
+Empreinte à la main, sans Node : `printf '%s' 'ma clé' | sha256sum` (Linux) ou `| shasum -a 256` (macOS). Puis commit de `src/cle.js` et push sur `main` : le site republié demande la nouvelle clé.
 
 ## Mémoire, statistiques et sauvegarde
 
