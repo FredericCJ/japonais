@@ -44,6 +44,16 @@ export const PAGES = [
     resume: "Révision des quatre pages N5 : répondre à une question, retrouver la question d'une réponse, selon la personne.",
     couleur: 5,
   },
+  {
+    id: "demo-combinaisons-lettres",
+    niveau: "A1",
+    cadre: "フランス語 CEFR",
+    sujet: "デモ：つづりと発音",
+    titre: "フランス語のつづりの組み合わせをマスターする",
+    resume: "Page de démonstration, entièrement en japonais, pour des Japonais qui apprennent le français : ou, eau, ai, oi, an/en, on, in/ain, ch, gn, qu, ill, ui… Sert à faire essayer le site à des collègues.",
+    couleur: 6,
+    demo: true,
+  },
 ];
 
 export const fiche = (id) => {

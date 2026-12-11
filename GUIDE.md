@@ -24,6 +24,7 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `src/moteur/memoire.js` | Mémoire du navigateur (toutes les pages) : progression, statistiques, erreurs à revoir, reprise, export et import | Non |
 | `src/moteur/atelier.js` | Thème courant surligné dans la barre, barre de progression de lecture | Non |
 | `src/cle.js` | Empreinte SHA-256 de la clé d'accès du site (vide = pas de barrière), écrite par `npm run cle` | Non |
+| `src/moteur/ecoute.js` | Écoute des mots français (synthèse vocale du navigateur) : page de démonstration seulement | Non |
 | `src/moteur/barriere.js`, `src/styles/barriere.css` | Barrière d'accès : fenêtre de la clé, contenu caché tant qu'elle n'a pas été donnée | Non |
 | `src/moteur/clavier.js` | Navigation au clavier façon vim de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
 | `src/styles/style.css` | Style de base : trois écrans cibles, directive visuelle, composants des nuances | Non |
@@ -185,6 +186,26 @@ generateurs:[{id:"g-wa-ga",t:"pa",cat:"ecrire",poids:1,fabrique:(O,deja)=>{
 Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la carte de maîtrise qu'il alimente (le clic sur cette case le tire, et chaque erreur ajoute une variante en fin de série). Un objet `ordre` peut porter `consigne` (HTML, remplace « Remets les morceaux en ordre »). Exemple complet : `src/lecons/questions-reponses-n5/donnees.js` (six générateurs par paire question-réponse).
 
 `fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
+
+## La page de démonstration (`demo-combinaisons-lettres`)
+
+Demande de Fred (11 déc. 2026) : une page **hors programme, seule de son genre**, entièrement **en japonais**, pour des Japonais qui apprennent le français (les combinaisons de lettres : ou, eau, ai, oi, an/en, on, in/ain, ch, gn, qu, ill, ui…). Elle sert à faire essayer les fonctionnalités du site à des collègues japonais et à recueillir leur avis sur le design. **Ce n'est pas une traduction du site** : le reste du site ne change pas, et aucune autre page ne doit utiliser ces réglages sans demande de Fred.
+
+Elle passe par le même moteur, le même layout et les mêmes composants que les autres pages, grâce à des réglages **facultatifs, sans effet quand ils sont absents** (le HTML des autres pages est identique) :
+
+| Réglage | Où | Effet |
+|---|---|---|
+| `page.saisie: "latin"` | `donnees.js` | Réponses en lettres latines : minuscules et majuscules confondues, apostrophes typographiques acceptées, accents exigés (un oubli d'accent reçoit le rappel `accents`). Sans ce réglage : kana ou kanji, lettres latines refusées. |
+| `page.libelles` | `donnees.js` | Remplace les textes du moteur (boutons, verdicts, filtres du mur, carte…) : liste complète et valeurs françaises par défaut dans `TX`, en tête de la partie 3 de `moteur.js`. |
+| `langue`, `libelles`, `memoire` | propriétés de `PageEntrainement` | `langue` = `lang` de `<html>` (la barrière, le pied et l'aide clavier gardent `lang="fr"`). `libelles` = textes du haut de page, du tableau de bord, du mur et du pied de page (clés et défauts dans chaque composant : `l.cle ?? "texte français"`). `memoire` = phrases du tableau de bord écrites par `memoire.js` (`window.TEXTES_PAGE`). |
+| `demo: true`, `cadre` | `src/catalogue.js` | Fiche présentée à part sur l'accueil (« Page de démonstration »), hors du décompte des pages et des niveaux ; `cadre` remplace « JLPT » devant le niveau ; réglage des furigana caché. |
+| `html:lang(ja)` | `atelier.css` | Étiquettes écrites par le CSS (« Tableau de bord », « Nuances et cas d'usage », « Point clé », « Piège ») traduites pour une page en japonais. |
+
+Restent en français, communs au site (choix de Fred) : l'aide des raccourcis, le pied d'état, la fenêtre de la clé et le détail du panneau « Statistiques » (calendrier, chiffres, liste des erreurs).
+
+**Écoute** : `src/moteur/ecoute.js` (inclus par la page seule) lit les mots français avec la synthèse vocale du navigateur (voix française : en ligne dans Chrome et Edge ; Firefox sous Windows seulement si une voix française est installée). Chaque `.mot[lang=fr]` du cours reçoit un bouton ▶ ; dans les exercices, les générateurs écrivent eux-mêmes des `button.ecoute[data-dire]`. Le pied d'état (zone centrale) affiche la voix utilisée ou « 音声なし ». Les transcriptions (`.api`) utilisent « Noto Sans » réduite aux signes utilisés (paramètre `text` de Google Fonts), pour que le tilde des voyelles nasales tienne sur sa lettre.
+
+**Données** : tout est fabriqué par des générateurs à partir de tables (sons, lignes de la carte, mots découpés en graphèmes, paires minimales, exceptions) ; la carte de maîtrise croise les sons (21 lignes) et sept types d'exercices. Le texte du cours est une chaîne convertie dans le frontmatter (`⟦mot|api⟧`, `⟪api⟫`) : voir l'en-tête de `src/pages/demo-combinaisons-lettres.astro`.
 
 ## Navigation au clavier (façon vim)
 

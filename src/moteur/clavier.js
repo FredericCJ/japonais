@@ -87,7 +87,7 @@
   ];
   const touches=t=>t.map(k=>k==="…"?"…":"<kbd>"+k+"</kbd>").join(" ");
   const aide=D.createElement("dialog");
-  aide.className="aide-clavier";aide.id="aide-clavier";aide.setAttribute("aria-labelledby","aide-clavier-titre");
+  aide.className="aide-clavier";aide.id="aide-clavier";if(D.documentElement.lang!=="fr") aide.lang="fr";aide.setAttribute("aria-labelledby","aide-clavier-titre");
   aide.innerHTML='<div class="aide-tete"><h2 id="aide-clavier-titre">Raccourcis clavier, façon vim</h2>'+
     '<span class="aide-mesure" title="Zone d\'affichage de cette fenêtre, en px CSS (cible du site : au moins 943 × 900)">Fenêtre <b data-mesure></b></span>'+
     '<button type="button" class="b quiet" data-fermer>Fermer <kbd>Échap</kbd></button></div>'+

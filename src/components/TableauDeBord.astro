@@ -14,64 +14,66 @@ interface Props {
   resumeCarte?: string;   // texte sous le titre de la carte (le moteur commun le calcule)
   ariaCarte?: string;
   carte?: boolean;        // false : page sans carte de maîtrise
+  furigana?: boolean;     // false : réglage des furigana caché (page sans kanji à lire, page de démonstration)
+  l?: Record<string, string>; // libellés propres à la page (page de démonstration en japonais), français par défaut
 }
 const { id, furi = "connu", niveau = "N5", libelleForme = "Forme demandée",
-  resumeCarte = "clique une case pour lancer une série ciblée", ariaCarte = "Carte de maîtrise", carte = true } = Astro.props;
+  resumeCarte = "clique une case pour lancer une série ciblée", ariaCarte = "Carte de maîtrise", carte = true, furigana = true, l = {} } = Astro.props;
 ---
 <div class="dash" id="dash">
   <div class="nums">
-    <div><b id="n-today">0</b>réponses aujourd'hui<small id="n-today-sub"></small></div>
-    <div><b id="n-serie">0</b>jours de suite<small id="n-serie-sub"></small></div>
-    <div><b id="n-total">0</b>réponses au total<small id="n-total-sub"></small></div>
-    <div class="revoir"><b id="n-revoir">0</b>exercices à revoir<button type="button" class="b reviser" id="btn-reviser" aria-keyshortcuts="r" disabled>Réviser mes erreurs</button></div>
+    <div><b id="n-today">0</b>{l.aujourdhui ?? "réponses aujourd'hui"}<small id="n-today-sub"></small></div>
+    <div><b id="n-serie">0</b>{l.serie ?? "jours de suite"}<small id="n-serie-sub"></small></div>
+    <div><b id="n-total">0</b>{l.total ?? "réponses au total"}<small id="n-total-sub"></small></div>
+    <div class="revoir"><b id="n-revoir">0</b>{l.revoir ?? "exercices à revoir"}<button type="button" class="b reviser" id="btn-reviser" aria-keyshortcuts="r" disabled>{l.reviser ?? "Réviser mes erreurs"}</button></div>
   </div>
   {carte && <details class="mastery-details" id="carte-maitrise">
     <summary>
-      <span>Carte de maîtrise détaillée</span>
+      <span>{l.carte ?? "Carte de maîtrise détaillée"}</span>
       <small id="carte-resume">{resumeCarte}</small>
     </summary>
     <div class="mastery-panel">
       <div class="heatwrap"><table class="heat" id="heat" aria-label={ariaCarte}></table></div>
       <div class="legend">
-        <span><i class="cell" data-l="n"></i>pas encore vu</span>
-        <span><i class="cell" data-l="0">0</i>raté récemment</span>
-        <span><i class="cell" data-l="1">1</i><i class="cell" data-l="2">2</i><i class="cell" data-l="3">3</i><i class="cell" data-l="4">4</i>en cours</span>
-        <span><i class="cell" data-l="5">5</i>acquis</span>
+        <span><i class="cell" data-l="n"></i>{l.nonVu ?? "pas encore vu"}</span>
+        <span><i class="cell" data-l="0">0</i>{l.rate ?? "raté récemment"}</span>
+        <span><i class="cell" data-l="1">1</i><i class="cell" data-l="2">2</i><i class="cell" data-l="3">3</i><i class="cell" data-l="4">4</i>{l.enCours ?? "en cours"}</span>
+        <span><i class="cell" data-l="5">5</i>{l.acquis ?? "acquis"}</span>
       </div>
     </div>
   </details>}
   <details class="mastery-details memoire-details" id="stats-memoire">
     <summary>
-      <span>Statistiques, erreurs et sauvegarde</span>
-      <small id="stats-resume">activité, temps, erreurs récentes</small>
+      <span>{l.stats ?? "Statistiques, erreurs et sauvegarde"}</span>
+      <small id="stats-resume">{l.statsResume ?? "activité, temps, erreurs récentes"}</small>
     </summary>
     <div class="memoire-panel">
       <div class="activite">
-        <h3 class="memoire-titre">Activité, 18 dernières semaines</h3>
+        <h3 class="memoire-titre">{l.activite ?? "Activité, 18 dernières semaines"}</h3>
         <div class="calendrier" id="calendrier" role="img"></div>
-        <p class="cal-legende" aria-hidden="true"><span>moins</span><i class="cal-j" data-n="0"></i><i class="cal-j" data-n="1"></i><i class="cal-j" data-n="2"></i><i class="cal-j" data-n="3"></i><i class="cal-j" data-n="4"></i><span>plus</span></p>
+        <p class="cal-legende" aria-hidden="true"><span>{l.moins ?? "moins"}</span><i class="cal-j" data-n="0"></i><i class="cal-j" data-n="1"></i><i class="cal-j" data-n="2"></i><i class="cal-j" data-n="3"></i><i class="cal-j" data-n="4"></i><span>{l.plus ?? "plus"}</span></p>
         <dl class="chiffres" id="chiffres"></dl>
       </div>
       <div class="erreurs">
-        <h3 class="memoire-titre">Dernières erreurs</h3>
+        <h3 class="memoire-titre">{l.erreurs ?? "Dernières erreurs"}</h3>
         <ol class="liste-erreurs" id="liste-erreurs"></ol>
       </div>
       <div class="donnees" id="donnees-page">
-        <h3 class="memoire-titre">Sauvegarde</h3>
-        <p>Ta progression reste dans ce navigateur, sur cet appareil. Pour la retrouver dans un autre navigateur ou dans la page téléchargée : exporte un fichier, puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu. Effacer garde tes réglages (furigana, forme affichée) et demande deux clics.</p>
+        <h3 class="memoire-titre">{l.sauvegarde ?? "Sauvegarde"}</h3>
+        <p>{l.sauvegardeTexte ?? "Ta progression reste dans ce navigateur, sur cet appareil. Pour la retrouver dans un autre navigateur ou dans la page téléchargée : exporte un fichier, puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu. Effacer garde tes réglages (furigana, forme affichée) et demande deux clics."}</p>
         <div class="donnees-grille">
           <div class="donnees-groupe">
-            <h4>Cette page</h4>
-            <p class="donnees-actions"><button type="button" class="b" data-exporter={id}>Exporter cette page</button><button type="button" class="b quiet" data-effacer={id}>Effacer cette page</button></p>
+            <h4>{l.cettePage ?? "Cette page"}</h4>
+            <p class="donnees-actions"><button type="button" class="b" data-exporter={id}>{l.exporterPage ?? "Exporter cette page"}</button><button type="button" class="b quiet" data-effacer={id}>{l.effacerPage ?? "Effacer cette page"}</button></p>
           </div>
           <div class="donnees-groupe">
-            <h4>Tout le site, dans ce navigateur</h4>
-            <p class="donnees-actions"><button type="button" class="b ghost" data-exporter="site">Exporter tout le site</button><button type="button" class="b quiet" data-effacer="site">Effacer tout le site</button></p>
+            <h4>{l.toutSite ?? "Tout le site, dans ce navigateur"}</h4>
+            <p class="donnees-actions"><button type="button" class="b ghost" data-exporter="site">{l.exporterSite ?? "Exporter tout le site"}</button><button type="button" class="b quiet" data-effacer="site">{l.effacerSite ?? "Effacer tout le site"}</button></p>
           </div>
           <div class="donnees-groupe">
-            <h4>Importer</h4>
-            <p class="donnees-actions"><label class="b fichier">Importer une sauvegarde<input type="file" accept="application/json,.json"></label></p>
-            <p class="donnees-note">Une page ou tout le site : chaque page du fichier est fusionnée avec la tienne.</p>
+            <h4>{l.importer ?? "Importer"}</h4>
+            <p class="donnees-actions"><label class="b fichier">{l.importerBouton ?? "Importer une sauvegarde"}<input type="file" accept="application/json,.json"></label></p>
+            <p class="donnees-note">{l.importerNote ?? "Une page ou tout le site : chaque page du fichier est fusionnée avec la tienne."}</p>
           </div>
         </div>
         <p class="donnees-msg" role="status"></p>
@@ -80,16 +82,16 @@ const { id, furi = "connu", niveau = "N5", libelleForme = "Forme demandée",
   </details>
   <div class="bars" id="bars"></div>
   <div class="settings">
-    <span>Furigana
+    <span hidden={!furigana}>Furigana
       <span class="seg" id="seg-furi">
         <button type="button" data-v={furi}>au-delà du {niveau}</button><button type="button" data-v="all">partout</button><button type="button" data-v="none">aucun</button>
       </span>
     </span>
     <span><span id="lab-forme">{libelleForme}</span>
       <span class="seg" id="seg-hint">
-        <button type="button" data-v="1">affichée</button><button type="button" data-v="0">masquée (plus dur)</button>
+        <button type="button" data-v="1">{l.affichee ?? "affichée"}</button><button type="button" data-v="0">{l.masquee ?? "masquée (plus dur)"}</button>
       </span>
     </span>
   </div>
-  <div class="sync" id="sync">Progression enregistrée dans ce navigateur.</div>
+  <div class="sync" id="sync">{l.sync ?? "Progression enregistrée dans ce navigateur."}</div>
 </div>

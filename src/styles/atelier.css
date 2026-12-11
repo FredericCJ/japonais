@@ -582,3 +582,27 @@ body.accueil header.top .lead{max-width:70ch}
 .fiche p{margin:0;max-width:none}
 .fiche .ouvrir{font-weight:700}
 .fiche .ouvrir::after{content:" →"}
+
+/* ---------- page de démonstration (français pour japonophones, html lang="ja") ----------
+   Mots français (.mot), transcription phonétique (.api), bouton d'écoute (.ecoute, src/moteur/ecoute.js),
+   et étiquettes écrites par le CSS traduites pour une page en japonais. Sans effet sur les autres pages. */
+.mot{font-family:var(--f-body);font-weight:600}
+.mot b{font-weight:800;text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.2em}
+.api{font-family:"Noto Sans","Segoe UI","DejaVu Sans","Lucida Sans Unicode",var(--f-body);font-weight:400;white-space:nowrap}
+button.ecoute{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;margin:0 .2em;padding:0;
+  vertical-align:-.3em;border:2px solid var(--accent);border-radius:0;background:#fff;color:var(--accent);cursor:pointer;font:inherit;line-height:1}
+button.ecoute::before{content:"";margin-left:.14em;border-left:.6em solid currentColor;border-top:.36em solid transparent;border-bottom:.36em solid transparent}
+button.ecoute:hover{background:var(--accent);color:#fff}
+html.sans-voix button.ecoute{border-style:dashed;border-color:var(--line);color:var(--muted)}
+html.sans-voix button.ecoute:hover{background:#fff;color:var(--muted)}
+html:lang(ja) .q small,html:lang(ja) .opts small{display:block;margin-top:.1rem;font-family:var(--f-jp);font-size:.8rem;font-weight:400;color:var(--muted)}
+html:lang(ja) .tw td .mot{font-size:1.05em}
+.pied-voix{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.settings>[hidden]{display:none}
+.fiches-demo{margin-top:1.5rem}
+.fiche.demo{border-left-style:dashed;border-right-style:dashed;border-bottom-style:dashed}
+html:lang(ja) .dash::before{content:"学習ダッシュボード"}
+html:lang(ja) .nuances::before{content:"使い分けと注意点"}
+html:lang(ja) .note::before{content:"ポイント"}
+html:lang(ja) .note.piege::before{content:"注意"}
+@media (forced-colors:active){button.ecoute::before{border-left-color:ButtonText}}

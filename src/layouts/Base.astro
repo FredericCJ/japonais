@@ -32,8 +32,10 @@ interface Props {
   stylePropre?: string;     // CSS propre à la page (couleurs de thème d'une page historique…)
   classeBody?: string;
   comportement?: boolean;   // barre de thèmes active et progression de lecture (pages d'entraînement)
+  langue?: string;          // attribut lang de <html> : "fr" par défaut ("ja" : page de démonstration en japonais)
+  evitement?: string;       // texte du lien d'évitement
 }
-const { titre, description, stylePropre = "", classeBody = "", comportement = true } = Astro.props;
+const { titre, description, stylePropre = "", classeBody = "", comportement = true, langue = "fr", evitement = "Aller directement à la leçon" } = Astro.props;
 const site = "window.SITE=" + JSON.stringify({
   base: import.meta.env.BASE_URL.replace(/\/?$/, "/"),
   pages: PAGES.map(({ id, niveau, sujet, titre }) => ({ id, niveau, sujet, titre })),
@@ -50,7 +52,7 @@ e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(
 ---
 <!DOCTYPE html>
 <Fragment set:html={"<!--\n  SPDX-FileCopyrightText: 2026 FredericCJ\n  SPDX-License-Identifier: MPL-2.0\n  Source : https://github.com/FredericCJ/japonais\n-->"} />
-<html lang="fr" class={empreinte ? "verrou" : undefined}>
+<html lang={langue} class={empreinte ? "verrou" : undefined}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,7 +76,7 @@ e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(
 </head>
 <body class={classeBody || undefined}>
 {empreinte && (
-<div class="barriere" id="barriere" role="dialog" aria-modal="true" aria-labelledby="barriere-titre" aria-describedby="barriere-texte">
+<div class="barriere" id="barriere" lang={langue !== "fr" ? "fr" : undefined} role="dialog" aria-modal="true" aria-labelledby="barriere-titre" aria-describedby="barriere-texte">
   <div class="barriere-boite">
     <div class="course-eyebrow"><span lang="ja">日本語</span><span>Accès réservé</span></div>
     <h1 id="barriere-titre">Entraînement au japonais</h1>
@@ -90,9 +92,9 @@ e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(
   </div>
 </div>
 )}
-<a class="skip-link" href="#lesson">Aller directement à la leçon</a>
+<a class="skip-link" href="#lesson">{evitement}</a>
 <slot />
-<div class="pied-etat" id="pied-etat" data-mode="normal" role="region" aria-label="Barre d'état">
+<div class="pied-etat" id="pied-etat" lang={langue !== "fr" ? "fr" : undefined} data-mode="normal" role="region" aria-label="Barre d'état">
   <div class="pied-zone" data-zone="gauche"><span class="pied-mode">NORMAL</span><span class="pied-page" title={titre}>{nomPage}</span></div>
   <div class="pied-zone" data-zone="centre"></div>
   <div class="pied-zone" data-zone="droite"><span class="pied-cmd" hidden></span><span class="pied-pos" title="Position dans la page"></span></div>

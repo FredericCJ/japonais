@@ -24,22 +24,27 @@ interface Props {
   debut: string;         // ancre du premier thème, pour « Commencer la leçon »
   donnees: string;       // contenu de src/lecons/<id>/donnees.js (import ?raw)
   mur?: number;
+  langue?: string;       // langue du contenu (attribut lang de <html>) : "fr" par défaut, "ja" pour la page de démonstration
+  libelles?: Record<string, string>; // libellés propres à la page (haut de page, tableau de bord, mur, pied), français par défaut
+  memoire?: Record<string, string>;  // phrases du tableau de bord écrites par memoire.js (window.TEXTES_PAGE)
 }
-const { id, titre, description, h1, chapeau, debut, donnees, mur = 40 } = Astro.props;
+const { id, titre, description, h1, chapeau, debut, donnees, mur = 40, langue, libelles = {}, memoire } = Astro.props;
 const f = fiche(id);
+const textesPage = memoire ? "window.TEXTES_PAGE=" + JSON.stringify(memoire).replace(/</g, "\\u003c") + ";" : "";
 if (donnees.toLowerCase().includes("</script")) throw new Error(id + " : donnees.js ne doit pas contenir « </script »");
 ---
-<Base titre={titre} description={description} classeBody="furi-connu">
-  <EnTete niveau={f.niveau} sujet={f.sujet} titre={h1} chapeau={chapeau} debut={debut}>
-    <TableauDeBord id={id} niveau={f.niveau} />
+<Base titre={titre} description={description} classeBody="furi-connu" langue={langue} evitement={libelles.evitement}>
+  {textesPage && <script is:inline set:html={textesPage}></script>}
+  <EnTete niveau={f.niveau} cadre={f.cadre} sujet={f.sujet} titre={h1} chapeau={chapeau} debut={debut} l={libelles}>
+    <TableauDeBord id={id} niveau={f.niveau} furigana={!f.demo} l={libelles} />
   </EnTete>
 
-  <nav class="bar" id="nav" aria-label="Thèmes"><div class="wrap"></div></nav>
+  <nav class="bar" id="nav" aria-label={libelles.themes ?? "Thèmes"}><div class="wrap"></div></nav>
 
   <main class="wrap" id="lesson">
     <slot />
-    <Mur n={mur} />
-    <PiedDePage id={id} />
+    <Mur n={mur} l={libelles} />
+    <PiedDePage id={id} l={libelles} />
   </main>
 
   <script is:inline set:html={donnees}></script>

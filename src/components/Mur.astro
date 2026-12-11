@@ -3,13 +3,13 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /* Section finale : le mur d'exercices mélangés. Le texte d'introduction peut être remplacé par un slot. */
-interface Props { n?: number; nav?: boolean }
-const { n = 40, nav = true } = Astro.props;
+interface Props { n?: number; nav?: boolean; l?: Record<string, string> } // l : libellés propres à la page (murNav, murKicker, murTitre, murIntro, murSerie)
+const { n = 40, nav = true, l = {} } = Astro.props;
 ---
-<section id="mur" data-nav={nav ? "Le mur" : undefined} style="--c:var(--accent)">
-  <div class="kicker">Consolidation</div>
-  <h2>Le mur d'exercices</h2>
-  {Astro.slots.has("default") ? <slot /> :
+<section id="mur" data-nav={nav ? (l.murNav ?? "Le mur") : undefined} style="--c:var(--accent)">
+  <div class="kicker">{l.murKicker ?? "Consolidation"}</div>
+  <h2>{l.murTitre ?? "Le mur d'exercices"}</h2>
+  {l.murIntro ? <p set:html={l.murIntro} /> : Astro.slots.has("default") ? <slot /> :
   <p>Des exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur ce que tu rates. Chaque erreur ajoute une variante à la fin du mur. Relance un mur autant de fois que tu veux : les mots et les phrases changent à chaque tirage. Le filtre « nuances et cas d'usage » ne garde que les exercices de choix de forme, de registre et de situation.</p>}
-  <div class="drill wall" data-topic="all" data-n={n} data-title="Mur du jour"></div>
+  <div class="drill wall" data-topic="all" data-n={n} data-title={l.murSerie ?? "Mur du jour"}></div>
 </section>

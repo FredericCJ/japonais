@@ -24,10 +24,10 @@ function kana(s){return String(s).replace(/\[([^|\]]+)\|([^\]]+)\]/g,"$2");}
 function kanji(s){return String(s).replace(/\[([^|\]]+)\|([^\]]+)\]/g,"$1");}
 const PONCT=/[\s。、．.,!！?？〜~「」『』（）()＿_・…]/g;
 function clean(x){return String(x).replace(PONCT,"");}
-function norm(x){return clean(String(x).normalize("NFKC")).replace(/(よね|よ|ね)$/,"");}
+function norm(x){const s=clean(String(x).normalize("NFKC")).replace(/(よね|よ|ね)$/,"");return SAISIE_LATINE?s.toLowerCase().replace(/[’‘`´]/g,"'"):s;}
 function toRe(s){return s.replace(/\[([^|\]]+)\|([^\]]+)\]|([.*+?^${}()|\\[\]])/g,(m,b,r,sp)=>sp?"\\"+sp:"(?:"+b+"|"+r+")");}
 // accepte kana ou kanji pour chaque [漢字|かな], contexte avant/après facultatif
-function matcher(list,pre,post){const R=x=>toRe(clean(x));return new RegExp("^"+(pre?"(?:"+R(pre)+")?":"")+"(?:"+list.map(R).join("|")+")"+(post?"(?:"+R(post)+")?":"")+"$");}
+function matcher(list,pre,post){const R=x=>toRe(clean(SAISIE_LATINE?String(x).normalize("NFC").toLowerCase():x));return new RegExp("^"+(pre?"(?:"+R(pre)+")?":"")+"(?:"+list.map(R).join("|")+")"+(post?"(?:"+R(post)+")?":"")+"$");}
 function same(a,b){return kanji(a)===kanji(b)||kana(a)===kana(b);}
 /* français : {fr} = sens à l'infinitif, {de_fr} = « de / d' » + sens, {fr_tu} {fr_vous} {fr_je} = verbe pronominal accordé */
 function de(x){return (/^[aeiouyéèêâîôh]/i.test(x)?"d'":"de ")+x;}
@@ -222,6 +222,30 @@ function fausses(W,tpl){
 
 /* ---------- 3. fabriques d'exercices ---------- */
 const L=prepare(typeof LECON!=="undefined"?LECON:{}),N=L;
+/* Saisie : par défaut en japonais (kana ou kanji, lettres latines refusées). page.saisie:"latin" = réponses en lettres
+   latines (page de démonstration en français) : minuscules et majuscules confondues, accents exigés (un oubli d'accent
+   reçoit un rappel ciblé). Libellés : page.libelles remplace, pour cette page seulement, les textes ci-dessous. */
+const SAISIE_LATINE=N.page.saisie==="latin";
+const TX=Object.assign({
+  verifier:"Vérifier",indice:"Indice",voir:"Voir la réponse",reponse:"Réponse :",phrase:"Phrase :",taReponse:"Ta réponse",
+  placeholder:SAISIE_LATINE?"":"en kana ou en kanji",vide:"Écris d'abord ta réponse dans le champ.",
+  latin:"Écris en japonais, en kana ou avec les kanji, pas en lettres latines.",accents:"Presque : vérifie les accents.",
+  juste:"✓ Juste",justeAide:"✓ Juste, avec de l'aide",justeDeux:"✓ Juste au deuxième essai",pasEncore:"✗ Pas encore",
+  unEssai:"✗ Pas tout à fait. Il te reste un essai.",ordreEssai:"✗ Pas dans cet ordre. Il te reste un essai.",affichee:"Réponse affichée",
+  pasCa:"✗ Ce n'était pas ça",indiceTitre:"Indice.",rappel:"Rappel : ",taReponseQcm:"Ta réponse : ",
+  ordreConsigne:"Remets les morceaux en ordre :",ordreRappel:"Rappel : le complément vient avant le verbe, et la terminaison se colle au verbe sans rien entre les deux.",
+  intrus:" Attention, un morceau ne sert à rien.",avecIntrus:"avec intrus",enOrdre:"à remettre en ordre",chipNuance:"nuance",
+  variante:"Une variante a été ajoutée à la fin de la série.",numero:"n° ",melange:"Mélange",
+  score:"{fait} / {total} faits · {juste} justes du premier coup",exercices:"Exercices",theme:"Thème",tous:"tous",type:"Type",
+  modes:["mélangé","champs à remplir","QCM et ordre","nuances et cas d'usage"],nouveauMur:"Tirer un nouveau mur",nouvelleSerie:"Nouvelle série",
+  ajouter:"Ajouter 20 exercices",aucun:"Pas encore d'exercice de ce type pour ce thème.",
+  revision:"Révision de tes erreurs : <b>{n}</b> exercice{s} à revoir. Chacun sort de la liste après deux réussites du premier coup.",
+  revenir:"Revenir au mur complet",ciblee:"Série ciblée : ",carteClic:"clique une case pour lancer une série ciblée",
+  carteAxes:{fn:"sens",reg:"registres",t:"thèmes",gabarit:"formes",famille:"familles"},carteLignes:"lignes",carteColonnes:"colonnes",
+  niveau:" : niveau {n} sur 5, {r} réponses",pasVu:" : pas encore vu",auDela:"au-delà du {niveau}",
+  alerteNuances:"Section « Nuances et cas d'usage » manquante pour ce thème. Elle est obligatoire."
+},N.page.libelles||{});
+const tx=(k,v)=>String(TX[k]).replace(/\{(\w+)\}/g,(m,x)=>v&&v[x]!=null?v[x]:m);
 const KNOWN=(N.page.niveau==="N5"?KANJI_N5:KANJI_N5+KANJI_N4)+(N.page.kanjiConnus||"");
 function rnd(n){return Math.floor(Math.random()*n);}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -371,16 +395,19 @@ function mkTransfo(k,used){
 function opt(o){return Array.isArray(o)?{txt:o[0],why:o[1]}:{txt:o};}
 function mkQcm(h){
   const o=h.o.map(opt);
-  return {render:"choice",cat:h.nuance?"nuance":"qcm",t:h.t,skill:h.id,cell:h.cell||null,chips:h.nuance?["nuance"]:[],q:rb(h.q),
+  return {render:"choice",cat:h.nuance?"nuance":"qcm",t:h.t,skill:h.id,cell:h.cell||null,chips:h.nuance?[TX.chipNuance]:[],q:rb(h.q),
     opts:h.ordreFixe?o.map((x,i)=>({h:jp(x.txt),ok:i===0?1:0,why:x.why&&rb(x.why)})):shuffle(o.map((x,i)=>({h:jp(x.txt),ok:i===0?1:0,why:x.why&&rb(x.why)}))),e:rb(h.e||"")};
 }
 function mkChamp(c){
   const pieges=(c.pieges||[]).map(a=>({re:new RegExp(a[0]),msg:a[1]}));
-  return {render:"field",cat:c.nuance?"nuance":"ecrire",t:c.t,skill:c.id,cell:c.cell||null,chips:(c.forme&&S.set.hint?[{jp:c.forme}]:[]).concat(c.nuance?["nuance"]:[]),
+  return {render:"field",cat:c.nuance?"nuance":"ecrire",t:c.t,skill:c.id,cell:c.cell||null,chips:(c.forme&&S.set.hint?[{jp:c.forme}]:[]).concat(c.nuance?[TX.chipNuance]:[]),
     q:rb(c.q),pre:c.avant||"",post:c.apres||"",answer:c.rep[0],acc:matcher(c.rep,c.avant||"",c.apres||""),why:c.e||"",hint:c.indice||c.e||"",why2:c.e||"",
-    diag:n=>{for(const p of pieges.concat(N.pieges)) if(p.re.test(n)) return p.msg;return "Rappel : "+(c.indice||c.e||"");}};
+    diag:n=>{for(const p of pieges.concat(N.pieges)) if(p.re.test(n)) return p.msg;
+      if(SAISIE_LATINE){const sa=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").normalize("NFC");
+        if(matcher(c.rep.map(sa),sa(c.avant||""),sa(c.apres||"")).test(sa(n))) return TX.accents+" "+(c.indice||c.e||"");}
+      return TX.rappel+(c.indice||c.e||"");}};
 }
-function mkOrdre(r){return {render:"order",cat:r.nuance?"nuance":"ordre",t:r.t,skill:r.id,cell:r.cell||null,chips:["à remettre en ordre"],r};}
+function mkOrdre(r){return {render:"order",cat:r.nuance?"nuance":"ordre",t:r.t,skill:r.id,cell:r.cell||null,chips:[TX.enOrdre].concat(r.chips||[]),r};}
 const OUTILS={formes,fill,fillAll,rb,jp,kana,kanji,shuffle,rnd,regle,
   mots:f=>N.lexique.filter(f||(()=>true)),
   pioche:(f,used)=>{let c=N.lexique.filter(f||(()=>true));const fr=c.filter(W=>!used||!used.has(W));if(fr.length) c=fr;const W=c[rnd(c.length)];if(used&&W) used.add(W);return W;}};
@@ -524,14 +551,14 @@ function renderDash(){
   const cells=new Set();FACT.forEach(f=>f.cells&&f.cells.forEach(c=>c&&cells.add(c)));
   const rows=axisKeys(C.lignes,cells,0),cols=axisKeys(C.colonnes,cells,1);
   const resume=document.getElementById("carte-resume");
-  if(resume){const AX={fn:"sens",reg:"registres",t:"thèmes",gabarit:"formes",famille:"familles"};
-    resume.textContent=rows.length+" "+(AX[C.lignes]||"lignes")+" × "+cols.length+" "+(AX[C.colonnes]||"colonnes")+" · clique une case pour lancer une série ciblée";}
+  if(resume){const AX=TX.carteAxes;
+    resume.textContent=rows.length+" "+(AX[C.lignes]||TX.carteLignes)+" × "+cols.length+" "+(AX[C.colonnes]||TX.carteColonnes)+" · "+TX.carteClic;}
   let h="<thead><tr><th></th>"+cols.map(c=>'<th>'+rb(cellLabel(C.colonnes,c))+"</th>").join("")+"</tr></thead><tbody>";
   rows.forEach(r=>{
     h+="<tr><td>"+rb(cellLabel(C.lignes,r))+"</td>"+cols.map(c=>{
       const id=r+"|"+c;if(!cells.has(id)) return "<td></td>";
       const s=S.sk["@"+id],l=s?String(s[0]):"n";
-      const lab=kanji(cellLabel(C.lignes,r))+", "+kanji(cellLabel(C.colonnes,c))+(s?" : niveau "+s[0]+" sur 5, "+s[1]+" réponses":" : pas encore vu");
+      const lab=kanji(cellLabel(C.lignes,r))+", "+kanji(cellLabel(C.colonnes,c))+(s?tx("niveau",{n:s[0],r:s[1]}):TX.pasVu);
       return '<td><button type="button" class="cell" data-cell="'+id+'" data-l="'+l+'" title="'+lab+'" aria-label="'+lab+'">'+(s?s[0]:"")+'</button></td>';
     }).join("")+"</tr>";
   });
@@ -548,7 +575,7 @@ function segHtml(opts){return '<span class="seg">'+opts.map(o=>'<button type="bu
 
 function renderItem(it,idx,W){
   const card=$("div","card");card.style.setProperty("--c",tcol(it.t));
-  const meta=$("div","meta");meta.append($("span","","n° "+idx),$("span","chip t",(N.THEME[it.t]||{}).nom||"Mélange"));
+  const meta=$("div","meta");meta.append($("span","",TX.numero+idx),$("span","chip t",(N.THEME[it.t]||{}).nom||TX.melange));
   (it.chips||[]).forEach(c=>meta.append(typeof c==="string"?$("span","chip",c):$("span","chip jp",rb(c.jp))));
   card.append(meta);
   const q=$("div","q");card.append(q);
@@ -558,41 +585,41 @@ function renderItem(it,idx,W){
     done=true;card.classList.add(score===1?"ok":"bad");
     fb.innerHTML='<div class="verdict">'+verdict+"</div>"+body;
     record(it.skill,score,it.cell,card);W.done++;if(score===1) W.right++;
-    if(score<1&&it.remake&&W.items.length<W.cap){const nx=it.remake(new Set());if(nx){nx.make=it.make;W.add(nx);fb.append($("div","why","Une variante a été ajoutée à la fin de la série."));}}
+    if(score<1&&it.remake&&W.items.length<W.cap){const nx=it.remake(new Set());if(nx){nx.make=it.make;W.add(nx);fb.append($("div","why",TX.variante));}}
     W.update();
   };
   if(it.render==="field"){
     let tries=0,helped=false;
     q.innerHTML=rb(it.q);
     const row=$("div","row");
-    const inp=$("input","ans");inp.type="text";inp.id="a"+W.uid+"-"+idx;inp.setAttribute("aria-label","Ta réponse");
-    inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;inp.lang="ja";inp.placeholder="en kana ou en kanji";
-    const ok=$("button","b","Vérifier");ok.type="button";
-    const hint=$("button","b ghost","Indice");hint.type="button";
-    const giveup=$("button","b quiet","Voir la réponse");giveup.type="button";
+    const inp=$("input","ans");inp.type="text";inp.id="a"+W.uid+"-"+idx;inp.setAttribute("aria-label",TX.taReponse);
+    inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;inp.lang=SAISIE_LATINE?"fr":"ja";inp.placeholder=TX.placeholder;
+    const ok=$("button","b",TX.verifier);ok.type="button";
+    const hint=$("button","b ghost",TX.indice);hint.type="button";
+    const giveup=$("button","b quiet",TX.voir);giveup.type="button";
     if(it.pre) row.append($("span","ctx",rb(it.pre)));
     row.append(inp);
     if(it.post) row.append($("span","ctx",rb(it.post)));
     const btns=$("div","row");btns.append(ok,hint,giveup);
     card.append(row,btns,fb);
-    const full=it.pre||it.post?'<div class="fr">Phrase : '+jp(it.pre+it.answer+it.post)+"</div>":"";
-    const ansHtml="<div>Réponse : "+jp(it.answer)+"</div>"+full;
+    const full=it.pre||it.post?'<div class="fr">'+TX.phrase+" "+jp(it.pre+it.answer+it.post)+"</div>":"";
+    const ansHtml='<div data-reponse="">'+TX.reponse+" "+jp(it.answer)+"</div>"+full;
     const lock=()=>{inp.disabled=ok.disabled=hint.disabled=giveup.disabled=true;};
     const check=()=>{
       if(done) return;
       const n=norm(inp.value);
-      if(!n){fb.innerHTML='<div class="why">Écris d\'abord ta réponse dans le champ.</div>';return;}
-      if(/[a-z]/i.test(n)){fb.innerHTML='<div class="why">Écris en japonais, en kana ou avec les kanji, pas en lettres latines.</div>';return;}
-      if(it.acc.test(n)){lock();const cl=tries===0&&!helped;finish(cl?1:0.5,cl?"✓ Juste":"✓ Juste, avec de l'aide",ansHtml+'<div class="why">'+rb(it.why)+"</div>");return;}
+      if(!n){fb.innerHTML='<div class="why">'+TX.vide+'</div>';return;}
+      if(!SAISIE_LATINE&&/[a-z]/i.test(n)){fb.innerHTML='<div class="why">'+TX.latin+'</div>';return;}
+      if(it.acc.test(n)){lock();const cl=tries===0&&!helped;finish(cl?1:0.5,cl?TX.juste:TX.justeAide,ansHtml+'<div class="why">'+rb(it.why)+"</div>");return;}
       tries++;
-      if(tries>=2){lock();finish(0,"✗ Pas encore",ansHtml+'<div class="why">'+rb(it.why2||it.why)+"</div>");return;}
-      fb.innerHTML='<div class="verdict" style="color:var(--bad)">✗ Pas tout à fait. Il te reste un essai.</div><div class="why">'+rb(it.diag?it.diag(n):it.why)+"</div>";
+      if(tries>=2){lock();finish(0,TX.pasEncore,ansHtml+'<div class="why">'+rb(it.why2||it.why)+"</div>");return;}
+      fb.innerHTML='<div class="verdict" style="color:var(--bad)">'+TX.unEssai+'</div><div class="why">'+rb(it.diag?it.diag(n):it.why)+"</div>";
       inp.focus();inp.select();
     };
     ok.addEventListener("click",check);
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();check();}});
-    hint.addEventListener("click",()=>{if(done) return;helped=true;fb.innerHTML='<div class="why"><b>Indice.</b> '+rb(it.hint||it.why)+"</div>";inp.focus();});
-    giveup.addEventListener("click",()=>{if(done) return;lock();finish(0,"Réponse affichée",ansHtml+'<div class="why">'+rb(it.why)+"</div>");});
+    hint.addEventListener("click",()=>{if(done) return;helped=true;fb.innerHTML='<div class="why"><b>'+TX.indiceTitre+"</b> "+rb(it.hint||it.why)+"</div>";inp.focus();});
+    giveup.addEventListener("click",()=>{if(done) return;lock();finish(0,TX.affichee,ansHtml+'<div class="why">'+rb(it.why)+"</div>");});
   }else if(it.render==="choice"){
     q.innerHTML=rb(it.q);
     const opts=$("div","opts");
@@ -602,17 +629,17 @@ function renderItem(it,idx,W){
         if(done) return;
         opts.querySelectorAll("button").forEach((x,i)=>{x.disabled=true;if(it.opts[i].ok) x.classList.add("right");});
         if(!o.ok) b.classList.add("wrong");
-        finish(o.ok?1:0,o.ok?"✓ Juste":"✗ Ce n'était pas ça",'<div class="why">'+(o.ok?"":(o.why?"Ta réponse : "+rb(o.why)+"<br>":"")+"Rappel : ")+rb(it.e)+"</div>");
+        finish(o.ok?1:0,o.ok?TX.juste:TX.pasCa,'<div class="why">'+(o.ok?"":(o.why?TX.taReponseQcm+rb(o.why)+"<br>":"")+TX.rappel)+rb(it.e)+"</div>");
       });
       opts.append(b);
     });
     card.append(opts,fb);
   }else{
     const r=it.r;
-    q.innerHTML=r.consigne?rb(r.consigne):"Remets les morceaux en ordre : « "+rb(r.fr)+" »";
+    q.innerHTML=r.consigne?rb(r.consigne):TX.ordreConsigne+" « "+rb(r.fr)+" »";
     const line=$("div","tiles line"),pool=$("div","tiles");
     const target=r.ch.map(kanji).join("");let tries=0;
-    const ok=$("button","b","Vérifier");ok.type="button";ok.disabled=true;
+    const ok=$("button","b",TX.verifier);ok.type="button";ok.disabled=true;
     shuffle(r.ch.concat(r.intrus||[]).map((c,i)=>[c,i])).forEach(([c])=>{
       const b=$("button","",rb(c));b.type="button";b.dataset.k=kanji(c);
       b.addEventListener("click",()=>{if(done) return;(b.parentNode===pool?line:pool).append(b);ok.disabled=r.intrus&&r.intrus.length?line.children.length===0:pool.children.length>0;});
@@ -620,33 +647,33 @@ function renderItem(it,idx,W){
     });
     const row=$("div","row");row.append(ok);
     card.append(line,pool,row,fb);
-    if(r.intrus&&r.intrus.length) meta.append($("span","chip","avec intrus"));
+    if(r.intrus&&r.intrus.length) meta.append($("span","chip",TX.avecIntrus));
     const why=r.e?'<div class="why">'+rb(r.e)+"</div>":"";
     ok.addEventListener("click",()=>{
       if(done) return;
       const got=[...line.children].map(b=>b.dataset.k).join("");
-      const ans="<div>Réponse : "+jp(r.ch.join(""))+"</div>"+why;
-      if(got===target){ok.disabled=true;finish(tries?0.5:1,tries?"✓ Juste au deuxième essai":"✓ Juste",ans);return;}
+      const ans='<div data-reponse="">'+TX.reponse+" "+jp(r.ch.join(r.joint||""))+"</div>"+why;
+      if(got===target){ok.disabled=true;finish(tries?0.5:1,tries?TX.justeDeux:TX.juste,ans);return;}
       tries++;
-      if(tries>=2){ok.disabled=true;finish(0,"✗ Pas encore",ans);return;}
-      fb.innerHTML='<div class="verdict" style="color:var(--bad)">✗ Pas dans cet ordre. Il te reste un essai.</div><div class="why">'+(r.indice?rb(r.indice):"Rappel : le complément vient avant le verbe, et la terminaison se colle au verbe sans rien entre les deux.")+(r.intrus&&r.intrus.length?" Attention, un morceau ne sert à rien.":"")+"</div>";
+      if(tries>=2){ok.disabled=true;finish(0,TX.pasEncore,ans);return;}
+      fb.innerHTML='<div class="verdict" style="color:var(--bad)">'+TX.ordreEssai+'</div><div class="why">'+(r.indice?rb(r.indice):TX.ordreRappel)+(r.intrus&&r.intrus.length?TX.intrus:"")+"</div>";
     });
   }
   return card;
 }
 
 let UID=0;
-const MODES=[["all","mélangé"],["ecrire","champs à remplir"],["qcm","QCM et ordre"],["nuance","nuances et cas d'usage"]];
+const MODES=["all","ecrire","qcm","nuance"].map((m,i)=>[m,TX.modes[i]]);
 function mountDrill(host){
   const topic=host.dataset.topic||"all",n=+host.dataset.n||12,isWall=host.classList.contains("wall");
   const W={uid:++UID,items:[],done:0,right:0,cap:n+25,topic,mode:host.dataset.mode||"all"};
-  const head=$("div","drill-head");head.append($("h3","",host.dataset.title||"Exercices"));
+  const head=$("div","drill-head");head.append($("h3","",host.dataset.title||TX.exercices));
   const score=$("span","score");head.append(score);host.append(head);
   let focusBar=null;
   if(isWall){
     const f=$("div","filters");
     const th=N.themes.filter(t=>t.mur!==false).map(t=>[t.id,t.nom.toLowerCase()]);
-    f.innerHTML="<span>Thème "+segHtml([["all","tous"]].concat(th))+"</span><span>Type "+segHtml(MODES)+"</span>";
+    f.innerHTML="<span>"+TX.theme+" "+segHtml([["all",TX.tous]].concat(th))+"</span><span>"+TX.type+" "+segHtml(MODES)+"</span>";
     host.append(f);
     focusBar=$("div","focus");focusBar.hidden=true;host.append(focusBar);
     const [sT,sM]=f.querySelectorAll(".seg");
@@ -655,29 +682,29 @@ function mountDrill(host){
   }
   const cards=$("div","cards");host.append(cards);
   const more=$("div","more");
-  const again=$("button","b",isWall?"Tirer un nouveau mur":"Nouvelle série");again.type="button";more.append(again);
+  const again=$("button","b",isWall?TX.nouveauMur:TX.nouvelleSerie);again.type="button";more.append(again);
   let plus=null;
-  if(isWall){plus=$("button","b ghost","Ajouter 20 exercices");plus.type="button";more.append(plus);}
+  if(isWall){plus=$("button","b ghost",TX.ajouter);plus.type="button";more.append(plus);}
   host.append(more);
-  W.update=()=>{score.textContent=W.done+" / "+W.items.length+" faits · "+W.right+" justes du premier coup";};
+  W.update=()=>{score.textContent=tx("score",{fait:W.done,total:W.items.length,juste:W.right});};
   W.add=it=>{W.items.push(it);cards.append(renderItem(it,W.items.length,W));};
   const fillW=k=>{(W.revision?buildRevision(MEM?MEM.aRevoir(S):W.revision):build(W.topic,k,W.mode,isWall?wallFocus:null)).forEach(W.add);W.cap=W.items.length+25;W.update();};
   const reset=()=>{cards.innerHTML="";W.items=[];W.done=0;W.right=0;fillW(isWall&&wallFocus?12:n);
-    if(!W.items.length) cards.append($("div","why","Pas encore d'exercice de ce type pour ce thème."));};
+    if(!W.items.length) cards.append($("div","why",TX.aucun));};
   again.addEventListener("click",()=>{reset();host.scrollIntoView({block:"start"});});
   if(plus) plus.addEventListener("click",()=>fillW(isWall&&wallFocus?12:20));
   if(isWall){
     W.setRevision=sk=>{ // « Réviser mes erreurs » (tableau de bord, touche r)
       wallFocus=null;W.revision=sk;focusBar.hidden=false;
-      focusBar.innerHTML="<span>Révision de tes erreurs : <b>"+sk.length+"</b> exercice"+(sk.length>1?"s":"")+" à revoir. Chacun sort de la liste après deux réussites du premier coup.</span>";
-      const x=$("button","b quiet","Revenir au mur complet");x.type="button";x.addEventListener("click",()=>W.setFocus(null));focusBar.append(x);
+      focusBar.innerHTML="<span>"+tx("revision",{n:sk.length,s:sk.length>1?"s":""})+"</span>";
+      const x=$("button","b quiet",TX.revenir);x.type="button";x.addEventListener("click",()=>W.setFocus(null));focusBar.append(x);
       reset();return W.items.length;
     };
     W.setFocus=fc=>{
       wallFocus=fc;W.revision=null;
       if(fc){const [a,b]=fc.split("|");focusBar.hidden=false;
-        focusBar.innerHTML="<span>Série ciblée : <b>"+rb(cellLabel(N.carte.lignes,a))+"</b>, "+rb(cellLabel(N.carte.colonnes,b))+"</span>";
-        const x=$("button","b quiet","Revenir au mur complet");x.type="button";x.addEventListener("click",()=>W.setFocus(null));focusBar.append(x);}
+        focusBar.innerHTML="<span>"+TX.ciblee+"<b>"+rb(cellLabel(N.carte.lignes,a))+"</b>, "+rb(cellLabel(N.carte.colonnes,b))+"</span>";
+        const x=$("button","b quiet",TX.revenir);x.type="button";x.addEventListener("click",()=>W.setFocus(null));focusBar.append(x);}
       else focusBar.hidden=true;
       reset();
     };
@@ -702,7 +729,7 @@ rubyText(lesson);rubyText(document.querySelector("header.top"));
 lesson.querySelectorAll("section[data-t]").forEach(sec=>{
   const t=N.THEME[sec.dataset.t];sec.style.setProperty("--c",tcol(sec.dataset.t));
   if(t&&t.nuances!==false&&!sec.querySelector(".nuances")){
-    const a=$("div","alerte","Section « Nuances et cas d'usage » manquante pour ce thème. Elle est obligatoire.");
+    const a=$("div","alerte",TX.alerteNuances);
     (sec.querySelector("h2")||sec.firstChild).after(a);
     console.warn("Thème sans section nuances :",sec.dataset.t);
   }
@@ -728,7 +755,7 @@ lesson.querySelectorAll("section[data-t],section[data-nav]").forEach(sec=>{
 });
 // réglages
 const furiSeg=document.getElementById("seg-furi");
-furiSeg.querySelector('[data-v="connu"]').textContent="au-delà du "+N.page.niveau;
+furiSeg.querySelector('[data-v="connu"]').textContent=tx("auDela",{niveau:N.page.niveau});
 document.getElementById("lab-forme").textContent=N.page.libelleForme;
 document.querySelector("#mur .drill.wall").dataset.n=N.page.mur;
 const resets=[...document.querySelectorAll(".drill")].map(mountDrill);

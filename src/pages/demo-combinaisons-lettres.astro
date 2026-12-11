@@ -1,0 +1,397 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* PAGE DE DÉMONSTRATION, seule de son genre : une page EN JAPONAIS pour des Japonais qui apprennent le français
+   (les combinaisons de lettres et leur prononciation). Elle sert à faire essayer les fonctionnalités du site
+   à des collègues japonais et à recueillir leur avis sur le design. Ce n'est pas une traduction du site :
+   seule cette page est en japonais (contenu, libellés du moteur et des composants, html lang="ja").
+   Restent en français, communs au site : aide des raccourcis, pied d'état, fenêtre de la clé, détail des statistiques.
+
+   Écriture du texte : le cours est une chaîne (LECON_HTML) convertie ici :
+     ⟦mot⟧ = mot français (.mot lang="fr", reçoit un bouton ▶ d'écoute, src/moteur/ecoute.js)
+     ⟦mot|api⟧ = mot français suivi de sa transcription [api] ; *lettres* = graphie mise en gras dans le mot
+     ⟪api⟫ = transcription seule. */
+import PageEntrainement from "../layouts/PageEntrainement.astro";
+import donnees from "../lecons/demo-combinaisons-lettres/donnees.js?raw";
+import ecoute from "../moteur/ecoute.js?raw";
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const mot = (w: string) => '<span class="mot" lang="fr">' + esc(w).replace(/\*([^*]+)\*/g, "<b>$1</b>") + "</span>";
+const api = (a: string) => '<span class="api">[' + esc(a) + "]</span>";
+const convertir = (s: string) =>
+  s.replace(/⟦([^⟧|]+)(?:\|([^⟧]+))?⟧/g, (m, w, a) => mot(w) + (a ? " " + api(a) : "")).replace(/⟪([^⟫]+)⟫/g, (m, a) => api(a));
+
+const libelles = {
+  niveauSujet: "レベルとテーマ", accueil: "サイトのトップ（すべてのページ）", actions: "主な操作",
+  entrainer: "すぐに練習する", commencer: "解説から始める", reprendre: "続きから",
+  aujourdhui: "今日の解答数", serie: "連続学習日数", total: "これまでの解答数", revoir: "復習が必要な問題", reviser: "復習する",
+  carte: "習熟度マップ（詳細）", nonVu: "未出題", rate: "最近間違えた", enCours: "練習中", acquis: "習得済み",
+  stats: "統計・間違い・保存", statsResume: "学習日数、時間、最近の間違い", activite: "学習の記録（過去18週間）", moins: "少", plus: "多",
+  erreurs: "最近の間違い", sauvegarde: "記録の保存",
+  sauvegardeTexte: "学習の記録は、このブラウザ（この端末）の中だけに保存されます。別のブラウザやダウンロードしたページで続けるには、ファイルに書き出してから、そちらで読み込んでください。読み込むと記録が統合されるので、何も失われません。消去は2回のクリックで確定します。",
+  cettePage: "このページ", exporterPage: "このページを書き出す", effacerPage: "このページの記録を消す",
+  toutSite: "サイト全体（このブラウザ）", exporterSite: "サイト全体を書き出す", effacerSite: "サイト全体の記録を消す",
+  importer: "読み込み", importerBouton: "保存ファイルを読み込む", importerNote: "1ページ分でもサイト全体でも、ファイル内の各ページが今の記録に統合されます。",
+  affichee: "表示", masquee: "非表示（難しい）", sync: "学習の記録はこのブラウザに保存されます。",
+  themes: "テーマ", evitement: "解説へ移動",
+  murNav: "練習の壁", murKicker: "総まとめ", murTitre: "練習問題の壁", murSerie: "今日の練習",
+  murIntro: "全テーマの問題がランダムに出ます。間違えた種類の問題ほど多く出題され、間違えるたびにシリーズの最後に類題が追加されます。何度でも引き直せます。「使い分け」を選ぶと、聞き分けと例外の問題だけになります。",
+  piedNote: "書く問題では大文字と小文字を区別しませんが、アクセント記号（é、è、ç など）は区別します。▶ の音声はブラウザの音声合成です（Chrome か Edge がおすすめ）。",
+  piedAccueil: "サイトのトップへ（フランス語で書かれた日本語学習サイト）", piedTelecharger: "このページをダウンロード（HTML ファイル1つ）", piedEffacer: "このページの記録を消す",
+};
+const memoire = {
+  justes: "正答率 {pct} · {duree}", rienAujourdhui: "今日はまだ解答なし", record: "最長 {record} 日 · 合計 {jours} 日", pasCommence: "まだ始めていません",
+  statsResume: "学習 {jours} 日 · {duree} · 間違いの記録 {err} 件",
+  sync: "学習の記録はこのブラウザ（この端末）に保存されます。別の環境で続けるには「統計・間違い・保存」から書き出し、向こうで読み込んでください。",
+  reprendre: "続きから：", confirmer: "もう一度クリックで消去", confirmerMsg: "確定するには、もう一度クリックしてください。", efface: "このページの記録を消しました。",
+};
+
+// Transcriptions phonétiques : « Noto Sans » réduite aux seuls signes utilisés (paramètre text de Google Fonts),
+// un seul fichier, pour que le tilde des voyelles nasales (ɑ̃ ɔ̃ ɛ̃ œ̃) se place bien au-dessus de sa lettre
+// (avec les sous-ensembles habituels, la lettre et le tilde viennent de deux fichiers et se décalent).
+const policeApi = "https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400&display=swap&text=" +
+  encodeURIComponent("[]()/.,?!-'’‿ abcdefghijklmnopqrstuvwxyzøœɑɔəɛɡɥɲʁʃʒ\u0303");
+
+const LECON_HTML = convertir(`
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>このページについて</h2>
+  <p>このサイトは、フランス人の Fred が自分の日本語学習のために作った練習サイトで、ふだんはすべてフランス語で書かれています。このページだけは特別なデモページです。立場を逆にして、<b>日本語でフランス語を学べる</b>ようにしました。サイトの機能を、実際に使って試していただけます。</p>
+  <ul>
+    <li><b>解説を読む。</b> テーマごとに、つづりと音の対応を表にまとめています。▶ を押すと、ブラウザの音声合成でフランス語の発音を聞けます（Chrome か Edge がおすすめです）。</li>
+    <li><b>すぐに解く。</b> 解説のすぐ後に練習問題があります。書く問題は2回まで挑戦でき、間違えるとポイントが表示されます。「ヒント」を使った正解は半分の点になります。</li>
+    <li><b>使い分けを確かめる。</b> 各テーマの「使い分けと注意点」で、似た音の聞き分けと例外を整理し、専用の問題で確かめます。</li>
+    <li><b>壁で総仕上げ。</b> ページの最後の「練習問題の壁」には全テーマの問題がまざっていて、間違えた問題ほど多く出ます。上の習熟度マップのマスをクリックすると、その組み合わせだけを練習できます。</li>
+    <li><b>慣れてきたら。</b> 上のダッシュボードで「発音記号：非表示」にすると、音声と意味だけを手がかりに書く、少し難しい問題になります。</li>
+  </ul>
+  <div class="note"><p><b>同僚のみなさんへ：ご感想をお聞かせください。</b> デザインと使い心地について、率直なご意見をお待ちしています。たとえば、文字の大きさや行間は読みやすいか。色やレイアウトは見やすいか。ボタンの意味はすぐにわかるか。ブラウザを画面の半分の幅にしても使いやすいか。迷ったところや、うまく動かなかったところはないか。気づいたことは、Fred に直接、またはチャットで伝えてください。</p>
+  <p>キーボードだけでも操作できます。画面下のバーの「Raccourcis」を「oui」にして、<kbd>?</kbd> キーでヘルプを開いてください。なお、キーボード操作のヘルプ、画面下のバー、最初の「鍵」の入力画面は、サイト共通のフランス語のままです。</p></div>
+</section>
+
+<section id="ou" data-t="ou">
+  <div class="kicker">テーマ1</div>
+  <h2>ou・u・eu・au・eau：母音の組み合わせ（1）</h2>
+  <div class="cours">
+    <p>フランス語では、母音字を2つか3つ組み合わせて、1つの母音を表します。ローマ字のように1文字ずつ読まないことが、最初の大事なポイントです。⟦bat*eau*|bato⟧（船）は「バテアウ」ではなく「バト」です。</p>
+    <div class="tw"><table>
+      <tr><th>つづり</th><th>音</th><th>口の形</th><th>例</th></tr>
+      <tr><td>ou</td><td>⟪u⟫</td><td>唇を丸めて前に突き出す「ウ」</td><td>⟦vous|vu⟧ あなた、⟦rouge|ʁuʒ⟧ 赤い、⟦jour|ʒuʁ⟧ 日</td></tr>
+      <tr><td>u</td><td>⟪y⟫</td><td>「イ」の舌のまま、唇だけを丸める</td><td>⟦tu|ty⟧ 君、⟦rue|ʁy⟧ 通り、⟦lune|lyn⟧ 月</td></tr>
+      <tr><td>eu、œu</td><td>⟪ø⟫</td><td>「エ」の舌で唇を丸めた、狭い音</td><td>⟦bleu|blø⟧ 青い、⟦deux|dø⟧ 2、⟦jeu|ʒø⟧ ゲーム</td></tr>
+      <tr><td>eu、œu</td><td>⟪œ⟫</td><td>⟪ø⟫ より口を大きく開ける</td><td>⟦fleur|flœʁ⟧ 花、⟦heure|œʁ⟧ 時間、⟦sœur|sœʁ⟧ 姉妹</td></tr>
+      <tr><td>au、eau</td><td>⟪o⟫</td><td>唇を丸めた、狭い「オ」</td><td>⟦chaud|ʃo⟧ 暑い、⟦jaune|ʒon⟧ 黄色い、⟦beau|bo⟧ 美しい、⟦bateau|bato⟧ 船</td></tr>
+    </table></div>
+    <h3>日本語の「ウ」は ⟪u⟫ と ⟪y⟫ の中間</h3>
+    <p>日本語の「ウ」は唇をあまり丸めないので、フランス人の耳には ou ⟪u⟫ にも u ⟪y⟫ にも聞こえます。⟪u⟫ は口笛を吹くように唇を突き出し、舌を奥に引きます。⟪y⟫ は「イ」と言いながら、舌を動かさずに唇だけを丸めます。</p>
+    <h3>eu には2つの音がある</h3>
+    <p>音節が eu で終わると狭い ⟪ø⟫、発音される子音で終わると広い ⟪œ⟫ になります。⟦peu|pø⟧（少し）と ⟦peur|pœʁ⟧（恐怖）を聞き比べてみましょう。ただし語尾の -euse は ⟪øz⟫ です：⟦heureuse|œʁøz⟧（幸せな）。</p>
+    <div class="drill" data-topic="ou" data-n="12" data-title="練習：ou・u・eu・au・eau"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>1文字で意味が変わるペア</h3>
+    <div class="tw"><table>
+      <tr><th>ペア</th><th>発音</th><th>取り違えると</th></tr>
+      <tr><td>⟦tu⟧ ／ ⟦tout⟧</td><td>⟪ty⟫ ／ ⟪tu⟫</td><td>「君」と「すべて」</td></tr>
+      <tr><td>⟦rue⟧ ／ ⟦roue⟧</td><td>⟪ʁy⟫ ／ ⟪ʁu⟫</td><td>「通り」と「車輪」</td></tr>
+      <tr><td>⟦dessus⟧ ／ ⟦dessous⟧</td><td>⟪dəsy⟫ ／ ⟪dəsu⟫</td><td>「上に」と「下に」：正反対の意味</td></tr>
+      <tr><td>⟦deux⟧ ／ ⟦doux⟧</td><td>⟪dø⟫ ／ ⟪du⟫</td><td>「2」と「やわらかい、甘い」</td></tr>
+      <tr><td>⟦peu⟧ ／ ⟦peur⟧</td><td>⟪pø⟫ ／ ⟪pœʁ⟫</td><td>「少し」と「恐怖」</td></tr>
+    </table></div>
+
+    <h3>同じ文の、上と下</h3>
+    <div class="paire">
+      <div>⟦C’est au-dessus.|sɛ todsy⟧<span class="fr">上にあります。</span></div>
+      <div>⟦C’est au-dessous.|sɛ todsu⟧<span class="fr">下にあります。</span></div>
+    </div>
+    <p class="diff">u と ou の違いだけで、意味が正反対になります。棚や階の案内でよく使う表現なので、<b>唇の形</b>をはっきり変えて言いましょう。</p>
+
+    <h3>場面で確かめる</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">カフェで水を頼む</div><div class="dit">⟦Un verre d’eau, s’il vous plaît.⟧</div><div class="pourquoi">eau は1つの音 ⟪o⟫。d’eau は「ド」の一息で終わります。</div></div>
+      <div class="sit"><div class="quand">道をたずねる</div><div class="dit">⟦C’est quelle rue ?⟧</div><div class="pourquoi">rue ⟪ʁy⟫ を「ルー」と言うと、roue（車輪）に聞こえます。</div></div>
+      <div class="sit"><div class="quand">値段を聞き取る</div><div class="dit">⟦deux euros|døzøʁo⟧</div><div class="pourquoi">deux ⟪dø⟫ と douze ⟪duz⟫（12）を聞き分けます。母音の前では x を ⟪z⟫ でつなぎます。</div></div>
+      <div class="sit"><div class="quand">時刻を言う</div><div class="dit">⟦Il est deux heures.|il ɛ døzœʁ⟧</div><div class="pourquoi">heure は広い ⟪œ⟫。deux とつなげて ⟪døzœʁ⟫。</div></div>
+    </div>
+
+    <div class="note piege"><p><b>注意。</b> ⟦beaucoup|boku⟧（たくさん）の eau も ⟪o⟫ です。また、語末の子音字はたいてい読みません：⟦chaud⟧ の d、⟦deux⟧ の x、⟦tout⟧ の t。avoir の過去分詞 ⟦eu|y⟧ だけは例外的に ⟪y⟫ と読みます。</p></div>
+
+    <div class="drill" data-topic="ou" data-mode="nuance" data-n="8" data-title="使い分け：聞き分けと例外"></div>
+  </div>
+</section>
+
+<section id="ai" data-t="ai">
+  <div class="kicker">テーマ2</div>
+  <h2>ai・ei・oi と語末の -er・-ez：母音の組み合わせ（2）</h2>
+  <div class="cours">
+    <p>「エ」に聞こえる音は2つあります。口を横に引いた狭い ⟪e⟫ と、少し開いた広い ⟪ɛ⟫ です。つづりは多いのですが、規則ははっきりしています。</p>
+    <div class="tw"><table>
+      <tr><th>つづり</th><th>音</th><th>例</th></tr>
+      <tr><td>ai、ei</td><td>⟪ɛ⟫</td><td>⟦lait|lɛ⟧ 牛乳、⟦semaine|səmɛn⟧ 週、⟦neige|nɛʒ⟧ 雪、⟦seize|sɛz⟧ 16</td></tr>
+      <tr><td>è、ê、語末の -et</td><td>⟪ɛ⟫</td><td>⟦père|pɛʁ⟧ 父、⟦fête|fɛt⟧ 祭り、⟦poulet|pulɛ⟧ 鶏肉</td></tr>
+      <tr><td>é、語末の -er・-ez</td><td>⟪e⟫</td><td>⟦café|kafe⟧ コーヒー、⟦parler|paʁle⟧ 話す、⟦chez|ʃe⟧ ～の家で、⟦nez|ne⟧ 鼻</td></tr>
+      <tr><td>1音節の語の es</td><td>⟪e⟫</td><td>⟦les|le⟧、⟦mes|me⟧、⟦des|de⟧</td></tr>
+      <tr><td>oi</td><td>⟪wa⟫</td><td>⟦moi|mwa⟧ 私、⟦trois|tʁwa⟧ 3、⟦noir|nwaʁ⟧ 黒い、⟦voiture|vwatyʁ⟧ 車</td></tr>
+    </table></div>
+    <h3>oi は「オイ」ではなく「ワ」</h3>
+    <p>oi は2文字で ⟪wa⟫ です。カタカナ語の「クロワッサン」（⟦croissant|kʁwasɑ̃⟧）や「ソワレ」（⟦soirée|swaʁe⟧、夜のパーティー）の「ワ」がこの音です。y が続く oy は ⟪waj⟫ になります：⟦voyage|vwajaʒ⟧（旅行）。</p>
+    <h3>-er と -ez の r、z は読まない</h3>
+    <p>動詞の不定詞の語尾 -er と、語尾の -ez は ⟪e⟫ です。r も z も発音しません：⟦manger|mɑ̃ʒe⟧（食べる）、⟦écoutez|ekute⟧（聞いてください）。</p>
+    <div class="drill" data-topic="ai" data-n="12" data-title="練習：ai・ei・oi・-er・-ez"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>⟪e⟫ と ⟪ɛ⟫：どこまで区別する？</h3>
+    <div class="tw"><table>
+      <tr><th>つづり</th><th>音</th><th>区別の大切さ</th><th>例</th></tr>
+      <tr><td>é、-er、-ez</td><td>⟪e⟫</td><td>いつも狭い ⟪e⟫。書くときの区別も必須</td><td>⟦café⟧、⟦parler⟧</td></tr>
+      <tr><td>ai、è、ê</td><td>⟪ɛ⟫</td><td>辞書の発音は ⟪ɛ⟫。話し言葉では ⟪e⟫ に近づくこともある</td><td>⟦lait⟧、⟦mère⟧</td></tr>
+      <tr><td>未来形 -ai ／ 条件法 -ais</td><td>⟪e⟫ ／ ⟪ɛ⟫</td><td>区別しない話し手も多い。聞くときは文脈で判断する</td><td>⟦je parlerai⟧ ／ ⟦je parlerais⟧</td></tr>
+      <tr><td>et ／ est</td><td>⟪e⟫ ／ ⟪ɛ⟫</td><td>区別するのが標準。どちらも t は読まない</td><td>⟦et⟧ そして ／ ⟦est⟧ ～である</td></tr>
+    </table></div>
+
+    <h3>母音1つで意味が変わる</h3>
+    <div class="paire">
+      <div>⟦J’aime les chats.|ʒɛm le ʃa⟧<span class="fr">猫が好きです（猫というもの全般）。</span></div>
+      <div>⟦J’aime le chat.|ʒɛm lə ʃa⟧<span class="fr">その猫が好きです（特定の1匹）。</span></div>
+    </div>
+    <p class="diff">les ⟪le⟫ と le ⟪lə⟫ の違いで、<b>猫全般</b>の話か、<b>その1匹</b>の話かが変わります。</p>
+    <div class="paire">
+      <div>⟦Je vais à la mer.|ʒə vɛ a la mɛʁ⟧<span class="fr">海に行きます。</span></div>
+      <div>⟦Je vais manger.|ʒə vɛ mɑ̃ʒe⟧<span class="fr">食べに行きます。</span></div>
+    </div>
+    <p class="diff">同じ -er でも、名詞の mer は <b>r を読んで</b> ⟪mɛʁ⟫、動詞の manger は <b>r を読まずに</b> ⟪mɑ̃ʒe⟫。hiver（冬）、cher（高い）、hier（昨日）も ⟪ɛʁ⟫ です。</p>
+
+    <h3>場面で確かめる</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">自己紹介で</div><div class="dit">⟦J’aime le français.⟧</div><div class="pourquoi">français の ai は ⟪ɛ⟫、語末の s は読みません：⟪fʁɑ̃sɛ⟫。</div></div>
+      <div class="sit"><div class="quand">レストランで</div><div class="dit">⟦Du poulet, s’il vous plaît.⟧</div><div class="pourquoi">poulet の -et は ⟪ɛ⟫。t は読みません。</div></div>
+      <div class="sit"><div class="quand">冬の話をする</div><div class="dit">⟦En hiver, il neige.⟧</div><div class="pourquoi">hiver は例外の ⟪ivɛʁ⟫、neige の ei は ⟪ɛ⟫。</div></div>
+      <div class="sit"><div class="quand">数を言う</div><div class="dit">⟦trois, treize, trente⟧</div><div class="pourquoi">⟪tʁwa⟫、⟪tʁɛz⟫、⟪tʁɑ̃t⟫：oi、ei、en の違いを聞き分けます。</div></div>
+    </div>
+
+    <div class="note piege"><p><b>注意。</b> ⟦oignon|ɔɲɔ̃⟧（玉ねぎ）の oi は例外で ⟪ɔ⟫ です。また、faire の活用 ⟦nous faisons|nu fəzɔ̃⟧ の ai は弱い ⟪ə⟫ になります。</p></div>
+
+    <div class="drill" data-topic="ai" data-mode="nuance" data-n="8" data-title="使い分け：[e] と [ɛ]、例外"></div>
+  </div>
+</section>
+
+<section id="nasales" data-t="na">
+  <div class="kicker">テーマ3</div>
+  <h2>an・en・on・in・ain：鼻母音</h2>
+  <div class="cours">
+    <p>母音字の後に n か m が来ると、多くの場合「鼻母音」になります。息を口と鼻の両方から出す母音で、日本語の「ン」とは違い、舌で n の音を作りません。</p>
+    <div class="tw"><table>
+      <tr><th>つづり</th><th>音</th><th>口の形</th><th>例</th></tr>
+      <tr><td>an、am、en、em</td><td>⟪ɑ̃⟫</td><td>口を大きく開けて、鼻に抜く「アー」</td><td>⟦France|fʁɑ̃s⟧、⟦enfant|ɑ̃fɑ̃⟧ 子ども、⟦temps|tɑ̃⟧ 時間、⟦chambre|ʃɑ̃bʁ⟧ 寝室</td></tr>
+      <tr><td>on、om</td><td>⟪ɔ̃⟫</td><td>唇を丸めて、鼻に抜く「オー」</td><td>⟦bon|bɔ̃⟧ よい、⟦nom|nɔ̃⟧ 名前、⟦maison|mɛzɔ̃⟧ 家、⟦onze|ɔ̃z⟧ 11</td></tr>
+      <tr><td>in、im、ain、ein（un）</td><td>⟪ɛ̃⟫</td><td>「エ」の口で鼻に抜く</td><td>⟦vin|vɛ̃⟧ ワイン、⟦simple|sɛ̃pl⟧ 簡単な、⟦pain|pɛ̃⟧ パン、⟦plein|plɛ̃⟧ いっぱいの</td></tr>
+      <tr><td>ien</td><td>⟪jɛ̃⟫</td><td>「イ」から ⟪ɛ̃⟫ へ</td><td>⟦bien|bjɛ̃⟧ よく、⟦chien|ʃjɛ̃⟧ 犬、⟦rien|ʁjɛ̃⟧ 何も</td></tr>
+      <tr><td>oin</td><td>⟪wɛ̃⟫</td><td>「ウ」から ⟪ɛ̃⟫ へ</td><td>⟦loin|lwɛ̃⟧ 遠くに、⟦point|pwɛ̃⟧ 点、⟦besoin|bəzwɛ̃⟧ 必要</td></tr>
+    </table></div>
+    <h3>鼻母音になる条件</h3>
+    <ul>
+      <li>n（m）の後に子音字が来るとき、または語末のとき：⟦grand|ɡʁɑ̃⟧、⟦bon|bɔ̃⟧。</li>
+      <li>n（m）の後に母音字が来るとき、また nn、mm と重なるときは、原則として鼻母音になりません：⟦ami|ami⟧、⟦bonne|bɔn⟧、⟦année|ane⟧。</li>
+      <li>b と p の前では、n の代わりに m と書きます：⟦chambre⟧、⟦simple⟧、⟦nombre|nɔ̃bʁ⟧。</li>
+      <li>un は本来 ⟪œ̃⟫ ですが、今のパリでは ⟪ɛ̃⟫ と同じに発音する人が多数です：⟦lundi|lœ̃di⟧（月曜日）。</li>
+    </ul>
+    <div class="drill" data-topic="na" data-n="12" data-title="練習：鼻母音"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>3つの鼻母音を聞き分ける</h3>
+    <div class="tw"><table>
+      <tr><th>⟪ɑ̃⟫ an・en</th><th>⟪ɔ̃⟫ on</th><th>⟪ɛ̃⟫ in・ain</th></tr>
+      <tr><td>⟦vent⟧ 風</td><td>⟦vont⟧（彼らは）行く</td><td>⟦vin⟧ ワイン</td></tr>
+      <tr><td>⟦banc⟧ ベンチ</td><td>⟦bon⟧ よい</td><td>⟦bain⟧ 風呂</td></tr>
+      <tr><td>⟦lent⟧ 遅い</td><td>⟦long⟧ 長い</td><td>⟦lin⟧ 亜麻</td></tr>
+      <tr><td>⟦sans⟧ ～なしで</td><td>⟦son⟧ 音</td><td>⟦saint⟧ 聖～</td></tr>
+    </table></div>
+
+    <h3>鼻母音が消えるとき</h3>
+    <div class="paire">
+      <div>⟦un bon vin|œ̃ bɔ̃ vɛ̃⟧<span class="fr">おいしいワイン</span></div>
+      <div>⟦un bon ami|œ̃ bɔnami⟧<span class="fr">よい友だち</span></div>
+    </div>
+    <p class="diff">bon の後に母音で始まる語が続くと、n をつないで読みます（リエゾン）。bon ami では<b>鼻母音が消えて</b> ⟪bɔn⟫ になります。一方、⟦mon ami|mɔ̃nami⟧ は鼻母音を残したまま n をつなぐのが標準です。</p>
+    <div class="paire">
+      <div>⟦Il parle.|il paʁl⟧<span class="fr">彼は話す。</span></div>
+      <div>⟦Ils parlent.|il paʁl⟧<span class="fr">彼らは話す。</span></div>
+    </div>
+    <p class="diff">動詞の語尾 -ent は<b>読みません</b>。単数と複数がまったく同じ発音になります。名詞や副詞の -ent（⟦vent⟧、⟦souvent|suvɑ̃⟧）は ⟪ɑ̃⟫ です。</p>
+
+    <h3>場面で確かめる</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">パン屋で</div><div class="dit">⟦Deux pains au chocolat, s’il vous plaît.⟧</div><div class="pourquoi">pain は ⟪pɛ̃⟫。「パン」と最後に n を言わず、母音のまま終えます。</div></div>
+      <div class="sit"><div class="quand">ワインを選ぶ</div><div class="dit">⟦Du vin blanc, s’il vous plaît.⟧</div><div class="pourquoi">vin ⟪vɛ̃⟫ と blanc ⟪blɑ̃⟫（c は読まない）。2つの鼻母音を言い分けます。</div></div>
+      <div class="sit"><div class="quand">名前を言う</div><div class="dit">⟦Mon nom est Tanaka.⟧</div><div class="pourquoi">mon も nom も ⟪ɔ̃⟫：⟪mɔ̃ nɔ̃⟫。</div></div>
+      <div class="sit"><div class="quand">曜日を言う</div><div class="dit">⟦lundi, dimanche⟧</div><div class="pourquoi">lundi は ⟪lœ̃di⟫（⟪lɛ̃di⟫ でも通じる）、dimanche は ⟪dimɑ̃ʃ⟫。</div></div>
+    </div>
+
+    <div class="note piege"><p><b>注意。</b> 鼻母音の後に「ン」を足すのは、日本語話者にいちばん多い誤りです：bonne を「ボンヌ」⟪bɔ̃n⟫ と言わず ⟪bɔn⟫。また ⟦femme|fam⟧（女性）、⟦examen|ɛɡzamɛ̃⟧（試験）、⟦monsieur|məsjø⟧（～さん）は例外的な読み方をします。</p></div>
+
+    <div class="drill" data-topic="na" data-mode="nuance" data-n="8" data-title="使い分け：3つの鼻母音と例外"></div>
+  </div>
+</section>
+
+<section id="consonnes" data-t="co">
+  <div class="kicker">テーマ4</div>
+  <h2>ch・ph・th・gn・qu・gu：子音の組み合わせ</h2>
+  <div class="cours">
+    <p>子音字の組み合わせも、2文字で1つの音を表します。英語の読み方に引きずられやすいので注意しましょう。</p>
+    <div class="tw"><table>
+      <tr><th>つづり</th><th>音</th><th>例</th><th>英語との違い</th></tr>
+      <tr><td>ch</td><td>⟪ʃ⟫</td><td>⟦chat|ʃa⟧ 猫、⟦chocolat|ʃɔkɔla⟧、⟦dimanche|dimɑ̃ʃ⟧ 日曜日</td><td>英語の church の「チ」にはならない</td></tr>
+      <tr><td>ph</td><td>⟪f⟫</td><td>⟦photo|fɔto⟧ 写真、⟦pharmacie|faʁmasi⟧ 薬局</td><td>英語と同じ</td></tr>
+      <tr><td>th</td><td>⟪t⟫</td><td>⟦thé|te⟧ お茶、⟦théâtre|teatʁ⟧ 劇場、⟦thon|tɔ̃⟧ マグロ</td><td>英語の think の音にはならない</td></tr>
+      <tr><td>gn</td><td>⟪ɲ⟫</td><td>⟦montagne|mɔ̃taɲ⟧ 山、⟦champignon|ʃɑ̃piɲɔ̃⟧ キノコ</td><td>英語にない音。「ニャ」行の子音</td></tr>
+      <tr><td>qu</td><td>⟪k⟫</td><td>⟦qui|ki⟧ 誰、⟦quatre|katʁ⟧ 4、⟦musique|myzik⟧ 音楽</td><td>英語の queen の ⟪kw⟫ にはならない</td></tr>
+      <tr><td>gu（e・i の前）</td><td>⟪ɡ⟫</td><td>⟦guitare|ɡitaʁ⟧、⟦langue|lɑ̃ɡ⟧ 言語、⟦baguette|baɡɛt⟧</td><td>u は読まない</td></tr>
+      <tr><td>ç</td><td>⟪s⟫</td><td>⟦garçon|ɡaʁsɔ̃⟧ 男の子、⟦leçon|ləsɔ̃⟧ 課、⟦ça|sa⟧ それ</td><td>英語にない文字</td></tr>
+      <tr><td>ss ／ 母音にはさまれた s</td><td>⟪s⟫ ／ ⟪z⟫</td><td>⟦poisson|pwasɔ̃⟧ 魚 ／ ⟦poison|pwazɔ̃⟧ 毒</td><td>1文字の違いで音が変わる</td></tr>
+    </table></div>
+    <h3>c と g は、後ろの母音で音が変わる</h3>
+    <p>c と g は、a・o・u の前では ⟪k⟫・⟪ɡ⟫、e・i・y の前では ⟪s⟫・⟪ʒ⟫ になります：⟦café|kafe⟧ ／ ⟦cinéma|sinema⟧、⟦gare|ɡaʁ⟧ ／ ⟦girafe|ʒiʁaf⟧。ç と gu は、この規則を「上書き」するための書き方です。a・o・u の前で ⟪s⟫ にしたいときは ç（⟦garçon⟧）、e・i の前で ⟪ɡ⟫ にしたいときは gu（⟦guitare⟧）と書きます。</p>
+    <div class="drill" data-topic="co" data-n="12" data-title="練習：子音の組み合わせ"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>ss と、母音にはさまれた s</h3>
+    <div class="tw"><table>
+      <tr><th>ss ＝ ⟪s⟫</th><th>s ＝ ⟪z⟫</th></tr>
+      <tr><td>⟦poisson⟧ 魚</td><td>⟦poison⟧ 毒</td></tr>
+      <tr><td>⟦dessert⟧ デザート</td><td>⟦désert⟧ 砂漠</td></tr>
+      <tr><td>⟦coussin⟧ クッション</td><td>⟦cousin⟧ いとこ</td></tr>
+    </table></div>
+    <div class="paire">
+      <div>⟦Je voudrais du poisson.⟧<span class="fr">魚をください。</span></div>
+      <div>⟦Je voudrais du poison.⟧<span class="fr">毒をください。</span></div>
+    </div>
+    <p class="diff">ss と s の1文字で、レストランの注文が物騒な意味に変わります。⟪s⟫ は<b>息だけ</b>、⟪z⟫ は<b>声を出して</b>。</p>
+
+    <h3>ギリシャ語から来た単語の ch</h3>
+    <p>ch はふつう ⟪ʃ⟫ ですが、ギリシャ語から来た単語では ⟪k⟫ です：⟦orchestre|ɔʁkɛstʁ⟧、⟦chorale|kɔʁal⟧、⟦technique|tɛknik⟧、⟦psychologie|psikɔlɔʒi⟧。音楽や学問の言葉に多く、英語で k と読む単語なら、たいてい ⟪k⟫ です（ただし ⟦architecte|aʁʃitɛkt⟧ は ⟪ʃ⟫）。</p>
+
+    <h3>場面で確かめる</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">魚料理を選ぶ</div><div class="dit">⟦Je prends le poisson.⟧</div><div class="pourquoi">poisson は ⟪pwasɔ̃⟫。⟪z⟫ で言うと poison（毒）です。</div></div>
+      <div class="sit"><div class="quand">道をたずねる</div><div class="dit">⟦La pharmacie, c’est où ?⟧</div><div class="pourquoi">pharmacie の ph は ⟪f⟫、ci は ⟪si⟫。</div></div>
+      <div class="sit"><div class="quand">趣味を話す</div><div class="dit">⟦Je joue de la guitare.⟧</div><div class="pourquoi">gu の u は読みません：⟪ɡitaʁ⟫。</div></div>
+      <div class="sit"><div class="quand">休暇の話をする</div><div class="dit">⟦J’adore la montagne.⟧</div><div class="pourquoi">gn は ⟪ɲ⟫：「モンターニュ」に近い音です。</div></div>
+    </div>
+
+    <div class="note piege"><p><b>注意。</b> ⟦second|səɡɔ̃⟧（2番目の）の c は ⟪ɡ⟫、⟦aquarium|akwaʁjɔm⟧（水族館）の qu は ⟪kw⟫、⟦diagnostic|djaɡnɔstik⟧（診断）の gn は ⟪ɡn⟫ と読みます。</p></div>
+
+    <div class="drill" data-topic="co" data-mode="nuance" data-n="8" data-title="使い分け：s と ss、例外"></div>
+  </div>
+</section>
+
+<section id="semi-voyelles" data-t="il">
+  <div class="kicker">テーマ5</div>
+  <h2>ill・ail・eil・ui：半母音の組み合わせ</h2>
+  <div class="cours">
+    <p>「ヤ」行の子音に近い ⟪j⟫ や、⟪y⟫ から「イ」へすばやく移る ⟪ɥ⟫ を含む組み合わせです。ill の l は、ほとんどの場合読みません。</p>
+    <div class="tw"><table>
+      <tr><th>つづり</th><th>音</th><th>例</th></tr>
+      <tr><td>ill（子音字の後）</td><td>⟪ij⟫</td><td>⟦fille|fij⟧ 娘、⟦famille|famij⟧ 家族、⟦billet|bijɛ⟧ 切符、⟦juillet|ʒɥijɛ⟧ 7月</td></tr>
+      <tr><td>ail、aill</td><td>⟪aj⟫</td><td>⟦travail|tʁavaj⟧ 仕事、⟦travailler|tʁavaje⟧ 働く、⟦Versailles|vɛʁsaj⟧</td></tr>
+      <tr><td>eil、eill</td><td>⟪ɛj⟫</td><td>⟦soleil|sɔlɛj⟧ 太陽、⟦bouteille|butɛj⟧ 瓶、⟦Marseille|maʁsɛj⟧</td></tr>
+      <tr><td>euil、euill、œil</td><td>⟪œj⟫</td><td>⟦feuille|fœj⟧ 葉、⟦fauteuil|fotœj⟧ ひじ掛け椅子、⟦œil|œj⟧ 目</td></tr>
+      <tr><td>ouill</td><td>⟪uj⟫</td><td>⟦grenouille|ɡʁənuj⟧ カエル、⟦nouilles|nuj⟧ 麺、⟦bouillon|bujɔ̃⟧ ブイヨン</td></tr>
+      <tr><td>ui</td><td>⟪ɥi⟫</td><td>⟦nuit|nɥi⟧ 夜、⟦huit|ɥit⟧ 8、⟦pluie|plɥi⟧ 雨、⟦cuisine|kɥizin⟧ 台所</td></tr>
+    </table></div>
+    <h3>-ail と -aille</h3>
+    <p>語末では、-ail、-eil、-euil は l が1つ、-aille、-eille、-euille は ll＋e で書きます。発音は同じです：⟦travail⟧ ／ ⟦bataille|bataj⟧（戦い）、⟦soleil⟧ ／ ⟦bouteille⟧。前者は男性名詞、後者は女性名詞に多い書き方です。</p>
+    <h3>ui は「ウイ」ではない</h3>
+    <p>ui の u は ⟪y⟫ の口の形で始め、すぐに「イ」へ移ります。1拍で言いましょう：⟦nuit|nɥi⟧ は「ヌイ」ではなく、「ニュイ」を一息で言う感じです。</p>
+    <div class="drill" data-topic="il" data-n="12" data-title="練習：ill・ail・eil・ui"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>ill を ⟪il⟫ と読む例外</h3>
+    <div class="tw"><table>
+      <tr><th>規則どおり ⟪ij⟫</th><th>例外 ⟪il⟫</th></tr>
+      <tr><td>⟦fille⟧ 娘</td><td>⟦ville⟧ 町</td></tr>
+      <tr><td>⟦famille⟧ 家族</td><td>⟦village⟧ 村</td></tr>
+      <tr><td>⟦gentille⟧ 親切な</td><td>⟦tranquille⟧ 静かな</td></tr>
+      <tr><td>⟦billet⟧ 切符</td><td>⟦mille⟧ 千、⟦million⟧ 百万</td></tr>
+    </table></div>
+
+    <h3>聞き分けたいペア</h3>
+    <div class="paire">
+      <div>⟦J’ai une fille.|ʒe yn fij⟧<span class="fr">娘が1人います。</span></div>
+      <div>⟦J’ai un fils.|ʒe œ̃ fis⟧<span class="fr">息子が1人います。</span></div>
+    </div>
+    <p class="diff">fille は ⟪fij⟫、fils は <b>l を読まずに s を読んで</b> ⟪fis⟫。⟦fil|fil⟧ は「糸」です。</p>
+    <div class="paire">
+      <div>⟦Oui !|wi⟧<span class="fr">はい！</span></div>
+      <div>⟦Huit !|ɥit⟧<span class="fr">8！</span></div>
+    </div>
+    <p class="diff">oui は ou＋i で ⟪wi⟫（唇を突き出す「ウ」から）、huit は ui で ⟪ɥit⟫（⟪y⟫ から、t も読む）。</p>
+
+    <h3>場面で確かめる</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">家族を紹介する</div><div class="dit">⟦Voici ma famille.⟧</div><div class="pourquoi">famille は ⟪famij⟫。ill を「イル」ではなく「イユ」と読みます。</div></div>
+      <div class="sit"><div class="quand">天気の話をする</div><div class="dit">⟦Il y a du soleil.⟧</div><div class="pourquoi">soleil は ⟪sɔlɛj⟫。最後の l は読みません。</div></div>
+      <div class="sit"><div class="quand">駅の窓口で</div><div class="dit">⟦Un billet pour Marseille.⟧</div><div class="pourquoi">billet ⟪bijɛ⟫、Marseille ⟪maʁsɛj⟫。</div></div>
+      <div class="sit"><div class="quand">待ち合わせを決める</div><div class="dit">⟦Rendez-vous à huit heures.⟧</div><div class="pourquoi">huit は ⟪ɥit⟫。heures とつなげて ⟪ɥitœʁ⟫。</div></div>
+    </div>
+
+    <div class="note piege"><p><b>注意。</b> ミルフィーユ（⟦mille-feuille|milfœj⟧）は、mille が例外の ⟪il⟫、feuille が規則どおりの ⟪œj⟫ です。fille ⟪fij⟫ と混ぜて「ミルフィーユ ＝ 千人の娘」⟪mil fij⟫ と言わないように。</p></div>
+
+    <div class="drill" data-topic="il" data-mode="nuance" data-n="8" data-title="使い分け：ill の例外、ui と oui"></div>
+  </div>
+</section>
+
+<section id="recapitulatif" data-nav="一覧表" style="--c:var(--c8)">
+  <div class="kicker">まとめ</div>
+  <h2>つづりと音の一覧表</h2>
+  <div class="tw"><table>
+    <tr><th>音</th><th>おもなつづり</th><th>例</th></tr>
+    <tr><td>⟪u⟫</td><td>ou</td><td>⟦vous⟧、⟦jour⟧</td></tr>
+    <tr><td>⟪y⟫</td><td>u</td><td>⟦tu⟧、⟦rue⟧</td></tr>
+    <tr><td>⟪ø⟫ ⟪œ⟫</td><td>eu、œu</td><td>⟦bleu⟧、⟦fleur⟧、⟦sœur⟧</td></tr>
+    <tr><td>⟪o⟫</td><td>o、au、eau</td><td>⟦chaud⟧、⟦bateau⟧</td></tr>
+    <tr><td>⟪ɛ⟫</td><td>ai、ei、è、ê、-et</td><td>⟦lait⟧、⟦neige⟧、⟦poulet⟧</td></tr>
+    <tr><td>⟪e⟫</td><td>é、-er、-ez、es</td><td>⟦café⟧、⟦parler⟧、⟦chez⟧、⟦les⟧</td></tr>
+    <tr><td>⟪wa⟫</td><td>oi</td><td>⟦moi⟧、⟦trois⟧</td></tr>
+    <tr><td>⟪ɑ̃⟫</td><td>an、am、en、em</td><td>⟦France⟧、⟦temps⟧</td></tr>
+    <tr><td>⟪ɔ̃⟫</td><td>on、om</td><td>⟦bon⟧、⟦nom⟧</td></tr>
+    <tr><td>⟪ɛ̃⟫</td><td>in、im、ain、ein、un</td><td>⟦vin⟧、⟦pain⟧、⟦plein⟧</td></tr>
+    <tr><td>⟪jɛ̃⟫ ⟪wɛ̃⟫</td><td>ien、oin</td><td>⟦bien⟧、⟦loin⟧</td></tr>
+    <tr><td>⟪ʃ⟫</td><td>ch</td><td>⟦chat⟧</td></tr>
+    <tr><td>⟪f⟫ ⟪t⟫</td><td>ph、th</td><td>⟦photo⟧、⟦thé⟧</td></tr>
+    <tr><td>⟪ɲ⟫</td><td>gn</td><td>⟦montagne⟧</td></tr>
+    <tr><td>⟪k⟫ ⟪ɡ⟫</td><td>qu、gu</td><td>⟦quatre⟧、⟦guitare⟧</td></tr>
+    <tr><td>⟪s⟫ ⟪z⟫</td><td>ç、ss ／ 母音間の s</td><td>⟦garçon⟧、⟦poisson⟧ ／ ⟦poison⟧</td></tr>
+    <tr><td>⟪ij⟫ ⟪aj⟫ ⟪ɛj⟫ ⟪œj⟫ ⟪uj⟫</td><td>ill、ail、eil、euil、ouill</td><td>⟦fille⟧、⟦travail⟧、⟦soleil⟧、⟦feuille⟧、⟦nouilles⟧</td></tr>
+    <tr><td>⟪ɥi⟫</td><td>ui</td><td>⟦nuit⟧、⟦huit⟧</td></tr>
+  </table></div>
+  <h3>ローマ字読みをしないための5つのルール</h3>
+  <ol class="echelle">
+    <li><span>2〜3文字のかたまりを、1つの音として読む。</span><small>⟦bateau⟧ は「バテアウ」ではなく ⟪bato⟫</small></li>
+    <li><span>語末の子音字は、たいてい読まない。</span><small>c、r、f、l は読むことが多い：⟦avec|avɛk⟧、⟦neuf|nœf⟧。ただし動詞の -er は ⟪e⟫</small></li>
+    <li><span>語末の e は読まない。</span><small>直前の子音を読む合図：⟦grand|ɡʁɑ̃⟧ ／ ⟦grande|ɡʁɑ̃d⟧</small></li>
+    <li><span>母音＋n・m は鼻母音。後ろに母音か n・m が続けば、原則として鼻母音にならない。</span><small>⟦bon⟧ ／ ⟦bonne⟧</small></li>
+    <li><span>c と g は、e・i・y の前で ⟪s⟫・⟪ʒ⟫ になる。</span><small>⟦café⟧ ／ ⟦cinéma|sinema⟧、⟦gare⟧ ／ ⟦girafe|ʒiʁaf⟧</small></li>
+  </ol>
+</section>
+`);
+---
+<PageEntrainement
+  id="demo-combinaisons-lettres"
+  titre={"フランス語のつづりの組み合わせをマスターする（デモページ）"}
+  description={"日本語で学ぶフランス語の発音とつづり：ou、eau、ai、oi、鼻母音（an・en・on・in）、ch、gn、qu、ill、ui。解説、使い分けと注意点、練習問題、聞き分け、書き取り。Fred の日本語学習サイトのデモページ（日本人の同僚向け）。"}
+  h1={"フランス語のつづりの組み合わせをマスターする"}
+  chapeau={"ou、eau、ai、oi、an、on、in、ch、gn、ill……フランス語では、2〜3文字のかたまりで1つの音を表します。かたまりごとの読み方、例外、聞き分けを、解説と練習問題でまとめて身につけましょう。▶ を押すと発音を聞けます。"}
+  debut="#ou"
+  donnees={donnees}
+  langue="ja"
+  libelles={libelles}
+  memoire={memoire}
+>
+<link rel="stylesheet" href={policeApi}>
+<Fragment set:html={LECON_HTML} />
+<script is:inline set:html={ecoute}></script>
+</PageEntrainement>
