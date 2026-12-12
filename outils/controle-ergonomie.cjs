@@ -3,8 +3,9 @@
 
 // Contrôle de la directive visuelle : texte < 7:1, reflow à 320 px, texte à 200 %, espacements WCAG 1.4.12,
 // états juste/faux (captures /tmp/captures/<prefixe>-etats.png et -gris.png), erreurs JavaScript,
-// et aux six affichages (plein écran et demi-écran des 14", 27" et 24") : débordement horizontal,
-// hauteur de la barre de thèmes, et aide clavier « ? » qui doit tenir sans défiler.
+// et aux dix affichages (plein écran et demi-écran des 14", 27" et 24", plus 14", 27" et leurs moitiés avec Windows
+// à 150 %) : taille de base, débordement horizontal, hauteur de la barre de thèmes et du plus haut exercice
+// face à la zone utile, et aide clavier « ? » qui doit tenir sans défiler.
 // Usage : node outils/controle-ergonomie.cjs <chemin absolu de dist/<page>/index.html> <prefixe>
 const { chromium } = require('playwright');
 const deverrouiller = require('./deverrouiller.cjs'); // barrière d'accès : page ouverte comme avec la clé
@@ -60,17 +61,21 @@ const SCAN=()=>{
     await p.screenshot({path:`/tmp/captures/${pre}-${nom}.png`});
     await p.close();
   }
-  // six affichages : [nom, fenêtre utile (largeur, hauteur), écran physique]. Demi = moitié de la largeur de l'écran.
-  const SIX=require('./affichages.cjs').AFFICHAGES;
-  for(const [nom,w,h,sw,sh] of SIX){
-    p=await b.newPage({viewport:{width:w,height:h},screen:{width:sw,height:sh},reducedMotion:'reduce'});
+  // dix affichages : [nom, fenêtre utile (largeur, hauteur), écran (px CSS), échelle, base]. Demi = moitié de la largeur de l'écran.
+  const DIX=require('./affichages.cjs').AFFICHAGES;
+  for(const [nom,w,h,sw,sh,echelle,base] of DIX){
+    p=await b.newPage({viewport:{width:w,height:h},screen:{width:sw,height:sh},deviceScaleFactor:echelle,reducedMotion:'reduce'});
     p.on('pageerror',e=>errs.push(nom+' : '+e.message));
     await deverrouiller(p);
     // raccourcis clavier activés (désactivés par défaut, interrupteur du pied d'état) : la touche ? doit ouvrir l'aide
     await p.addInitScript(()=>{try{localStorage.setItem('japonais-clavier','oui');}catch(e){}});
     await p.goto('file://'+file,{waitUntil:'networkidle'});
-    const r=await p.evaluate(()=>{const W=document.documentElement.clientWidth;const nav=document.querySelector('nav.bar');
-      return {base:getComputedStyle(document.documentElement).fontSize,debord:document.documentElement.scrollWidth-W,barre:nav?nav.offsetHeight:0};});
+    // zone utile = fenêtre moins la barre de thèmes collante et le pied d'état ; le plus haut exercice doit y tenir entier
+    const r=await p.evaluate(()=>{const W=document.documentElement.clientWidth;const nav=document.querySelector('nav.bar');const pied=document.querySelector('.pied-etat');
+      const barre=nav?nav.offsetHeight:0,utile=innerHeight-barre-(pied?pied.offsetHeight:0);
+      const carte=Math.max(0,...[...document.querySelectorAll('.card')].map(c=>c.offsetHeight));
+      return {base:getComputedStyle(document.documentElement).fontSize,debord:document.documentElement.scrollWidth-W,barre,utile,carteMax:carte,carte:carte<=utile?'tient':'TROP HAUTE'};});
+    if(Math.abs(parseFloat(r.base)-base)>0.1) r.base+=' (ATTENDU '+(+base.toFixed(2))+'px)';
     // la touche ? n'agit pas dans un champ : on part du corps de la page, puis on attend que l'aide soit ouverte
     await p.evaluate(()=>{if(document.activeElement&&document.activeElement!==document.body) document.activeElement.blur();});
     await p.keyboard.press('Shift+Slash');

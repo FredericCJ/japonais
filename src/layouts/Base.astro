@@ -47,8 +47,13 @@ const empreinte = (EMPREINTE_CLE || "").trim().toLowerCase();
 if (empreinte && !/^[0-9a-f]{64}$/.test(empreinte))
   throw new Error("src/cle.js : EMPREINTE_CLE doit être un SHA-256 en hexadécimal (64 caractères), ou vide. Utiliser npm run cle.");
 const configBarriere = "window.BARRIERE=" + JSON.stringify({ empreinte, stockage: "japonais-cle" }) + ";";
-const ecran = `(function(){var d=window.devicePixelRatio||1,a=Math.round(Math.max(screen.width,screen.height)*d),b=Math.round(Math.min(screen.width,screen.height)*d),
-e=a===2160&&b===1440?"14":a===2560&&b===1440?"27":a===1920&&b===1080?"24":"";if(e)document.documentElement.setAttribute("data-ecran",e);})();`;
+// Écran physique = screen (px CSS) × devicePixelRatio, à 2 px près (à 150 %, le 2560 × 1440 donne 1707 × 1,5 = 2560,5).
+// Windows à 150 % (devicePixelRatio 1,5, demande de Fred du 12 déc. 2026) sur le 14" ou le 27" : data-echelle="150",
+// style.css divise la taille de base par 1,5 pour garder la même taille réelle de texte qu'à 100 %.
+const ecran = `(function(){var d=window.devicePixelRatio||1,a=Math.max(screen.width,screen.height)*d,b=Math.min(screen.width,screen.height)*d,
+p=function(x,y){return Math.abs(x-y)<=2},r=document.documentElement,
+e=p(a,2160)&&p(b,1440)?"14":p(a,2560)&&p(b,1440)?"27":p(a,1920)&&p(b,1080)?"24":"";
+if(e){r.setAttribute("data-ecran",e);if(e!=="24"&&Math.abs(d-1.5)<.01)r.setAttribute("data-echelle","150");}})();`;
 ---
 <!DOCTYPE html>
 <Fragment set:html={"<!--\n  SPDX-FileCopyrightText: 2026 FredericCJ\n  SPDX-License-Identifier: MPL-2.0\n  Source : https://github.com/FredericCJ/japonais\n-->"} />
