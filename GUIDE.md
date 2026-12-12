@@ -36,9 +36,9 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `outils/cle.cjs` | `npm run cle` : définir, changer ou retirer la clé d'accès | Non |
 | `outils/verifier-barriere.cjs` | Contrôle (CI) : chaque page construite porte la barrière d'accès et le pied d'état | Non |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
-| `outils/affichages.cjs` | Les six affichages cibles (largeur et **hauteur utile réelle**), partagés par les deux outils suivants | Non |
-| `outils/captures-ecrans.cjs` | Captures aux six affichages (plein écran et demi-écran), débordement, erreurs JavaScript | Non |
-| `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états ; aux six affichages, débordement et aide clavier sans défilement | Non |
+| `outils/affichages.cjs` | Les dix affichages cibles (largeur, **hauteur utile réelle**, échelle de Windows), partagés par les deux outils suivants ; `node outils/affichages.cjs` les liste en px et en rem | Non |
+| `outils/captures-ecrans.cjs` | Captures aux dix affichages (plein écran et demi-écran, à 100 % et à 150 %), taille de base, débordement, erreurs JavaScript | Non |
+| `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états ; aux dix affichages, taille de base, débordement, plus haut exercice dans la zone utile et aide clavier sans défilement | Non |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | Licence MPL-2.0 et déclarations REUSE | Non |
 
 `conjugaison-n5` et `modalites-n5` sont des pages historiques : elles gardent leur propre moteur (`src/lecons/<id>/app.js`) mais utilisent le même socle, le même style et les mêmes composants (`Base`, `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage`).
@@ -54,7 +54,7 @@ Chaque page construite (`dist/<id>/index.html`) est **un seul fichier HTML auton
 5. **Remplir les données** de `src/lecons/<id>/donnees.js` (voir plus bas).
 6. **Vérifier** : `node outils/verifier.cjs <id>`. Corriger toutes les `ERREUR`, lire les `ATTENTION`.
 7. **Construire** : `npm run build` (sortie dans `dist/`), puis `npm run verifier-barriere` (la page doit porter la barrière d'accès, donc utiliser `Base`).
-8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les six captures (plein écran 14, 27, 24 et demi-écran 14d, 27d, 24d, à la hauteur utile réelle : 1260 ou 900 px, voir « Hauteur utile ») dans `/tmp/captures/` (`ECRANS=14d,24d` pour n'en refaire que certaines), et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
+8. **Contrôler l'affichage** (obligatoire) : `node outils/captures-ecrans.cjs dist/<id>/index.html <id>` puis regarder les dix captures (plein écran 14, 27, 24 et demi-écran 14d, 27d, 24d, à la hauteur utile réelle : 1260 ou 900 px, voir « Hauteur utile » ; puis Windows à 150 % : 14@150, 27@150, 27d@150, 14d@150, voir « Windows à 150 % ») dans `/tmp/captures/` (`ECRANS=14d,24d,14d@150` pour n'en refaire que certaines), et `node outils/controle-ergonomie.cjs $PWD/dist/<id>/index.html <id>`.
 9. **En-têtes SPDX** (obligatoire pour tout fichier nouveau ou modifié) : en tête de fichier, `SPDX-FileCopyrightText: 2026 FredericCJ` et `SPDX-License-Identifier: MPL-2.0`, en commentaire du langage (`//` en JS et dans le frontmatter des `.astro`, `/* */` en CSS, `<!-- -->` en Markdown, `#` en YAML). Un fichier qui ne peut pas porter de commentaire (JSON) se déclare dans `REUSE.toml`. Contrôle : `reuse lint` (fait aussi en CI).
 10. **Publier** : commit sur une branche, pull request vers `main`. Une fois fusionnée, la page est en ligne à `https://fredericcj.github.io/japonais/<id>/`.
 11. **Livrer aussi le fichier** : copier `dist/<id>/index.html` dans `telechargements/<id>.html` du projet et le joindre au message (règle du projet).
@@ -259,7 +259,7 @@ Règles à garder si on modifie `clavier.js` :
 - **Seuls `i`, `a`, `g` `i` et `Entrée` sur un champ passent en mode insertion.** Un mouvement (`h` `j` `k` `l`, `w`, `b`, `n`, `0`, `$`, `Maj` + `H` `M` `L`, `]s`, `Entrée` sur un exercice fini, `Maj` + `K`…) laisse toujours le focus sur l'exercice : sinon la touche suivante s'écrit dans le champ (bug signalé par Fred le 10 déc. 2026 : `Échap` puis `j` `j` écrivait « j » dans l'exercice suivant).
 - Une touche simple ne doit rien détruire : les actions qui effacent ou comptent une erreur (`Maj` + `R`, `Maj` + `O`) demandent `Maj`.
 - Le mode du pied d'état est toujours affiché (un clic dans un champ passe aussi en INSERTION). L'exercice actif et les numéros ne s'affichent qu'en « mode clavier » (classe `clavier` sur `<html>`, retirée au premier clic de souris).
-- L'aide doit tenir sans défiler aux six affichages, **à la hauteur utile réelle** (900 px pour les écrans 1080, 1260 pour les écrans 1440 : environ 47 rem au 14" et au 24") : jusqu'à quatre colonnes en plein écran, deux en demi-écran où un groupe peut continuer dans la colonne suivante (`clavier.css`). Garder des descriptions courtes, une touche et son inverse sur la même ligne (« `w` suivant ; `b` : précédent »), et pas plus de dix lignes par groupe. Le cas le plus juste est le demi-14" (≈39 × 47 rem) ; `controle-ergonomie.cjs` le mesure. L'en-tête de l'aide affiche la taille de la zone d'affichage de la fenêtre (pour vérifier la hauteur utile, voir « Hauteur utile »).
+- L'aide doit tenir sans défiler aux dix affichages, **à la hauteur utile réelle** (900 px pour les écrans 1080, 1260 pour les écrans 1440 : environ 47 rem au 14" et au 24") : jusqu'à quatre colonnes en plein écran, deux en demi-écran où un groupe peut continuer dans la colonne suivante (`clavier.css`). Garder des descriptions courtes, une touche et son inverse sur la même ligne (« `w` suivant ; `b` : précédent »), et pas plus de dix lignes par groupe. Le cas le plus juste est le demi-14" à 150 % (≈39 × 43 rem, marges et interligne resserrés par `@media (max-height:50rem)` dans `clavier.css`) ; `controle-ergonomie.cjs` le mesure. L'en-tête de l'aide affiche la taille de la zone d'affichage de la fenêtre (pour vérifier la hauteur utile, voir « Hauteur utile »).
 - Les mouvements visent la **zone utile** : entre la barre de thèmes collante (`hautUtile()`) et le pied d'état (`basUtile()`). `d` / `u` font défiler de la moitié de cette zone.
 - Pour ajouter un raccourci : une ligne dans `AIDE` (l'aide se fabrique à partir de cette liste) et un cas dans `agir()` (une touche) ou `SUITES` (deux touches, préfixe `g`, `z`, `[` ou `]`), puis mettre à jour le tableau ci-dessus.
 
@@ -361,7 +361,7 @@ Contrôle après modification : répondre faux à quelques exercices, recharger 
 
 ## Écrans et design (règles permanentes de Fred)
 
-**Six affichages, sans mise à l'échelle, toute la largeur utilisée, lisibilité maximale.** Fred travaille souvent avec le navigateur sur une moitié d'écran : chaque écran compte donc deux fois, en plein écran et en demi-écran.
+**Six affichages, sans mise à l'échelle, toute la largeur utilisée, lisibilité maximale.** Fred travaille souvent avec le navigateur sur une moitié d'écran : chaque écran compte donc deux fois, en plein écran et en demi-écran. S'y ajoutent quatre affichages avec Windows à 150 % (14" et 27", plein et demi-écran, voir « Windows à 150 % » plus bas) : **dix affichages** en tout.
 
 | Écran | Définition | Taille de base |
 |---|---|---|
@@ -404,15 +404,38 @@ Les mesures publiques concordent : la zone d'affichage la plus fréquente sur or
 **Vérifier sur une vraie machine** : ouvrir l'aide (`?`), l'en-tête affiche « Fenêtre L × H » ; ou taper `innerWidth + " × " + innerHeight` dans la console (F12). Si un navigateur donne moins de 900 sur un écran 1080 (ou moins de 1260 sur un 1440), baisser `INTERFACE_NAVIGATEUR` dans `outils/affichages.cjs` et refaire les contrôles.
 
 **Ce qui est optimisé pour cette hauteur** :
-- l'aide « ? » tient sans défiler aux six affichages (quatre colonnes en plein écran ; en demi-écran, groupes qui continuent d'une colonne à l'autre) ;
+- l'aide « ? » tient sans défiler aux dix affichages (quatre colonnes en plein écran ; en demi-écran, groupes qui continuent d'une colonne à l'autre) ;
 - sur les écrans 1080 (`@media (max-height:60rem)`, soit une zone d'au plus 960 px), les lignes de la barre de thèmes passent de 2,6 à 2,15 rem : au demi-24", la barre fait 86 px au lieu de 103 ;
 - chaque exercice tient entier dans la zone utile (le plus haut : ≈ 640 px au 24" pour 781 à 806 px utiles) ;
 - le pied d'état ne prend que 1,75 rem (33 px au 24", moins de 4 % de la hauteur).
 Toute nouvelle règle de mise en page se contrôle à ces hauteurs : un élément qui doit se lire d'un coup d'œil (exercice, fenêtre, aide) doit tenir dans la zone utile.
 - Pleine largeur : haut de page sur deux colonnes (titre et actions, tableau de bord), barre de thèmes collante, puis chaque bloc « cours + série » et « nuances + série » sur deux colonnes (`colonnes()` dans le moteur : la série doit être le **dernier enfant** de `.cours` ou de `.nuances`).
 
+### Windows à 150 % (demande de Fred, 12 déc. 2026)
+
+Quatre affichages de plus, pour le 14" et le 27" avec la **mise à l'échelle de Windows à 150 %** (réglage recommandé par Windows pour ces écrans) : plein écran et demi-écran. Un pixel CSS vaut alors 1,5 pixel réel : l'écran 2160 × 1440 devient 1440 × 960 px CSS, le 2560 × 1440 devient 1707 × 960. Le 24" à 150 % n'est pas visé (il garde le comportement d'avant).
+
+**Taille du texte (choix de Fred)** : la **même taille réelle qu'à 100 %**. Le script de tête (`Base.astro`) reconnaît l'écran physique (`screen` × `devicePixelRatio`, à 2 px près, car 1707 × 1,5 = 2560,5) et pose `data-echelle="150"` quand `devicePixelRatio` vaut 1,5 sur le 14" ou le 27" ; `style.css` divise alors la base par 1,5 : **18 px CSS au 14"** (27 réels), **16 px CSS au 27"** (24 réels). La largeur en rem est donc la même qu'à 100 % et la mise en page aussi ; seule la hauteur baisse, parce que la barre des tâches et l'interface du navigateur grandissent avec l'échelle (même budget de 180 px CSS, soit 270 px réels).
+
+| Affichage | Zone d'affichage (px CSS) | Base | En rem | Zone utile mesurée (sans barre de thèmes ni pied) |
+|---|---|---|---|---|
+| `14@150` 14" plein | 1440 × 780 | 18 px | 80 × 43,3 | ≈ 690 px |
+| `27@150` 27" plein | 1707 × 780 | 16 px | 107 × 48,8 | ≈ 700 px |
+| `27d@150` moitié du 27" | 836 × 780 (fenêtre de 853) | 16 px | 52 × 48,8 | ≈ 680 à 715 px |
+| `14d@150` moitié du 14" | 703 × 780 (fenêtre de 720) | 18 px | 39 × 43,3 | ≈ 620 à 665 px |
+
+L'infimum en rem des dix affichages est maintenant **39 × 43,3 rem** (largeur du demi-14", hauteur du 14" à 150 %) : c'est la cible la plus juste.
+
+**Ce qui change dans le style** (sans effet à 100 % : les captures avant et après des six affichages à 100 % ont la même géométrie, élément par élément, sur les sept pages) :
+- **Demi-14" à 150 %** : 703 px CSS seulement, sous le seuil de 800 px du bloc « Demi-écran ». À 1,5 dppx (`resolution`), ce bloc commence à 688 px (43 rem à 16 px), dans `atelier.css` et `clavier.css`, et le bloc des téléphones (48 rem) s'arrête à 687 px. Sinon la page passait en mise en page de téléphone, texte forcé à 16 px.
+- **Plein écran bas** (`@media (max-height:50rem) and (min-width:82.01rem)`, zone d'au plus 800 px CSS de haut) : marges du haut de page et espacements du tableau de bord resserrés (environ 4 rem gagnés), pour que la barre de thèmes reste visible au premier écran du 14" à 150 % (sauf sur questions-reponses-n5, dont le haut de page est aussi plus haut que l'écran au 14" à 100 %).
+- **Aide « ? » au demi-14" à 150 %** (`@media (max-height:50rem)` + `@container page (max-width:44rem)` dans `clavier.css`) : mêmes tailles de texte, marges et interligne resserrés ; elle tient sans défiler (730 px pour 764).
+- La barre de thèmes compacte des zones basses (`max-height:60rem`) s'applique aussi aux deux demi-écrans à 150 %.
+
+**Limite possible (non mesurée)** : si un navigateur compte `screen` en pixels CSS zoomés (Firefox le fait peut-être, à vérifier), un zoom d'exactement 150 % sur un écran à 100 % ressemble à Windows à 150 % : le texte garde alors sa taille réelle d'origine au lieu de grossir. Les autres niveaux de zoom ne sont pas touchés.
+
 **Style atelier (`atelier.css`, prioritaire) :** fond blanc, texte `#101114`, filets noirs, angles droits, étiquettes noires en capitales, tableau de bord encadré avec ombre portée plate, carte de maîtrise repliable, barre de thèmes avec thème courant en noir et progression de lecture, mode d'emploi en étapes numérotées, séries en « établi » (en-tête noir, liseré de couleur de thème, cartes blanches sur fond gris clair `#f3f4f6`). Là où il contredit la directive visuelle (fonds gris clair des séries et du mode d'emploi), le style atelier l'emporte.
 
 **Directive visuelle** (`visual_ergonomics_directive.xml` du projet) pour tout le reste : couleurs fortes et seulement fonctionnelles (`--c1` à `--c8` = thème, toujours avec son nom écrit ; `--accent` = interaction ; `--ok` / `--bad` = juste / faux, toujours avec ✓ / ✗ et un libellé), texte informatif ≥ 7:1, contours de contrôles ≥ 3:1, niveau 0 à 5 écrit dans les cases de la carte, focus clavier visible (anneau bleu `--focus` de 3 px, `clavier.css`), mode « couleurs forcées » lisible. Pas de nouvelle couleur dans une leçon.
 
-**Contrôle avant livraison :** captures aux six affichages, `controle-ergonomie.cjs` (contraste < 7:1 = 0, erreurs JavaScript = 0 ; aux six affichages, débordement 0 et aide « tient sans défiler » ; à 320 px, seuls les liens de la barre de thèmes dépassent, elle défile), puis parcourir un thème, sa section nuances et le mur. Indiquer dans le message de livraison ce qui a été mesuré.
+**Contrôle avant livraison :** captures aux dix affichages, `controle-ergonomie.cjs` (contraste < 7:1 = 0, erreurs JavaScript = 0 ; aux dix affichages, taille de base attendue, débordement 0, plus haut exercice « tient » et aide « tient sans défiler » ; à 320 px, seuls les liens de la barre de thèmes dépassent, elle défile), puis parcourir un thème, sa section nuances et le mur. Indiquer dans le message de livraison ce qui a été mesuré.

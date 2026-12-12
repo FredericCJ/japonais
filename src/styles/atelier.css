@@ -436,6 +436,17 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
   section>h2{max-width:34ch}
 }
 
+/* Plein écran bas (au plus 800 px CSS de haut, plus de 1312 de large) : Windows à 150 % (14" 1440 × 780, 27" 1707 × 780,
+   soit 43 et 49 rem de haut au lieu de 47 à 53 à 100 %). Mêmes tailles de texte ; marges du haut de page et
+   espacements du tableau de bord resserrés, pour que la barre de thèmes reste visible au premier écran. */
+@media (max-height:50rem) and (min-width:82.01rem){
+  header.top{padding-top:1.1rem;padding-bottom:1rem;row-gap:.65rem}
+  .dash{padding-top:1.95rem;row-gap:.7rem}
+  .bars{gap:.4rem}
+  .settings{gap:.5rem}
+  .mastery-details summary{padding-top:.45rem;padding-bottom:.45rem}
+}
+
 /* Demi-écran (règles de Fred, 10 et 11 déc. 2026) : navigateur sur la moitié gauche ou droite de l'écran, sans
    mise à l'échelle, même taille de base qu'en plein écran (le script de tête reconnaît l'écran physique).
      moitié du 27" 2560×1440 : fenêtre de 1280 px, ≈1263 px utiles, base 24 px → ≈52,6 rem de large
@@ -446,8 +457,13 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
    tableau de bord sur toute la largeur, compteurs sur une ligne, barres et réglages côte à côte) ; la barre de
    thèmes va à la ligne au lieu de défiler, chaque ligne remplit la largeur, pour que tous les thèmes et le mur
    restent visibles. Chaque bloc cours ou nuances est suivi de sa série (container lecon < 68 rem).
-   L'aide « ? » a ses propres règles de demi-écran dans clavier.css (chargé après ce fichier). */
-@media (min-width:50rem) and (max-width:82rem){
+   L'aide « ? » a ses propres règles de demi-écran dans clavier.css (chargé après ce fichier).
+   Windows à 150 % (12 déc. 2026) : un pixel CSS vaut 1,5 pixel réel, la moitié du 14" n'a plus que 703 px CSS
+   (≈ 1055 px réels, 39 rem à la base de 18 px) et celle du 27" 836. À cette densité (resolution 1,5 dppx), le bloc
+   commence dès 688 px CSS (43 rem à 16 px) : le demi-14" à 150 % a la même mise en page que le demi-14" à 100 %,
+   et non celle des téléphones (bloc 48 rem plus bas, qui s'arrête alors à 687 px). */
+@media (min-width:50rem) and (max-width:82rem),
+       (min-width:43rem) and (max-width:82rem) and (min-resolution:1.45dppx) and (max-resolution:1.55dppx){
   header.top{
     grid-template-columns:minmax(0,1fr);
     grid-template-areas:"eyebrow" "title" "lead" "actions" "dashboard";
@@ -503,7 +519,11 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
   }
 }
 
-@media (max-width:48rem){
+/* Téléphones et fenêtres très étroites. À 1,5 dppx (Windows à 150 %), seulement jusqu'à 687 px CSS : de 688 à
+   768 px, c'est une moitié d'écran (bloc « Demi-écran » plus haut). */
+@media (max-width:42.98rem),
+       (max-width:48rem) and (max-resolution:1.44dppx),
+       (max-width:48rem) and (min-resolution:1.56dppx){
   :root{font-size:100%!important}
   body{border-top-width:.32rem}
   body::before{display:none}

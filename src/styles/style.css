@@ -44,6 +44,12 @@
 :root[data-ecran="24"]{font-size:118.75%}
 :root[data-ecran="27"]{font-size:150%}
 :root[data-ecran="14"]{font-size:168.75%}
+/* Windows à 150 % (data-echelle="150", 14" et 27" seulement, demande de Fred du 12 déc. 2026) : un pixel CSS vaut
+   1,5 pixel réel. Même taille réelle qu'à 100 %, donc base divisée par 1,5 : 14" 18 px CSS (27 réels), 27" 16 px CSS
+   (24 réels). La largeur en rem ne change pas (14" 80 rem, demi-14" 39 rem, 27" 107 rem, demi-27" 52 rem) ;
+   la hauteur utile baisse (780 px CSS : 43 rem au 14", 49 rem au 27"), voir GUIDE.md « Windows à 150 % ». */
+:root[data-ecran="27"][data-echelle="150"]{font-size:100%}
+:root[data-ecran="14"][data-echelle="150"]{font-size:112.5%}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:5.5rem}
