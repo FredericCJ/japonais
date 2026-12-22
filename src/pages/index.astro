@@ -8,7 +8,8 @@
 import Base from "../layouts/Base.astro";
 import { PAGES } from "../catalogue.js";
 const base = import.meta.env.BASE_URL;
-const LECONS = PAGES.filter((p) => !p.demo);   // pages d'entraînement au japonais
+const LECONS = PAGES.filter((p) => !p.demo && !p.ressource);   // pages d'entraînement au japonais
+const RESSOURCES = PAGES.filter((p) => p.ressource);             // ressources (liste de vidéos…), sans exercices ni progression dans la mémoire du site
 const DEMOS = PAGES.filter((p) => p.demo);      // page de démonstration (en japonais, pour des collègues japonais), présentée à part
 const niveaux = [...new Set(LECONS.map((p) => p.niveau))].join(", ");
 ---
@@ -63,6 +64,19 @@ const niveaux = [...new Set(LECONS.map((p) => p.niveau))].join(", ");
       </li>
     ))}
   </ul>
+  {RESSOURCES.length > 0 && <>
+  <h3>Ressources</h3>
+  <ul class="fiches fiches-ressources">
+    {RESSOURCES.map((p) => (
+      <li class="fiche ressource" style={`--c:var(--c${p.couleur})`}>
+        <div class="meta"><span>{p.niveau}</span><span class="chip t">{p.sujet}</span></div>
+        <h3><a href={`${base}${p.id}/`}>{p.titre}</a></h3>
+        <p>{p.resume}</p>
+        <p class="ouvrir" aria-hidden="true">Ouvrir la page</p>
+      </li>
+    ))}
+  </ul>
+  </>}
   {DEMOS.length > 0 && <>
   <h3>Page de démonstration</h3>
   <p>Hors programme : une page entièrement en japonais, pour des Japonais qui apprennent le français. Elle utilise le même moteur que les leçons et sert à faire essayer le site à des collègues japonais et à recueillir leur avis sur le design.</p>
@@ -87,7 +101,7 @@ const niveaux = [...new Set(LECONS.map((p) => p.niveau))].join(", ");
     <table class="table-sauvegarde">
       <thead><tr><th scope="col">Page</th><th scope="col">Dans ce navigateur</th><th scope="col">Exporter</th><th scope="col">Effacer</th></tr></thead>
       <tbody>
-        {PAGES.map((p) => (
+        {PAGES.filter((p) => !p.ressource).map((p) => (
           <tr data-id={p.id}>
             <th scope="row"><span class="chip t" style={`--c:var(--c${p.couleur})`}>{p.sujet}</span> <a href={`${base}${p.id}/`}>{p.titre}</a></th>
             <td class="sauv-etat">–</td>

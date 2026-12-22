@@ -207,6 +207,17 @@ Restent en français, communs au site (choix de Fred) : l'aide des raccourcis, l
 
 **Données** : tout est fabriqué par des générateurs à partir de tables (sons, lignes de la carte, mots découpés en graphèmes, paires minimales, exceptions) ; la carte de maîtrise croise les sons (21 lignes) et sept types d'exercices. Le texte du cours est une chaîne convertie dans le frontmatter (`⟦mot|api⟧`, `⟪api⟫`) : voir l'en-tête de `src/pages/demo-combinaisons-lettres.astro`.
 
+## Page de ressource : liste d'écoute extensive (`ecoute-extensive`)
+
+Demande de Fred (22 déc. 2026) : une liste de vidéos YouTube en japonais pour l'écoute extensive, **rangée uniquement par difficulté** (une seule progression en 8 paliers, jamais par chaîne), avec la chaîne et des **étiquettes de sujet et de format** sur chaque lien, des sujets aussi variés que possible, des **filtres multiples** et des **vues préréglées**. **Aucune vidéo qui n'est qu'une liste** (vocabulaire, TPR, salutations, phrases utiles, kana, grammaire…) : seulement des gens qui parlent de quelque chose.
+
+- Page : `src/pages/ecoute-extensive.astro` ; moteur : `src/moteur/videos.js` ; style : `src/styles/videos.css` (passé à `Base` par `stylePropre`).
+- Données **générées** (ne pas éditer à la main) : `src/ressources/ecoute-extensive/videos.js` (`window.VIDEOS`, une ligne compacte par vidéo) et `infos.js` (chiffres, chaînes écartées). Les scripts de collecte (pages de chaînes et recherches YouTube, score de difficulté, étiquettes, filtre anti-listes, vérification des liens par oEmbed) sont hors du dépôt.
+- Fiche de l'accueil : `ressource: true` dans `src/catalogue.js` → section « Ressources », hors du décompte des pages, des niveaux et de la sauvegarde.
+- Affichage par tranches de 120 vidéos par palier (10 000 lignes d'un coup = 5 s de mise en page) ; bouton « Afficher N vidéos de plus ».
+- Mémoire propre : localStorage `japonais-ecoute-extensive-v1` (vidéos écoutées, filtres), export/import JSON en bas de page. Pas branchée sur `memoire.js` (pas d'exercices).
+- Clavier : `clavier.js` reconnaît la page à `#liste` (mode « liste » : `hjkl`, `w`/`b`, `n`/`r`, `gg`/`G`, `x`, `o`, `1`…`9` pour les vues, `/`, `f`). `controle-ergonomie.cjs` saute la partie exercices quand la page n'a pas de `.card .opts`.
+
 ## Navigation au clavier (façon vim)
 
 `Base.astro` charge `clavier.js` et `clavier.css` sur **toutes** les pages : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#stats-memoire`, `#seg-furi`, `#reprendre`, `#btn-reviser`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.

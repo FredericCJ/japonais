@@ -54,6 +54,15 @@ export const PAGES = [
     couleur: 6,
     demo: true,
   },
+  {
+    id: "ecoute-extensive",
+    niveau: "N5–N1",
+    sujet: "Écoute extensive",
+    titre: "Vidéos pour l'écoute extensive, de la plus facile à la plus difficile",
+    resume: "Des milliers de vidéos YouTube où quelqu'un parle de quelque chose, en 8 paliers de difficulté, avec chaîne, durée, sujets, filtres et vues préréglées. Coche celles que tu as écoutées.",
+    couleur: 7,
+    ressource: true,
+  },
 ];
 
 export const fiche = (id) => {

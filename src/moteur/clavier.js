@@ -41,7 +41,8 @@
   let actifClavier=lireChoix();
   const entrainement=!!D.querySelector(".drill");
   const accueil=!entrainement&&!!D.querySelector(".fiches");
-  if(!entrainement&&!accueil) return;
+  const liste=!entrainement&&!accueil&&!!D.getElementById("liste"); // page de ressource : liste de vidéos (ecoute-extensive)
+  if(!entrainement&&!accueil&&!liste) return;
 
   /* ---------- aide des raccourcis ---------- */
   const AIDE=entrainement?[
@@ -75,6 +76,20 @@
     ["Réglages",[
       [["f"],"furigana : au-delà du niveau, partout, aucun"],[["c"],"carte de maîtrise (ouvrir, fermer)"],
       [["s"],"statistiques, dernières erreurs, sauvegarde"],
+      [["?"],"afficher ou fermer cette aide"]]]
+  ]:liste?[
+    ["Dans la liste",[
+      [["h j k l"],"vidéo à gauche, en dessous, au-dessus, à droite"],
+      [["w"],"vidéo suivante, dans l'ordre ; <kbd>b</kbd> : précédente"],
+      [["n"],"prochaine vidéo pas encore écoutée ; <kbd>r</kbd> : une au hasard"],
+      [["gg"],"première vidéo ; <kbd>Maj</kbd> <kbd>G</kbd> : dernière affichée"],
+      [["d"],"demi-écran plus bas ; <kbd>u</kbd> : plus haut"]]],
+    ["Agir",[
+      [["Entrée"],"ouvrir la vidéo sélectionnée (nouvel onglet) ; aussi o"],
+      [["x"],"cocher ou décocher « écoutée »"],
+      [["1","…","9"],"vue préréglée n (1 : tout)"],
+      [["/"],"chercher (mode insertion) ; <kbd>Échap</kbd> en ressort"],
+      [["f"],"afficher ou cacher les filtres"],
       [["?"],"afficher ou fermer cette aide"]]]
   ]:[
     ["Accueil",[
@@ -227,6 +242,46 @@
       else if(k==="G"){e.preventDefault();aller(liens.length-1);}
       else if(/^[1-9]$/.test(k)&&liens[+k-1]){e.preventDefault();location.href=liens[+k-1].href;}
       else if(k==="p"){const r=D.getElementById("reprendre");if(r&&!r.hidden){e.preventDefault();location.href=r.href;}}
+    });
+    return;
+  }
+
+  /* ---------- page de ressource : liste de vidéos ---------- */
+  if(liste){
+    const lignes=()=>[...D.querySelectorAll("#liste li")].filter(li=>li.getClientRects().length);
+    const courante=()=>{const a=D.activeElement;return a&&a.closest?a.closest("#liste li"):null;};
+    const aller=li=>{if(!li) return;modeClavier(true);const a=li.querySelector(".titre a");a.focus({preventScroll:true});li.scrollIntoView({block:"nearest"});};
+    const cliquer=id=>{const b=D.getElementById(id);if(b) b.click();};
+    D.addEventListener("keydown",e=>{
+      if(!actifClavier||e.isComposing||e.keyCode===229||verrou()) return;
+      const t=e.target;
+      if(aide.open){defilerAide(e);return;}
+      if(echap(e)){if(attente){e.preventDefault();finAttente();return;}if(saisie(t)&&t.closest("#filtres")){e.preventDefault();t.blur();modeClavier(true);}return;}
+      if(saisie(t)) return;
+      const k=touche(e);if(!k) return;
+      if((k==="Enter"||k===" ")&&/^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return; // Entrée ouvre le lien ou active le bouton
+      if(attente){e.preventDefault();if(finAttente()+k==="gg"){const P=lignes()[0];if(P) aller(P);scrollTo({top:0});dire("Première vidéo");}return;}
+      const L=lignes(),li=courante(),i=li?L.indexOf(li):-1;
+      const vues=[...D.querySelectorAll("#vues .vue")];
+      let fait=true;
+      if(k==="?") basculerAide();
+      else if(k==="g"){modeClavier(true);attendre("g");}
+      else if(k==="G"){aller(L[L.length-1]);dire("Dernière vidéo affichée");}
+      else if(k==="d"||k==="u") scrollBy({top:(k==="d"?1:-1)*innerHeight/2});
+      else if("hjkl".includes(k)&&k.length===1){
+        if(i<0){const v=L.find(x=>x.getBoundingClientRect().top>=0)||L[0];aller(v);}
+        else{const v=spatial(L,li,k);if(v) aller(v);else dire(BORD[k]);}}
+      else if(k==="w") aller(L[Math.min(L.length-1,i+1)]);
+      else if(k==="b") aller(L[Math.max(0,i-1)]);
+      else if(k==="n"){cliquer("suivante");modeClavier(true);}
+      else if(k==="r"){cliquer("hasard");modeClavier(true);}
+      else if(k==="o"&&li) li.querySelector(".titre a").click();
+      else if(k==="x"&&li){li.querySelector("input").click();dire(li.querySelector("input").checked?"Écoutée":"Pas encore écoutée");}
+      else if(/^[1-9]$/.test(k)&&vues[+k-1]){vues[+k-1].click();dire("Vue "+vues[+k-1].textContent.replace(/^✓\s*/,""));}
+      else if(k==="/"){const q=D.getElementById("q");if(q){if(q.closest("[hidden]")) cliquer("bouton-filtres");q.focus();q.select();}}
+      else if(k==="f") cliquer("bouton-filtres");
+      else fait=false;
+      if(fait) e.preventDefault();
     });
     return;
   }
