@@ -1,0 +1,203 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Entraînement de rapidité (page conjugaison-n5-rapidite), style atelier : filets noirs, angles droits, couleurs
+   d'état existantes (--ok, --bad, --accent), jamais la couleur seule (✓ / ✗ et un libellé).
+   Trois vues, posées par le moteur sur <html data-rapidite> : réglages, course (la série en cours, seule à l'écran,
+   le verbe au centre de la zone utile), bilan. Tout en rem : suit la taille de base de chaque écran (style.css). */
+
+#piste>[hidden]{display:none!important} /* une seule vue à la fois (leur display l'emporterait sur hidden) */
+
+/* ---------- haut de page : « Commencer » est un bouton (lance une série avec les réglages enregistrés) ---------- */
+button.hero-action{font:inherit;font-weight:700;cursor:pointer}
+button.hero-action::after{content:none}
+button.hero-action kbd{margin-left:.6rem;border-color:#fff;background:transparent;color:#fff}
+button.hero-action:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- réglages ---------- */
+#piste{border-top-color:var(--ink);padding-top:clamp(1.6rem,3vw,3rem)}
+.reglages{display:grid;grid-template-columns:minmax(0,1fr);gap:1.6rem 3rem}
+@container page (min-width:66rem){.reglages{grid-template-columns:minmax(0,1.35fr) minmax(22rem,1fr)}}
+.reglages h2{margin:0 0 1.2rem;font-size:clamp(1.6rem,2.3vw,2.3rem);line-height:1.1;letter-spacing:-.02em}
+.groupe-choix{margin:0 0 1.2rem}
+.groupe-tete{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:0 0 .5rem}
+.groupe-tete h3{margin:0;font-size:1rem}
+.raccourcis-choix{display:flex;flex-wrap:wrap;gap:.35rem}
+.raccourcis-choix .b{min-height:2rem;padding:.15rem .6rem;font-size:.8rem}
+.puces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11.5rem),1fr));gap:.45rem}
+.puces.familles{grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr))}
+.puce{
+  display:grid;align-content:center;gap:.05rem;min-height:2.9rem;padding:.4rem .7rem .4rem 2.1rem;position:relative;
+  border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);
+  font:inherit;font-size:.86rem;font-weight:600;text-align:left;cursor:pointer;line-height:1.25;
+}
+.puce::before{ /* case à cocher : vide, ou ✓ sur fond noir */
+  content:"";position:absolute;left:.6rem;top:50%;transform:translateY(-50%);
+  width:1rem;height:1rem;border:2px solid var(--ink);background:#fff;
+  display:grid;place-items:center;font-size:.75rem;line-height:1;color:#fff;
+}
+.puce[aria-pressed="true"]{box-shadow:inset .32rem 0 0 var(--c,var(--ink));background:var(--panel)}
+.puce[aria-pressed="true"]::before{content:"✓";background:var(--ink)}
+.puce:hover{border-color:var(--accent)}
+.puce .puce-jp{font-family:var(--f-jp);font-size:1.05rem;font-weight:700}
+.puce span+span{font-weight:500;font-size:.8rem}
+#choix-duree button{min-height:2.4rem;padding:.3rem .8rem;font-size:.86rem}
+
+.reglages-depart{
+  align-self:start;display:grid;gap:.8rem;padding:1.2rem;
+  border:3px solid var(--ink);box-shadow:.45rem .45rem 0 var(--panel-2);background:#fff;
+}
+.resume{margin:0;font-weight:600}
+button.b.depart{min-height:3.6rem;font-size:1.25rem;padding:.5rem 1.4rem;width:100%}
+button.b.depart:disabled{opacity:.45;cursor:not-allowed}
+.reglages-msg{margin:0;color:var(--bad);font-weight:700}
+.reglages-msg:empty{display:none}
+.touches-liste{margin:0;padding:0;list-style:none;display:grid;gap:.45rem;font-size:.86rem;line-height:1.45}
+.touches-liste li{padding-left:.8rem;border-left:3px solid var(--ink)}
+
+/* ---------- course : la série seule à l'écran ---------- */
+html[data-rapidite="course"] header.top,
+html[data-rapidite="course"] #series,
+html[data-rapidite="course"] footer,
+html[data-rapidite="course"] .skip-link{display:none}
+html[data-rapidite="course"] #piste{border-top:0;padding-top:0;padding-bottom:0}
+html[data-rapidite="course"] main.wrap{padding-bottom:0}
+.course{
+  /* toute la zone utile : hauteur de la fenêtre moins le filet du haut et le pied d'état */
+  min-height:calc(100vh - .45rem - var(--pied-h,1.75rem));
+  min-height:calc(100dvh - .45rem - var(--pied-h,1.75rem));
+  display:grid;grid-template-rows:auto 1fr auto auto;gap:clamp(.6rem,1.6vh,1.4rem);
+  padding:clamp(.6rem,1.5vh,1.2rem) 0 clamp(.5rem,1.2vh,1rem);
+}
+.hud{
+  position:relative;display:flex;flex-wrap:wrap;align-items:stretch;gap:.45rem;
+  padding-bottom:.55rem;border-bottom:3px solid var(--ink);
+}
+.hud>div:not(.hud-barre){display:grid;align-content:center;min-width:6.5rem;padding:.25rem .7rem;border-left:.3rem solid var(--ink);line-height:1.15}
+.hud b{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.hud span{font-size:.74rem;color:var(--ink-2)}
+.hud .hud-temps{margin-left:auto}
+.hud #arreter{align-self:center}
+.hud-barre{position:absolute;left:0;bottom:-3px;height:3px;width:calc(var(--p,0)*100%);background:var(--accent)}
+
+.scene{display:grid;align-content:center;justify-items:center;gap:clamp(.5rem,1.4vh,1.1rem);text-align:center;min-width:0}
+.verbe-bloc{display:grid;justify-items:center;gap:.1rem}
+.verbe{font-family:var(--f-jp);font-weight:700;font-size:clamp(3.2rem,8vh,5.6rem);line-height:1.35;letter-spacing:.02em}
+.verbe rt{font-size:.32em;font-weight:500;letter-spacing:.05em}
+.sens{margin:0;max-width:none;font-size:1.05rem;color:var(--ink-2)}
+.chip.revient{font-size:.72rem;font-weight:700;background:var(--ink);color:#fff;border-color:var(--ink);vertical-align:.1em}
+.chip.revient:empty{display:none}
+.consigne{
+  margin:.2rem 0 0;max-width:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.2rem .6rem;
+  padding:.45rem 1.1rem;border:3px solid var(--ink);background:var(--yellow);font-size:1.3rem;line-height:1.3;
+}
+.consigne strong{font-weight:800}
+.consigne .terminaison{font-family:var(--f-jp);font-weight:700;padding:0 .45rem;background:#fff;border:1px solid var(--ink)}
+.consigne .terminaison:empty,.consigne .terminaison[hidden]{display:none}
+.zone-reponse{width:min(100%,34rem)}
+input.champ-rapide{
+  width:100%;min-height:4rem;padding:.4rem 1rem;
+  border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);
+  font-family:var(--f-jp);font-size:2rem;font-weight:600;text-align:center;
+}
+input.champ-rapide::placeholder{color:#767676;font-size:1rem;font-weight:400;font-family:var(--f-body)}
+input.champ-rapide:focus{outline:4px solid var(--focus);outline-offset:3px}
+input.champ-rapide.faux{color:var(--bad);border-color:var(--bad);background:#fff0f2;text-decoration:line-through;text-decoration-thickness:2px}
+input.champ-rapide.faux::selection{background:transparent;color:var(--bad)} /* sélectionné pour être remplacé, sans en avoir l'air */
+.zone-reponse.secoue{animation:secousse .34s cubic-bezier(.36,.07,.19,.97)}
+@keyframes secousse{
+  0%,100%{transform:translateX(0)}
+  15%{transform:translateX(-.7rem)} 30%{transform:translateX(.6rem)} 45%{transform:translateX(-.45rem)}
+  60%{transform:translateX(.35rem)} 75%{transform:translateX(-.2rem)} 90%{transform:translateX(.1rem)}
+}
+.apercu{margin:0;font-size:1.15rem;color:var(--ink-2);min-height:1.6em}
+.apercu .fleche{font-weight:700}
+.apercu[hidden]{display:block;visibility:hidden}
+.message{margin:0;max-width:48rem;min-height:2.6em;font-size:.95rem;line-height:1.4}
+.message.faux .verdict{color:var(--bad);font-weight:800}
+.message.attente,.message.saisie{font-weight:600}
+.message.attente::after{ /* le temps qui reste pour la deuxième Entrée */
+  content:"";display:block;height:3px;margin:.35rem auto 0;width:12rem;background:var(--ink);
+  transform-origin:left;animation:delai 1.2s linear forwards;
+}
+@keyframes delai{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.aide-touche{display:block;margin-top:.2rem;color:var(--ink-2)}
+
+.precedent{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.3rem 1rem;
+  padding:.55rem .9rem;border:2px solid var(--ink);border-left:.45rem solid var(--ok);font-size:1rem;
+}
+.precedent.corrige{border-left-color:var(--c4)}
+.precedent.passe{border:3px solid var(--bad);border-left-width:.45rem;background:#fff0f2}
+.precedent .p-verdict{font-weight:800;color:var(--ok)}
+.precedent.passe .p-verdict{color:var(--bad)}
+.precedent.corrige .p-verdict{color:var(--c4)}
+.precedent .p-q .jp{font-weight:600}
+.precedent .p-forme{font-size:.86rem;color:var(--ink-2)}
+.precedent .p-r{font-family:var(--f-jp);font-size:1.3rem;font-weight:700}
+.precedent .p-r::before{content:"→ ";font-weight:400}
+.precedent .p-t{font-variant-numeric:tabular-nums;font-weight:600}
+.precedent .p-regle{flex-basis:100%;text-align:center;font-size:.86rem}
+.precedent.eclat{animation:eclat .5s ease-out}
+@keyframes eclat{from{background:var(--yellow)}}
+.precedent.passe.eclat{animation:none}
+.touches{margin:0;max-width:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1.6rem;font-size:.8rem;color:var(--ink-2)}
+
+/* ---------- bilan ---------- */
+.bilan h2{margin:0 0 1rem;font-size:clamp(1.6rem,2.3vw,2.3rem);line-height:1.1}
+.bilan-titre{font-size:1.25rem;font-weight:700;max-width:none;margin:0 0 .6rem}
+.record{display:inline-block;margin:0 0 .8rem;padding:.3rem .8rem;background:var(--yellow);border:2px solid var(--ink);font-weight:800}
+.tuiles,.records{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:.5rem;margin:0 0 1.4rem}
+.tuiles div,.records div{padding:.55rem .7rem;border:1px solid var(--ink);border-top:.34rem solid var(--ink)}
+.tuiles dt,.records dt{font-size:.76rem;color:var(--ink-2)}
+.tuiles dd,.records dd{margin:0;font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+.records dd small{display:block;font-size:.72rem;font-weight:500;color:var(--ink-2)}
+.bilan-colonnes{display:grid;grid-template-columns:minmax(0,1fr);gap:0 3rem}
+@container page (min-width:66rem){.bilan-colonnes{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.bilan-colonnes h3{margin:.4rem 0 .6rem}
+.bilan-colonnes .tw{margin-top:0}
+.bilan-colonnes td:first-child .jp{font-weight:700;margin-right:.3rem}
+.bilan-erreurs{margin:0 0 1rem;padding:0;list-style:none;display:grid;gap:.5rem}
+.bilan-erreurs li{padding:.55rem .8rem;border:2px solid var(--ink);border-left:.45rem solid var(--bad);display:grid;gap:.15rem}
+.bilan-erreurs .be-q{font-weight:700}
+.bilan-erreurs .be-q .jp{font-size:1.15em}
+.bilan-erreurs .lab{display:inline-block;min-width:7.5rem;font-size:.78rem;color:var(--ink-2)}
+.bilan-erreurs s{color:var(--bad);font-family:var(--f-jp)}
+.bilan-erreurs .be-s .jp{font-weight:700;font-size:1.1em}
+.bilan-erreurs .be-regle{font-size:.84rem;color:var(--ink-2)}
+.bilan-lents{margin:0;padding-left:1.4rem}
+.bilan-lents .t{font-weight:700;font-variant-numeric:tabular-nums}
+.bilan-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0 0;max-width:none}
+.bilan-actions button.b.depart{width:auto}
+.bilan-actions button.b{min-height:3rem}
+
+/* ---------- séries passées ---------- */
+.series{--c:var(--ink)}
+table.historique{font-size:.88rem}
+table.historique td{font-variant-numeric:tabular-nums}
+table.historique td:first-child{font-weight:600}
+table.historique td.vide{font-weight:400;color:var(--ink-2)}
+
+/* ---------- fenêtres basses (Windows à 150 %, écrans 1080) et étroites ---------- */
+@media (max-height:50rem){
+  .verbe{font-size:clamp(2.8rem,9vh,4.4rem);line-height:1.3}
+  .consigne{font-size:1.15rem;padding:.3rem .9rem}
+  input.champ-rapide{min-height:3.4rem;font-size:1.75rem}
+  .hud b{font-size:1.15rem}
+}
+@container page (max-width:44rem){
+  .hud>div:not(.hud-barre){min-width:0;flex:1 1 4.5rem;padding:.2rem .45rem}
+  .hud .hud-temps{margin-left:0}
+  .hud #arreter{flex:1 1 100%}
+  .consigne{font-size:1.1rem}
+  .reglages-depart{padding:.9rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .precedent.eclat{animation:none}
+  /* la secousse reste (demandée, courte, c'est le signal d'erreur), mais plus petite */
+  @keyframes secousse{0%,100%{transform:translateX(0)} 25%{transform:translateX(-.3rem)} 75%{transform:translateX(.3rem)}}
+}
+@media (forced-colors:active){
+  .puce[aria-pressed="true"]::before{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  input.champ-rapide.faux{border-style:dashed}
+}
