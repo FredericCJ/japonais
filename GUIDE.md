@@ -184,7 +184,7 @@ generateurs:[{id:"g-wa-ga",t:"pa",cat:"ecrire",poids:1,fabrique:(O,deja)=>{
 }}]
 ```
 
-Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la carte de maîtrise qu'il alimente (le clic sur cette case le tire, et chaque erreur ajoute une variante en fin de série). Un objet `ordre` peut porter `consigne` (HTML, remplace « Remets les morceaux en ordre »). Exemple complet : `src/lecons/questions-reponses-n5/donnees.js` (six générateurs par paire question-réponse).
+Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la carte de maîtrise qu'il alimente (le clic sur cette case le tire, et chaque erreur ajoute une variante en fin de série). Un objet `ordre` peut porter `consigne` (HTML, remplace « Remets les morceaux en ordre »). Exemple complet : `src/lecons/questions-reponses-n5/donnees.js` (six générateurs par paire question-réponse). Autre exemple : `src/lecons/comparaison-yori/donnees.js` (comparaisons avec より, のほうが, どちら, 一番, ほど) : tout est fabriqué à partir de tables (prédicats avec leur français, comparaisons vraies, **paires neutres sans gagnant connu** pour les exercices de compréhension, où la connaissance du monde ne doit pas aider), les exercices rédigés posent leur case avec `cell`, le réglage « Aide » masqué retire l'amorce devant les champs (toute phrase juste est alors acceptée, dans n'importe quel ordre), et `page.libelles.carteAxes` renomme les axes de la carte (« notions × types d'exercice »).
 
 `fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
 

@@ -1,0 +1,397 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Page d'entraînement « Comparer : より, のほうが, どちら, 一番, ほど ».
+   Texte de la leçon ci-dessous ; données et générateurs d'exercices : src/lecons/comparaison-yori/donnees.js. */
+import PageEntrainement from "../layouts/PageEntrainement.astro";
+import donnees from "../lecons/comparaison-yori/donnees.js?raw";
+---
+<PageEntrainement
+  id="comparaison-yori"
+  titre={"Comparer en japonais : より, のほうが, どちら, 一番, ほど (N5 à N2)"}
+  description={"Page d'entraînement intensif en français sur la comparaison en japonais : AはBより (plus que), BよりAのほうが (c'est A qui est plus), Aのほうが seul, verbe + より / ほうが (歩くほうが好き, 行ったほうがいい), adjectif + ほう (安いほう, 静かなほう), どちら / どっち (lequel des deux), どちらも, どちらでも, 一番 et 最も (le plus), 何 / 誰 / どこ / いつ / どれ, ほど〜ない (pas aussi … que), 同じぐらい (aussi … que), そんなに〜ない, puis les expressions 思ったより, いつもより, 前より, 何より, よりも, に比べて, というより, むしろ, よりはまし, くらいなら, よりほかない, より仕方がない, より = から en langage formel, より adverbe écrit (より良い). Exercices de compréhension (qui gagne ?), de production, de transformation, remise en ordre, carte de maîtrise."}
+  h1={"Comparer&nbsp;: より, のほうが, どちら, 一番, ほど"}
+  chapeau={"Ta clé, « par rapport à A, B est plus P », est la bonne. Cette page la transforme en réflexe : d'abord comprendre qui gagne sans traduire, puis produire les phrases dans tous les ordres, passer d'une structure à l'autre, et finir par les raccourcis que les Japonais utilisent vraiment. Des milliers de phrases sont générées : chaque série est nouvelle, et ce que tu rates revient plus souvent."}
+  debut="#principe"
+  donnees={donnees}
+>
+
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>Comment t'en servir sur plusieurs jours</h2>
+  <ul>
+    <li><b>Jour 1.</b> Lis « Le principe », puis les thèmes 1 et 2 (より, のほうが). Fais chaque série jusqu'à ne plus hésiter sur <b>qui gagne</b>. C'est le cœur de la page : tant que tu dois traduire pour savoir qui est le plus grand, recommence.</li>
+    <li><b>Jour 2.</b> Thèmes 3 et 4 (どちら, 一番) : choisir entre deux, puis dans un groupe. Lis bien les sections « Nuances et cas d'usage » : registre, réponses naturelles, pièges.</li>
+    <li><b>Jour 3.</b> Thème 5 (ほど, 同じ) : basculer d'une phrase à son équivalent vu de l'autre côté. Puis le thème 6, les expressions et raccourcis, du N5 au N2.</li>
+    <li><b>Jours suivants.</b> Va droit au mur : 40 exercices, puis relance. La carte de maîtrise croise huit notions avec cinq types d'exercices (<b>comprendre, écrire, transformer, choisir, ordre</b>). Un clic sur une case lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Passe « Aide (amorce, traduction) » sur « masquée » : plus de début de phrase écrit devant le champ (toute phrase juste est acceptée, dans n'importe quel ordre) et plus de traduction sous les questions japonaises.</li>
+  </ul>
+  <p>Dans les champs, écris en japonais, en kana ou avec les kanji. Quand le début de la phrase est déjà écrit devant le champ, écris seulement la suite. Si tu te trompes, tu reçois un rappel ciblé (« inversé ! », « pas de とても », « ほど veut le négatif »…) et un deuxième essai.</p>
+</section>
+
+<section id="principe" data-nav="Le principe" style="--c:var(--c8)">
+  <div class="kicker">Avant de commencer</div>
+  <h2>Le principe&nbsp;: より, c'est « que », placé derrière</h2>
+  <p>Ta formule « par rapport à A, B est plus P » est exacte, et elle a une bonne raison : より veut d'abord dire <b>« à partir de »</b> (on le voit encore dans les annonces : 9時より, à partir de 9 h). <span class="jp">BはAより[大|おお]きい</span>, c'est littéralement « B, en partant de A, est grand ». A sert d'étalon.</p>
+  <p>Le deuxième réflexe, plus mécanique : <b>より est le « que » français, mais placé après son nom</b>. « qu'Osaka » se dit <span class="jp">[大阪|おおさか]より</span>. Le reste suit.</p>
+  <div class="tw"><table>
+    <tr><th></th><th>Le gagnant</th><th>La référence</th><th>La qualité</th></tr>
+    <tr><td>Français</td><td>Tokyo</td><td>… qu'Osaka</td><td>est plus grand…</td></tr>
+    <tr><td>Japonais</td><td class="jp">[東京|とうきょう]は</td><td class="jp">[大阪|おおさか]より</td><td class="jp">[大|おお]きい。</td></tr>
+    <tr><td>Avec ほう</td><td class="jp">[東京|とうきょう]のほうが</td><td class="jp">[大阪|おおさか]より</td><td class="jp">[大|おお]きい。</td></tr>
+    <tr><td>Référence d'abord</td><td colspan="3" class="jp">[大阪|おおさか]より　[東京|とうきょう]のほうが　[大|おお]きい。</td></tr>
+  </table></div>
+  <h3>Cinq réflexes à installer</h3>
+  <ol>
+    <li><b>より colle à la référence, donc au perdant.</b> Quel que soit l'ordre des mots, le nom suivi de より est celui qui est « moins ». C'est la seule chose à repérer pour savoir qui gagne.</li>
+    <li><b>Le gagnant prend は (on parle de lui) ou のほうが (on le choisit entre deux).</b> 方 (ほう) = « le côté » : <span class="jp">[東京|とうきょう]のほうが</span> = « c'est du côté de Tokyo que ça penche ».</li>
+    <li><b>L'adjectif ne change jamais.</b> Il n'y a pas de mot « plus » : <span class="jp">[大|おお]きい</span> veut dire « grand » ; c'est より qui fait la comparaison. « Bien plus » : ずっと. « Un peu plus » : 少し, ちょっと. Jamais とても.</li>
+    <li><b>« Pas aussi … que » se dit avec ほど et le négatif</b>, pas avec より : <span class="jp">[大阪|おおさか]は[東京|とうきょう]ほど[大|おお]きくない</span>. ほど suit alors le gagnant.</li>
+    <li><b>Deux choses : どちら et のほう. Trois ou plus : 一番</b> avec 何, 誰, どこ, いつ ou どれ.</li>
+  </ol>
+  <div class="note"><p><b>Lire vite.</b> Pour savoir qui gagne, ne traduis pas la phrase entière : cherche より (perdant) ou ほど (gagnant, avec un négatif), puis lis l'adjectif. Les séries « comprendre » de cette page utilisent des paires sans gagnant connu (deux sacs, deux collègues) pour que ta connaissance du monde ne t'aide pas.</p></div>
+</section>
+
+<section id="yori" data-t="yo">
+  <div class="kicker">Thème 1</div>
+  <h2>AはBより P&nbsp;: la référence en より</h2>
+  <div class="cours">
+    <p>La phrase de base : <b>thème + は, référence + より, adjectif</b>. On parle de A et on le mesure à B.</p>
+    <div class="tw"><table>
+      <tr><th>Japonais</th><th>Mot à mot</th><th>Français</th></tr>
+      <tr><td class="jp">[新幹線|しんかんせん]はバスより[速|はや]い。</td><td>shinkansen (thème) · que le bus · rapide</td><td>Le shinkansen est plus rapide que le bus.</td></tr>
+      <tr><td class="jp">[地下鉄|ちかてつ]はバスより[便利|べんり]です。</td><td>métro · que le bus · pratique (poli)</td><td>Le métro est plus pratique que le bus.</td></tr>
+      <tr><td class="jp">[兄|あに]は[私|わたし]より[背|せ]が[高|たか]い。</td><td>mon frère · que moi · taille haute</td><td>Mon frère est plus grand que moi.</td></tr>
+      <tr><td class="jp">このレストランはあのレストランより[人気|にんき]があります。</td><td>ce restaurant · que celui-là · a de la popularité</td><td>Ce restaurant est plus populaire que celui-là.</td></tr>
+    </table></div>
+    <h3>Ce qui va avec より</h3>
+    <ul>
+      <li><b>Tout prédicat.</b> Adjectif en い (<span class="jp">[高|たか]い</span>), en な (<span class="jp">[静|しず]か</span>, <span class="jp">[静|しず]かです</span>), expression verbale (<span class="jp">[時間|じかん]がかかる</span>, <span class="jp">[人気|にんき]がある</span>).</li>
+      <li><b>Le degré.</b> <span class="jp">よりずっと</span> (bien plus), <span class="jp">より[少|すこ]し</span> / <span class="jp">よりちょっと</span> (un peu plus). L'adverbe se place juste avant l'adjectif.</li>
+      <li><b>よりも</b> : même sens, un peu d'insistance sur la référence.</li>
+      <li><b>Le premier terme sous-entendu.</b> <span class="jp">[去年|きょねん]より[暑|あつ]い</span> (il fait plus chaud que l'an dernier), <span class="jp">[前|まえ]より[上手|じょうず]になった</span> (tu as progressé). Le japonais omet ce que le contexte donne.</li>
+    </ul>
+    <div class="drill" data-topic="yo" data-n="14" data-title="Application : より"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Les formes et leur usage</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Ce qu'elle fait</th><th>Exemple</th></tr>
+      <tr><td class="jp">AはBより P</td><td>neutre</td><td>décrit A en le comparant à B (A est le sujet de la conversation)</td><td class="jp">[京都|きょうと]は[東京|とうきょう]より[静|しず]かだ。</td></tr>
+      <tr><td class="jp">AはBより Pです</td><td>poli</td><td>idem, au travail, avec un inconnu</td><td class="jp">[京都|きょうと]は[東京|とうきょう]より[静|しず]かです。</td></tr>
+      <tr><td class="jp">AはBよりも P</td><td>neutre, un peu appuyé</td><td>insiste sur la référence ; fréquent dans un exposé, un article</td><td class="jp">[健康|けんこう]は[何|なに]よりも[大切|たいせつ]だ。</td></tr>
+      <tr><td class="jp">Bより P</td><td>tous registres</td><td>A sous-entendu : très fréquent à l'oral</td><td class="jp">[昨日|きのう]より[寒|さむ]いね。</td></tr>
+      <tr><td class="jp">AはBよりずっと P</td><td>tous registres</td><td>« bien plus »</td><td class="jp">[電車|でんしゃ]は[車|くるま]よりずっと[安全|あんぜん]です。</td></tr>
+    </table></div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">[田中|たなか]さんは[私|わたし]より[上手|じょうず]です。</span><span class="fr">M. Tanaka est plus doué que moi.</span></div>
+      <div><span class="jp">[私|わたし]は[田中|たなか]さんより[上手|じょうず]です。</span><span class="fr">Je suis plus doué que M. Tanaka.</span></div>
+    </div>
+    <p class="diff">Mêmes mots, sens inverse : seul l'endroit où se trouve より compte. Lis toujours <b>« より = que »</b> : 私より = « que moi ».</p>
+
+    <div class="paire">
+      <div><span class="jp">[東京|とうきょう]は[大阪|おおさか]よりずっと[大|おお]きい。</span><span class="fr">Tokyo est bien plus grand qu'Osaka.</span></div>
+      <div><span class="jp">[東京|とうきょう]は[大阪|おおさか]よりもっと[大|おお]きい。</span><span class="fr">Tokyo est encore plus grand qu'Osaka (qui est déjà grand).</span></div>
+    </div>
+    <p class="diff"><b>ずっと</b> mesure l'écart. <b>もっと</b> dit « encore plus » et suppose que la référence a déjà la qualité. Sans contexte, préfère ずっと.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Tu commentes la météo avec une collègue</div><div class="dit">[今日|きょう]は[昨日|きのう]より[暑|あつ]いですね。</div><div class="pourquoi">Le premier terme (今日) peut même tomber : 昨日より暑いですね.</div></div>
+      <div class="sit"><div class="quand">Tu décris ta ville à un ami japonais</div><div class="dit">リヨンはパリより[小|ちい]さいけど、[静|しず]かだよ。</div><div class="pourquoi">On parle de Lyon (thème) et on la mesure à Paris.</div></div>
+      <div class="sit"><div class="quand">Rapport écrit</div><div class="dit">[今年|ことし]の[売上|うりあげ]は[去年|きょねん]よりも[多|おお]い。</div><div class="pourquoi">よりも, ton d'exposé. À l'oral, より suffit.</div></div>
+      <div class="sit"><div class="quand">Un compliment sur tes progrès</div><div class="dit">[前|まえ]より[上手|じょうず]になりましたね。</div><div class="pourquoi">Comparaison avec le passé : 前より + なる.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[東京|とうきょう]は[大阪|おおさか]よりとても[大|おお]きい</span> : とても (très) ne se combine pas avec より ; dis ずっと. <span class="jp">×[大阪|おおさか]から</span> : から ne compare jamais. <span class="jp">×[高|たか]いだ</span> : pas de だ après un adjectif en い. Et surtout, ne cherche pas de mot « plus » : il n'y en a pas.</p></div>
+
+    <div class="drill" data-topic="yo" data-mode="nuance" data-n="8" data-title="Nuances : より, ずっと, もっと, qui gagne ?"></div>
+  </div>
+</section>
+
+<section id="hou" data-t="ho">
+  <div class="kicker">Thème 2</div>
+  <h2>BよりAのほうが P&nbsp;: le gagnant en のほうが</h2>
+  <div class="cours">
+    <p>Quand on <b>choisit</b> entre deux, le gagnant prend <b>のほうが</b> (方, « le côté »). が le désigne comme la réponse : « c'est A, et pas l'autre ». La référence garde より, et peut venir avant ou après.</p>
+    <div class="tw"><table>
+      <tr><th>Ordre</th><th>Exemple</th><th>Remarque</th></tr>
+      <tr><td>Référence d'abord</td><td class="jp">バスより[新幹線|しんかんせん]のほうが[速|はや]い。</td><td>l'ordre le plus fréquent</td></tr>
+      <tr><td>Gagnant d'abord</td><td class="jp">[新幹線|しんかんせん]のほうがバスより[速|はや]い。</td><td>même sens</td></tr>
+      <tr><td>Référence omise</td><td class="jp">[新幹線|しんかんせん]のほうが[速|はや]い。</td><td>l'autre est connu par le contexte</td></tr>
+      <tr><td>Familier, choix évident</td><td class="jp">[紅茶|こうちゃ]がいい。</td><td>ほう tombe quand le choix entre deux est clair</td></tr>
+    </table></div>
+    <h3>Devant ほう : comme devant un nom</h3>
+    <ul>
+      <li><b>Nom + の + ほう</b> : <span class="jp">[東京|とうきょう]のほう</span>, <span class="jp">アイスのほう</span>.</li>
+      <li><b>Adjectif en い + ほう</b> : <span class="jp">[安|やす]いほう</span> (le moins cher des deux), <span class="jp">[小|ちい]さいほう</span>.</li>
+      <li><b>Adjectif en な + な + ほう</b> : <span class="jp">[静|しず]かなほう</span>.</li>
+      <li><b>Verbe + ほう</b>, sans の : <span class="jp">バスに[乗|の]るより[歩|ある]くほうが[好|す]き</span> (j'aime mieux marcher que prendre le bus). Devant より, le verbe est toujours à la forme du dictionnaire.</li>
+    </ul>
+    <div class="drill" data-topic="ho" data-n="14" data-title="Application : のほうが, adjectif + ほう, verbe + ほう"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>は ou のほうが&nbsp;?</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Angle</th><th>Situation typique</th><th>Exemple</th></tr>
+      <tr><td class="jp">AはBより P</td><td>on parle de A</td><td>description, présentation</td><td class="jp">[奈良|なら]は[京都|きょうと]より[古|ふる]い[町|まち]です。</td></tr>
+      <tr><td class="jp">BよりAのほうが P</td><td>on choisit A entre deux</td><td>réponse à どちら, choix, préférence</td><td class="jp">[京都|きょうと]より[奈良|なら]のほうが[古|ふる]いです。</td></tr>
+      <tr><td class="jp">Aのほうが P</td><td>choix, l'autre est connu</td><td>conversation</td><td class="jp">こっちのほうが[安|やす]いよ。</td></tr>
+      <tr><td class="jp">Aが P</td><td>choix évident</td><td>familier : commander, choisir</td><td class="jp">アイスがいい。</td></tr>
+      <tr><td class="jp">〜くらいなら / 〜よりむしろ</td><td>on rejette B</td><td>voir thème 6</td><td class="jp">[待|ま]つくらいなら[歩|ある]く。</td></tr>
+    </table></div>
+
+    <h3>Conseil ou comparaison&nbsp;?</h3>
+    <div class="paire">
+      <div><span class="jp">バスより[歩|ある]くほうが[好|す]きです。</span><span class="fr">J'aime mieux marcher que prendre le bus (un goût).</span></div>
+      <div><span class="jp">バスより[歩|ある]いたほうがいいですよ。</span><span class="fr">Tu ferais mieux de marcher plutôt que de prendre le bus (un conseil).</span></div>
+    </div>
+    <p class="diff"><b>Forme du dictionnaire + ほう</b> : comparaison, préférence générale. <b>Forme en た + ほうがいい</b> : conseil (N5, même structure). Avec 好き, toujours la forme du dictionnaire. Avec いい, 早い, 安い, 楽しい, les deux se disent ; la forme en た sonne comme une suggestion.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Au café : 「ホットとアイス、どちらがいいですか。」</div><div class="dit">アイスのほうでお[願|ねが]いします。</div><div class="pourquoi">Choix entre deux, poli. Entre amis : アイスがいい.</div></div>
+      <div class="sit"><div class="quand">Au magasin, deux modèles</div><div class="dit">[安|やす]いほうにします。</div><div class="pourquoi">Adjectif + ほう : « le moins cher des deux ».</div></div>
+      <div class="sit"><div class="quand">On te complimente sur ton japonais</div><div class="dit">いえいえ、[田中|たなか]さんのほうがずっと[上手|じょうず]ですよ。</div><div class="pourquoi">Retourner le compliment : l'autre « côté » gagne.</div></div>
+      <div class="sit"><div class="quand">Un collègue hésite à appeler un client</div><div class="dit">[電話|でんわ]するより、メールで[聞|き]いたほうがいいと[思|おも]いますよ。</div><div class="pourquoi">Conseil adouci : たほうがいい + と思います.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[東京|とうきょう]ほうが</span> : entre un nom et ほう, il faut の. <span class="jp">×[歩|ある]くのほうが</span> : après un verbe, pas de の. <span class="jp">×[小|ちい]さいのほう</span> : pas de の après un adjectif. <span class="jp">×[静|しず]かほう</span> : 静かなほう. <span class="jp">×[東京|とうきょう]のほうは</span> : のほうが ; avec は, la phrase ne choisit plus. <span class="jp">×バスに[乗|の]ったより</span> : devant より, forme du dictionnaire.</p></div>
+
+    <div class="drill" data-topic="ho" data-mode="nuance" data-n="8" data-title="Nuances : は ou のほうが, conseil ou préférence"></div>
+  </div>
+</section>
+
+<section id="dochira" data-t="do">
+  <div class="kicker">Thème 3</div>
+  <h2>どちら&nbsp;: lequel des deux&nbsp;?</h2>
+  <div class="cours">
+    <p>Pour demander lequel de <b>deux</b> l'emporte : <b>AとBと（では）、どちらが P ですか</b>. On répond avec <b>のほう</b>.</p>
+    <div class="tw"><table>
+      <tr><th>Question</th><th>Réponse type</th><th>Plus court</th></tr>
+      <tr><td class="jp">[東京|とうきょう]と[大阪|おおさか]と、どちらが[大|おお]きいですか。</td><td class="jp">[東京|とうきょう]のほうが[大|おお]きいです。</td><td class="jp">[東京|とうきょう]のほうです。／[東京|とうきょう]です。</td></tr>
+      <tr><td class="jp">コーヒーと[紅茶|こうちゃ]、どっちが[好|す]き？</td><td class="jp">[紅茶|こうちゃ]のほうが[好|す]き。</td><td class="jp">[紅茶|こうちゃ]かな。</td></tr>
+      <tr><td class="jp">[犬|いぬ]と[猫|ねこ]と、どちらが[好|す]きですか。</td><td class="jp">どちらも[好|す]きです。</td><td class="jp">（les deux）</td></tr>
+      <tr><td class="jp">どちらがいいですか。</td><td class="jp">どちらでもいいです。</td><td class="jp">（l'un ou l'autre me va）</td></tr>
+    </table></div>
+    <ul>
+      <li><b>Le second と</b> est facultatif ; <b>とでは</b> ou <b>では</b> se disent aussi : <span class="jp">[東京|とうきょう]と[大阪|おおさか]では、どちらが…</span></li>
+      <li><b>どちらのほうが</b> = どちらが, très courant à l'oral.</li>
+      <li><b>Mot interrogatif + が</b>, jamais は : <span class="jp">どちらが</span>, et la réponse aussi : <span class="jp">[東京|とうきょう]のほうが</span>.</li>
+    </ul>
+    <div class="drill" data-topic="do" data-n="12" data-title="Application : poser la question, répondre"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Du plus familier au plus poli</h3>
+    <ol class="echelle">
+      <li><span class="jp">どっちがいい？</span><small>amis, famille</small></li>
+      <li><span class="jp">どっちがいいですか。</span><small>poli mais détendu, collègue proche</small></li>
+      <li><span class="jp">どちらがいいですか。</span><small>poli, cas général</small></li>
+      <li><span class="jp">どちらがよろしいですか。</span><small>vendeur, serveur, face à un client</small></li>
+      <li><span class="jp">どちらになさいますか。</span><small>« que choisissez-vous ? », service, très poli</small></li>
+    </ol>
+
+    <h3>Les réponses et leur sens</h3>
+    <div class="tw"><table>
+      <tr><th>Réponse</th><th>Sens</th><th>Remarque</th></tr>
+      <tr><td class="jp">Aのほうが P です</td><td>c'est A</td><td>la réponse complète</td></tr>
+      <tr><td class="jp">Aのほうです／Aです</td><td>c'est A</td><td>plus courte, très naturelle</td></tr>
+      <tr><td class="jp">Aにします</td><td>je prends A</td><td>quand on choisit (commande, achat) : どちらにしますか</td></tr>
+      <tr><td class="jp">どちらも P です</td><td>les deux</td><td>どちらも + affirmatif</td></tr>
+      <tr><td class="jp">どちらも P くないです</td><td>ni l'un ni l'autre</td><td>どちらも + négatif</td></tr>
+      <tr><td class="jp">どちらでもいいです</td><td>peu importe lequel</td><td>formel : どちらでも結構です, かまいません</td></tr>
+      <tr><td class="jp">[同|おな]じぐらいです</td><td>à peu près pareil</td><td>voir thème 5</td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Le serveur : 「コーヒーと[紅茶|こうちゃ]、どちらになさいますか。」</div><div class="dit">[紅茶|こうちゃ]でお[願|ねが]いします。</div><div class="pourquoi">On commande avec でお願いします ou にします. Jamais なさる pour soi.</div></div>
+      <div class="sit"><div class="quand">Un ami : 「ラーメンとうどん、どっちにする？」</div><div class="dit">ラーメンにする。</div><div class="pourquoi">Choisir sur le moment : 〜にする.</div></div>
+      <div class="sit"><div class="quand">Une collègue te demande ton avis</div><div class="dit">どちらもいいと[思|おも]いますが、こちらのほうが[使|つか]いやすいです。</div><div class="pourquoi">Ménager les deux, puis trancher avec のほう.</div></div>
+      <div class="sit"><div class="quand">Au téléphone : 「どちら[様|さま]ですか。」</div><div class="dit">（「Qui est à l'appareil ?」）</div><div class="pourquoi">どちら sert aussi de « qui / où » très poli : rien à voir avec une comparaison.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">どれ</span> est pour trois choix ou plus, <span class="jp">[何|なに]</span> pour une question ouverte. <span class="jp">×どちらが[一番|いちばん]</span> : entre deux, pas de 一番. <span class="jp">×Aより P です</span> en réponse : 「Aより」 veut dire « que A », donc tu désignes l'autre ! <span class="jp">×はい、Aです</span> : question ouverte, pas de はい.</p></div>
+
+    <div class="drill" data-topic="do" data-mode="nuance" data-n="8" data-title="Nuances : registre, どちらも, どちらでも"></div>
+  </div>
+</section>
+
+<section id="ichiban" data-t="ic">
+  <div class="kicker">Thème 4</div>
+  <h2>一番&nbsp;: le plus d'un groupe</h2>
+  <div class="cours">
+    <p>Pour trois choses ou plus : <b>groupe + の中で (ou で) + gagnant + が + 一番 + adjectif</b>.</p>
+    <div class="tw"><table>
+      <tr><th>Question</th><th>Réponse</th><th>Mot interrogatif</th></tr>
+      <tr><td class="jp">[果物|くだもの]の[中|なか]で[何|なに]が[一番|いちばん][好|す]きですか。</td><td class="jp">いちごが[一番|いちばん][好|す]きです。</td><td>何 : une chose d'une catégorie</td></tr>
+      <tr><td class="jp">[家族|かぞく]の[中|なか]で[誰|だれ]が[一番|いちばん][背|せ]が[高|たか]いですか。</td><td class="jp">[父|ちち]が[一番|いちばん][高|たか]いです。</td><td>誰 : une personne</td></tr>
+      <tr><td class="jp">[日本|にほん]でどこが[一番|いちばん][好|す]きですか。</td><td class="jp">[京都|きょうと]です。</td><td>どこ : un lieu</td></tr>
+      <tr><td class="jp">[季節|きせつ]の[中|なか]でいつが[一番|いちばん][好|す]きですか。</td><td class="jp">[秋|あき]が[一番|いちばん][好|す]きです。</td><td>いつ : un moment</td></tr>
+      <tr><td class="jp">りんごとバナナとみかんの[中|なか]で、どれが[一番|いちばん][好|す]きですか。</td><td class="jp">みかんです。</td><td>どれ : une liste énumérée</td></tr>
+    </table></div>
+    <p>Devant un nom : <span class="jp">[日本|にほん]で[一番|いちばん][高|たか]い[山|やま]</span> (la plus haute montagne du Japon). À l'écrit : <span class="jp">[最|もっと]も</span> remplace 一番.</p>
+    <div class="drill" data-topic="ic" data-n="12" data-title="Application : 一番 et le bon mot interrogatif"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Deux ou plus&nbsp;: le tableau qui évite les mélanges</h3>
+    <div class="tw"><table>
+      <tr><th></th><th>Deux choses</th><th>Trois ou plus</th></tr>
+      <tr><td>Question</td><td class="jp">AとBと、どちらが P ですか</td><td class="jp">〜の中で、何／誰／どこ／いつ／どれが一番 P ですか</td></tr>
+      <tr><td>Réponse</td><td class="jp">Aのほうが P です</td><td class="jp">Aが一番 P です</td></tr>
+      <tr><td>Peu importe</td><td class="jp">どちらでもいい</td><td class="jp">何でも／どれでも／どこでもいい</td></tr>
+      <tr><td>Tous</td><td class="jp">どちらも</td><td class="jp">どれも／みんな／全部</td></tr>
+    </table></div>
+
+    <h3>Registres du superlatif</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Exemple</th></tr>
+      <tr><td class="jp">一番</td><td>oral et écrit courant</td><td class="jp">クラスで[一番|いちばん][背|せ]が[高|たか]い。</td></tr>
+      <tr><td class="jp">最も</td><td>écrit, discours, article</td><td class="jp">[日本|にほん]で[最|もっと]も[長|なが]い[川|かわ]は[信濃川|しなのがわ]である。</td></tr>
+      <tr><td class="jp">Xほど〜ものはない</td><td>expressif (N3)</td><td class="jp">[母|はは]の[料理|りょうり]ほどおいしいものはない。</td></tr>
+      <tr><td class="jp">Xより〜ものはない</td><td>expressif, écrit</td><td class="jp">[健康|けんこう]より[大切|たいせつ]なものはない。</td></tr>
+    </table></div>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Un collègue te demande ce que tu aimes au Japon</div><div class="dit">[日本|にほん]の[料理|りょうり]の[中|なか]で、お[寿司|すし]が[一番|いちばん][好|す]きです。</div><div class="pourquoi">Catégorie + の中で, gagnant + が.</div></div>
+      <div class="sit"><div class="quand">Parler de sa famille à quelqu'un d'extérieur</div><div class="dit">[家族|かぞく]で[一番|いちばん][背|せ]が[高|たか]いのは[兄|あに]です。</div><div class="pourquoi">Forme 「一番〜のは X です」 : met le gagnant en fin de phrase. Famille humble : 兄, pas お兄さん.</div></div>
+      <div class="sit"><div class="quand">Au restaurant, devant trois plats</div><div class="dit">この[中|なか]で、どれが[一番|いちばん]おすすめですか。</div><div class="pourquoi">Les choses sont là : どれ.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×どちらが[一番|いちばん]</span> pour trois choses, <span class="jp">×Aのほうが</span> pour répondre à 一番. <span class="jp">×Aは[一番|いちばん]</span> : réponse à 何が / 誰が → が. <span class="jp">×[一番|いちばん]のおいしい[店|みせ]</span> : 一番 + adjectif, sans の.</p></div>
+
+    <div class="drill" data-topic="ic" data-mode="nuance" data-n="8" data-title="Nuances : deux ou plus, registre du superlatif"></div>
+  </div>
+</section>
+
+<section id="hodo" data-t="hd">
+  <div class="kicker">Thème 5</div>
+  <h2>ほど〜ない, 同じぐらい&nbsp;: pas autant, autant</h2>
+  <div class="cours">
+    <p><b>« B n'est pas aussi P que A »</b> : <span class="jp">BはAほど P-ない</span>. ほど suit cette fois <b>le gagnant</b>, et le prédicat passe au négatif. C'est la même information que <span class="jp">AはBより P</span>, vue depuis l'autre.</p>
+    <div class="tw"><table>
+      <tr><th>Vu depuis A (gagnant)</th><th>Vu depuis B</th><th>Français</th></tr>
+      <tr><td class="jp">[東京|とうきょう]は[大阪|おおさか]より[大|おお]きい。</td><td class="jp">[大阪|おおさか]は[東京|とうきょう]ほど[大|おお]きくない。</td><td>Osaka n'est pas aussi grand que Tokyo.</td></tr>
+      <tr><td class="jp">[京都|きょうと]は[東京|とうきょう]より[静|しず]かです。</td><td class="jp">[東京|とうきょう]は[京都|きょうと]ほど[静|しず]かじゃないです。</td><td>Tokyo n'est pas aussi calme que Kyoto.</td></tr>
+      <tr><td class="jp">[車|くるま]は[電車|でんしゃ]より[時間|じかん]がかかる。</td><td class="jp">[電車|でんしゃ]は[車|くるま]ほど[時間|じかん]がかからない。</td><td>Le train ne prend pas autant de temps que la voiture.</td></tr>
+    </table></div>
+    <p>Pour basculer : <b>les deux noms échangent より et ほど</b>, et le prédicat passe de l'affirmatif au négatif.</p>
+    <h3>Autant : 同じぐらい</h3>
+    <p><span class="jp">AはBと[同|おな]じぐらい P</span> ou <span class="jp">AとBは[同|おな]じぐらい P</span>. 同じ appelle と. ぐらい et くらい se valent.</p>
+    <div class="drill" data-topic="hd" data-n="14" data-title="Application : ほど〜ない, basculer, 同じぐらい"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Les formes négatives et approximatives</h3>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>Registre</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">BはAほど P-ない</td><td>neutre, très courant</td><td>B n'est pas aussi P que A</td><td class="jp">[今年|ことし]は[去年|きょねん]ほど[寒|さむ]くない。</td></tr>
+      <tr><td class="jp">BはAより P-ない</td><td>rare, maladroit</td><td>« B n'est pas plus P que A » : à éviter</td><td class="jp">（préférer ほど）</td></tr>
+      <tr><td class="jp">思ったほど〜ない</td><td>oral courant</td><td>pas autant que je le pensais</td><td class="jp">[思|おも]ったほど[高|たか]くなかった。</td></tr>
+      <tr><td class="jp">そんなに／それほど〜ない</td><td>oral</td><td>pas tant que ça</td><td class="jp">それほど[難|むずか]しくないよ。</td></tr>
+      <tr><td class="jp">それほどでもない／そうでもない</td><td>oral, réponse</td><td>« pas tant que ça » (modestie)</td><td class="jp">「[上手|じょうず]ですね。」「いえ、それほどでも。」</td></tr>
+      <tr><td class="jp">AはBと同じぐらい P</td><td>neutre</td><td>aussi P que</td><td class="jp">[弟|おとうと]は[私|わたし]と[同|おな]じぐらい[背|せ]が[高|たか]い。</td></tr>
+    </table></div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">[日本語|にほんご]は[思|おも]ったより[難|むずか]しい。</span><span class="fr">Le japonais est plus difficile que je ne pensais.</span></div>
+      <div><span class="jp">[日本語|にほんご]は[思|おも]ったほど[難|むずか]しくない。</span><span class="fr">Le japonais n'est pas aussi difficile que je le pensais.</span></div>
+    </div>
+    <p class="diff">より + affirmatif : ça dépasse l'attente. ほど + négatif : ça reste en dessous. Même logique que pour deux noms.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Un ami : 「[日本語|にほんご]、[難|むずか]しい？」</div><div class="dit">そんなに[難|むずか]しくないよ。</div><div class="pourquoi">ほど〜ない abrégé : « pas tant que ça ».</div></div>
+      <div class="sit"><div class="quand">On te complimente</div><div class="dit">いえいえ、それほどでもないです。</div><div class="pourquoi">Modestie toute faite.</div></div>
+      <div class="sit"><div class="quand">Retour de voyage, à une collègue</div><div class="dit">[大阪|おおさか]は[東京|とうきょう]ほど[混|こ]んでいませんでした。</div><div class="pourquoi">ほど + négatif poli, au passé.</div></div>
+      <div class="sit"><div class="quand">「どっちが[寒|さむ]い？」 et tu ne vois pas de différence</div><div class="dit">[同|おな]じぐらいだよ。</div><div class="pourquoi">Ou どっちも寒い.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×Bほど P</span> (affirmatif) ne veut pas dire « aussi P que » : ほど + affirmatif signifie « au point de » (<span class="jp">[死|し]ぬほど[疲|つか]れた</span>, crevé à en mourir). <span class="jp">×Bより[同|おな]じ</span> : 同じ va avec と. Et attention au sens de ほど : il suit le <b>gagnant</b>, alors que より suit le perdant.</p></div>
+
+    <div class="drill" data-topic="hd" data-mode="nuance" data-n="8" data-title="Nuances : ほど, より, そんなに, 同じ"></div>
+  </div>
+</section>
+
+<section id="expressions" data-t="ex">
+  <div class="kicker">Thème 6</div>
+  <h2>Expressions et raccourcis idiomatiques</h2>
+  <div class="cours">
+    <p>Une fois la structure installée, voici ce que tu entendras et liras vraiment : la référence remplacée par un mot tout fait, より qui change de sens, et les tournures du N3 et du N2.</p>
+    <div class="tw"><table>
+      <tr><th>Expression</th><th>Niveau</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">[思|おも]ったより</td><td>N4</td><td>plus que je ne pensais</td><td class="jp">[思|おも]ったより[安|やす]かった。</td></tr>
+      <tr><td class="jp">いつもより／[前|まえ]より／[去年|きょねん]より</td><td>N5</td><td>que d'habitude / qu'avant / que l'an dernier</td><td class="jp">いつもより[早|はや]く[起|お]きた。</td></tr>
+      <tr><td class="jp">[何|なに]より（も）</td><td>N4</td><td>plus que tout</td><td class="jp">[何|なに]より[健康|けんこう]が[大切|たいせつ]だ。</td></tr>
+      <tr><td class="jp">それより</td><td>N4</td><td>« plus important… », on change de sujet</td><td class="jp">それより、[明日|あした]の[会議|かいぎ]は？</td></tr>
+      <tr><td class="jp">〜に[比|くら]べて／[比|くら]べると</td><td>N3</td><td>par rapport à, comparé à</td><td class="jp">[東京|とうきょう]に[比|くら]べて、[大阪|おおさか]は[安|やす]い。</td></tr>
+      <tr><td class="jp">A というより B</td><td>N3</td><td>plutôt B que A (on corrige le mot)</td><td class="jp">[涼|すず]しいというより[寒|さむ]い。</td></tr>
+      <tr><td class="jp">AよりむしろB</td><td>N3</td><td>plutôt B (carrément l'inverse)</td><td class="jp">[休|やす]みの[日|ひ]は、[出|で]かけるよりむしろ[家|いえ]にいたい。</td></tr>
+      <tr><td class="jp">〜よりはましだ</td><td>N3</td><td>mieux que…, moins pire que…</td><td class="jp">[何|なに]もないよりはましだ。</td></tr>
+      <tr><td class="jp">AくらいならB</td><td>N2</td><td>plutôt que A (rejeté), B</td><td class="jp">タクシーに[乗|の]るくらいなら[歩|ある]く。</td></tr>
+      <tr><td class="jp">〜よりほかない／より[仕方|しかた]がない</td><td>N2</td><td>n'avoir d'autre choix que</td><td class="jp">[待|ま]つより[仕方|しかた]がない。</td></tr>
+      <tr><td class="jp">時間 + より (= から)</td><td>formel</td><td>à partir de</td><td class="jp">[午後|ごご]3[時|じ]より[開始|かいし]いたします。</td></tr>
+      <tr><td class="jp">より + adjectif</td><td>écrit</td><td>plus, davantage (sans référence)</td><td class="jp">より[良|よ]い[社会|しゃかい]、より[多|おお]くの[人|ひと]</td></tr>
+    </table></div>
+    <div class="drill" data-topic="ex" data-n="12" data-title="Application : expressions"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Quel registre pour quelle expression</h3>
+    <div class="tw"><table>
+      <tr><th>Idée</th><th>Familier</th><th>Neutre, poli</th><th>Écrit, soutenu</th></tr>
+      <tr><td>par rapport à A</td><td class="jp">Aより</td><td class="jp">Aより／Aに比べて</td><td class="jp">Aに比べ／Aと比較して</td></tr>
+      <tr><td>plus (sans référence)</td><td class="jp">もっと</td><td class="jp">もっと</td><td class="jp">より</td></tr>
+      <tr><td>le plus</td><td class="jp">一番</td><td class="jp">一番</td><td class="jp">最も</td></tr>
+      <tr><td>plutôt (on corrige)</td><td class="jp">っていうより</td><td class="jp">というより</td><td class="jp">というより（むしろ）</td></tr>
+      <tr><td>pas d'autre choix</td><td class="jp">しかない</td><td class="jp">しかありません</td><td class="jp">よりほかない／より仕方がない</td></tr>
+      <tr><td>à partir de</td><td class="jp">から</td><td class="jp">から</td><td class="jp">より (annonces, règlements)</td></tr>
+    </table></div>
+
+    <h3>Deux より qui ne comparent pas</h3>
+    <div class="paire">
+      <div><span class="jp">[会議|かいぎ]は10[時|じ]より[始|はじ]まります。</span><span class="fr">La réunion commence à partir de 10 h. (より = から)</span></div>
+      <div><span class="jp">より[良|よ]いサービスを[目指|めざ]します。</span><span class="fr">Nous visons un meilleur service. (より = plus)</span></div>
+    </div>
+    <p class="diff">Pas de nom + より + adjectif à comparer : dans le premier cas, より marque un point de départ (heure, lieu) ; dans le second, il est devant l'adjectif et veut dire « plus ».</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Le serveur d'une chaîne : 「お[水|みず]のほうお[持|も]ちしました。」</div><div class="dit">（rien à comparer）</div><div class="pourquoi">のほう de remplissage, typique du langage des petits boulots : à comprendre, à ne pas imiter.</div></div>
+      <div class="sit"><div class="quand">Tu ne veux vraiment pas prendre le taxi</div><div class="dit">タクシー[代|だい]を[払|はら]うくらいなら、[歩|ある]いて[帰|かえ]るよ。</div><div class="pourquoi">くらいなら : le premier choix est rejeté avec force.</div></div>
+      <div class="sit"><div class="quand">Les trains sont arrêtés</div><div class="dit">[再開|さいかい]するまで[待|ま]つしかないですね。</div><div class="pourquoi">À l'oral, しかない. より仕方がない pour un écrit, un discours.</div></div>
+      <div class="sit"><div class="quand">Un ami raconte une bonne nouvelle de santé</div><div class="dit">それは[何|なに]よりです。</div><div class="pourquoi">「Rien ne pourrait être mieux » : formule toute faite.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[思|おも]うより</span> pour « que je ne pensais » : 思ったより. <span class="jp">思ったほど</span> appelle le négatif. 何より n'est pas une question. くらいなら n'a rien à voir avec « environ ».</p></div>
+
+    <div class="drill" data-topic="ex" data-mode="nuance" data-n="8" data-title="Nuances : registre et sens cachés de より"></div>
+  </div>
+</section>
+
+<section id="synthese" data-nav="Vue d'ensemble" style="--c:var(--c8)">
+  <div class="kicker">Synthèse</div>
+  <h2>Vue d'ensemble avec <span class="jp">[東京|とうきょう]</span> et <span class="jp">[大阪|おおさか]</span></h2>
+  <div class="tw"><table>
+    <tr><th>Idée</th><th>Japonais</th><th>Qui porte quoi</th></tr>
+    <tr><td>Tokyo est plus grand qu'Osaka</td><td class="jp">[東京|とうきょう]は[大阪|おおさか]より[大|おお]きい。</td><td>gagnant は · perdant より</td></tr>
+    <tr><td>C'est Tokyo le plus grand (des deux)</td><td class="jp">[大阪|おおさか]より[東京|とうきょう]のほうが[大|おお]きい。</td><td>perdant より · gagnant のほうが</td></tr>
+    <tr><td>Lequel est le plus grand ?</td><td class="jp">[東京|とうきょう]と[大阪|おおさか]と、どちらが[大|おお]きいですか。</td><td>どちら + が</td></tr>
+    <tr><td>Réponse</td><td class="jp">[東京|とうきょう]のほう（が[大|おお]きい）です。</td><td>のほう</td></tr>
+    <tr><td>Osaka n'est pas aussi grand que Tokyo</td><td class="jp">[大阪|おおさか]は[東京|とうきょう]ほど[大|おお]きくない。</td><td>gagnant ほど · prédicat négatif</td></tr>
+    <tr><td>Aussi grand que</td><td class="jp">[大阪|おおさか]は[京都|きょうと]と[同|おな]じぐらい…</td><td>と同じぐらい</td></tr>
+    <tr><td>Tokyo est la plus grande ville du Japon</td><td class="jp">[東京|とうきょう]は[日本|にほん]で[一番|いちばん][大|おお]きい[町|まち]です。</td><td>groupe で · 一番</td></tr>
+    <tr><td>Plus grand que je ne pensais</td><td class="jp">[思|おも]ったより[大|おお]きい。</td><td>référence toute faite</td></tr>
+  </table></div>
+  <div class="note"><p><b>Pour retenir.</b> より = « que », derrière son nom, donc sur le perdant. ほど (avec négatif) = « aussi … que », sur le gagnant. のほう = le côté qui gagne entre deux. 一番 = le plus d'un groupe. L'adjectif ne bouge jamais.</p></div>
+</section>
+
+</PageEntrainement>
