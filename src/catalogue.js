@@ -53,6 +53,14 @@ export const PAGES = [
     couleur: 5,
   },
   {
+    id: "comparaison-yori",
+    niveau: "N5",
+    sujet: "Comparaisons",
+    titre: "Comparer : より, のほうが, どちら, 一番, ほど",
+    resume: "AはBより, BよりAのほうが, どちら / どっち, 一番, ほど〜ない, 同じぐらい, puis 思ったより, 何より, というより, くらいなら… Exercices intensifs pour rendre l'ordre japonais automatique.",
+    couleur: 8,
+  },
+  {
     id: "demo-combinaisons-lettres",
     niveau: "A1",
     cadre: "フランス語 CEFR",
