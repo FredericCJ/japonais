@@ -40,7 +40,7 @@
   /* Textes du tableau de bord d'une page : window.TEXTES_PAGE (posé par PageEntrainement quand la page a des libellés
      propres, page de démonstration en japonais) remplace ces quelques phrases, pour cette page seulement. */
   const TP=k=>typeof window!=="undefined"&&window.TEXTES_PAGE&&window.TEXTES_PAGE[k]!=null?window.TEXTES_PAGE[k]:null;
-  const tp=(k,def,v)=>{const m=TP(k);return m==null?def:String(m).replace(/\{(\w+)\}/g,(x,y)=>v&&v[y]!=null?v[y]:x);};
+  const tp=(k,def,v)=>{const m=TP(k);return String(m==null?def:m).replace(/\{(\w+)\}/g,(x,y)=>v&&v[y]!=null?v[y]:x);}; // {record}, {jours}… remplacés aussi dans le texte français par défaut
   function duree(sec){
     const m=Math.round((sec||0)/60);
     if(m<60) return m+" min";

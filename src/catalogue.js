@@ -13,6 +13,14 @@ export const PAGES = [
     couleur: 1,
   },
   {
+    id: "conjugaison-n5-rapidite",
+    niveau: "N5",
+    sujet: "Rapidité",
+    titre: "Conjuguer vite : un verbe, une forme, Entrée",
+    resume: "Entraînement de rapidité à côté de la page de conjugaison : réponse en hiragana ou en Hepburn, chronométrée, avec records et carte de vitesse par famille et par forme.",
+    couleur: 1,
+  },
+  {
     id: "modalites-n5",
     niveau: "N5",
     sujet: "Modalités",

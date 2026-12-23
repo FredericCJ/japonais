@@ -17,6 +17,7 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `src/catalogue.js` | Liste des pages (accueil, étiquettes du haut de page) | Ajouter la page |
 | `src/pages/<id>.astro` | Texte de la leçon : sections de cours, nuances, séries | Créer |
 | `src/lecons/<id>/donnees.js` | L'objet `LECON` : thèmes, lexique, gabarits, exercices | Créer |
+| `src/lecons/conjugaison-n5/langue.js` | Verbes, formes et conjugaison communs à `conjugaison-n5` et à son entraînement de rapidité | Non |
 | `src/layouts/PageEntrainement.astro` | Squelette d'une page au moteur commun : haut de page, tableau de bord, barre de thèmes, mur, pied de page, scripts | Non |
 | `src/layouts/Base.astro` | Socle de toutes les pages : écran cible, polices, style, lien d'évitement, comportement de la barre | Non |
 | `src/components/` | `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage` | Non |
@@ -217,6 +218,20 @@ Demande de Fred (22 déc. 2026) : une liste de vidéos YouTube en japonais pour 
 - Affichage par tranches de 120 vidéos par palier (10 000 lignes d'un coup = 5 s de mise en page) ; bouton « Afficher N vidéos de plus ».
 - Mémoire propre : localStorage `japonais-ecoute-extensive-v1` (vidéos écoutées, filtres), export/import JSON en bas de page. Pas branchée sur `memoire.js` (pas d'exercices).
 - Clavier : `clavier.js` reconnaît la page à `#liste` (mode « liste » : `hjkl`, `w`/`b`, `n`/`r`, `gg`/`G`, `x`, `o`, `1`…`9` pour les vues, `/`, `f`). `controle-ergonomie.cjs` saute la partie exercices quand la page n'a pas de `.card .opts`.
+
+## Entraînement de rapidité (`conjugaison-n5-rapidite`)
+
+Demande de Fred (23 déc. 2026) : un entraînement de vitesse **à côté** de la page `conjugaison-n5` (liens dans son haut de page, son mode d'emploi et avant son mur ; fiche « Rapidité » sur l'accueil). Un verbe à la forme du dictionnaire au centre de l'écran, une consigne (« Conjugue au passé poli »), un champ réponse en dessous.
+
+- **Saisie** : hiragana, kanji ou **Hepburn** (romaji converti en kana dans le navigateur ; Kunrei accepté : `si`, `tu`, `hu` ; `n`, `nn` ou `n'` pour ん ; consonne doublée pour っ). Un aperçu « → たべません » s'affiche sous le champ tant qu'il y a des lettres latines. Lettres que le Hepburn ne lit pas : erreur de saisie, pas une réponse.
+- **Entrée** valide. **Faux** : texte en rouge (barré, pour ne pas dépendre de la couleur), secousse du champ, on reste sur le verbe, avec le rappel ciblé de la leçon (`diagConj`). Le texte faux est sélectionné : la frappe suivante le remplace, saisie japonaise comprise. Entrée sur le texte faux inchangé vaut une Entrée sur champ vide.
+- **Entrée sur un champ vide** : erreur de saisie (secousse, rien n'est compté, barre du délai). **Deux Entrée à moins de 1,2 s** (`DOUBLE` dans `rapidite.js`) : « je ne sais pas », la réponse et la règle s'affichent dans le bandeau du verbe précédent, le verbe suivant arrive.
+- **0** termine la série (aussi `0` à la position du chiffre en AZERTY, et `０` tapé en saisie japonaise) : bilan (verbes, du premier coup, temps moyen et médian, suite sans faute, par forme, erreurs avec la règle, les plus lents, records). Au bilan, Entrée recommence et `R` revoit les erreurs de la série. Ces touches de la page marchent même raccourcis coupés : c'est l'exercice lui-même.
+- **Réglages** gardés : formes (8, raccourcis toutes, neutres, polies), familles (godan, faux ichidan, ichidan, する et 来る), durée (sans fin, 1 min, 3 min, 20 ou 50 verbes), furigana, terminaison affichée ou masquée (masquée : ないです, なかったです acceptés).
+- **Tirage** : une case famille × forme pondérée comme dans la leçon (niveau, pas encore vue, à revoir) et par la lenteur (temps moyen de la case comparé à la moyenne) ; un verbe raté revient 4 à 6 verbes plus loin dans la série. Un onglet caché ne compte pas dans les temps ; un temps est plafonné à 60 s.
+- **Mémoire** : clé `gram-conjugaison-n5-rapidite-v1`, compétences `forme:famille` (mêmes noms que la carte de la leçon, mais propres à cette page), erreurs, jours. Temps moyen par case (`set.vit`) et 60 dernières séries (`set.series`) sont dans les réglages, donc dans l'export ; ils sont oubliés après « Effacer cette page » (comparés à `meta.raz`). La carte de maîtrise devient « Carte de vitesse » (temps moyen en secondes ; clic = série ciblée).
+- **Fichiers** : `src/pages/conjugaison-n5-rapidite.astro`, `src/lecons/conjugaison-n5/rapidite.js`, `src/styles/rapidite.css` (passé à `Base`). Les verbes, formes, la conjugaison et le diagnostic sont dans `src/lecons/conjugaison-n5/langue.js`, inclus avant `app.js` (la leçon) et avant `rapidite.js` : ajouter un verbe là le fait apparaître dans les deux pages.
+- **Vues** posées sur `<html data-rapidite>` (`reglages`, `course`, `bilan`). Pendant une série, seule la série est affichée et remplit exactement la zone utile (fenêtre moins le filet du haut et le pied d'état) aux dix affichages. `clavier.js` reconnaît la page à `#vue-course` (mode INSERTION dans le champ grâce à `[data-insertion]`, aide propre, `gg`, `G`, `d`, `u`, `i`).
 
 ## Navigation au clavier (façon vim)
 

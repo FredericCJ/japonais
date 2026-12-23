@@ -42,7 +42,10 @@
   const entrainement=!!D.querySelector(".drill");
   const accueil=!entrainement&&!!D.querySelector(".fiches");
   const liste=!entrainement&&!accueil&&!!D.getElementById("liste"); // page de ressource : liste de vidéos (ecoute-extensive)
-  if(!entrainement&&!accueil&&!liste) return;
+  // entraînement de rapidité (conjugaison-n5-rapidite) : ses touches (Entrée, 0, R) sont à la page, actives même
+  // raccourcis coupés ; ici seulement le mode du pied, l'interrupteur, l'aide et quelques mouvements hors série
+  const rapidite=!entrainement&&!accueil&&!liste&&!!D.getElementById("vue-course");
+  if(!entrainement&&!accueil&&!liste&&!rapidite) return;
 
   /* ---------- aide des raccourcis ---------- */
   const AIDE=entrainement?[
@@ -76,6 +79,18 @@
     ["Réglages",[
       [["f"],"furigana : au-delà du niveau, partout, aucun"],[["c"],"carte de maîtrise (ouvrir, fermer)"],
       [["s"],"statistiques, dernières erreurs, sauvegarde"],
+      [["?"],"afficher ou fermer cette aide"]]]
+  ]:rapidite?[
+    ["Pendant une série",[
+      [["Entrée"],"valider ta réponse"],
+      [["Entrée","Entrée"],"sur un champ vide : je ne sais pas, verbe suivant"],
+      [["0"],"terminer la série et voir le bilan"],
+      [["Échap"],"sortir du champ ; une lettre ou <kbd>i</kbd> y ramène"]]],
+    ["Hors série",[
+      [["Entrée"],"commencer, ou recommencer après le bilan"],
+      [["r"],"bilan : revoir mes erreurs"],
+      [["gg"],"haut de page ; <kbd>Maj</kbd> <kbd>G</kbd> : bas"],
+      [["d"],"demi-écran plus bas ; <kbd>u</kbd> : plus haut"],
       [["?"],"afficher ou fermer cette aide"]]]
   ]:liste?[
     ["Dans la liste",[
@@ -169,7 +184,7 @@
   // pied d'état, comme la ligne d'état de vim : INSERTION dans un champ de réponse (même ouvert à la souris),
   // NORMAL ailleurs ; préfixe en attente (g, z) à droite, comme « showcmd »
   let attente="",minuteur=0;
-  const insertion=()=>{const a=D.activeElement;return !!a&&saisie(a)&&!!a.closest(".card");};
+  const insertion=()=>{const a=D.activeElement;return !!a&&saisie(a)&&!!a.closest(".card,[data-insertion]");}; // [data-insertion] : champ hors carte (entraînement de rapidité)
   function etat(){
     P.mode(!actifClavier?"desactive":insertion()?"insertion":"normal");
     P.commande(actifClavier?attente:"");
@@ -242,6 +257,29 @@
       else if(k==="G"){e.preventDefault();aller(liens.length-1);}
       else if(/^[1-9]$/.test(k)&&liens[+k-1]){e.preventDefault();location.href=liens[+k-1].href;}
       else if(k==="p"){const r=D.getElementById("reprendre");if(r&&!r.hidden){e.preventDefault();location.href=r.href;}}
+    });
+    return;
+  }
+
+  /* ---------- entraînement de rapidité ---------- */
+  if(rapidite){
+    const champ=D.getElementById("reponse");
+    D.addEventListener("keydown",e=>{
+      if(!actifClavier||e.isComposing||e.keyCode===229||verrou()) return;
+      const t=e.target;
+      if(aide.open){defilerAide(e);return;}
+      if(echap(e)){if(attente){e.preventDefault();finAttente();return;}if(t===champ){e.preventDefault();champ.blur();modeClavier(true);}return;}
+      if(saisie(t)) return;
+      const k=touche(e);if(!k) return;
+      if(attente){e.preventDefault();if(finAttente()+k==="gg"){scrollTo({top:0});dire("Haut de page");}return;}
+      let fait=true;
+      if(k==="?") basculerAide();
+      else if(k==="g"){modeClavier(true);attendre("g");}
+      else if(k==="G") scrollTo({top:R.scrollHeight});
+      else if(k==="d"||k==="u") scrollBy({top:(k==="d"?1:-1)*innerHeight/2});
+      else if((k==="i"||k==="a")&&R.dataset.rapidite==="course") champ.focus();
+      else fait=false;
+      if(fait) e.preventDefault();
     });
     return;
   }

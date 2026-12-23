@@ -4,15 +4,19 @@
 
 /* Page d'entraînement historique « Conjugaison : godan, ない, て, passé (N5) ».
    Elle garde son propre moteur (src/lecons/conjugaison-n5/app.js) mais partage le socle, le style atelier,
-   le haut de page, le tableau de bord, le mur et le pied de page des autres pages. */
+   le haut de page, le tableau de bord, le mur et le pied de page des autres pages.
+   Verbes et conjugaison : src/lecons/conjugaison-n5/langue.js, inclus avant app.js et partagé avec l'entraînement
+   de rapidité (page conjugaison-n5-rapidite, lien dans le haut de page, le mode d'emploi et avant le mur). */
 import Base from "../layouts/Base.astro";
 import EnTete from "../components/EnTete.astro";
 import TableauDeBord from "../components/TableauDeBord.astro";
 import Mur from "../components/Mur.astro";
 import PiedDePage from "../components/PiedDePage.astro";
+import langue from "../lecons/conjugaison-n5/langue.js?raw";
 import app from "../lecons/conjugaison-n5/app.js?raw";
 import { fiche } from "../catalogue.js";
 const f = fiche("conjugaison-n5");
+const rapidite = new URL(import.meta.env.BASE_URL, Astro.site).href + "conjugaison-n5-rapidite/";
 const titre = "Conjugaison : godan, ない, て, passé (N5)";
 const description = "Page d'entraînement de conjugaison japonaise niveau N5 en français : verbes godan par terminaison, faux ichidan en -iru/-eru (帰る, 入る, 走る, 知る, 切る), négation en ない, forme て et passé (た, なかった, ました, ませんでした). Leçon détaillée, exercices à remplir après chaque thème, grand mur d'exercices mélangés et carte de maîtrise par terminaison et par forme. Drill, quiz et cahier de conjugaison interactif.";
 // couleurs de thème (palette commune --c1 à --c8) et furigana au-delà du N5
@@ -21,7 +25,8 @@ body.furi-n4 ruby.n5 rt{display:none}`;
 ---
 <Base titre={titre} description={description} stylePropre={stylePropre} classeBody="furi-n4">
   <EnTete niveau={f.niveau} sujet={f.sujet} titre={"Conjuguer sans hésiter : godan, ない, て, passé"}
-    chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux verbes et revient sur les terminaisons que tu rates. Ta progression est gardée d'un jour à l'autre."} debut="#godan">
+    chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux verbes et revient sur les terminaisons que tu rates. Ta progression est gardée d'un jour à l'autre."} debut="#godan"
+    voisine={{ href: rapidite, texte: "Entraînement de rapidité" }}>
     <TableauDeBord id="conjugaison-n5" furi="n4" niveau={f.niveau} libelleForme="Terminaison demandée"
       resumeCarte="15 familles × 8 formes · clique une case pour lancer une série ciblée"
       ariaCarte="Carte de maîtrise par terminaison et par forme" />
@@ -48,6 +53,7 @@ body.furi-n4 ruby.n5 rt{display:none}`;
     <li><b>Quand ça devient facile.</b> Passe sur « masquée » : tu n'as plus que la description en français (« passé négatif poli »), à toi de retrouver la terminaison.</li>
   </ul>
   <p>Écris en japonais, en kana ou avec les kanji, les deux sont acceptés. Si tu te trompes, tu reçois un rappel ciblé sur ton erreur et un deuxième essai avant la réponse. Le bouton « Indice » donne la règle sans donner la réponse.</p>
+  <p><b>Pour gagner en vitesse</b>, une fois les règles en place : l'<a href={rapidite}>entraînement de rapidité</a>. Un verbe, une forme, Entrée, en hiragana ou en Hepburn, chronométré.</p>
 </section>
 
 <section id="godan" style="--c:var(--t-gd)">
@@ -266,10 +272,11 @@ body.furi-n4 ruby.n5 rt{display:none}`;
 </section>
 
 <Mur nav={false}>
-  <p>Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur les cases de la carte que tu rates ou que tu n'as pas encore vues. Chaque erreur ajoute une variante à la fin du mur. Relance autant de fois que tu veux : les verbes, les phrases et les formes changent à chaque tirage.</p>
+  <p>Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur les cases de la carte que tu rates ou que tu n'as pas encore vues. Chaque erreur ajoute une variante à la fin du mur. Relance autant de fois que tu veux : les verbes, les phrases et les formes changent à chaque tirage. Pour travailler la vitesse plutôt que la règle : l'<a href={rapidite}>entraînement de rapidité</a>.</p>
 </Mur>
 <PiedDePage id="conjugaison-n5">Les exercices à écrire acceptent les kana comme les kanji. La ponctuation et un よ ou un ね final ne comptent pas.</PiedDePage>
 </main>
 
+<script is:inline set:html={langue}></script>
 <script is:inline set:html={app}></script>
 </Base>
