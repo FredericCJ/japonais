@@ -29,7 +29,9 @@ const SCAN=()=>{
   await deverrouiller(p);
   await p.goto('file://'+file,{waitUntil:'networkidle'});
   // répondre à quelques exercices : un QCM juste, un faux, un champ faux deux fois
-  await p.evaluate(()=>{
+  // (page sans exercices, comme une ressource : contraste seulement, pas d'états juste/faux)
+  const exercices=!!(await p.$('.card .opts'));
+  if(exercices) await p.evaluate(()=>{
     const cards=[...document.querySelectorAll('.card')];
     let qcm=cards.filter(c=>c.querySelector('.opts'));
     qcm[0].querySelector('.opts button').click();
@@ -41,8 +43,7 @@ const SCAN=()=>{
   });
   await p.waitForTimeout(300);
   console.log('Contraste < 7:1 :',JSON.stringify(await p.evaluate(SCAN),null,1));
-  const c=await p.$('.card.ok, .card.bad');
-  await p.evaluate(()=>{const c=document.querySelector('.card.bad')||document.querySelector('.card.ok');c.closest('.drill').scrollIntoView();scrollBy(0,-80)});
+  if(exercices) await p.evaluate(()=>{const c=document.querySelector('.card.bad')||document.querySelector('.card.ok');c.closest('.drill').scrollIntoView();scrollBy(0,-80)});
   await p.screenshot({path:`/tmp/captures/${pre}-etats.png`});
   await p.addStyleTag({content:'html{filter:grayscale(1)}'});
   await p.screenshot({path:`/tmp/captures/${pre}-gris.png`});

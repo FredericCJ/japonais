@@ -1,0 +1,72 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Ressource (pas une leçon) : vidéos YouTube en japonais pour l'écoute extensive, en une seule progression
+   par difficulté croissante (8 paliers), avec chaîne, durée, étiquettes de sujet et de format.
+   Données générées : src/ressources/ecoute-extensive/videos.js (window.VIDEOS). Moteur : src/moteur/videos.js.
+   Style propre : src/styles/videos.css (passé à Base, chargé après le style commun).
+   Les vidéos écoutées sont gardées dans ce navigateur (clé japonais-ecoute-extensive-v1), avec export et import. */
+import Base from "../layouts/Base.astro";
+import donnees from "../ressources/ecoute-extensive/videos.js?raw";
+import moteur from "../moteur/videos.js?raw";
+import style from "../styles/videos.css?raw";
+import { STATS, EXCLUES } from "../ressources/ecoute-extensive/infos.js";
+const accueil = new URL(import.meta.env.BASE_URL, Astro.site).href;
+const nb = (n: number) => n.toLocaleString("fr-FR");
+---
+<Base titre="Vidéos pour l'écoute extensive" description="Vidéos YouTube en japonais pour l'écoute extensive, de la plus facile à la plus difficile, avec chaîne, durée, sujets, filtres et vues préréglées." stylePropre={style} classeBody="ecoute" comportement={false} evitement="Aller directement à la liste">
+<div class="wrap">
+<header class="top">
+  <div class="course-eyebrow" aria-label="Ressource"><a href={accueil} class="retour" lang="ja" title="Toutes les pages">日本語</a><span>Écoute extensive</span><span>{nb(STATS.videos)} vidéos</span><span>{nb(STATS.heures)} h</span></div>
+  <h1>Vidéos pour l'écoute extensive</h1>
+  <p class="lead">{nb(STATS.videos)} vidéos en japonais de {nb(STATS.chaines)} chaînes, rangées en une seule progression, de la plus facile à la plus difficile, en 8 paliers. Chaque vidéo montre quelqu'un qui parle de quelque chose : podcasts, vlogs, histoires, explications, tests de produits… sur des sujets aussi variés que possible. Liste relevée le {STATS.date}.</p>
+  <div class="cote">
+    <div class="vues-panneau" aria-labelledby="titre-vues">
+      <h2 id="titre-vues">Vues préréglées</h2>
+      <div id="vues" role="group" aria-labelledby="titre-vues"></div>
+      <p>Une vue règle tous les filtres d'un coup ; tu peux ensuite les ajuster dans «&nbsp;Filtres&nbsp;». Tes cases «&nbsp;écoutée&nbsp;» et tes filtres restent dans ce navigateur.</p>
+    </div>
+    <ul class="conseils">
+      <li><b>Sans pause</b>Laisse tourner, sans dictionnaire : la dictée, c'est l'écoute intensive.</li>
+      <li><b>Dans l'ordre</b>«&nbsp;Prochaine vidéo&nbsp;» mène à la première non écoutée. Change de palier quand tu suis le fil sans effort.</li>
+      <li><b>Difficulté estimée</b>D'après la chaîne, le niveau JLPT du titre et la durée. Trop dure ? Saute-la.</li>
+    </ul>
+  </div>
+</header>
+</div>
+<div class="wrap filtres-bloc" role="search" aria-label="Filtres de la liste">
+  <div id="filtres">
+    <div class="champ"><span id="lab-pal">Paliers</span><span class="seg" id="seg-pal" role="group" aria-labelledby="lab-pal"></span></div>
+    <label class="champ">Durée<select id="f-dur"><option value="tout">toutes</option><option value="10">moins de 10 min</option><option value="10-20">10 à 20 min</option><option value="20-40">20 à 40 min</option><option value="40+">plus de 40 min</option><option value="20+">plus de 20 min</option></select></label>
+    <label class="champ">Sujet<select id="f-sujet"></select></label>
+    <label class="champ">Format<select id="f-fmt"></select></label>
+    <label class="champ">Public<select id="f-pub"><option value="tout">tous</option><option value="apprenant">pour apprenants</option><option value="natif">pour Japonais</option></select></label>
+    <label class="champ">Publication<select id="f-age"><option value="tout">toutes</option><option value="30">moins d'un mois</option><option value="90">moins de 3 mois</option><option value="365">moins d'un an</option></select></label>
+    <label class="champ">État<select id="f-etat"><option value="tout">toutes</option><option value="non">pas encore écoutées</option><option value="oui">déjà écoutées</option></select></label>
+    <label class="champ">Recherche<input type="search" id="q" placeholder="titre, chaîne, sujet…"></label>
+    <button type="button" class="b quiet" id="raz">Effacer les filtres</button>
+  </div>
+</div>
+<div class="outils" aria-label="Actions sur la liste">
+  <div class="wrap">
+    <div class="ligne">
+      <button type="button" class="b" id="suivante">Prochaine vidéo</button>
+      <button type="button" class="b ghost" id="hasard">Au hasard</button>
+      <button type="button" class="b quiet" id="bouton-filtres" aria-controls="filtres" aria-expanded="true">Filtres</button>
+      <span class="compte" id="compte" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+<main class="wrap" id="lesson"><div id="liste"></div></main>
+<div class="wrap">
+<footer>
+  <p>Écartés : vidéos de moins de 3 min ou de plus de 2 h, réservées aux membres, listes de vocabulaire et de phrases types, leçons de grammaire, de kanji ou de kana, quiz et examens blancs, voix de synthèse (ゆっくり, ずんだもん), lives, cours d'autres langues. Chaînes abonnées écartées :</p>
+  <ul class="exclus">{EXCLUES.map(([n, why]) => <li><b>{n}</b> : {why}</li>)}</ul>
+  <div class="ecoute-donnees"><button type="button" class="b ghost" id="exporter">Exporter mes vidéos écoutées</button><label class="b quiet">Importer un export<input type="file" id="importer" accept="application/json,.json"></label><span id="ecoute-msg" role="status"></span></div>
+  <p class="liens-pied"><a href={accueil}>Toutes les pages</a> · <a href={`${accueil}ecoute-extensive/`} download="ecoute-extensive.html">Télécharger cette page (un seul fichier HTML)</a></p>
+</footer>
+</div>
+<script is:inline set:html={donnees}></script>
+<script is:inline set:html={moteur}></script>
+</Base>
