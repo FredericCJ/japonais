@@ -7,10 +7,15 @@
 // Chaque page doit aussi porter le pied d'état façon vim (#pied-etat, demande de Fred du 11 déc. 2026), lui aussi
 // écrit par Base.astro. Une page qui n'utilise pas src/layouts/Base.astro (directement ou par PageEntrainement) échoue ici.
 // Usage : node outils/verifier-barriere.cjs [dossier=dist]   (lancé par la CI à chaque pull request)
+//
+// Exception unique : les pages publiques HORS SITE, copiées telles quelles depuis public/ (dossiers de HORS_SITE).
+// Demande de Fred (26 déc. 2026) : une page pour un livreur, publique, sans clé, que rien ne référence.
+// Elles ne portent ni barrière ni pied d'état ; en échange, aucune page du site ne doit contenir de lien vers elles.
 const fs = require("fs");
 const path = require("path");
 
 const dossier = process.argv[2] || "dist";
+const HORS_SITE = ["livraison"]; // dossiers de premier niveau sous public/ (donc sous dist/)
 const cle = fs.readFileSync(path.join(__dirname, "..", "src", "cle.js"), "utf8");
 const h = (/export const EMPREINTE_CLE = "([0-9a-f]*)";/.exec(cle) || [])[1];
 if (h === undefined) { console.error("✗ ligne EMPREINTE_CLE introuvable dans src/cle.js"); process.exit(1); }
@@ -27,8 +32,12 @@ const pages = [];
 if (!pages.length) { console.error(`✗ aucune page HTML dans ${dossier}/ : lancer npm run build d'abord`); process.exit(1); }
 
 let fautes = 0;
+const horsSite = (p) => HORS_SITE.includes(path.relative(dossier, p).split(path.sep)[0]);
+const lienHorsSite = new RegExp(`/japonais/(${HORS_SITE.join("|")})/|["'(](\\.?\\.?/)*(${HORS_SITE.join("|")})/`);
 for (const p of pages) {
   const s = fs.readFileSync(p, "utf8");
+  if (horsSite(p)) { console.log(`– ${p} : page publique hors site, sans barrière (exception voulue)`); continue; }
+  if (lienHorsSite.test(s)) { fautes++; console.error(`✗ ${p} : contient un lien vers une page hors site (${HORS_SITE.join(", ")}/), qui ne doit être référencée nulle part`); continue; }
   const manque = [];
   if (!/<html\b[^>]*\bclass="[^"]*\bverrou\b/.test(s)) manque.push('<html class="verrou">');
   if (!s.includes('id="barriere"')) manque.push("fenêtre de la clé (#barriere)");
@@ -38,7 +47,7 @@ for (const p of pages) {
   else console.log(`✓ ${p}`);
 }
 if (fautes) {
-  console.error(`\n${fautes} page(s) sans barrière d'accès ou sans pied d'état. Toute page doit utiliser src/layouts/Base.astro (voir GUIDE.md).`);
+  console.error(`\n${fautes} page(s) en faute : sans barrière d'accès, sans pied d'état ou avec un lien hors site. Toute page doit utiliser src/layouts/Base.astro (voir GUIDE.md).`);
   process.exit(1);
 }
-console.log(`\nBarrière et pied d'état présents sur les ${pages.length} pages.`);
+console.log(`\nBarrière et pied d'état présents sur les ${pages.filter((p) => !horsSite(p)).length} pages du site.`);

@@ -317,6 +317,7 @@ Demande de Fred (11 déc. 2026) : **limiter l'audience**, rien de plus. Rien n'e
 - Tant que c'est verrouillé, `clavier.js` ne fait rien (la clé s'écrit librement, une lettre tapée hors du champ y ramène) et le chronomètre de `memoire.js` ne compte pas.
 - **Toutes les pages sont protégées, accueil compris, et toute page ajoutée plus tard** (demande de Fred, 11 déc. 2026) : la barrière vit dans `Base.astro`, donc une page doit **toujours** utiliser `Base` (directement ou par `PageEntrainement`). `outils/verifier-barriere.cjs` (`npm run verifier-barriere`, lancé par la CI après le build) refuse toute page de `dist/` sans `<html class="verrou">`, sans la fenêtre de la clé ou sans l'empreinte en cours.
 - Les outils de contrôle (`captures-ecrans.cjs`, `controle-ergonomie.cjs`) ouvrent les pages comme avec la clé (`outils/deverrouiller.cjs`) ; `VERROU=1` devant la commande garde la barrière pour la contrôler elle-même.
+- **Seule exception : les pages publiques hors site** (demande de Fred, 26 déc. 2026). Ce sont des fichiers HTML autonomes posés dans `public/<dossier>/…/index.html`, copiés tels quels par Astro, sans `Base`, sans clé ni pied d'état. Exemple : `public/livraison/rack-500-ac/index.html` (page pour un livreur), en ligne sur https://fredericcj.github.io/japonais/livraison/rack-500-ac/. Le dossier de premier niveau doit figurer dans `HORS_SITE` de `outils/verifier-barriere.cjs` ; en échange, ce contrôle refuse toute page du site qui contiendrait un lien vers ces dossiers : rien ne doit les référencer.
 
 **Définir ou changer la clé :**
 
