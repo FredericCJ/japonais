@@ -92,6 +92,12 @@ test("maîtrise : mêmes pourcentages que l'ancienne page, en tout et par thème
   const S=vide(REGLAGES);for(const k of avant.competences) S.sk[k]=[avant.patrons.some(p=>p[0]===k)?0:5,5,5,"2026-12-01",0,0];
   assert.equal(partMaitrisee(S,M.comptees()),0,"sens, contractions, QCM et ordre ne comptent pas");
 });
+test("dosage : contractions et registre aussi fréquents que dans l'ancienne page",()=>{
+  const part=(theme,n,ok)=>{let t=0,k=0;for(let i=0;i<400;i++) for(const it of M.build(theme,n,"all")){t++;if(ok(it)) k++;}return 100*k/t;};
+  const contraction=it=>avant.contractions.some(c=>c.id===it.skill),registre=it=>it.chips&&it.chips[0]==="registre";
+  for(const [theme,n,voulu] of [["all",40,7.5],["ob",14,7.1],["in",12,8.3]]){const p=part(theme,n,contraction);assert.ok(Math.abs(p-voulu)<2,"contractions, "+theme+" : "+p);}
+  for(const [theme,n,voulu] of [["all",40,2],["ob",14,1.4],["in",12,1.7],["pe",12,1.7],["co",12,1.7],["de",14,1.4]]){const p=part(theme,n,registre);assert.ok(Math.abs(p-voulu)<1.2,"registre, "+theme+" : "+p);}
+});
 test("toute réponse affichée est acceptée, en kana et en kanji",()=>{
   for(const hint of [1,0]){const m=moteur({hint},hint+5);for(const it of m.build("all",300,"ecrire")) for(const r of [kana(it.answer),kanji(it.pre+it.answer)]) assert.ok(it.acc.test(m.norm(r)),it.skill+" "+r);}
 });

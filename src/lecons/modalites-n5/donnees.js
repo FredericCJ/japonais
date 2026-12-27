@@ -193,12 +193,13 @@ variantes:{
   "dn-f":["{A}ないでくれる","{A}ないでくれない"]
 },
 
-// [id, thème, de, vers, construction, consigne, options] ; regle : jeton dont la règle est rappelée dans l'indice
+// [id, thème, de, vers, construction, consigne, options] ; regle : jeton dont la règle est rappelée dans l'indice ;
+// series : poids dans la série du thème et dans le mur, réglés pour sortir aussi souvent que dans l'ancienne page (8 %)
 transformations:[
-  ["k1","ob","{A}なければ","{A}なきゃ","ければ devient きゃ : なければ → なきゃ.",void 0,{cell:"ob|f",regle:"A"}],
-  ["k2","ob","{A}なくては","{A}なくちゃ","ては devient ちゃ : なくては → なくちゃ.",void 0,{cell:"ob|f",regle:"A"}],
-  ["k3","in","{TE}はいけない","{CH}いけない","ては devient ちゃ, では devient じゃ.",void 0,{cell:"in|f",regle:"TE"}],
-  ["k4","in","{TE}はだめ","{CH}だめ","ては devient ちゃ, では devient じゃ.",void 0,{cell:"in|f",regle:"TE"}]
+  ["k1","ob","{A}なければ","{A}なきゃ","ければ devient きゃ : なければ → なきゃ.",void 0,{cell:"ob|f",regle:"A",series:{ob:.55,all:1.15}}],
+  ["k2","ob","{A}なくては","{A}なくちゃ","ては devient ちゃ : なくては → なくちゃ.",void 0,{cell:"ob|f",regle:"A",series:{ob:.55,all:1.15}}],
+  ["k3","in","{TE}はいけない","{CH}いけない","ては devient ちゃ, では devient じゃ.",void 0,{cell:"in|f",regle:"TE",series:{in:.23,all:1.15}}],
+  ["k4","in","{TE}はだめ","{CH}だめ","ては devient ちゃ, では devient じゃ.",void 0,{cell:"in|f",regle:"TE",series:{in:.23,all:1.15}}]
 ],
 
 // QCM rédigés : [id, thème, question, [bonne, fausses…], rappel, options] ; cell = case de la carte « sens|registre »
@@ -315,10 +316,11 @@ pieges:[
 
 carte:{lignes:"fn",colonnes:"reg"},
 
-// les genres d'exercices d'origine, dans des proportions proches : ni « forme correcte », ni retour au dictionnaire
-genres:{forme:0,retour:0,sens:.6,prod:.6,registre:1,transformation:.5},
+// les genres d'exercices d'origine, dans les mêmes proportions à 2 points près (séries et mur mélangé) : ni « forme correcte »,
+// ni retour au dictionnaire
+genres:{forme:0,retour:0,sens:.4,prod:.4,registre:.2,transformation:1},
 dosage:{
-  all:{ecrire:.68,qcm:.25,ordre:.07},
+  all:{ecrire:.68,qcm:.24,ordre:.07},
   qcm:{qcm:.85,ordre:.15}
 }
 
