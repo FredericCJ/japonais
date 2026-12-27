@@ -110,13 +110,14 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
     const seen=new Set();opts=opts.filter(o=>!seen.has(o.h)&&seen.add(o.h));
     return {render:"choice",cat:"qcm",t:g.t,skill:"s:"+g.id,cell:cellOf(g,W),chips:[kind==="sens"?"sens":"expression"],q,opts:shuffle(opts),e,remake:u=>mkSens(g,u,focus,kind)};
   }
-  const prefixeRegistre=N.page.prefixeRegistre||"g:"; // compétence des QCM de registre
+  // QCM de registre : compétence à part ("g:"+gabarit), tirés avec les nuances ; ou comptés et tirés avec ceux de sens
+  const [prefixeRegistre,catRegistre]=N.page.registreAvecSens?["s:","qcm"]:["g:","nuance"];
   const BUCKET={f:"f",n:"n",e:"n",p:"p",pp:"p"};
   function mkRegistre(g,used,focus){
     const W=pickWord(g,used,focus);if(!W||!g.reg) return null;
     const sent=(W.avant||"")+fill(g.tpl,formes(W))+"。",mine=BUCKET[g.reg]||g.reg;
     const R=[["f","Familier (formes contractées ou tronquées)"],["n","Neutre ou écrit (forme simple, sans です／ます)"],["p","Poli (です／ます, ください)"]];
-    return {render:"choice",cat:"nuance",t:g.t,skill:prefixeRegistre+g.id,cell:cellOf(g,W),chips:["registre"],
+    return {render:"choice",cat:catRegistre,t:g.t,skill:prefixeRegistre+g.id,cell:cellOf(g,W),chips:["registre"],
       q:'Quel est le registre de cette phrase ?<br><span class="jp">'+rb(sent)+"</span>",opts:R.map(r=>({h:r[1],ok:r[0]===mine?1:0})),
       e:g.lab+" : registre "+(N.REG[g.reg]||g.reg)+". "+(g.usage||""),remake:u=>mkRegistre(g,u,focus)};
   }
@@ -198,10 +199,10 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
       if(ws.some(W=>W.verbe)&&g.toks.some(t=>t!=="DIC")) add("qcm",g.t,"f:"+g.id,G.forme,true,cells,(u,f)=>mkForme(g,u,f));
       if(ws.some(W=>W.verbe)&&g.toks.some(t=>REV[t])&&g.retour!==false) add("ecrire",g.t,"r:"+g.id,G.retour,true,cells,(u,f)=>mkRetour(g,u,f));
       if(g.fr&&nfn>=3&&g.sens!==false){add("qcm",g.t,"s:"+g.id,G.sens,true,cells,(u,f)=>mkSens(g,u,f,"sens"));add("qcm",g.t,"s:"+g.id,G.prod,true,cells,(u,f)=>mkSens(g,u,f,"prod"));}
-      if(g.reg&&g.registre!==false) add("nuance",g.t,prefixeRegistre+g.id,G.registre,true,cells,(u,f)=>mkRegistre(g,u,f));
+      if(g.reg&&g.registre!==false) add(catRegistre,g.t,prefixeRegistre+g.id,G.registre,true,cells,(u,f)=>mkRegistre(g,u,f));
     });
     N.situations.forEach(s=>add("nuance",s.t,"sit:"+s.id,G.situation,true,null,u=>mkSituation(s,u)));
-    N.transformations.forEach(k=>add(k.nuance?"nuance":"ecrire",k.t,k.id,G.transformation,true,k.cell?new Set([k.cell]):null,u=>mkTransfo(k,u)));
+    N.transformations.forEach(k=>add(k.nuance?"nuance":"ecrire",k.t,k.id,G.transformation,true,k.cell?new Set([k.cell]):null,u=>mkTransfo(k,u),k.series));
     if(G.famille>0&&N.lexique.some(W=>W.verbe)) add("qcm",N.page.themeFamille||(N.themes[0]||{}).id,"fam",G.famille,true,null,u=>mkFamille(u));
     N.qcm.forEach(h=>add(h.nuance?"nuance":"qcm",h.t,h.id,G.qcm,false,h.cell?new Set([h.cell]):null,()=>mkQcm(h)));
     N.champs.forEach(c=>add(c.nuance?"nuance":"ecrire",c.t,c.id,G.champ,false,c.cell?new Set([c.cell]):null,()=>mkChamp(c)));

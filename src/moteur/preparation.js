@@ -8,10 +8,12 @@
      regle:(mot,jeton)=>"…"        règle de conjugaison affichée dans les indices et les rappels, à la place de celle de
                                    conjugaison.js (les messages d'erreurs typiques, écrits pour elle, ne servent plus)
      page.maitrise:"gabarits"      la maîtrise affichée ne compte que les compétences des gabarits (toutes par défaut)
-     page.prefixeRegistre:"s:"     compétence des QCM de registre ("g:" + gabarit par défaut)
+     page.registreAvecSens:true    QCM de registre comptés et tirés avec ceux de sens (compétence « s: », dosage qcm), au lieu
+                                   d'une compétence « g: » à part, tirée avec les nuances
      gabarit : cell:"ligne|colonne" case imposée ; affichee:true  forme toujours nommée, même en mode « forme masquée » ;
                consigne  peut contenir {mot} et {fr}
-     transformation : regle:"TE"   ajoute la règle de ce jeton à l'indice et à l'explication */
+     transformation : regle:"TE"   ajoute la règle de ce jeton à l'indice et à l'explication ;
+               series:{all:1,ob:.5}  poids dans la série de chaque thème et dans le mur (all), comme pour un générateur */
 import {analyse} from "./conjugaison.js";
 
 export function prepare(X){

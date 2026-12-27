@@ -26,10 +26,10 @@ test("page.maitrise : seules les compétences des gabarits comptent dans la maî
   assert.deepEqual(seuls.comptees().sort(),ids());for(const t of seuls.N.themes) assert.deepEqual(seuls.comptees(t.id).sort(),ids(t.id),t.id);
   const toutes=moteur();assert.deepEqual(toutes.comptees().sort(),[...new Set(toutes.fabriques().map(f=>f.skill))].sort());
 });
-test("page.prefixeRegistre : compétence des QCM de registre",()=>{
-  const de=m=>m.fabriques().filter(f=>f.cat==="nuance"&&f.make(new Set()).chips[0]==="registre").map(f=>[f.skill,f.make(new Set()).skill]);
-  assert.deepEqual(de(moteur())[0],["g:perm-p","g:perm-p"]);
-  assert.deepEqual(de(moteur({page:{...lecon.page,prefixeRegistre:"s:"}}))[0],["s:perm-p","s:perm-p"]);
+test("page.registreAvecSens : QCM de registre comptés et tirés avec ceux de sens",()=>{
+  const de=m=>m.fabriques().map(f=>[f,f.make(new Set())]).filter(([,it])=>it&&it.chips&&it.chips[0]==="registre").map(([f,it])=>[f.skill,it.skill,f.cat,it.cat]);
+  assert.deepEqual(de(moteur())[0],["g:perm-p","g:perm-p","nuance","nuance"]);
+  assert.deepEqual(de(moteur({page:{...lecon.page,registreAvecSens:true}}))[0],["s:perm-p","s:perm-p","qcm","qcm"]);
 });
 test("gabarit : case imposée, forme toujours nommée, consigne avec le mot et son sens",()=>{
   const gabarits=[...lecon.gabarits,forme({cell:"perm|ichi",affichee:true,consigne:"Forme て de {mot} ({fr})"})];
@@ -39,6 +39,11 @@ test("gabarit : case imposée, forme toujours nommée, consigne avec le mot et s
     assert.equal(it.q.replace(/<rt>.*?<\/rt>|<[^>]+>/g,""),"Forme て de 帰る (rentrer)");
   }
   assert.deepEqual(faire(moteur({gabarits:[...lecon.gabarits,forme({})]},{hint:0}),"b1").chips,[]);
+});
+test("transformation : series, poids par thème et dans le mur",()=>{
+  const part=(series,theme)=>{const m=moteur({transformations:[["k1","perm","{TE}もいいです","{TE}もいい","Sans です.",void 0,{series}]]});let n=0;for(let i=0;i<40;i++) n+=m.build(theme,8,"ecrire").filter(x=>x.skill==="k1").length;return n;};
+  assert.ok(part({all:1,perm:9},"perm")>2*part({all:1,perm:.5},"perm"));
+  assert.equal(part({perm:1},"all"),0);assert.ok(part({perm:1},"perm")>0);assert.ok(part({all:9},"all")>0);
 });
 test("transformation : règle d'un jeton ajoutée à l'indice",()=>{
   const k=o=>({transformations:[["k1","perm","{TE}もいいです","{TE}もいい","Sans です.",void 0,o]]});

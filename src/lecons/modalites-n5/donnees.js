@@ -32,7 +32,7 @@ page:{
   mur:40,
   libelleForme:"Forme demandée",
   maitrise:"gabarits",   // la maîtrise affichée est celle des formes à écrire (o1, i1…), comme depuis le début de la page
-  prefixeRegistre:"s:",  // les QCM de registre comptent avec ceux de sens (s:o1…), comme depuis le début de la page
+  registreAvecSens:true, // les QCM de registre comptent avec ceux de sens (s:o1…), comme depuis le début de la page
   libelles:{ordreRappel:"Rappel : le verbe vient après son complément, puis les morceaux de la terminaison s'enchaînent sans rien entre eux."}
 },
 
@@ -318,8 +318,8 @@ carte:{lignes:"fn",colonnes:"reg"},
 // les genres d'exercices d'origine, dans des proportions proches : ni « forme correcte », ni retour au dictionnaire
 genres:{forme:0,retour:0,sens:.6,prod:.6,registre:1,transformation:.5},
 dosage:{
-  all:{ecrire:.68,qcm:.2,nuance:.05,ordre:.07},
-  qcm:{qcm:.75,nuance:.1,ordre:.15}
+  all:{ecrire:.68,qcm:.25,ordre:.07},
+  qcm:{qcm:.85,ordre:.15}
 }
 
 };
