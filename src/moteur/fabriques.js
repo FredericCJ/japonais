@@ -9,10 +9,12 @@
      choice : opts [{h, ok, why}], e (rappel) ; order : r {ch, intrus, fr, consigne, e, indice, joint}
    S = état de la page (progression.js), lu à chaque fabrication ; poids(id) = poids de tirage d'une compétence. */
 import {kana,kanji,clean,toRe,same,frTpl} from "./texte.js";
-import {formes,first,fill,fillAll,regle,regleTpl,fausses,famLong,TOK_NOM,REV} from "./conjugaison.js";
+import {formes,first,fill,fillAll,regle as regleMoteur,fausses,famLong,TOK_NOM,REV} from "./conjugaison.js";
 
 export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
   const {rb,jp,matcher,latine}=texte,{rnd,shuffle,pickW}=alea;
+  const regle=N.regle||regleMoteur; // règle de conjugaison d'un mot, dans les mots de la leçon si elle en donne une
+  const regleTpl=(W,g)=>g.toks.filter(t=>t!=="DIC").map(t=>regle(W,t)).join(" ");
   function compat(g,W){
     const F=formes(W);if(fill(g.tpl,F)==null) return false;
     if(g.pour&&!g.pour.split(/[ ,]+/).includes(W.cl)) return false;
@@ -22,6 +24,7 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
   const MOTS={};N.gabarits.forEach(g=>{MOTS[g.id]=N.lexique.filter(W=>compat(g,W));});
   function cellOf(g,W){
     const C=N.carte;if(!C) return null;
+    if(g.cell) return g.cell;
     const v=k=>k==="fn"?g.fn:k==="reg"?(N.REGEQ[g.reg]||g.reg):k==="t"?g.t:k==="gabarit"?g.id:k==="famille"?W.fam:null;
     return v(C.lignes)+"|"+v(C.colonnes);
   }
@@ -44,9 +47,9 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
   function chipsFor(g,hinted){const c=[];if(g.reg&&N.REG[g.reg]) c.push(N.REG[g.reg]);if(hinted) c.push({jp:g.lab});return c;}
   function mkFill(g,used,focus){
     const W=pickWord(g,used,focus);if(!W) return null;
-    const F=formes(W),hinted=!!S.set.hint,ctx=g.contexte!==false&&W.avant?W.avant:"";
+    const F=formes(W),hinted=!!S.set.hint||!!g.affichee,ctx=g.contexte!==false&&W.avant?W.avant:"";
     const gloss=frTpl(g.fr,W),R=regleTpl(W,g);
-    const q=gloss?"« "+gloss+" »<br>"+jp(ctx+W.mot)+" →":(g.consigne||"Mets "+jp(W.mot)+' <span class="fr">('+W.fr+")</span> à la "+(hinted?g.lab:"forme qui convient")+".");
+    const q=gloss?"« "+gloss+" »<br>"+jp(ctx+W.mot)+" →":(g.consigne&&g.consigne.replace("{mot}",jp(W.mot)).replace("{fr}",W.fr)||"Mets "+jp(W.mot)+' <span class="fr">('+W.fr+")</span> à la "+(hinted?g.lab:"forme qui convient")+".");
     return {render:"field",cat:"ecrire",t:g.t,skill:g.id,cell:cellOf(g,W),chips:chipsFor(g,hinted),q,pre:ctx,post:"",
       answer:fill(g.tpl,F),acc:matcher(accepted(g,F,hinted),ctx,""),why:g.how,hint:g.how+" "+R,why2:g.how+" "+R,
       diag:n=>diagGab(g,W,F,n,ctx,"",hinted),remake:u=>mkFill(g,u,focus)};
@@ -61,7 +64,7 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
     }
     for(const p of (g.pieges||[]).map(a=>({re:new RegExp(a[0]),msg:a[1]})).concat(N.pieges)) if(p.re.test(n)) return p.msg;
     const cands=hinted?[g]:N.gabarits.filter(x=>x.cls===g.cls);
-    for(const c of cands) for(const w of fausses(W,c.tpl)) if(M(w.txt)) return w.msg;
+    if(!N.regle) for(const c of cands) for(const w of fausses(W,c.tpl)) if(M(w.txt)) return w.msg; // messages écrits pour la règle du moteur
     for(const c of cands){
       const suf=fill(c.tpl,{DIC:"",A:"",I:"",TE:"",TA:"",BA:"",POT:"",VOL:"",IMP:"",PASS:"",CAUS:"",CH:"",ATTR:"",ADV:""});
       if(suf&&new RegExp(toRe(clean(suf))+(post?"(?:"+toRe(clean(post))+")?":"")+"$").test(n)){const tk=c.toks.find(t=>t!=="DIC")||c.toks[0];return "La fin est bonne. C'est la "+TOK_NOM[tk]+" du mot qui cloche. "+regle(W,tk);}
@@ -107,12 +110,14 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
     const seen=new Set();opts=opts.filter(o=>!seen.has(o.h)&&seen.add(o.h));
     return {render:"choice",cat:"qcm",t:g.t,skill:"s:"+g.id,cell:cellOf(g,W),chips:[kind==="sens"?"sens":"expression"],q,opts:shuffle(opts),e,remake:u=>mkSens(g,u,focus,kind)};
   }
+  // QCM de registre : compétence à part ("g:"+gabarit), tirés avec les nuances ; ou comptés et tirés avec ceux de sens
+  const [prefixeRegistre,catRegistre]=N.page.registreAvecSens?["s:","qcm"]:["g:","nuance"];
   const BUCKET={f:"f",n:"n",e:"n",p:"p",pp:"p"};
   function mkRegistre(g,used,focus){
     const W=pickWord(g,used,focus);if(!W||!g.reg) return null;
     const sent=(W.avant||"")+fill(g.tpl,formes(W))+"。",mine=BUCKET[g.reg]||g.reg;
     const R=[["f","Familier (formes contractées ou tronquées)"],["n","Neutre ou écrit (forme simple, sans です／ます)"],["p","Poli (です／ます, ください)"]];
-    return {render:"choice",cat:"nuance",t:g.t,skill:"g:"+g.id,cell:cellOf(g,W),chips:["registre"],
+    return {render:"choice",cat:catRegistre,t:g.t,skill:prefixeRegistre+g.id,cell:cellOf(g,W),chips:["registre"],
       q:'Quel est le registre de cette phrase ?<br><span class="jp">'+rb(sent)+"</span>",opts:R.map(r=>({h:r[1],ok:r[0]===mine?1:0})),
       e:g.lab+" : registre "+(N.REG[g.reg]||g.reg)+". "+(g.usage||""),remake:u=>mkRegistre(g,u,focus)};
   }
@@ -145,10 +150,10 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
     const words=N.lexique.filter(W=>fill(k.de,formes(W))!=null&&fill(k.vers,formes(W))!=null&&(!k.exige||[...k.exige].every(c=>W.tags.includes(c))));
     if(!words.length) return null;
     let c=words.filter(W=>!used.has(W));if(!c.length) c=words;const W=c[rnd(c.length)];used.add(W);
-    const F=formes(W),ctx=W.avant||"";
+    const F=formes(W),ctx=W.avant||"",how=k.how+(k.regle?" "+regle(W,k.regle):"");
     return {render:"field",cat:k.nuance?"nuance":"ecrire",t:k.t,skill:k.id,cell:k.cell||null,chips:[k.etiquette||"contraction"],
       q:k.consigne+"<br>"+jp(ctx+fill(k.de,F)),pre:ctx,post:"",answer:fill(k.vers,F),acc:matcher(fillAll(k.vers,F),ctx,""),
-      why:k.how,hint:k.how,why2:k.how,diag:()=>"Rappel : "+k.how,remake:u=>mkTransfo(k,u)};
+      why:k.how,hint:how,why2:how,diag:()=>"Rappel : "+k.how,remake:u=>mkTransfo(k,u)};
   }
   // exercices rédigés (et ceux que renvoient les générateurs personnalisés)
   function opt(o){return Array.isArray(o)?{txt:o[0],why:o[1]}:{txt:o};}
@@ -194,10 +199,10 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
       if(ws.some(W=>W.verbe)&&g.toks.some(t=>t!=="DIC")) add("qcm",g.t,"f:"+g.id,G.forme,true,cells,(u,f)=>mkForme(g,u,f));
       if(ws.some(W=>W.verbe)&&g.toks.some(t=>REV[t])&&g.retour!==false) add("ecrire",g.t,"r:"+g.id,G.retour,true,cells,(u,f)=>mkRetour(g,u,f));
       if(g.fr&&nfn>=3&&g.sens!==false){add("qcm",g.t,"s:"+g.id,G.sens,true,cells,(u,f)=>mkSens(g,u,f,"sens"));add("qcm",g.t,"s:"+g.id,G.prod,true,cells,(u,f)=>mkSens(g,u,f,"prod"));}
-      if(g.reg&&g.registre!==false) add("nuance",g.t,"g:"+g.id,G.registre,true,cells,(u,f)=>mkRegistre(g,u,f));
+      if(g.reg&&g.registre!==false) add(catRegistre,g.t,prefixeRegistre+g.id,G.registre,true,cells,(u,f)=>mkRegistre(g,u,f));
     });
     N.situations.forEach(s=>add("nuance",s.t,"sit:"+s.id,G.situation,true,null,u=>mkSituation(s,u)));
-    N.transformations.forEach(k=>add(k.nuance?"nuance":"ecrire",k.t,k.id,G.transformation,true,k.cell?new Set([k.cell]):null,u=>mkTransfo(k,u)));
+    N.transformations.forEach(k=>add(k.nuance?"nuance":"ecrire",k.t,k.id,G.transformation,true,k.cell?new Set([k.cell]):null,u=>mkTransfo(k,u),k.series));
     if(G.famille>0&&N.lexique.some(W=>W.verbe)) add("qcm",N.page.themeFamille||(N.themes[0]||{}).id,"fam",G.famille,true,null,u=>mkFamille(u));
     N.qcm.forEach(h=>add(h.nuance?"nuance":"qcm",h.t,h.id,G.qcm,false,h.cell?new Set([h.cell]):null,()=>mkQcm(h)));
     N.champs.forEach(c=>add(c.nuance?"nuance":"ecrire",c.t,c.id,G.champ,false,c.cell?new Set([c.cell]):null,()=>mkChamp(c)));
