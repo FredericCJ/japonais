@@ -3,7 +3,8 @@
 
 /* Conjugaison du moteur : analyse des mots du lexique (verbes, adjectifs, noms), formes, gabarits à jetons ({TE}もいい),
    règles expliquées et erreurs typiques. Fonctions pures, sans réglage de page ni hasard.
-   (La page conjugaison-n5 et son entraînement de rapidité ont leur propre module : src/lecons/conjugaison-n5/langue.js.) */
+   Les verbes, explications et diagnostics de la page conjugaison-n5 et de son entraînement de rapidité s'appuient dessus :
+   src/lecons/conjugaison-n5/langue.js. */
 import {kana,kanji,same} from "./texte.js";
 
 const GO={"う":"わいうえお","つ":"たちつてと","る":"らりるれろ","む":"まみむめも","ぶ":"ばびぶべぼ","ぬ":"なにぬねの","く":"かきくけこ","ぐ":"がぎぐげご","す":"さしすせそ"};
