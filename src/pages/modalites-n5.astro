@@ -5,25 +5,26 @@
 /* Page d'entraînement « Obligation, interdiction, permission, conseil, demande (N5) ».
    Texte de la leçon ci-dessous ; données et exercices : src/lecons/modalites-n5/donnees.js. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import script from "../entrees/entrainement.js?lecon=modalites-n5&paquet";
+import script from "../entrees/lecon.js?lecon=modalites-n5&paquet";
 ---
 <PageEntrainement
   id="modalites-n5"
   titre={"Obligation, permission, conseil, demande (N5)"}
-  description={"Page d'entraînement de grammaire japonaise niveau N5 en français : leçon détaillée sur l'obligation, l'interdiction, la permission, le conseil et la demande, avec registres et variantes. Chaque thème est suivi d'exercices corrigés tout de suite, puis d'un grand mur d'exercices mélangés (conjugaison à écrire, QCM, phrases à remettre en ordre). La progression est gardée entre les visites. Cahier d'exercices interactif, drill, quiz de japonais."}
+  description={"Page d'entraînement de grammaire japonaise niveau N5 en français : leçon détaillée sur l'obligation, l'interdiction, la permission, le conseil et la demande, avec registres et variantes. Chaque thème est suivi d'exercices corrigés tout de suite, puis d'exercices mélangés (conjugaison à écrire, QCM, phrases à remettre en ordre). La progression est gardée entre les visites. Cahier d'exercices interactif, drill, quiz de japonais."}
   h1={"Obligation, interdiction, permission, conseil, demande"}
-  chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux exercices et insiste sur les formes que tu rates. Ta progression est gardée d'un jour à l'autre."}
+  chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis des exercices mélangés. Chaque visite tire de nouveaux exercices et insiste sur les formes que tu rates. Ta progression est gardée d'un jour à l'autre."}
   debut="#formes"
   script={script}
-  libelles={{ murIntro: "Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur ce que tu rates. Chaque erreur ajoute une variante à la fin du mur. Relance un mur autant de fois que tu veux, les verbes et les phrases changent à chaque tirage." }}
+  refonte={{ titreCourt: "Modalités" }}
+  libelles={{ murIntro: "Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur ce que tu rates. Chaque erreur ajoute une variante à la fin de la série. Relance autant de fois que tu veux : les verbes et les phrases changent à chaque tirage." }}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">
   <h2>Comment t'en servir sur plusieurs jours</h2>
   <ul>
-    <li><b>Jour 1 et 2.</b> Lis un thème, fais sa série juste en dessous, recommence la série tant que tu hésites. Garde « forme demandée : affichée ».</li>
-    <li><b>Jours suivants.</b> Va droit au mur. Fais 40 exercices, puis relance un mur. Les formes ratées reviennent plus souvent.</li>
-    <li><b>Quand ça devient facile.</b> Passe sur « forme demandée : masquée ». Tu n'as plus que le sens et le registre, et tu choisis la forme toi-même. Toutes les variantes justes du registre sont acceptées.</li>
+    <li><b>Jour 1 et 2.</b> Lis un thème, fais sa série, recommence-la tant que tu hésites. Garde « Forme demandée » sur « affichée » (menu « Affichage »).</li>
+    <li><b>Jours suivants.</b> Va dans « S'entraîner » : 40 exercices, puis relance. Les formes ratées reviennent plus souvent.</li>
+    <li><b>Quand ça devient facile.</b> Dans « Affichage », passe « Forme demandée » sur « masquée ». Tu n'as plus que le sens et le registre, et tu choisis la forme toi-même. Toutes les variantes justes du registre sont acceptées.</li>
   </ul>
   <p>Dans les champs, écris en japonais, en kana ou avec les kanji, les deux sont acceptés. Si tu te trompes, tu reçois un rappel et un deuxième essai avant la réponse. Le bouton « Indice » donne la construction sans donner la réponse.</p>
 </section>
