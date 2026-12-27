@@ -7,7 +7,7 @@ import { defineConfig } from "@playwright/test";
 // Réglables pour que plusieurs arbres de travail testent en même temps :
 //   JAPONAIS_PORT=4818 JAPONAIS_WORKERS=4 npm test
 const PORT = Number(process.env.JAPONAIS_PORT) || 4817; // peu courant : aucun autre serveur ne doit être pris pour celui-ci
-const WORKERS = Number(process.env.JAPONAIS_WORKERS) || (process.env.CI ? 2 : 8);
+const WORKERS = Number(process.env.JAPONAIS_WORKERS) || (process.env.CI ? 4 : 8);
 const URL_SITE = `http://127.0.0.1:${PORT}/japonais/`;
 const apercu = `npm run preview -- --host 127.0.0.1 --port ${PORT} --ignore-lock`;
 
