@@ -1,0 +1,93 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Ce que remplit la mémoire (src/site/memoire.js) et les moteurs : compteurs, calendrier, carte de maîtrise,
+   statistiques, erreurs, sauvegarde. */
+@layer composants{
+  /* quatre chiffres : quatre de front ou deux et deux, jamais trois et un */
+  .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3);font-size:.88rem;line-height:1.4}
+  @container corps (width>=34rem){.nums{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .nums b{display:block;font-size:1.7rem;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+  .nums small{display:block;font-size:.8rem;color:var(--encre-2)}
+  .nums .b{display:flex;width:max-content;max-width:100%;margin-top:var(--e2);font-size:.85rem;min-height:2.1rem}
+
+  .bars{display:grid;gap:.45rem}
+  .barrow{display:grid;grid-template-columns:minmax(6rem,11rem) minmax(0,1fr) 3.2rem;gap:.7rem;align-items:center;font-size:.9rem}
+  .barrow .track{height:.3rem;background:var(--vide)}
+  .barrow .fill{height:100%;background:var(--encre)}
+  .barrow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .settings{display:flex;flex-wrap:wrap;gap:var(--e2) var(--e5);align-items:center;font-size:.9rem}
+  .sync{font-size:.85rem;color:var(--encre-2)}
+  .sync.alerte-sauvegarde{color:var(--bad);font-weight:600}
+
+  summary{min-height:2rem;font-weight:600;cursor:pointer}
+  summary small{margin-left:var(--e2);font-weight:400;color:var(--encre-2)}
+  .memoire-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:var(--e4);padding-block:var(--e3)}
+  .memoire-panel .donnees{grid-column:1/-1}
+  .memoire-titre,h3.memoire-titre{margin:0 0 var(--e2);font-size:1rem}
+
+  /* calendrier d'activité : colonnes = semaines, lignes = jours ; plus foncé = plus de réponses */
+  .calendrier{--case:1.05rem;display:grid;grid-template-columns:2.3rem repeat(var(--semaines,18),minmax(0,1fr));grid-template-rows:1.3rem;gap:.2rem;width:100%;max-width:calc(2.3rem + var(--semaines,18) * (var(--case) + .2rem));font-size:.8rem;line-height:1;color:var(--encre-2)}
+  .cal-mois{grid-row:1;white-space:nowrap;align-self:end}
+  .cal-jour{grid-column:1;align-self:center}
+  .cal-j{display:block;width:var(--case,1rem);height:var(--case,1rem);border:1px solid var(--filet);background:var(--papier)}
+  .calendrier .cal-j{width:100%;height:auto;aspect-ratio:1}
+  .cal-j[data-n="1"]{background:#d8d9d3;border-color:#d8d9d3}
+  .cal-j[data-n="2"]{background:#a9aaa4;border-color:#a9aaa4}
+  .cal-j[data-n="3"]{background:#6b6c67;border-color:#6b6c67}
+  .cal-j[data-n="4"]{background:var(--encre);border-color:var(--encre)}
+  .calendrier .cal-j[data-auj]{outline:2px solid var(--encre);outline-offset:1px}
+  .cal-legende{display:flex;align-items:center;gap:.25rem;margin-top:var(--e2);font-size:.8rem;color:var(--encre-2)}
+  .cal-legende .cal-j{--case:.85rem}
+  /* très étroit : les cases deviennent trop petites pour le nom des mois */
+  @media (max-width:36rem){.calendrier{gap:1px}.cal-mois{font-size:0}}
+
+  dl.chiffres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr));gap:var(--e2) var(--e3);margin-top:var(--e3)}
+  dl.chiffres div{padding-top:var(--e1);border-top:1px solid var(--filet)}
+  dl.chiffres dt{font-size:.8rem;color:var(--encre-2)}
+  dl.chiffres dd{font-weight:600}
+
+  ol.liste-erreurs{list-style:none;padding:0;max-height:24rem;overflow:auto;border-top:1px solid var(--encre)}
+  ol.liste-erreurs li{padding-block:var(--e2);border-bottom:1px solid var(--filet);font-size:.9rem;line-height:1.55}
+  .err-meta{display:flex;flex-wrap:wrap;gap:0 var(--e3);font-size:.8rem;color:var(--encre-2)}
+  .err-meta .chip{font-size:1em}
+  .err-meta .etat{font-weight:600;color:var(--bad)}
+  .err-meta .etat.ok{color:var(--ok)}
+  .err-q{font-weight:600}
+  .err-r>span:first-child,.err-s>span:first-child{display:inline-block;min-width:6.5rem;font-size:.82rem;font-weight:600}
+  .err-r>span:first-child{color:var(--bad)}
+  .err-r>span:first-child::before{content:"✗ "}
+  .err-s>span:first-child{color:var(--ok)}
+  .err-s>span:first-child::before{content:"✓ "}
+
+  .donnees-actions{display:flex;flex-wrap:wrap;gap:var(--e2);align-items:center;margin-block:var(--e2)}
+  .donnees-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:var(--e3) var(--e4)}
+  .donnees-groupe{border-top:1px solid var(--filet);padding-top:var(--e2)}
+  .donnees-note{font-size:.85rem;color:var(--encre-2)}
+  .donnees-msg{min-height:1.7em;font-weight:600}
+
+  /* carte de maîtrise : le niveau est écrit dans la case ; plus foncé = mieux maîtrisé */
+  .heatwrap{overflow-x:auto;padding:4px}
+  table.heat{width:auto;font-size:.85rem;border-collapse:separate;border-spacing:.15rem}
+  table.heat th,table.heat td{padding:0;border:0;text-align:center;vertical-align:middle;white-space:nowrap}
+  table.heat th{padding-inline:.15rem;color:var(--encre);font-weight:500}
+  table.heat td:first-child{padding-right:.5rem;text-align:right;font-weight:500}
+  .cell{display:block;width:100%;min-width:2rem;min-height:max(24px,1.6rem);padding:0;border:1px solid var(--contour);background:var(--papier);color:var(--encre);font-size:.8rem;font-weight:700;line-height:1}
+  button.cell:hover{outline:2px solid var(--encre);outline-offset:1px}
+  .cell[data-l="n"]{border-style:dashed}
+  .cell[data-l="0"]{border:2px solid var(--bad);color:var(--bad)}
+  .cell[data-l="1"]{background:#e9eae6}
+  .cell[data-l="2"]{background:#d3d4ce}
+  .cell[data-l="3"]{background:#b8b9b3}
+  .cell[data-l="4"]{background:var(--encre-2);border-color:var(--encre-2);color:#fff}
+  .cell[data-l="5"]{background:var(--encre);border-color:var(--encre);color:#fff}
+  .legend{display:flex;flex-wrap:wrap;gap:.3rem var(--e3);align-items:center;margin-top:var(--e2);font-size:.85rem}
+  .legend span{display:inline-flex;align-items:center;gap:.3rem}
+  .legend .cell{display:inline-grid;place-items:center;width:1.8rem;min-width:0;min-height:1.4rem}
+
+  @media (forced-colors:active){
+    .cal-j{forced-color-adjust:none;border-color:CanvasText;background:Canvas}
+    .cal-j[data-n="1"],.cal-j[data-n="2"]{background:GrayText}
+    .cal-j[data-n="3"],.cal-j[data-n="4"]{background:CanvasText}
+  }
+}

@@ -10,6 +10,10 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 
 **Style de référence (règle de Fred, 10 déc. 2026) :** la refonte graphique « atelier » de la page conjugaison-n5. Toutes les pages, existantes et futures, l'utilisent, à travers les fichiers communs ci-dessous. Ne jamais écrire de style dans une page.
 
+## Refonte en cours (depuis le 27 déc. 2026)
+
+Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` à `Base.astro` (aujourd'hui : l'accueil) ; les autres gardent le style « atelier » jusqu'à l'accord de Fred. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
+
 ## Organisation
 
 | Fichier | Rôle | À modifier pour une leçon ? |

@@ -330,7 +330,10 @@ export function demarrerClavier(){
   const visible=el=>el.getClientRects().length>0;
   const cartes=()=>[...D.querySelectorAll(".drill .card")].filter(visible);
   const nav=D.querySelector("nav.bar");
-  const hautUtile=()=>{const r=nav&&nav.getBoundingClientRect();return r&&getComputedStyle(nav).position==="sticky"&&r.top<=1?r.bottom:0;};
+  // ce qui colle en haut : la barre des pages en refonte, puis la barre de thèmes, l'une sous l'autre
+  const hautUtile=()=>[D.getElementById("barre"),nav].reduce((h,el)=>{
+    if(!el||getComputedStyle(el).position!=="sticky") return h;
+    const r=el.getBoundingClientRect();return r.top<=h+1?Math.max(h,r.bottom):h;},0);
   const dansVue=el=>{const r=el.getBoundingClientRect();return r.bottom>hautUtile()&&r.top<basUtile();};
   const pool=c=>{const t=c.querySelectorAll(".tiles");return t.length?[...t].find(x=>!x.classList.contains("line")):null;};
   const ligne=c=>c.querySelector(".tiles.line");

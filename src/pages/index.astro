@@ -14,7 +14,14 @@ const RESSOURCES = PAGES.filter((p) => p.ressource);             // ressources (
 const DEMOS = PAGES.filter((p) => p.demo);      // page de démonstration (en japonais, pour des collègues japonais), présentée à part
 const niveaux = [...new Set(LECONS.map((p) => p.niveau))].join(", ");
 ---
-<Base titre="Entraînement au japonais" description="Pages d'entraînement au japonais de Fred : leçons de grammaire détaillées, nuances et cas d'usage, exercices corrigés, mur d'exercices et carte de maîtrise." script={script} classeBody="accueil">
+<Base titre="Entraînement au japonais" description="Pages d'entraînement au japonais de Fred : leçons de grammaire détaillées, nuances et cas d'usage, exercices corrigés, mur d'exercices et carte de maîtrise." script={script} classeBody="accueil" refonte={{
+  onglets: [
+    { href: "#pages", texte: "Leçons", courant: true },
+    { href: `${base}ecoute-extensive/`, texte: "Écoute" },
+    { href: "#sauvegarde", texte: "Sauvegarde" },
+  ],
+  revoir: "#pages",
+}}>
 <div class="wrap">
 <header class="top">
   <div class="course-eyebrow" aria-label="Site"><span lang="ja">日本語</span><span>JLPT {niveaux}</span><span>{LECONS.length} pages</span></div>

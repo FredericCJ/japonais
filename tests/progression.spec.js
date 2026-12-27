@@ -29,7 +29,7 @@ const ATTENDU = {
 
 const releve = (page) => page.evaluate(() => ({
   totaux: Object.fromEntries(["g-today", "g-serie", "g-total", "g-revoir"].map((i) => [i, document.getElementById(i).textContent])),
-  fiches: Object.fromEntries([...document.querySelectorAll(".fiche[data-id]")].map((f) => [f.dataset.id, f.querySelector(".suivi").textContent])),
+  fiches: Object.fromEntries([...document.querySelectorAll(".fiche[data-id]")].map((f) => [f.dataset.id, f.querySelector(".suivi").textContent.replace(/[\u00a0\u202f]/g, " ")])), // les insécables d'affichage mises à part
 }));
 
 async function importer(page, fichier) {

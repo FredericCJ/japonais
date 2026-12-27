@@ -1,0 +1,14 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Remise à plat des styles du navigateur. */
+@layer reset{
+  *,*::before,*::after{box-sizing:border-box}
+  body,h1,h2,h3,h4,p,ul,ol,dl,dt,dd,figure,fieldset{margin:0;padding:0}
+  img,svg,video{display:block;max-width:100%}
+  button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:default}
+  table{border-collapse:collapse;border-spacing:0}
+  [popover]{inset:auto;margin:0;padding:0;border:0;background:none;color:inherit}
+}
