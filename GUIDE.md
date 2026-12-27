@@ -21,7 +21,7 @@ Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` à `
 | `src/catalogue.js` | Liste des pages (accueil, étiquettes du haut de page) | Ajouter la page |
 | `src/pages/<id>.astro` | Texte de la leçon : sections de cours, nuances, séries | Créer |
 | `src/lecons/<id>/donnees.js` | L'objet de la leçon (`export default {…}`) : thèmes, lexique, gabarits, exercices | Créer |
-| `src/lecons/conjugaison-n5/langue.js` | Verbes, formes et conjugaison communs à `conjugaison-n5` et à son entraînement de rapidité | Non |
+| `src/lecons/conjugaison-n5/langue.js` | Verbes, familles, explications et diagnostic des erreurs, communs à `conjugaison-n5` et à son entraînement de rapidité ; la conjugaison vient de `src/moteur/conjugaison.js` | Non |
 | `src/layouts/PageEntrainement.astro` | Squelette d'une page au moteur commun : haut de page, tableau de bord, barre de thèmes, mur, pied de page, scripts | Non |
 | `src/layouts/Base.astro` | Socle de toutes les pages : écran cible, polices, style, lien d'évitement, script de la page (un paquet) | Non |
 | `src/components/` | `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage` | Non |
@@ -50,7 +50,7 @@ Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` à `
 | `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états ; aux dix affichages, taille de base, débordement, plus haut exercice dans la zone utile et aide clavier sans défilement | Non |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | Licence MPL-2.0 et déclarations REUSE | Non |
 
-`conjugaison-n5` et `modalites-n5` sont des pages historiques : elles gardent leur propre moteur (`src/lecons/<id>/app.js`) mais utilisent le même socle, le même style et les mêmes composants (`Base`, `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage`).
+`modalites-n5` est une page historique : elle garde son propre moteur (`src/lecons/modalites-n5/app.js`) mais utilise le même socle, le même style et les mêmes composants (`Base`, `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage`). `conjugaison-n5` est passée au moteur commun le 27 déc. 2026, avec les mêmes compétences (`tests/unite/conjugaison-n5.test.js` le vérifie) ; ses sections « Nuances et cas d'usage » restent à écrire.
 
 Chaque page construite (`dist/<id>/index.html`) est **un seul fichier HTML autonome** (style et scripts inclus, seules les polices viennent de Google Fonts). Le lien « Télécharger cette page » du pied de page le donne tel quel, et c'est ce fichier qui va dans `telechargements/<id>.html` du projet.
 
@@ -133,10 +133,10 @@ Chaque liste accepte des tableaux courts (comme dans l'exemple) ; la dernière c
 | `champs` | `[id, thème, consigne, avant, après, [réponses], rappel, options]` | Champs rédigés (trous, réécriture, réponse à une question) |
 | `ordre` | `[id, thème, sens, [morceaux], options]` | Phrases à remettre en ordre |
 | `pieges` | `[[regex, message]]` | Erreurs fréquentes reconnues dans toutes les réponses écrites |
-| `carte` | `{lignes, colonnes}` ou `null` | Carte de maîtrise : axes parmi `fn`, `reg`, `t`, `gabarit`, `famille` |
+| `carte` | `{lignes, colonnes, competence}` ou `null` | Carte de maîtrise : axes parmi `fn`, `reg`, `t`, `gabarit`, `famille`. `competence:(ligne,colonne)=>id` (facultatif) nomme la compétence qui porte le niveau d'une case, au lieu de `@ligne\|colonne` ; la maîtrise de la page et des thèmes est alors la moyenne des cases |
 | `genres` | `{remplir, forme, retour, sens, prod, registre, situation, transformation, famille, qcm, champ, ordre}` | Poids relatifs des genres d'exercices |
-| `dosage` | `{all: {ecrire, qcm, nuance, ordre}, …}` | Part de chaque catégorie par mode (facultatif) |
-| `generateurs` | `[{id, t, cat, poids, fabrique(outils, déjà)}]` | Exercices générés sur mesure |
+| `dosage` | `{all: {ecrire, qcm, nuance, ordre}, …}` | Part de chaque catégorie par mode (facultatif) ; une catégorie peut être propre à la leçon (`cat` d'un générateur) |
+| `generateurs` | `[{id, t, cat, poids, cells, series, fabrique(outils, déjà)}]` | Exercices générés sur mesure |
 
 ### Lexique
 
@@ -194,7 +194,9 @@ generateurs:[{id:"g-wa-ga",t:"pa",cat:"ecrire",poids:1,fabrique:(O,deja)=>{
 
 Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la carte de maîtrise qu'il alimente (le clic sur cette case le tire, et chaque erreur ajoute une variante en fin de série). Un objet `ordre` peut porter `consigne` (HTML, remplace « Remets les morceaux en ordre »). Exemple complet : `src/lecons/questions-reponses-n5/donnees.js` (six générateurs par paire question-réponse). Autre exemple : `src/lecons/comparaison-yori/donnees.js` (comparaisons avec より, のほうが, どちら, 一番, ほど) : tout est fabriqué à partir de tables (prédicats avec leur français, comparaisons vraies, **paires neutres sans gagnant connu** pour les exercices de compréhension, où la connaissance du monde ne doit pas aider), les exercices rédigés posent leur case avec `cell`, le réglage « Aide » masqué retire l'amorce devant les champs (toute phrase juste est alors acceptée, dans n'importe quel ordre), et `page.libelles.carteAxes` renomme les axes de la carte (« notions × types d'exercice »).
 
-`fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
+Un générateur peut servir **plusieurs thèmes** : `series:{all:1,na:1,gd:2}` donne son poids dans la série de chaque thème et dans le mur (`all`) ; absent ou 0, il n'y sort jamais. L'exercice porte alors le thème de la série qui l'a tiré, et `t` dans le mur. Exemple : `src/lecons/conjugaison-n5/donnees.js` (un générateur par case « famille de verbes × forme » ; 帰る au négatif sert les séries « Négation » et « Faux ichidan »).
+
+`fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Un champ accepte aussi `chips` (étiquettes au-dessus de l'énoncé) et `diag(réponse)` (rappel ciblé calculé par la leçon ; `null` : rappel habituel). Un QCM à ordre fixe (`ordreFixe:true`) peut donner le rang de la bonne réponse avec `juste` (0 par défaut). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
 
 ## La page de démonstration (`demo-combinaisons-lettres`)
 
@@ -238,7 +240,7 @@ Demande de Fred (23 déc. 2026) : un entraînement de vitesse **à côté** de l
 - **Réglages** gardés : formes (8, raccourcis toutes, neutres, polies), familles (godan, faux ichidan, ichidan, する et 来る), durée (sans fin, 1 min, 3 min, 20 ou 50 verbes), furigana, terminaison affichée ou masquée (masquée : ないです, なかったです acceptés).
 - **Tirage** : une case famille × forme pondérée comme dans la leçon (niveau, pas encore vue, à revoir) et par la lenteur (temps moyen de la case comparé à la moyenne) ; un verbe raté revient 4 à 6 verbes plus loin dans la série. Un onglet caché ne compte pas dans les temps ; un temps est plafonné à 60 s.
 - **Mémoire** : clé `gram-conjugaison-n5-rapidite-v1`, compétences `forme:famille` (mêmes noms que la carte de la leçon, mais propres à cette page), erreurs, jours. Temps moyen par case (`set.vit`) et 60 dernières séries (`set.series`) sont dans les réglages, donc dans l'export ; ils sont oubliés après « Effacer cette page » (comparés à `meta.raz`). La carte de maîtrise devient « Carte de vitesse » (temps moyen en secondes ; clic = série ciblée).
-- **Fichiers** : `src/pages/conjugaison-n5-rapidite.astro`, `src/lecons/conjugaison-n5/rapidite.js`, `src/styles/rapidite.css` (passé à `Base`). Les verbes, formes, la conjugaison et le diagnostic sont dans `src/lecons/conjugaison-n5/langue.js`, inclus avant `app.js` (la leçon) et avant `rapidite.js` : ajouter un verbe là le fait apparaître dans les deux pages.
+- **Fichiers** : `src/pages/conjugaison-n5-rapidite.astro`, `src/lecons/conjugaison-n5/rapidite.js`, `src/styles/rapidite.css` (passé à `Base`). Les verbes, les explications et le diagnostic sont dans `src/lecons/conjugaison-n5/langue.js`, importé par `donnees.js` (la leçon) et par `rapidite.js` : ajouter un verbe là le fait apparaître dans les deux pages (et demande de compléter `tests/donnees/conjugaison-n5.json`).
 - **Vues** posées sur `<html data-rapidite>` (`reglages`, `course`, `bilan`). Pendant une série, seule la série est affichée et remplit exactement la zone utile (fenêtre moins le filet du haut et le pied d'état) aux dix affichages. `clavier.js` reconnaît la page à `#vue-course` (mode INSERTION dans le champ grâce à `[data-insertion]`, aide propre, `gg`, `G`, `d`, `u`, `i`).
 
 ## Navigation au clavier (façon vim)
@@ -342,11 +344,11 @@ Empreinte à la main, sans Node : `printf '%s' 'ma clé' | sha256sum` (Linux) ou
 
 Tout est gardé **dans le navigateur** (`localStorage`), par `src/site/memoire.js`, inclus dans le script de chaque page (`Base.astro` lui donne `window.SITE`, la liste des pages du catalogue). Rien n'est envoyé nulle part : la progression est propre à chaque navigateur et à chaque appareil (choix de Fred, 10 déc. 2026). L'ancienne synchronisation avec le compte Claude (artifacts) est supprimée : elle ne marchait pas sur GitHub Pages.
 
-**Une clé par page** : `gram-<id>-v1` (`n5-conjugaison-v1` et `n5-modalites-v1` pour les deux pages historiques, clés d'origine gardées pour ne rien perdre). Contenu :
+**Une clé par page** : `gram-<id>-v1` (`n5-conjugaison-v1` et `n5-modalites-v1` pour les deux premières pages, clés d'origine gardées pour ne rien perdre). Contenu :
 
 | Champ | Contenu |
 |---|---|
-| `sk[compétence]` | `[niveau 0-5, réponses, justes du premier coup, dernier jour, heure de la dernière erreur, réussites depuis]`. Juste du premier coup +1, faux −2, aidé ±0. Les cases de la carte sont des compétences `@ligne\|colonne`. |
+| `sk[compétence]` | `[niveau 0-5, réponses, justes du premier coup, dernier jour, heure de la dernière erreur, réussites depuis]`. Juste du premier coup +1, faux −2, aidé ±0. Les cases de la carte sont des compétences `@ligne\|colonne` (`forme:famille` pour `conjugaison-n5`). |
 | `days["AAAA-MM-JJ"]` | `[réponses, justes du premier coup, secondes d'activité]` (temps compté par tranches de 15 s, page visible et action dans les 2 dernières minutes) |
 | `err` | 150 dernières erreurs : compétence, thème, question, ta réponse, bonne réponse (furigana gardés), heure |
 | `meta` | `vu` (dernière visite), `pos` (section et position de lecture), `m` (maîtrise en %, affichée sur l'accueil) |
@@ -370,7 +372,7 @@ Tout est gardé **dans le navigateur** (`localStorage`), par `src/site/memoire.j
 - Boutons dans le HTML : `data-exporter="<id>"` ou `"site"`, `data-effacer="<id>"` ou `"site"`, `input[type=file]`, et une zone `.donnees-msg` (`role="status"`) dans le même bloc ; `brancherDonnees(bloc)` de `memoire.js` les relie.
 - Si le navigateur refuse l'enregistrement (navigation privée stricte, mémoire pleine), le bas du tableau de bord le dit en rouge.
 
-**Brancher un moteur** (déjà fait dans `src/interface/page.js` et les deux `app.js` historiques ; un nouveau moteur doit faire pareil) :
+**Brancher un moteur** (déjà fait dans `src/interface/page.js`, `rapidite.js` et l'`app.js` de `modalites-n5` ; un nouveau moteur doit faire pareil) :
 
 ```js
 import * as MEM from "../site/memoire.js";                // importable sous Node (rien n'y est gardé)

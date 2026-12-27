@@ -33,6 +33,9 @@ export function prepare(X){
     ecrire:{ecrire:1},
     qcm:{qcm:.5,nuance:.35,ordre:.15},
     nuance:{nuance:1}},X.dosage||{});
+  // compétence qui porte le niveau d'une case « ligne|colonne » de la carte : « @ligne|colonne », comptée à côté de celle de
+  // l'exercice, sauf si la leçon nomme elle-même ses cases : carte.competence(ligne,colonne)
+  const nommer=(X.carte||{}).competence,competenceCase=nommer?c=>nommer(...c.split("|")):c=>"@"+c;
   return {page:P,themes,THEME:Object.fromEntries(themes.map(t=>[t.id,t])),REG,REGEQ,fonctions,lexique,gabarits,variantes:X.variantes||{},
-    qcm,champs,ordre,transformations,situations,pieges,genres,dosage,carte:X.carte||null,generateurs:X.generateurs||[]};
+    qcm,champs,ordre,transformations,situations,pieges,genres,dosage,carte:X.carte||null,competenceCase,generateurs:X.generateurs||[]};
 }

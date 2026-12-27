@@ -8,14 +8,13 @@ import {partMaitrisee} from "../moteur/progression.js";
 import * as Memoire from "../site/memoire.js";
 
 export function rendreTableau(moteur,maitrise){
-  const {N,etat:S}=moteur,part=l=>partMaitrisee(S,[...new Set(l.map(f=>f.skill))]);
-  const F=moteur.fabriques();
-  Memoire.maitrise(S,part(F)); // maîtrise globale, affichée sur l'accueil
+  const {N,etat:S}=moteur;
+  Memoire.maitrise(S,partMaitrisee(S,moteur.comptees())); // maîtrise globale, affichée sur l'accueil
   Memoire.tableau();
   const bars=document.getElementById("bars");bars.innerHTML="";
   N.themes.forEach(t=>{
-    const l=F.filter(f=>f.t===t.id);if(!l.length) return;
-    const m=Math.round(part(l)*100);
+    const l=moteur.comptees(t.id);if(!l.length) return;
+    const m=Math.round(partMaitrisee(S,l)*100);
     const r=$("div","barrow");r.style.setProperty("--c",tcol(t.id));
     r.append($("span","",t.nom));
     const tr=$("div","track"),fl=$("div","fill");fl.style.width=m+"%";tr.append(fl);r.append(tr);

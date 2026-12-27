@@ -36,6 +36,7 @@ export function propre(r,set){ // état lu ou importé → état sûr et complet
     if(/^\d{4}-\d\d-\d\d$/.test(d)&&Array.isArray(x)) S.days[d]=[+x[0]||0,+x[1]||0,+x[2]||0];
   }
   if(r.set&&typeof r.set==="object") for(const k in r.set){const v=r.set[k];if(typeof v==="string"||typeof v==="number") S.set[k]=v;}
+  if(S.set.furi==="n4"&&set&&set.furi==="connu") S.set.furi="connu"; // « au-delà du niveau », nom d'avant le moteur commun
   if(Array.isArray(r.err)) S.err=r.err.filter(e=>e&&typeof e==="object"&&typeof e.k==="string").map(e=>({
     k:e.k.slice(0,200),t:String(e.t||"").slice(0,40),tn:String(e.tn||"").slice(0,80),q:String(e.q||"").slice(0,500),
     r:String(e.r||"").slice(0,200),s:String(e.s||"").slice(0,300),d:+e.d||0})).slice(-MAX_ERR);

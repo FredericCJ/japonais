@@ -39,7 +39,7 @@ export function demarrerPage(lecon){
   // séries et mur
   let mur=null;
   function enregistrer(it,score,carte){ // 1 = juste du premier coup, 0.5 = avec aide, 0 = faux
-    Memoire.noter(S,[it.skill,it.cell?"@"+it.cell:null],score);
+    Memoire.noter(S,moteur.competences(it),score);
     if(score<1) Memoire.erreur(S,it.skill,carte);
     tableau();
     sauver();

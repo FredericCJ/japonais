@@ -15,6 +15,8 @@
    M.buildRevision(competences) une série sur les compétences données
    M.fabriques()      toutes les sources d'exercices : {cat, t, skill, poids, gen, cells, make}
    M.niveau, M.du, M.poids(competence), M.aRevoir()   lecture de l'état
+   M.competences(exercice)   ce qu'une réponse fait progresser : la compétence de l'exercice et celle de sa case
+   M.comptees(theme)  compétences dont le niveau fait la maîtrise affichée (accueil, barres) ; sans thème : toute la page
    M.rb, M.jp, M.norm, M.matcher, M.latine            texte selon la page (texte.js)
    et les fabriques une à une (fabriques.js : mkFill, accepted, MOTS…), pour le vérificateur et les tests.
    ===================================================================== */
@@ -33,7 +35,13 @@ export function creerMoteur(lecon,{etat=progression.vide(progression.REGLAGES),a
   const poids=id=>progression.poids(etat,id);
   const fabriques=creerFabriques({N,TX,texte,alea,etat,poids});
   const tirage=creerTirage({N,alea,poids,factories:fabriques.factories});
-  return {N,etat,alea,TX,tx,...texte,...fabriques,...tirage,poids,
+  const competences=it=>[...new Set([it.skill,it.cell&&N.competenceCase(it.cell)].filter(Boolean))];
+  // si la leçon nomme les compétences de ses cases (carte.competence), la maîtrise est celle de la carte ; sinon, de tout
+  function comptees(theme){
+    const l=tirage.fabriques().filter(f=>!theme||tirage.part(f,theme)>0);
+    return [...new Set((N.carte||{}).competence?l.flatMap(f=>[...f.cells||[]].filter(Boolean).map(N.competenceCase)):l.map(f=>f.skill))];
+  }
+  return {N,etat,alea,TX,tx,...texte,...fabriques,...tirage,poids,competences,comptees,
     niveau:id=>progression.niveau(etat,id),
     du:id=>progression.du(etat,id),
     aRevoir:()=>progression.aRevoir(etat)};
