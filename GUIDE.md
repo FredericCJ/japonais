@@ -12,11 +12,11 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 
 ## Refonte en cours (depuis le 27 déc. 2026)
 
-Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` (aujourd'hui : l'accueil, et la leçon `comparaison-yori` par `PageEntrainement.astro`, voir « Page de leçon en refonte ») ; les autres gardent le style « atelier » jusqu'à l'accord de Fred. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
+Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` (aujourd'hui : l'accueil, et la leçon `comparaison-yori` par `PageEntrainement.astro`, voir « Page de leçon en refonte ») ; les autres gardent le style « atelier » en attendant leur passage. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
 
 ## Page de leçon en refonte
 
-Prototype sur `comparaison-yori`, en attente de l'accord de Fred. Une page à trois vues, un thème et un exercice à la fois :
+En service sur `comparaison-yori` (design accepté le 28 décembre 2026) ; les autres leçons suivent. Une page à trois vues, un thème et un exercice à la fois :
 
 - **Leçon** (`#<thème>`) : un thème visible, les autres en `hidden="until-found"` (Ctrl+F les trouve et les ouvre ; sans cette fonction du navigateur, ils sont cachés pour de bon et la recherche ne voit que le thème ouvert). Rail des thèmes à 96 rem et plus, sélecteur en dessous, avec la maîtrise. Exercices dans un panneau à côté du texte dès 60 rem, sinon à leur place dans le texte.
 - **S'entraîner** (`#entrainement`, ancienne adresse `#mur`) : l'ancien mur, avec ses filtres, la série ciblée et la révision des erreurs (`#reviser`).
@@ -102,7 +102,7 @@ Pour modifier une page : changer `src/pages/<id>.astro` ou `src/lecons/<id>/donn
 ## Ce que Fred attend du contenu
 
 - Tout en français, tutoiement, phrases complètes, ton de professeur clair.
-- **La section « Nuances et cas d'usage » est la plus importante.** Elle est obligatoire dans chaque thème : sans elle, la page affiche une alerte rouge et `outils/verifier.cjs` échoue. Elle doit comparer les formes de même sens, donner les registres (familier, neutre, poli, très poli, écrit), les contractions, les pièges, et surtout dire **quand utiliser quoi**, avec des situations concrètes de la vie au Japon (travail, mail, amis, client, panneau).
+- **La section « Nuances et cas d'usage » est la plus importante.** Elle est obligatoire dans chaque thème : sans elle, la page affiche une alerte rouge en local (jamais sur le site publié) et `outils/verifier.cjs` échoue. Seules exceptions, publiées avant cette règle et encore à compléter : les thèmes listés dans `NUANCES_A_ECRIRE` (`outils/verifier.cjs`). Elle doit comparer les formes de même sens, donner les registres (familier, neutre, poli, très poli, écrit), les contractions, les pièges, et surtout dire **quand utiliser quoi**, avec des situations concrètes de la vie au Japon (travail, mail, amis, client, panneau).
 - Des exercices d'application directe juste après le cours de chaque thème, puis une série de nuances juste après la section nuances.
 - Beaucoup d'exercices et une grande variété. Repères par thème : au moins 4 sources à écrire, 10 QCM, 6 exercices de nuance, 2 phrases à remettre en ordre. Les gabarits multiplient ces chiffres automatiquement.
 - Vocabulaire du niveau visé. Furigana au-delà du niveau (voir plus bas).

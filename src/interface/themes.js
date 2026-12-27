@@ -11,11 +11,14 @@ export function couleursThemes(N){
   R.style.setProperty("--t-mx","var(--c8)");
 }
 
-// couleur de chaque section, et alerte si sa section « Nuances et cas d'usage » (obligatoire) manque
+// l'alerte s'adresse à qui écrit la leçon : jamais sur le site publié, ni sur une page téléchargée
+const enLocal=()=>["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+
+// couleur de chaque section, et alerte (en local) si sa section « Nuances et cas d'usage » (obligatoire) manque
 export function preparerSections(lecon,{N,TX}){
   lecon.querySelectorAll("section[data-t]").forEach(sec=>{
     const t=N.THEME[sec.dataset.t];sec.style.setProperty("--c",tcol(sec.dataset.t));
-    if(t&&t.nuances!==false&&!sec.querySelector(".nuances")){
+    if(enLocal()&&t&&t.nuances!==false&&!sec.querySelector(".nuances")){
       const a=$("div","alerte",TX.alerteNuances);
       (sec.querySelector("h2")||sec.firstChild).after(a);
       console.warn("Thème sans section nuances :",sec.dataset.t);

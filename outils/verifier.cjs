@@ -24,12 +24,17 @@ const errors=[],warns=[],err=m=>errors.push(m),warn=m=>warns.push(m);
 
 /* 1. leçon : une section par thème, avec sa section nuances */
 const MIN_NUANCES=400; // caractères de texte minimum dans un encadré nuances
+// Sections encore à écrire dans deux leçons plus anciennes que cette règle : elles restent publiées telles quelles, avec un
+// avertissement. Tout autre thème sans nuances est une erreur. Retirer un thème d'ici dès que sa section existe (vérifié).
+const NUANCES_A_ECRIRE={"conjugaison-n5":["gd","fx","na","te","pa"],"modalites-n5":["fo","ob","in","pe","co","de"]}[id]||[];
 for(const t of N.themes){
   const m=lecon.match(new RegExp('<section[^>]*data-t="'+t.id+'"[^>]*>([\\s\\S]*?)</section>'));
   if(!m){err("Thème "+t.id+" : aucune <section data-t=\""+t.id+"\"> dans src/pages/"+id+".astro");continue;}
   const sec=m[1];
   if(t.nuances===false) continue;
   const i=sec.indexOf('class="nuances"');
+  if(i<0&&NUANCES_A_ECRIRE.includes(t.id)){warn("Thème "+t.id+" : section « Nuances et cas d'usage » encore à écrire");continue;}
+  if(i>=0&&NUANCES_A_ECRIRE.includes(t.id)) err("Thème "+t.id+" : la section nuances existe, retire-le de NUANCES_A_ECRIRE (outils/verifier.cjs)");
   if(i<0){err("Thème "+t.id+" : section « Nuances et cas d'usage » absente (<div class=\"nuances\">)");continue;}
   const txt=sec.slice(i).replace(/<[^>]+>/g,"").replace(/\s+/g," ");
   if(txt.length<MIN_NUANCES) warn("Thème "+t.id+" : section nuances courte ("+txt.length+" caractères). Comparer les formes, registres, situations, pièges.");

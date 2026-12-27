@@ -130,5 +130,7 @@ for (const p of EXERCICES) {
     // la nouvelle page de leçon s'ouvre sur son mode d'emploi : le premier exercice est derrière « Commencer »
     if (LECONS.includes(p)) await page.getByRole("button", { name: /^Commencer/ }).click();
     await expect(page.locator(LECONS.includes(p) ? "#exo .card" : ".drill .card").first()).toBeVisible();
+    // l'alerte « section nuances manquante » s'adresse à l'auteur, en local : ni sur le site publié, ni dans un fichier
+    await expect(page.locator(".alerte")).toHaveCount(0);
   });
 }
