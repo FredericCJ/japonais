@@ -37,6 +37,27 @@ test("série : thème, type et longueur respectés",()=>{
   assert.ok(m.build("all",8,"ecrire").every(i=>i.cat==="ecrire"));
   assert.ok(m.build("all",8,"qcm").every(i=>i.render!=="field"));
 });
+test("série : n exercices quand les sources suffisent, dosage tenu",()=>{
+  const gen=(id,cat,fabrique)=>({id,t:"a",cat,fabrique:fabrique||(()=>cat==="qcm"?{type:"qcm",q:id,o:["あ","い"]}:{type:"champ",q:id,rep:["あ"],e:"règle"})});
+  const essai=plus=>creerMoteur({page:{id:"essai"},themes:[["a","A",1]],...plus},{alea:creerAlea(graine(21))});
+  const qcm=n=>Array.from({length:n},(_,i)=>["q"+i,"a","Question "+i,["あ","い"],"règle"]);
+  const deux=essai({generateurs:[gen("x","ecrire"),gen("y","qcm")],dosage:{all:{ecrire:.5,qcm:.5}}});
+  for(const n of [1,2,7,8,12,20,40,120]){const l=deux.build("a",n,"all");assert.equal(l.length,n);if(n%2===0) assert.equal(l.filter(i=>i.cat==="qcm").length,n/2,"moitié de QCM sur "+n);}
+  const seul=essai({generateurs:[gen("x","ecrire")]});for(let n=1;n<=60;n++) assert.equal(seul.build("a",n,"ecrire").length,n,"un seul générateur, "+n);
+  // un générateur qui ne donne rien trois fois sur quatre
+  let k=0;const avare=essai({generateurs:[gen("x","ecrire",()=>k++%4?null:{type:"champ",q:"x",rep:["あ"],e:"règle"})]});assert.equal(avare.build("a",30,"ecrire").length,30);
+  // les exercices à écrire sont épuisés : des QCM générés complètent
+  const mixte=essai({champs:[["c1","a","Écris","","",["あ"],"règle"]],generateurs:[gen("y","qcm")]});assert.equal(mixte.build("a",20,"all").length,20);
+  for(const l of [essai({qcm:qcm(30)}).build("a",25,"qcm"),essai({qcm:qcm(25)}).build("a",25,"qcm")]) assert.equal(new Set(l.map(i=>i.skill)).size,25,"QCM rédigés, chacun une fois");
+});
+test("série : pas assez de sources, tout ce qui existe et pas de boucle sans fin",()=>{
+  const essai=plus=>creerMoteur({page:{id:"essai"},themes:[["a","A",1],["b","B",2]],...plus},{alea:creerAlea(graine(22))});
+  const trois=essai({qcm:["q1","q2","q3"].map(id=>[id,"a",id,["あ","い"],"règle"])});
+  for(const mode of ["all","qcm"]) assert.deepEqual(trois.build("a",40,mode).map(i=>i.skill).sort(),["q1","q2","q3"]);
+  assert.deepEqual(trois.build("b",40,"all"),[]);assert.deepEqual(trois.build("a",40,"ecrire"),[]);
+  let appels=0;const vide=essai({generateurs:[{id:"x",t:"a",cat:"ecrire",fabrique:()=>{appels++;return null;}}]});
+  assert.deepEqual(vide.build("a",40,"all"),[]);assert.ok(appels>0&&appels<2000,appels+" appels");
+});
 test("série ciblée : seulement la case « ligne|colonne »",()=>{
   const l=moteur(9).build("all",12,"all","obl|kuru");
   assert.ok(l.length>=3);assert.ok(l.every(i=>i.cell==="obl|kuru"));

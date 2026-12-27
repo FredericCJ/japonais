@@ -36,9 +36,11 @@ export function creerMoteur(lecon,{etat=progression.vide(progression.REGLAGES),a
   const fabriques=creerFabriques({N,TX,texte,alea,etat,poids});
   const tirage=creerTirage({N,alea,poids,factories:fabriques.factories});
   const competences=it=>[...new Set([it.skill,it.cell&&N.competenceCase(it.cell)].filter(Boolean))];
-  // si la leçon nomme les compétences de ses cases (carte.competence), la maîtrise est celle de la carte ; sinon, de tout
+  // si la leçon nomme les compétences de ses cases (carte.competence), la maîtrise est celle de la carte ; avec
+  // page.maitrise:"gabarits", celle des formes à écrire seulement ; sinon, de tout
   function comptees(theme){
-    const l=tirage.fabriques().filter(f=>!theme||tirage.part(f,theme)>0);
+    let l=tirage.fabriques().filter(f=>!theme||tirage.part(f,theme)>0);
+    if(N.page.maitrise==="gabarits") l=l.filter(f=>N.gabarits.some(g=>g.id===f.skill));
     return [...new Set((N.carte||{}).competence?l.flatMap(f=>[...f.cells||[]].filter(Boolean).map(N.competenceCase)):l.map(f=>f.skill))];
   }
   return {N,etat,alea,TX,tx,...texte,...fabriques,...tirage,poids,competences,comptees,

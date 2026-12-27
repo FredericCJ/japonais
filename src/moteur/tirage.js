@@ -17,21 +17,20 @@ export function creerTirage({N,alea,poids,factories}){
     const theme=focus||topic==="all"?null:topic;
     const mult=new Map(),items=[];
     const drawFrom=(P,k)=>{
-      let tries=0;
-      while(k>0&&P.length&&tries<k*6){
-        tries++;
+      let vains=0; // tirages sans exercice, à la suite : une fabrique peut n'avoir rien à donner
+      while(k>0&&P.length&&vains<6*P.length+100){
         const i=pickW(P,f=>poids(f.skill)*f.poids*(focus?1:part(f,topic))*(mult.get(f)||1)),f=P[i];
         const it=f.make(used,focus,theme);
         if(!f.gen) P.splice(i,1); else mult.set(f,(mult.get(f)||1)*.35);
-        if(it){it.make=f;items.push(it);k--;}
+        if(it){it.make=f;items.push(it);k--;vains=0;} else vains++;
       }
     };
     const cats=Object.keys(shares);
     cats.forEach(c=>drawFrom(pool.filter(f=>f.cat===c),Math.round(n*shares[c])));
-    if(items.length<n){ // compléter avec ce qui existe
-      const left=pool.filter(f=>cats.includes(f.cat)&&(f.gen||!items.some(it=>it.make===f)));
-      drawFrom(left.filter(f=>f.cat==="ecrire").length?left.filter(f=>f.cat==="ecrire"||!f.gen):left,n-items.length);
-    }
+    // compléter avec ce qui existe : d'abord des exercices à écrire et ceux qui n'ont pas encore servi, puis tout le reste
+    const reste=()=>pool.filter(f=>cats.includes(f.cat)&&(f.gen||!items.some(it=>it.make===f)));
+    if(items.length<n){const l=reste();if(l.some(f=>f.cat==="ecrire")) drawFrom(l.filter(f=>f.cat==="ecrire"||!f.gen),n-items.length);}
+    if(items.length<n) drawFrom(reste(),n-items.length);
     return shuffle(items).slice(0,n);
   }
   // révision : les compétences ratées, chacune une fois (deux fois s'il y en a peu : les générées changent de mots)

@@ -102,7 +102,6 @@ export function regle(W,tok){
   const nm=W.fam==="ana"?"un adjectif en な":"un nom";
   return v+" est "+nm+" : "+({A:"じゃ (ou では, で) + ない",I:"tel quel",ADV:"に",TE:"で",TA:"だった",BA:"なら",CH:"じゃ",ATTR:W.fam==="ana"?"な devant un nom":"の devant un nom"}[tok]||"")+".";
 }
-export function regleTpl(W,g){return g.toks.filter(t=>t!=="DIC").map(t=>regle(W,t)).join(" ");}
 const RULES=["ichi","g:う","g:つ","g:る","g:む","g:ぶ","g:ぬ","g:く","g:ぐ","g:す","iku"];
 function ruleMsg(W,r,tok){
   const v=W.mot,R=regle(W,tok);

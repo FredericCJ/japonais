@@ -275,6 +275,15 @@ function brancher(o){
     if(n){const m=$("mur");if(m) m.scrollIntoView({block:"start"});}
   });
 
+  // <page>/#reviser (lien « N à revoir » de l'accueil) : ouvrir directement la révision. Ici, pour tous les moteurs ;
+  // après le chargement et les polices, puis une seconde visée : sur une longue page, la mise en page bouge encore
+  if(location.hash==="#reviser") addEventListener("load",()=>document.fonts.ready.then(()=>{
+    const b=$("btn-reviser");if(!b||b.disabled) return;
+    b.click();
+    const viser=()=>{const c=document.querySelector("#mur .drill")||$("mur");if(c) c.scrollIntoView({block:"start",behavior:"instant"});};
+    viser();setTimeout(viser,400);
+  }));
+
   // sauvegarde : panneau du tableau de bord et bouton du pied de page (cette page)
   brancherDonnees($("donnees-page"),()=>{if(o.rafraichir) o.rafraichir();else tableau();});
   const pied=$("reset");
@@ -318,35 +327,48 @@ function tableau(){
 }
 
 /* ---------- accueil ---------- */
+const pl=(n,un,plusieurs=un+"s")=>n>1?plusieurs:un; // 0 et 1 au singulier
+// remplit l'accueil ; rend {due : exercices à revoir sur tout le site, pire : id de la page qui en a le plus}
 function accueil(){
   const etats=SITE.pages.map(p=>({p,S:charger(p.id)}));
   const st=stats(etats.map(x=>x.S));
-  const due=etats.reduce((a,x)=>a+aRevoir(x.S).length,0);
-  ecrireTexte("g-today",st.auj[0]);
+  const aFaire=etats.map(x=>({id:x.p.id,n:aRevoir(x.S).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+  const due=aFaire.reduce((a,x)=>a+x.n,0);
+  const chiffre=(id,n,lib)=>{ecrireTexte(id,n);ecrireTexte(id+"-lib",lib);};
+  chiffre("g-today",st.auj[0],pl(st.auj[0],"réponse")+" aujourd'hui");
   ecrireTexte("g-today-sub",st.auj[0]||st.auj[2]>=60?pct(st.auj[1],st.auj[0])+" justes · "+duree(st.auj[2]):"rien encore aujourd'hui");
-  ecrireTexte("g-serie",st.serie);
-  ecrireTexte("g-serie-sub","record "+st.record+" · "+st.jours+" jour"+(st.jours>1?"s":"")+" en tout");
-  ecrireTexte("g-total",st.tot[0]);
+  chiffre("g-serie",st.serie,pl(st.serie,"jour")+" de suite");
+  ecrireTexte("g-serie-sub","record "+st.record+" · "+st.jours+" "+pl(st.jours,"jour")+" en tout");
+  chiffre("g-total",st.tot[0],pl(st.tot[0],"réponse")+" au total");
   ecrireTexte("g-total-sub",st.tot[0]||st.tot[2]>=60?pct(st.tot[1],st.tot[0])+" justes · "+duree(st.tot[2]):"pas encore commencé");
-  ecrireTexte("g-revoir",due);
-  ecrireTexte("g-revoir-sub",due?"exercices ratés, sur "+etats.filter(x=>aRevoir(x.S).length).length+" page(s)":"rien à revoir");
+  chiffre("g-revoir",due,pl(due,"exercice")+" à revoir");
+  ecrireTexte("g-revoir-sub",due?pl(due,"exercice raté","exercices ratés")+", sur "+aFaire.length+" "+pl(aFaire.length,"page"):"rien à revoir");
   calendrier($("calendrier"),st.J,SEMAINES_ACCUEIL);
-  // reprise : la dernière page ouverte, à l'endroit où tu t'étais arrêté
-  const der=etats.filter(x=>x.S.meta.vu).sort((a,b)=>Math.max(b.S.meta.vu,(b.S.meta.pos||{}).d||0)-Math.max(a.S.meta.vu,(a.S.meta.pos||{}).d||0))[0];
+  // ni chiffres à zéro ni calendrier vide : le bloc n'apparaît qu'une fois qu'il y a quelque chose à montrer
+  const bloc=$("dash");if(bloc) bloc.hidden=!(st.tot[0]||st.jours||due);
+  // reprise : la dernière page ouverte, à l'endroit où tu t'étais arrêté ; sinon, une invitation à commencer
+  const quand=S=>Math.max(S.meta.vu||0,(S.meta.pos||{}).d||0);
+  const der=etats.filter(x=>x.S.meta.vu).sort((a,b)=>quand(b.S)-quand(a.S))[0];
   const rep=$("reprendre");
-  if(rep&&der){
-    const pos=der.S.meta.pos;
-    rep.hidden=false;rep.href=SITE.base+der.p.id+"/"+(pos?"#"+pos.id:"");
-    rep.innerHTML="Reprendre : "+esc(der.p.sujet)+(pos&&pos.nom?" · "+esc(pos.nom):"");
+  if(rep){
+    $("reprise").hidden=!der;$("invitation").hidden=!!der||st.tot[0]>0;
+    if(der){
+      const pos=der.S.meta.pos,page=$("reprise-page");
+      rep.hidden=false;rep.href=SITE.base+der.p.id+"/"+(pos?"#"+pos.id:"");
+      page.textContent=der.p.titre;
+      if(der.p.demo) page.lang="ja";
+      ecrireTexte("reprise-detail",(pos&&pos.nom?pos.nom+". ":"")+"Dernière visite "+ilya(quand(der.S))+".");
+    }
   }
-  // suivi par fiche
+  const premiere=!der&&!st.tot[0]; // première visite : inutile de répéter « pas encore commencée » sur chaque ligne
+  // suivi par leçon : maîtrise et jauge, détail, « N à revoir » qui mène droit à la révision de la page
   etats.forEach(({p,S})=>{
     const el=document.querySelector('.fiche[data-id="'+p.id+'"] .suivi');if(!el) return;
     const s=stats([S]),n=aRevoir(S).length,m=typeof S.meta.m==="number"?S.meta.m:null;
-    if(!s.tot[0]){el.innerHTML='<span class="suivi-texte">'+(S.meta.vu?"Ouverte "+ilya(S.meta.vu)+", aucun exercice fait":"Pas encore commencée")+"</span>";return;}
-    el.innerHTML=(m!==null?'<span class="suivi-barre" aria-hidden="true"><span style="width:'+m+'%"></span></span>':"")+
-      '<span class="suivi-texte">'+(m!==null?"<b>Maîtrise "+m+" %</b> · ":"")+s.tot[0]+" réponse"+(s.tot[0]>1?"s":"")+" · "+pct(s.tot[1],s.tot[0])+" justes"+
-      (n?" · <b>"+n+" à revoir</b>":"")+(S.meta.vu?" · vue "+ilya(S.meta.vu):"")+"</span>";
+    if(!s.tot[0]){el.innerHTML=premiere?"":'<span class="suivi-detail">'+(S.meta.vu?"Ouverte "+ilya(S.meta.vu)+", aucun exercice fait":"Pas encore commencée")+"</span>";return;}
+    el.innerHTML=(m!==null?'<span class="suivi-maitrise"><span>Maîtrise '+m+' %</span><span class="jauge" style="--v:'+m+'%" aria-hidden="true"></span></span>':"")+
+      '<span class="suivi-detail">'+s.tot[0]+" "+pl(s.tot[0],"réponse")+" · "+pct(s.tot[1],s.tot[0])+" justes"+(S.meta.vu?" · vue "+ilya(S.meta.vu):"")+"</span>"+
+      (n?'<a class="suivi-revoir" href="'+esc(SITE.base+p.id)+'/#reviser">'+n+" à revoir</a>":'<span class="suivi-ajour">à jour</span>');
   });
   // tableau « page par page »
   etats.forEach(({p,S})=>{
@@ -358,6 +380,7 @@ function accueil(){
   const recharger=()=>setTimeout(()=>location.reload(),1500);
   brancherDonnees($("donnees-site"),recharger);
   brancherDonnees($("sauvegarde"),recharger);
+  return {due,pire:aFaire.length?aFaire[0].id:null};
 }
 
 export const disponible=()=>dispo;
