@@ -12,7 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "playwright test",
-    "test:unite": "node --test tests/unite/",
+    "test:unite": "node --test \"tests/unite/**/*.{js,mjs,cjs}\"",
     "verifier": "node outils/verifier.cjs",
     "captures": "node outils/captures-ecrans.cjs",
     "cle": "node outils/cle.cjs",

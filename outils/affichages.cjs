@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-// Les dix affichages cibles, partagés par captures-ecrans.cjs et controle-ergonomie.cjs.
+// Les dix affichages cibles, partagés par captures-ecrans.cjs et tests/affichages.spec.js.
 // Largeur : plein écran = largeur de l'écran ; demi-écran = moitié de l'écran moins 17 px de barre de défilement.
 // Hauteur (règle de Fred du 11 déc. 2026) : la VRAIE hauteur de la zone d'affichage, pas celle de l'écran.
 // Windows 11, barre des tâches en bas (48 px), Chrome, Edge ou Firefox maximisé ou ancré sur une moitié,

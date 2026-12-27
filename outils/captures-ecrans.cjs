@@ -10,7 +10,7 @@
 // Usage : npm run build, puis
 //   node outils/captures-ecrans.cjs dist/<page>/index.html <prefixe> [full] [dossier=/tmp/captures]
 const path = require("path");
-const { chromium } = require("playwright");
+const { chromium } = require("@playwright/test");
 const deverrouiller = require("./deverrouiller.cjs"); // barrière d'accès : page ouverte comme avec la clé (VERROU=1 pour la garder)
 const { AFFICHAGES } = require("./affichages.cjs"); // [nom, zone d'affichage (largeur, hauteur), écran (px CSS), échelle, base]
 const VP = AFFICHAGES

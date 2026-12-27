@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-// Pour les outils de contrôle (captures, ergonomie) : ouvre les pages comme un navigateur qui a déjà
+// Pour les captures d'écran et les tests navigateur : ouvre les pages comme un navigateur qui a déjà
 // donné la clé d'accès, en posant l'empreinte de src/cle.js dans le localStorage avant le chargement.
 // VERROU=1 dans l'environnement garde la barrière, pour la contrôler elle-même.
 const fs = require("fs");
