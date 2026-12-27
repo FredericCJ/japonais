@@ -8,6 +8,7 @@
      la classe suite, qui écarte un peu les deux lectures (base.css) ;
    - ailleurs, chaque suite de caractères japonais est mise dans <span lang="ja"> (classe ja-mot si elle est courte : elle
      ne se coupe alors pas dans un titre, un bouton ou un onglet, voir base.css).
+   Un élément [data-brut] et son contenu sont laissés tels quels (longues listes de données : titres de vidéos).
    Le texte lui-même ne change pas (textContent identique). Un parent en flex ou en grille reçoit le texte entier dans un
    seul <span>, pour que ses morceaux ne deviennent pas des éléments séparés. */
 const SUITE=/[\u3005-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff9f]+/g;
@@ -71,12 +72,13 @@ function marquerTexte(t){
 }
 
 export function marquerJaponais(racine){
-  if(racine.nodeType===3){espacer(racine);marquerTexte(racine);return;}
-  if(racine.nodeType!==1) return;
+  if(racine.nodeType===3){if(racine.parentElement?.closest("[data-brut]")) return;espacer(racine);marquerTexte(racine);return;}
+  if(racine.nodeType!==1||racine.closest("[data-brut]")) return;
   const elements=[...racine.querySelectorAll(".jp,.ctx,ruby")];
   if(racine.matches(".jp,.ctx,ruby")) elements.push(racine);
   elements.forEach(e=>{if(!e.closest("[lang|=ja]")) e.lang="ja";motEntier(e);if(e.tagName==="RUBY"&&suitUnRuby(e)) e.classList.add("suite");});
-  const marche=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT),textes=[];
+  const marche=document.createTreeWalker(racine,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>
+    n.nodeType===3?NodeFilter.FILTER_ACCEPT:n.hasAttribute("data-brut")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP}),textes=[];
   while(marche.nextNode()) textes.push(marche.currentNode);
   textes.forEach(t=>{espacer(t);marquerTexte(t);});
 }
