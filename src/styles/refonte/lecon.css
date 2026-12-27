@@ -229,8 +229,12 @@
   .progression-corps{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e5) var(--e6);margin-top:var(--e5)}
   .progression-corps>*{min-width:0}
   .progression-corps h3{margin-bottom:var(--e2);padding-bottom:var(--e1);border-bottom:1px solid var(--encre)}
+  /* carte de maîtrise : sur un écran étroit, les longs noms passent à la ligne avant que la carte ne défile */
+  .progression-corps table.heat :is(th,td:first-child){white-space:normal}
+  .progression-corps table.heat td:first-child{min-width:5.5rem}
   .progression-corps ol.liste-erreurs{max-height:none;border-top:0}
   .progression-corps .donnees p{max-width:65ch}
+  .progression-corps .donnees>p:not([class]){margin-bottom:var(--e3)} /* le texte ne touche pas le filet des groupes */
   @container corps (min-width:60rem){
     .progression-corps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     .progression-corps .donnees{grid-column:1/-1}
