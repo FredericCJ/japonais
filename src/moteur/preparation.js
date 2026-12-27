@@ -3,7 +3,14 @@
 
 /* Préparation des données d'une leçon : l'objet écrit dans src/lecons/<id>/donnees.js (tableaux courts, valeurs
    facultatives) devient l'objet complet et régulier que lisent les fabriques, l'interface et le vérificateur.
-   L'objet de la leçon n'est jamais modifié : on peut créer plusieurs moteurs sur les mêmes données. */
+   L'objet de la leçon n'est jamais modifié : on peut créer plusieurs moteurs sur les mêmes données.
+   Réglages facultatifs d'une leçon qui garde ses propres mots ou ses anciennes compétences (modalites-n5) :
+     regle:(mot,jeton)=>"…"        règle de conjugaison affichée dans les indices et les rappels, à la place de celle de
+                                   conjugaison.js (les messages d'erreurs typiques, écrits pour elle, ne servent plus)
+     page.prefixeRegistre:"s:"     compétence des QCM de registre ("g:" + gabarit par défaut)
+     gabarit : cell:"ligne|colonne" case imposée ; affichee:true  forme toujours nommée, même en mode « forme masquée » ;
+               consigne  peut contenir {mot} et {fr}
+     transformation : regle:"TE"   ajoute la règle de ce jeton à l'indice et à l'explication */
 import {analyse} from "./conjugaison.js";
 
 export function prepare(X){
@@ -34,5 +41,5 @@ export function prepare(X){
     qcm:{qcm:.5,nuance:.35,ordre:.15},
     nuance:{nuance:1}},X.dosage||{});
   return {page:P,themes,THEME:Object.fromEntries(themes.map(t=>[t.id,t])),REG,REGEQ,fonctions,lexique,gabarits,variantes:X.variantes||{},
-    qcm,champs,ordre,transformations,situations,pieges,genres,dosage,carte:X.carte||null,generateurs:X.generateurs||[]};
+    qcm,champs,ordre,transformations,situations,pieges,genres,dosage,carte:X.carte||null,generateurs:X.generateurs||[],regle:X.regle||null};
 }
