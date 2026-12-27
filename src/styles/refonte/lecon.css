@@ -75,9 +75,9 @@
   .exo{gap:.6rem;padding-block:var(--e3) 0;padding-inline:6px} /* 6px : le trait de focus n'est pas rogné */
   .exo[hidden]{display:none}
   .exo-choix{flex-wrap:nowrap;font-size:.9rem}
-  .exo .serie-tete{flex-wrap:wrap;align-items:center;gap:var(--e1) var(--e3)}
+  .exo .serie-tete{flex-wrap:wrap;align-items:center;gap:.6rem var(--e3)} /* .6rem : comme entre les autres parties de la série */
   .exo .serie-tete:has(.exo-choix:not([hidden])) h3{order:3;flex:1 0 100%} /* le titre passe sous le choix et le compte */
-  .exo .prefixe{display:none} /* le choix Application / Nuances le dit déjà */
+  .exo .serie-tete:has(.exo-choix:not([hidden])) .prefixe{display:none} /* le choix Application / Nuances le dit déjà */
   .exo>.serie{flex:1}
   .exo-accueil{display:grid;justify-items:start;gap:var(--e3);padding-top:var(--e4);border-top:1px solid var(--encre)}
 
