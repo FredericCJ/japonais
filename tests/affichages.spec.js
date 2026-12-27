@@ -73,7 +73,7 @@ for (const [affichage, width, height, sw, sh, echelle, base] of affichages.AFFIC
 
 const TEXTE_200 = "texte à 200 %";
 const SEGMENTS_ROGNES = [
-  "conjugaison-n5", "conjugaison-n5-rapidite", "modalites-n5", "mada-mou-n5", "indefinis-n5",
+  "conjugaison-n5", "modalites-n5", "mada-mou-n5", "indefinis-n5",
   "questions-reponses-n5",
 ];
 
