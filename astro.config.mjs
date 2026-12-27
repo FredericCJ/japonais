@@ -3,6 +3,7 @@
 
 // Site d'entraînement au japonais, publié sur GitHub Pages depuis FredericCJ/japonais.
 import { defineConfig } from "astro/config";
+import { greffonPaquet } from "./src/outils-build/paquet.js";
 
 export default defineConfig({
   site: "https://fredericcj.github.io",
@@ -13,4 +14,6 @@ export default defineConfig({
     // téléchargeable tel quel : la règle du projet le demande
     inlineStylesheets: "always",
   },
+  // import script from "../entrees/<entrée>.js?paquet" : l'entrée et ses modules en un seul script à écrire dans la page
+  vite: { plugins: [greffonPaquet()] },
 });
