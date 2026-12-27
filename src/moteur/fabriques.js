@@ -30,7 +30,7 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
     if(focus) c=c.filter(W=>cellOf(g,W)===focus);
     if(!c.length) return null;
     const free=c.filter(W=>!used.has(W));if(free.length) c=free;
-    const wf=W=>W.poids*(N.carte&&N.carte.lignes==="famille"?poids("@"+cellOf(g,W))/10+.3:1);
+    const wf=W=>W.poids*(N.carte&&N.carte.lignes==="famille"?poids(N.competenceCase(cellOf(g,W)))/10+.3:1);
     const W=c[pickW(c,wf)];used.add(W);return W;
   }
   function accepted(g,F,strict){
