@@ -19,7 +19,7 @@ export const EXERCICES = [
 ];
 // Pages déjà passées à la nouvelle page de leçon (src/layouts/PageLecon.astro) : un thème et un exercice à la fois.
 // Ce qui supposait toutes les cartes à l'écran les ouvre d'abord : voir pourChaqueVue().
-export const LECONS = ["mada-mou-n5", "comparaison-yori"];
+export const LECONS = ["mada-mou-n5", "indefinis-n5", "comparaison-yori"];
 export const nom = (p) => p || "accueil";
 const POLICES = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 export const estPolice = (url) => POLICES.test(url);
