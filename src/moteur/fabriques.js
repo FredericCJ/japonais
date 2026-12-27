@@ -153,15 +153,16 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
   // exercices rédigés (et ceux que renvoient les générateurs personnalisés)
   function opt(o){return Array.isArray(o)?{txt:o[0],why:o[1]}:{txt:o};}
   function mkQcm(h){
-    const o=h.o.map(opt);
+    const opts=h.o.map(opt).map((x,i)=>({h:jp(x.txt),ok:i===(h.juste||0)?1:0,why:x.why&&rb(x.why)})); // juste : rang de la bonne réponse (0)
     return {render:"choice",cat:h.nuance?"nuance":"qcm",t:h.t,skill:h.id,cell:h.cell||null,chips:h.nuance?[TX.chipNuance]:[],q:rb(h.q),
-      opts:h.ordreFixe?o.map((x,i)=>({h:jp(x.txt),ok:i===0?1:0,why:x.why&&rb(x.why)})):shuffle(o.map((x,i)=>({h:jp(x.txt),ok:i===0?1:0,why:x.why&&rb(x.why)}))),e:rb(h.e||"")};
+      opts:h.ordreFixe?opts:shuffle(opts),e:rb(h.e||"")};
   }
   function mkChamp(c){
     const pieges=(c.pieges||[]).map(a=>({re:new RegExp(a[0]),msg:a[1]}));
-    return {render:"field",cat:c.nuance?"nuance":"ecrire",t:c.t,skill:c.id,cell:c.cell||null,chips:(c.forme&&S.set.hint?[{jp:c.forme}]:[]).concat(c.nuance?[TX.chipNuance]:[]),
+    return {render:"field",cat:c.nuance?"nuance":"ecrire",t:c.t,skill:c.id,cell:c.cell||null,chips:(c.chips||[]).concat(c.forme&&S.set.hint?[{jp:c.forme}]:[],c.nuance?[TX.chipNuance]:[]),
       q:rb(c.q),pre:c.avant||"",post:c.apres||"",answer:c.rep[0],acc:matcher(c.rep,c.avant||"",c.apres||""),why:c.e||"",hint:c.indice||c.e||"",why2:c.e||"",
-      diag:n=>{for(const p of pieges.concat(N.pieges)) if(p.re.test(n)) return p.msg;
+      diag:n=>{const d=c.diag&&c.diag(n);if(d) return d; // rappel ciblé calculé par la leçon
+        for(const p of pieges.concat(N.pieges)) if(p.re.test(n)) return p.msg;
         if(latine){const sa=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").normalize("NFC");
           if(matcher(c.rep.map(sa),sa(c.avant||""),sa(c.apres||"")).test(sa(n))) return TX.accents+" "+(c.indice||c.e||"");}
         return TX.rappel+(c.indice||c.e||"");}};
@@ -171,20 +172,20 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
   const OUTILS={formes,fill,fillAll,rb,jp,kana,kanji,shuffle,rnd,regle,masque:()=>String(S.set.hint)==="0",
     mots:f=>N.lexique.filter(f||(()=>true)),
     pioche:(f,used)=>{let c=N.lexique.filter(f||(()=>true));const fr=c.filter(W=>!used||!used.has(W));if(fr.length) c=fr;const W=c[rnd(c.length)];if(used&&W) used.add(W);return W;}};
-  function fromSpec(sp,gen){
+  function fromSpec(sp,gen,theme){ // theme : celui de la série qui tire l'exercice, s'il n'est pas celui du générateur (series)
     if(!sp) return null;
-    const base=Object.assign({id:gen.id,t:gen.t},sp);
+    const base=Object.assign({id:gen.id,t:theme||gen.t},sp);
     const it=sp.type==="qcm"?mkQcm(base):sp.type==="ordre"?mkOrdre(base):mkChamp(base);
     if(gen.cat) it.cat=gen.cat;
     if(!it.cell&&gen.cells&&gen.cells.length===1) it.cell=gen.cells[0];
-    it.remake=u=>fromSpec(gen.fabrique(OUTILS,u),gen); // une erreur ajoute une variante en fin de série
+    it.remake=u=>fromSpec(gen.fabrique(OUTILS,u),gen,theme); // une erreur ajoute une variante en fin de série
     return it;
   }
 
-  // toutes les fabriques : {cat, t, skill, poids, gen, cells, make(used, focus)}
+  // toutes les fabriques : {cat, t, skill, poids, gen, cells, make(used, focus, theme), series}
   function factories(){
     const out=[],G=N.genres;
-    const add=(cat,t,skill,poids,gen,cells,make)=>{if(poids>0) out.push({cat,t,skill,poids,gen,cells,make});};
+    const add=(cat,t,skill,poids,gen,cells,make,series)=>{if(poids>0) out.push({cat,t,skill,poids,gen,cells,make,series});};
     const nfn=new Set(N.gabarits.filter(g=>g.fr).map(g=>g.fn)).size;
     N.gabarits.forEach(g=>{
       const ws=MOTS[g.id];if(!ws.length) return;
@@ -201,7 +202,7 @@ export function creerFabriques({N,TX,texte,alea,etat:S,poids}){
     N.qcm.forEach(h=>add(h.nuance?"nuance":"qcm",h.t,h.id,G.qcm,false,h.cell?new Set([h.cell]):null,()=>mkQcm(h)));
     N.champs.forEach(c=>add(c.nuance?"nuance":"ecrire",c.t,c.id,G.champ,false,c.cell?new Set([c.cell]):null,()=>mkChamp(c)));
     N.ordre.forEach(r=>add(r.nuance?"nuance":"ordre",r.t,r.id,G.ordre,false,r.cell?new Set([r.cell]):null,()=>mkOrdre(r)));
-    N.generateurs.forEach(gn=>add(gn.cat||"ecrire",gn.t,gn.id,gn.poids||1,true,gn.cells?new Set(gn.cells):null,(u,f)=>fromSpec(gn.fabrique(OUTILS,u,f),gn)));
+    N.generateurs.forEach(gn=>add(gn.cat||"ecrire",gn.t,gn.id,gn.poids||1,true,gn.cells?new Set(gn.cells):null,(u,f,t)=>fromSpec(gn.fabrique(OUTILS,u,f),gn,t),gn.series));
     return out;
   }
 
