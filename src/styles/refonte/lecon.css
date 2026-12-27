@@ -7,7 +7,7 @@
   .page-lecon:not(.pret){visibility:hidden} /* le script choisit la vue et le thème : pas d'éclair de la page entière */
   html:has(.page-lecon){scroll-padding-top:calc(var(--haut,var(--h-barre)) + var(--e2))} /* --haut : tout ce qui colle en haut */
   .entrees>section[id]{scroll-margin-top:100vh} /* le saut du navigateur vers un thème, à l'ouverture, va au haut de la page */
-  .page-lecon>.vue[hidden],.entrees>section[hidden]{margin:0;padding:0;border:0}
+  .page-lecon>.vue[hidden],.entrees>section[hidden]{margin:0;padding-block:0;border:0}
 
   /* texte très agrandi : la barre passe sur deux rangées (data-barre-haute, posé par page.js) ; elle ne colle plus */
   [data-barre-haute] .barre{position:static}
