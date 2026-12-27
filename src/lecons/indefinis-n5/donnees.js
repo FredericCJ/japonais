@@ -189,7 +189,7 @@ const SUF_WHY={
   mo:"も + verbe négatif = « aucun » ; avec un verbe affirmatif, « tous, les deux, partout, toujours ».",
   de:"でも = « n'importe… », sans exception, avec un verbe affirmatif."};
 
-const LECON={
+export default {
 
 page:{
   id:"indefinis-n5",

@@ -6,18 +6,20 @@
    Usage : node outils/verifier.cjs <id>   (lit src/pages/<id>.astro et src/lecons/<id>/donnees.js)
    Contrôle : section nuances dans chaque thème, réponses acceptées par leur
    propre correcteur (en kana et en kanji), QCM bien formés, volume d'exercices
-   par thème, et 300 tirages de séries sans erreur. Sort avec le code 1 en cas d'erreur. */
+   par thème, et 300 tirages de séries sans erreur. Sort avec le code 1 en cas d'erreur.
+   Importe les vrais modules du site : la leçon (donnees.js) et le moteur (src/moteur/moteur.js). */
 "use strict";
-const fs=require("fs"),path=require("path"),vm=require("vm");
+const fs=require("fs"),path=require("path"),{pathToFileURL}=require("url");
 const RACINE=path.join(__dirname,"..");
 const id=path.basename(process.argv[2]||"").replace(/\.astro$/,"");
 if(!id) {console.error("Usage : node outils/verifier.cjs <id de la page>");process.exit(1);}
+const importer=f=>import(pathToFileURL(path.join(RACINE,f)).href);
+(async()=>{
 const lecon=fs.readFileSync(path.join(RACINE,"src/pages",id+".astro"),"utf8");
-const donnees=fs.readFileSync(path.join(RACINE,"src/lecons",id,"donnees.js"),"utf8");
-const src=donnees+"\n;"+fs.readFileSync(path.join(RACINE,"src/moteur/moteur.js"),"utf8");
-const ctx={module:{exports:{}},console,Math,Date,JSON,Set,Map,RegExp,Object,Array,String,Number,setTimeout,clearTimeout};
-vm.createContext(ctx);vm.runInContext(src,ctx,{filename:"donnees+moteur.js"});
-const E=ctx.module.exports,N=E.N;
+const donnees=(await importer("src/lecons/"+id+"/donnees.js")).default;
+const {creerMoteur}=await importer("src/moteur/moteur.js");
+const {formes,fill}=await importer("src/moteur/conjugaison.js"),{kana,kanji}=await importer("src/moteur/texte.js");
+const E=creerMoteur(donnees),N=E.N;
 const errors=[],warns=[],err=m=>errors.push(m),warn=m=>warns.push(m);
 
 /* 1. leçon : une section par thème, avec sa section nuances */
@@ -38,7 +40,7 @@ for(const t of N.themes){
 if(!/\btitre=/.test(lecon)) err(id+".astro : propriété titre manquante");
 if(!/\bdescription=/.test(lecon)) err(id+".astro : propriété description manquante");
 if(!/id="([^"]+)"/.test(lecon)||lecon.match(/<PageEntrainement[\s\S]*?id="([^"]+)"/)[1]!==id) err(id+".astro : la propriété id doit valoir \""+id+"\"");
-if(!new RegExp('id:\\s*"'+id+'"').test(donnees)) err("donnees.js : page.id doit valoir \""+id+"\" (clé de sauvegarde = nom de la page)");
+if(N.page.id!==id) err("donnees.js : page.id doit valoir \""+id+"\" (clé de sauvegarde = nom de la page)");
 if(!new RegExp('id:\\s*"'+id+'"').test(fs.readFileSync(path.join(RACINE,"src/catalogue.js"),"utf8"))) err("src/catalogue.js : la page "+id+" n'est pas au catalogue");
 
 /* 2. gabarits : chaque mot compatible donne une réponse acceptée, en kana et en kanji */
@@ -51,11 +53,11 @@ for(const g of N.gabarits){
   const ws=E.MOTS[g.id];
   if(!ws.length){err("Gabarit "+g.id+" : aucun mot du lexique ne convient");continue;}
   for(const W of ws){
-    const F=E.formes(W);
+    const F=formes(W);
     for(const strict of [true,false]){
       const acc=E.accepted(g,F,strict),re=E.matcher(acc,W.avant,"");
-      const ans=E.fill(g.tpl,F);
-      for(const v of [E.kanji(ans),E.kana(ans),E.kanji(W.avant+ans),E.kana(W.avant+ans)]) if(!re.test(E.norm(v))) err("Gabarit "+g.id+" / "+E.kanji(W.mot)+" : la réponse « "+E.kanji(v)+" » est refusée");
+      const ans=fill(g.tpl,F);
+      for(const v of [kanji(ans),kana(ans),kanji(W.avant+ans),kana(W.avant+ans)]) if(!re.test(E.norm(v))) err("Gabarit "+g.id+" / "+kanji(W.mot)+" : la réponse « "+kanji(v)+" » est refusée");
     }
   }
 }
@@ -71,11 +73,11 @@ for(const h of N.qcm){
 for(const c of N.champs){
   dup(c.id);if(!N.THEME[c.t]) err("Champ "+c.id+" : thème inconnu "+c.t);
   const re=E.matcher(c.rep,c.avant||"",c.apres||"");
-  for(const r of c.rep) for(const v of [E.kana(r),E.kanji(r),E.kanji((c.avant||"")+r+(c.apres||""))]) if(!re.test(E.norm(v))) err("Champ "+c.id+" : la réponse « "+v+" » est refusée");
-  for(const p of c.pieges||[]) for(const r of c.rep) if(new RegExp(p[0]).test(E.norm(E.kanji(r)))||new RegExp(p[0]).test(E.norm(E.kana(r)))) err("Champ "+c.id+" : le piège /"+p[0]+"/ attrape une bonne réponse");
+  for(const r of c.rep) for(const v of [kana(r),kanji(r),kanji((c.avant||"")+r+(c.apres||""))]) if(!re.test(E.norm(v))) err("Champ "+c.id+" : la réponse « "+v+" » est refusée");
+  for(const p of c.pieges||[]) for(const r of c.rep) if(new RegExp(p[0]).test(E.norm(kanji(r)))||new RegExp(p[0]).test(E.norm(kana(r)))) err("Champ "+c.id+" : le piège /"+p[0]+"/ attrape une bonne réponse");
 }
 for(const r of N.ordre){dup(r.id);if(r.ch.length<3) err("Ordre "+r.id+" : au moins 3 morceaux");if(!N.THEME[r.t]) err("Ordre "+r.id+" : thème inconnu");}
-for(const p of N.pieges) for(const g of N.gabarits) for(const W of E.MOTS[g.id]) if(p.re.test(E.norm(E.kanji(E.fill(g.tpl,E.formes(W)))))||p.re.test(E.norm(E.kana(E.fill(g.tpl,E.formes(W)))))) {err("Piège /"+p.re.source+"/ attrape la bonne réponse de "+g.id+" ("+E.kanji(W.mot)+")");break;}
+for(const p of N.pieges) for(const g of N.gabarits) for(const W of E.MOTS[g.id]) if(p.re.test(E.norm(kanji(fill(g.tpl,formes(W)))))||p.re.test(E.norm(kana(fill(g.tpl,formes(W)))))) {err("Piège /"+p.re.source+"/ attrape la bonne réponse de "+g.id+" ("+kanji(W.mot)+")");break;}
 for(const s of N.situations){
   dup(s.id);
   if(!N.gabarits.some(g=>g.fn===s.fn&&s.ok.includes(g.reg))) err("Situation "+s.id+" : aucun gabarit de fonction "+s.fn+" au registre "+s.ok.join("/"));
@@ -92,7 +94,7 @@ try{
       const items=E.build(t,t==="all"?40:12,m);built+=items.length;
       for(const it of items){
         if(it.render==="choice"){if(it.opts.filter(o=>o.ok).length!==1) err("Exercice "+it.skill+" : "+it.opts.filter(o=>o.ok).length+" bonnes réponses");if(new Set(it.opts.map(o=>o.h)).size!==it.opts.length) err("Exercice "+it.skill+" : options identiques");}
-        if(it.render==="field"&&!(it.acc.test(E.norm(E.kanji(it.answer)))&&it.acc.test(E.norm(E.kana(it.answer))))) err("Exercice "+it.skill+" : sa propre réponse est refusée ("+it.answer+")");
+        if(it.render==="field"&&!(it.acc.test(E.norm(kanji(it.answer)))&&it.acc.test(E.norm(kana(it.answer))))) err("Exercice "+it.skill+" : sa propre réponse est refusée ("+it.answer+")");
       }
     }
   }
@@ -112,3 +114,4 @@ warns.forEach(w=>console.log("ATTENTION  "+w));
 [...new Set(errors)].slice(0,40).forEach(e=>console.log("ERREUR     "+e));
 if(errors.length){console.log(errors.length+" erreur(s).");process.exit(1);}
 console.log("OK");
+})();

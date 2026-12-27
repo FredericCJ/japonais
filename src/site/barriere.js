@@ -3,7 +3,8 @@
 
 /* Barrière d'accès (demande de Fred, 11 déc. 2026) : limiter l'audience, rien de plus. Pas de chiffrement,
    le contenu reste dans la page ; quiconque le veut vraiment peut le lire, c'est accepté.
-   Chargé dans <head> par Base.astro, avant le rendu du corps, seulement si une empreinte est définie (src/cle.js).
+   Paquet séparé (src/entrees/barriere.js), écrit dans <head> par Base.astro, avant le rendu du corps, seulement si une
+   empreinte est définie (src/cle.js, passée par window.BARRIERE).
    - <html class="verrou"> est écrit dans la page : barriere.css masque alors tout le contenu (visibility:hidden,
      la mise en page reste calculée pour les moteurs) et affiche la fenêtre de la clé. Pas de flash de contenu.
    - Si ce navigateur a déjà donné la bonne clé (localStorage, clé « japonais-cle »), la classe est retirée
@@ -11,8 +12,7 @@
    - Sinon la clé tapée est normalisée (NFC, espaces des bords retirés), hachée en SHA-256 (Web Crypto)
      et comparée à l'empreinte. Changer l'empreinte redemande la clé partout.
    Sans localStorage (navigation privée stricte), la page s'ouvre quand même, pour cette visite seulement. */
-(function(){
-  "use strict";
+export function demarrerBarriere(){
   var R=document.documentElement,C=window.BARRIERE||{},H=C.empreinte,K=C.stockage||"japonais-cle";
   if(!H){R.classList.remove("verrou");return;}
   try{if(localStorage.getItem(K)===H){R.classList.remove("verrou");return;}}catch(e){}
@@ -55,4 +55,4 @@
     },true);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",brancher);else brancher();
-})();
+}

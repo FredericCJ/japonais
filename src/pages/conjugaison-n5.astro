@@ -5,15 +5,14 @@
 /* Page d'entraînement historique « Conjugaison : godan, ない, て, passé (N5) ».
    Elle garde son propre moteur (src/lecons/conjugaison-n5/app.js) mais partage le socle, le style atelier,
    le haut de page, le tableau de bord, le mur et le pied de page des autres pages.
-   Verbes et conjugaison : src/lecons/conjugaison-n5/langue.js, inclus avant app.js et partagé avec l'entraînement
+   Verbes et conjugaison : src/lecons/conjugaison-n5/langue.js, partagé avec l'entraînement
    de rapidité (page conjugaison-n5-rapidite, lien dans le haut de page, le mode d'emploi et avant le mur). */
 import Base from "../layouts/Base.astro";
 import EnTete from "../components/EnTete.astro";
 import TableauDeBord from "../components/TableauDeBord.astro";
 import Mur from "../components/Mur.astro";
 import PiedDePage from "../components/PiedDePage.astro";
-import langue from "../lecons/conjugaison-n5/langue.js?raw";
-import app from "../lecons/conjugaison-n5/app.js?raw";
+import script from "../entrees/conjugaison-n5.js?paquet";
 import { fiche } from "../catalogue.js";
 const f = fiche("conjugaison-n5");
 const rapidite = new URL(import.meta.env.BASE_URL, Astro.site).href + "conjugaison-n5-rapidite/";
@@ -23,7 +22,7 @@ const description = "Page d'entraînement de conjugaison japonaise niveau N5 en 
 const stylePropre = `:root{--t-gd:var(--c1); --t-fx:var(--c4); --t-na:var(--c2); --t-te:var(--c3); --t-pa:var(--c5); --t-mx:var(--c8);}
 body.furi-n4 ruby.n5 rt{display:none}`;
 ---
-<Base titre={titre} description={description} stylePropre={stylePropre} classeBody="furi-n4">
+<Base titre={titre} description={description} script={script} stylePropre={stylePropre} classeBody="furi-n4">
   <EnTete niveau={f.niveau} sujet={f.sujet} titre={"Conjuguer sans hésiter : godan, ない, て, passé"}
     chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux verbes et revient sur les terminaisons que tu rates. Ta progression est gardée d'un jour à l'autre."} debut="#godan"
     voisine={{ href: rapidite, texte: "Entraînement de rapidité" }}>
@@ -276,7 +275,4 @@ body.furi-n4 ruby.n5 rt{display:none}`;
 </Mur>
 <PiedDePage id="conjugaison-n5">Les exercices à écrire acceptent les kana comme les kanji. La ponctuation et un よ ou un ね final ne comptent pas.</PiedDePage>
 </main>
-
-<script is:inline set:html={langue}></script>
-<script is:inline set:html={app}></script>
 </Base>

@@ -5,7 +5,7 @@
 /* Tableau de bord : compteurs, carte de maîtrise repliable, statistiques et erreurs repliables, barres par thème,
    réglages, état de la sauvegarde. Les identifiants (heat, bars, seg-furi, seg-hint…) sont ceux qu'attendent les moteurs ;
    les compteurs, le calendrier, les erreurs et la sauvegarde (n-*, calendrier, liste-erreurs, donnees-page, sync)
-   sont remplis par la mémoire commune (src/moteur/memoire.js). */
+   sont remplis par la mémoire commune (src/site/memoire.js). */
 interface Props {
   id: string;             // page (clé de sauvegarde) : boutons « Exporter cette page », « Effacer cette page »
   furi?: string;          // valeur du bouton « au-delà du niveau » : "connu" (moteur commun) ou "n4" (pages historiques)

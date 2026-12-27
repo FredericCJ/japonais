@@ -5,7 +5,7 @@
 /* Page d'entraînement « Comparer : より, のほうが, どちら, 一番, ほど ».
    Texte de la leçon ci-dessous ; données et générateurs d'exercices : src/lecons/comparaison-yori/donnees.js. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import donnees from "../lecons/comparaison-yori/donnees.js?raw";
+import script from "../entrees/entrainement.js?lecon=comparaison-yori&paquet";
 ---
 <PageEntrainement
   id="comparaison-yori"
@@ -14,7 +14,7 @@ import donnees from "../lecons/comparaison-yori/donnees.js?raw";
   h1={"Comparer&nbsp;: より, のほうが, どちら, 一番, ほど"}
   chapeau={"Ta clé, « par rapport à A, B est plus P », est la bonne. Cette page la transforme en réflexe : d'abord comprendre qui gagne sans traduire, puis produire les phrases dans tous les ordres, passer d'une structure à l'autre, et finir par les raccourcis que les Japonais utilisent vraiment. Des milliers de phrases sont générées : chaque série est nouvelle, et ce que tu rates revient plus souvent."}
   debut="#principe"
-  donnees={donnees}
+  script={script}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">

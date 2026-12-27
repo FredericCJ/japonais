@@ -2,10 +2,11 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-/* Accueil du site : tableau de bord global (mémoire du navigateur, rempli par Memoire.accueil() de
-   src/moteur/memoire.js : compteurs, calendrier, reprise, export, import, effacement) et liste des pages
+/* Accueil du site : tableau de bord global (mémoire du navigateur, rempli par accueil() de
+   src/site/memoire.js : compteurs, calendrier, reprise, export, import, effacement) et liste des pages
    d'entraînement (src/catalogue.js), chacune avec son suivi. */
 import Base from "../layouts/Base.astro";
+import script from "../entrees/accueil.js?paquet";
 import { PAGES } from "../catalogue.js";
 const base = import.meta.env.BASE_URL;
 const LECONS = PAGES.filter((p) => !p.demo && !p.ressource);   // pages d'entraînement au japonais
@@ -13,7 +14,7 @@ const RESSOURCES = PAGES.filter((p) => p.ressource);             // ressources (
 const DEMOS = PAGES.filter((p) => p.demo);      // page de démonstration (en japonais, pour des collègues japonais), présentée à part
 const niveaux = [...new Set(LECONS.map((p) => p.niveau))].join(", ");
 ---
-<Base titre="Entraînement au japonais" description="Pages d'entraînement au japonais de Fred : leçons de grammaire détaillées, nuances et cas d'usage, exercices corrigés, mur d'exercices et carte de maîtrise." classeBody="accueil" comportement={false}>
+<Base titre="Entraînement au japonais" description="Pages d'entraînement au japonais de Fred : leçons de grammaire détaillées, nuances et cas d'usage, exercices corrigés, mur d'exercices et carte de maîtrise." script={script} classeBody="accueil">
 <div class="wrap">
 <header class="top">
   <div class="course-eyebrow" aria-label="Site"><span lang="ja">日本語</span><span>JLPT {niveaux}</span><span>{LECONS.length} pages</span></div>
@@ -118,5 +119,4 @@ const niveaux = [...new Set(LECONS.map((p) => p.niveau))].join(", ");
   <p>Chaque page fonctionne aussi hors ligne : en bas de chaque page, « Télécharger cette page » donne un seul fichier HTML à ouvrir dans le navigateur.</p>
 </footer>
 </main>
-<script is:inline>Memoire.accueil();</script>
 </Base>

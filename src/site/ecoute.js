@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /* Écoute : prononciation par la synthèse vocale du navigateur (Web Speech API), voix française.
-   Utilisée par la page de démonstration (français pour japonophones) ; une page l'inclut en important ce fichier
-   (?raw) dans son texte. Rien n'est envoyé par la page elle-même : c'est le navigateur qui fournit la voix
+   Utilisée par la page de démonstration (français pour japonophones), par son entrée src/entrees/demonstration.js. Rien n'est envoyé par la page elle-même : c'est le navigateur qui fournit la voix
    (Chrome et Edge en ont en ligne ; Firefox sous Windows seulement si une voix française est installée).
    - tout bouton .ecoute[data-dire] lit son texte (exercices compris : délégation de clic) ;
    - chaque .mot[lang=fr] du texte de la leçon (hors séries d'exercices) reçoit un bouton ▶ à sa suite ;
    - le pied d'état (zone centrale, PiedEtat) affiche la voix utilisée, ou son absence ;
    - sans voix française, <html class="sans-voix"> : les boutons restent visibles, en pointillé, et un clic l'explique. */
-(function () {
-  "use strict";
+import { PiedEtat } from "./pied.js";
+
+export function demarrerEcoute() {
   const D = document, synth = window.speechSynthesis || null;
   const T = {
     voix: "音声：", aucune: "音声なし",
@@ -32,12 +32,12 @@
   const nomCourt = (v) => v.name.replace(/^(Microsoft|Google)\s+/, "").replace(/\s*Online.*$|\s*\(Natural\).*$|\s+-\s+.*$/, "").trim() || v.name;
   function etat(msg) {
     D.documentElement.classList.toggle("sans-voix", !voix);
-    if (window.PiedEtat) {
+    if (PiedEtat.pret) {
       const s = D.createElement("span");
       s.className = "pied-voix";
       s.textContent = msg || (voix ? T.voix + nomCourt(voix) : T.aucune);
       if (voix) s.title = voix.name + " (" + voix.lang + ")";
-      window.PiedEtat.ajouter("voix", s, "centre");
+      PiedEtat.ajouter("voix", s, "centre");
     }
   }
   function dire(texte) {
@@ -72,4 +72,4 @@
   const pret = () => { equiper(); choisir(); if (!synth) etat(); };
   if (synth) synth.addEventListener ? synth.addEventListener("voiceschanged", choisir) : (synth.onvoiceschanged = choisir);
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", pret); else pret();
-})();
+}

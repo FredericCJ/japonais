@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-"use strict";
 /* Langue de la page conjugaison-n5, commune à la page elle-même (app.js) et à son entraînement de rapidité
    (rapidite.js, page conjugaison-n5-rapidite) : verbes, familles, formes, conjugaison et diagnostic des erreurs.
-   Script classique inclus AVANT app.js ou rapidite.js : ses constantes et fonctions sont globales. */
+   Module sans DOM, importable sous Node. */
 /* ---------- données ---------- */
 const N5="一二三四五六七八九十百千万円日月火水木金土年時分半間今先午前後毎何週上下左右中外東西南北人男女子父母友名大小高安新古長多少白行来食見聞読書話買出入立休会学校生本語電車駅道店社国山川天気雨飲";
 const GO={"う":["わ","い","って","った"],"つ":["た","ち","って","った"],"る":["ら","り","って","った"],"む":["ま","み","んで","んだ"],"ぶ":["ば","び","んで","んだ"],"ぬ":["な","に","んで","んだ"],"く":["か","き","いて","いた"],"ぐ":["が","ぎ","いで","いだ"],"す":["さ","し","して","した"]};
@@ -191,4 +190,5 @@ function revRule(f){
   if(f==="nai") return "Pour remonter : godan, rangée a → rangée u (か → く, わ → う, ら → る…) ; ichidan, ない → る ; しない ← する ; こない ← [来|く]る ; ない seul ← ある.";
   return "Pour remonter : godan, rangée i → rangée u (き → く, い → う, り → る…) ; ichidan, ます → る ; します ← する ; きます ← [来|く]る.";
 }
-if(typeof module!=="undefined") module.exports={VERBS,FORMS,FORM,CLS,CL,conjV,conj,parts,kana,kanji,norm,clean,matcher,diagConj,howTo,alts,rb,N5};
+
+export {VERBS,FORMS,FORM,HEADS,PAST,CLS,CL,TOPICS,TOPIC,CW,GO,HOMO,N5,conjV,conj,parts,kana,kanji,norm,clean,matcher,diagConj,howTo,revRule,alts,sample,grpOf,rb};

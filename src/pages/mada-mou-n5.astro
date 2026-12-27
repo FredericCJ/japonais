@@ -5,7 +5,7 @@
 /* Page d'entraînement « まだ et もう : encore, pas encore, déjà, ne plus (N5) ».
    Texte de la leçon ci-dessous ; données et exercices : src/lecons/mada-mou-n5/donnees.js. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import donnees from "../lecons/mada-mou-n5/donnees.js?raw";
+import script from "../entrees/entrainement.js?lecon=mada-mou-n5&paquet";
 ---
 <PageEntrainement
   id="mada-mou-n5"
@@ -14,7 +14,7 @@ import donnees from "../lecons/mada-mou-n5/donnees.js?raw";
   h1={"まだ et もう : encore, pas encore, déjà, ne plus"}
   chapeau={"Deux petits adverbes, quatre sens selon que le verbe est affirmatif ou négatif. Leçon détaillée, nuances et cas d'usage, politesse, exercices après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux exercices et insiste sur ce que tu rates. Ta progression est gardée d'un jour à l'autre."}
   debut="#principe"
-  donnees={donnees}
+  script={script}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">

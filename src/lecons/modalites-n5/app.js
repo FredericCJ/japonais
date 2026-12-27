@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-"use strict";
+/* Moteur historique de la page modalites-n5 (à remplacer par le moteur commun, src/moteur/) : données, tirage,
+   puis demarrerModalites(), qui monte la page. Sans DOM tant qu'elle n'est pas appelée. */
+import * as MEM from "../../site/memoire.js";
+
 /* ---------- données ---------- */
 const N5="一二三四五六七八九十百千万円日月火水木金土年時分半間今先午前後毎何週上下左右中外東西南北人男女子父母友名大小高安新古長多少白行来食見聞読書話買出入立休会学校生本語電車駅道店社国山川天気雨";
 // [contexte, verbe, groupe (1, 2, 3 = する, "k" = 来る), sens à l'infinitif]
@@ -263,18 +266,17 @@ function accepted(p,s,strict){
 function suffixOf(tpl){return fill(tpl,{N:"",TE:"",TA:"",CH:""});}
 
 /* ---------- progression ----------
-   Stockage, statistiques, erreurs et reprise : mémoire commune du site (src/moteur/memoire.js, window.Memoire),
+   Stockage, statistiques, erreurs et reprise : mémoire commune du site (src/site/memoire.js),
    clé historique n5-modalites-v1 dans ce navigateur. */
 let S={v:1,sk:{},days:{},set:{furi:"n4",hint:1},err:[],meta:{}};
-const MEM=typeof Memoire!=="undefined"?Memoire:null;
-function save(){if(MEM) MEM.ecrire("modalites-n5",S);}
+let renderDash=()=>{}; // tableau de bord, une fois la page montée
+function save(){MEM.ecrire("modalites-n5",S);}
 function box(id){return S.sk[id]?S.sk[id][0]:0;}
-function du(id){return !!MEM&&MEM.du(S,id);} // raté et pas encore revu deux fois
+function du(id){return MEM.du(S,id);} // raté et pas encore revu deux fois
 function record(id,score,carte){ // 1 = juste du premier coup, 0.5 = avec aide, 0 = faux
-  if(!MEM) return;
   MEM.noter(S,[id],score);
   if(score<1) MEM.erreur(S,id,carte);
-  if(typeof window!=="undefined"&&window.renderDash) window.renderDash();
+  renderDash();
   save();
 }
 
@@ -354,18 +356,17 @@ function buildRevision(skills){
   });
   return shuffle(items);
 }
-if(typeof module!=="undefined") module.exports={buildRevision,stems,fill,PATS,PHRASES,kana,kanji,norm,matcher,accepted,gloss,build,HAND,ORDER,K,rb};
+export {buildRevision,stems,fill,PATS,PHRASES,TOPIC,kana,kanji,norm,matcher,accepted,gloss,build,HAND,ORDER,K,rb};
 
 /* ---------- interface ---------- */
-if(typeof document!=="undefined"){
+export function demarrerModalites(){
 const $=(t,c,h)=>{const e=document.createElement(t);if(c) e.className=c;if(h!=null) e.innerHTML=h;return e;};
 const jp=m=>'<span class="jp">'+rb(m)+"</span>";
 
-function renderDash(){
-  if(MEM){ // compteurs, calendrier, erreurs ; maîtrise globale pour l'accueil
-    MEM.maitrise(S,PATS.length?PATS.reduce((a,p)=>a+box(p.id),0)/(PATS.length*5):0);
-    MEM.tableau();
-  }
+renderDash=()=>{
+  // compteurs, calendrier, erreurs ; maîtrise globale pour l'accueil
+  MEM.maitrise(S,PATS.length?PATS.reduce((a,p)=>a+box(p.id),0)/(PATS.length*5):0);
+  MEM.tableau();
   const bars=document.getElementById("bars");bars.innerHTML="";
   ["fo","ob","in","pe","co","de"].forEach(t=>{
     const ps=PATS.filter(p=>p.t===t),m=ps.reduce((a,p)=>a+box(p.id),0)/(ps.length*5);
@@ -374,8 +375,7 @@ function renderDash(){
     const tr=$("div","track"),f=$("div","fill");f.style.width=Math.round(m*100)+"%";tr.append(f);r.append(tr);
     r.append($("span","",Math.round(m*100)+" %"));bars.append(r);
   });
-}
-window.renderDash=renderDash;
+};
 
 function seg(id,cur,on){
   const el=document.getElementById(id);
@@ -528,7 +528,7 @@ function mountDrill(host){
   host.append(more);
   W.update=()=>{score.textContent=W.done+" / "+W.items.length+" faits · "+W.right+" justes du premier coup";};
   W.add=it=>{W.items.push(it);cards.append(renderItem(it,W.items.length,W));};
-  const fillW=(k)=>{(W.revision?buildRevision(MEM?MEM.aRevoir(S):W.revision):build(W.topic,k,W.mode)).forEach(W.add);W.cap=W.items.length+25;W.update();};
+  const fillW=(k)=>{(W.revision?buildRevision(MEM.aRevoir(S)):build(W.topic,k,W.mode)).forEach(W.add);W.cap=W.items.length+25;W.update();};
   const reset=()=>{cards.innerHTML="";W.items=[];W.done=0;W.right=0;fillW(n);};
   again.addEventListener("click",()=>{reset();host.scrollIntoView({block:"start"});});
   if(plus) plus.addEventListener("click",()=>fillW(20));
@@ -548,7 +548,7 @@ function mountDrill(host){
   return reset;
 }
 
-if(MEM) S=MEM.charger("modalites-n5",{furi:"n4",hint:1});
+S=MEM.charger("modalites-n5",{furi:"n4",hint:1});
 document.body.className="furi-"+S.set.furi;
 // mise en page pleine largeur : un bloc (section, .cours ou .nuances) qui finit par une série
 // passe sur deux colonnes, texte à gauche (.col-texte) et exercices à droite (voir le style)
@@ -567,7 +567,7 @@ lesson.querySelectorAll("section").forEach(sec=>{
   sec.querySelectorAll("p,li,td,h2,.ex div").forEach(el=>{if(el.innerHTML.includes("[")) el.innerHTML=rb(el.innerHTML);});
 });
 const resets=[...document.querySelectorAll(".drill")].map(mountDrill);
-if(MEM) MEM.brancher({id:"modalites-n5",S,reviser:sk=>wallW?wallW.setRevision(sk):0,rafraichir:renderDash,
+MEM.brancher({id:"modalites-n5",S,reviser:sk=>wallW?wallW.setRevision(sk):0,rafraichir:renderDash,
   reinitialiser:()=>{if(wallW&&wallW.revision) wallW.finRevision();resets.forEach(r=>r());}});
 renderDash();
 seg("seg-furi",S.set.furi,v=>{S.set.furi=v;document.body.className="furi-"+v;save();});

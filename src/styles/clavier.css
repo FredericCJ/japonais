@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 FredericCJ
    SPDX-License-Identifier: MPL-2.0 */
 
-/* Navigation au clavier (src/moteur/clavier.js), chargée après atelier.css sur toutes les pages.
+/* Navigation au clavier (src/site/clavier.js), chargée après atelier.css sur toutes les pages.
    Focus visible partout (bleu --focus, 3 px, ≥ 3:1 sur blanc), exercice actif encadré, numéros des
    réponses sur l'exercice actif, touches <kbd>, fenêtre d'aide « ? ». La ligne d'état façon vim est le pied d'état (pied.css). Seulement des couleurs existantes. */
 

@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 FredericCJ
    SPDX-License-Identifier: MPL-2.0 */
 
-/* Page « Vidéos pour l'écoute extensive » (src/pages/ecoute-extensive.astro, moteur src/moteur/videos.js).
+/* Page « Vidéos pour l'écoute extensive » (src/pages/ecoute-extensive.astro, moteur src/site/videos.js).
    Chargée après style.css et atelier.css, seulement sur cette page. Couleur de chaque palier : --c1 à --c8 du site,
    toujours doublée d'un texte (titre et numéro du palier). */
 :root{--l-p1:var(--c3);--l-p2:var(--c6);--l-p3:var(--c1);--l-p4:var(--c5);--l-p5:var(--c4);--l-p6:var(--c2);--l-p7:var(--c7);--l-p8:var(--c8)}

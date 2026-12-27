@@ -4,18 +4,18 @@
 
 /* Ressource (pas une leçon) : vidéos YouTube en japonais pour l'écoute extensive, en une seule progression
    par difficulté croissante (8 paliers), avec chaîne, durée, étiquettes de sujet et de format.
-   Données générées : src/ressources/ecoute-extensive/videos.js (window.VIDEOS). Moteur : src/moteur/videos.js.
+   Données générées : src/ressources/ecoute-extensive/videos.js (window.VIDEOS). Moteur : src/site/videos.js.
    Style propre : src/styles/videos.css (passé à Base, chargé après le style commun).
    Les vidéos écoutées sont gardées dans ce navigateur (clé japonais-ecoute-extensive-v1), avec export et import. */
 import Base from "../layouts/Base.astro";
-import donnees from "../ressources/ecoute-extensive/videos.js?raw";
-import moteur from "../moteur/videos.js?raw";
+import videos from "../ressources/ecoute-extensive/videos.js?raw";
+import script from "../entrees/ecoute-extensive.js?paquet";
 import style from "../styles/videos.css?raw";
 import { STATS, EXCLUES } from "../ressources/ecoute-extensive/infos.js";
 const accueil = new URL(import.meta.env.BASE_URL, Astro.site).href;
 const nb = (n: number) => n.toLocaleString("fr-FR");
 ---
-<Base titre="Vidéos pour l'écoute extensive" description="Vidéos YouTube en japonais pour l'écoute extensive, de la plus facile à la plus difficile, avec chaîne, durée, sujets, filtres et vues préréglées." stylePropre={style} classeBody="ecoute" comportement={false} evitement="Aller directement à la liste">
+<Base titre="Vidéos pour l'écoute extensive" description="Vidéos YouTube en japonais pour l'écoute extensive, de la plus facile à la plus difficile, avec chaîne, durée, sujets, filtres et vues préréglées." script={script} stylePropre={style} classeBody="ecoute" evitement="Aller directement à la liste">
 <div class="wrap">
 <header class="top">
   <div class="course-eyebrow" aria-label="Ressource"><a href={accueil} class="retour" lang="ja" title="Toutes les pages">日本語</a><span>Écoute extensive</span><span>{nb(STATS.videos)} vidéos</span><span>{nb(STATS.heures)} h</span></div>
@@ -67,6 +67,5 @@ const nb = (n: number) => n.toLocaleString("fr-FR");
   <p class="liens-pied"><a href={accueil}>Toutes les pages</a> · <a href={`${accueil}ecoute-extensive/`} download="ecoute-extensive.html">Télécharger cette page (un seul fichier HTML)</a></p>
 </footer>
 </div>
-<script is:inline set:html={donnees}></script>
-<script is:inline set:html={moteur}></script>
+<script is:inline set:html={videos}></script>
 </Base>

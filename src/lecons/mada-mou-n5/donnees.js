@@ -5,7 +5,7 @@
    Données de la page まだ / もう (N5).
    Format : voir templates/grammaire/README.md. Furigana : [漢字|かな].
    ===================================================================== */
-const LECON={
+export default {
 
 page:{
   id:"mada-mou-n5",   // clé de sauvegarde : ne plus la changer

@@ -1,0 +1,18 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Mise en route commune à toutes les pages, en fin de <body> : la page d'abord (elle fabrique ses exercices, sa barre
+   de thèmes…), puis ce qui s'appuie sur elle : pied d'état, thème courant et progression de lecture (pages à barre de
+   thèmes), clavier. Si la page échoue, le reste démarre quand même et l'erreur reste visible dans la console. */
+import {demarrerPied} from "./pied.js";
+import {demarrerClavier} from "./clavier.js";
+import {suivreLecture} from "../interface/themes.js";
+
+export function demarrerSocle(page,{lecture=false}={}){
+  try{page();}
+  finally{
+    demarrerPied();
+    if(lecture) suivreLecture();
+    demarrerClavier();
+  }
+}

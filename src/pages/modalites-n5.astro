@@ -10,7 +10,7 @@ import EnTete from "../components/EnTete.astro";
 import TableauDeBord from "../components/TableauDeBord.astro";
 import Mur from "../components/Mur.astro";
 import PiedDePage from "../components/PiedDePage.astro";
-import app from "../lecons/modalites-n5/app.js?raw";
+import script from "../entrees/modalites-n5.js?paquet";
 import { fiche } from "../catalogue.js";
 const f = fiche("modalites-n5");
 const titre = "Obligation, permission, conseil, demande (N5)";
@@ -19,7 +19,7 @@ const description = "Page d'entraînement de grammaire japonaise niveau N5 en fr
 const stylePropre = `:root{--t-fo:var(--c8); --t-ob:var(--c1); --t-in:var(--c2); --t-pe:var(--c3); --t-nn:var(--c3); --t-co:var(--c4); --t-de:var(--c5); --t-mx:var(--c8);}
 body.furi-n4 ruby.n5 rt{display:none}`;
 ---
-<Base titre={titre} description={description} stylePropre={stylePropre} classeBody="furi-n4">
+<Base titre={titre} description={description} script={script} stylePropre={stylePropre} classeBody="furi-n4">
   <EnTete niveau={f.niveau} sujet={f.sujet} titre={"Obligation, interdiction, permission, conseil, demande"}
     chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux exercices et insiste sur les formes que tu rates. Ta progression est gardée d'un jour à l'autre."} debut="#formes">
     <TableauDeBord id="modalites-n5" furi="n4" niveau={f.niveau} libelleForme="Forme demandée"
@@ -222,6 +222,4 @@ body.furi-n4 ruby.n5 rt{display:none}`;
 </Mur>
 <PiedDePage id="modalites-n5">Les exercices à écrire acceptent les kana comme les kanji. Un よ ou un ね final ne compte pas comme une erreur.</PiedDePage>
 </main>
-
-<script is:inline set:html={app}></script>
 </Base>

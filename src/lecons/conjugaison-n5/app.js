@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-"use strict";
-/* Verbes, formes et moteur de langue (VERBS, FORMS, CLS, conjV, diagConj…) : langue.js, inclus avant ce script. */
+/* Moteur historique de la page conjugaison-n5 (à remplacer par le moteur commun, src/moteur/) : QCM rédigés, tirage,
+   puis demarrerConjugaison(), qui monte la page. Sans DOM tant qu'elle n'est pas appelée. */
+import {VERBS,FORMS,FORM,HEADS,PAST,CLS,CL,TOPICS,TOPIC,CW,GO,HOMO,conjV,conj,parts,kana,kanji,norm,matcher,diagConj,howTo,revRule,alts,sample,grpOf,rb} from "./langue.js";
+import * as MEM from "../../site/memoire.js";
 
 // QCM rédigés : [id, thème, question, [bonne réponse, puis les fausses], rappel]
 const HAND=[
@@ -109,18 +111,17 @@ function wrongs(V,f){
 }
 
 /* ---------- progression ----------
-   Stockage, statistiques, erreurs et reprise : mémoire commune du site (src/moteur/memoire.js, window.Memoire),
+   Stockage, statistiques, erreurs et reprise : mémoire commune du site (src/site/memoire.js),
    clé historique n5-conjugaison-v1 dans ce navigateur. */
 let S={v:1,sk:{},days:{},set:{furi:"n4",hint:1},err:[],meta:{}};
-const MEM=typeof Memoire!=="undefined"?Memoire:null;
-function save(){if(MEM) MEM.ecrire("conjugaison-n5",S);}
+let renderDash=()=>{}; // tableau de bord, une fois la page montée
+function save(){MEM.ecrire("conjugaison-n5",S);}
 function box(id){return S.sk[id]?S.sk[id][0]:0;}
-function du(id){return !!MEM&&MEM.du(S,id);} // raté et pas encore revu deux fois
+function du(id){return MEM.du(S,id);} // raté et pas encore revu deux fois
 function record(id,score,carte){ // 1 = juste du premier coup, 0.5 = avec aide, 0 = faux
-  if(!MEM) return;
   MEM.noter(S,[id],score);
   if(score<1) MEM.erreur(S,id,carte);
-  if(typeof window!=="undefined"&&window.renderDash) window.renderDash();
+  renderDash();
   save();
 }
 
@@ -224,20 +225,19 @@ function buildRevision(skills){
   });
   return shuffle(items);
 }
-if(typeof module!=="undefined") module.exports={buildRevision,HAND,ORDER,build,wrongs,mkConj,mkRev,mkPick,mkGrp,cellsOf,S}; // langue : langue.js
+export {buildRevision,HAND,ORDER,build,wrongs,mkConj,mkRev,mkPick,mkGrp,cellsOf};
 
 /* ---------- interface ---------- */
-if(typeof document!=="undefined"){
+export function demarrerConjugaison(){
 const $=(t,c,h)=>{const e=document.createElement(t);if(c) e.className=c;if(h!=null) e.innerHTML=h;return e;};
 const jp=m=>'<span class="jp">'+rb(m)+"</span>";
 let wallFocus=null;
 
-function renderDash(){
-  if(MEM){ // compteurs, calendrier, erreurs ; maîtrise globale pour l'accueil
-    const all=[...new Set(Object.keys(TOPICS).flatMap(t=>cellsOf(t).map(c=>c.id)))];
-    MEM.maitrise(S,all.length?all.reduce((a,id)=>a+box(id),0)/(all.length*5):0);
-    MEM.tableau();
-  }
+renderDash=()=>{
+  // compteurs, calendrier, erreurs ; maîtrise globale pour l'accueil
+  const all=[...new Set(Object.keys(TOPICS).flatMap(t=>cellsOf(t).map(c=>c.id)))];
+  MEM.maitrise(S,all.length?all.reduce((a,id)=>a+box(id),0)/(all.length*5):0);
+  MEM.tableau();
   const bars=document.getElementById("bars");bars.innerHTML="";
   ["gd","fx","na","te","pa"].forEach(t=>{
     const cs=[...new Set(cellsOf(t).map(c=>c.id))],m=cs.reduce((a,id)=>a+box(id),0)/(cs.length*5);
@@ -256,8 +256,7 @@ function renderDash(){
     }).join("")+"</tr>";
   });
   H.innerHTML=h+"</tbody>";
-}
-window.renderDash=renderDash;
+};
 
 function seg(id,cur,on){
   const el=document.getElementById(id);
@@ -391,7 +390,7 @@ function mountDrill(host){
   host.append(more);
   W.update=()=>{score.textContent=W.done+" / "+W.items.length+" faits · "+W.right+" justes du premier coup";};
   W.add=it=>{W.items.push(it);cards.append(renderItem(it,W.items.length,W));};
-  const fillW=k=>{(W.revision?buildRevision(MEM?MEM.aRevoir(S):W.revision):build(W.topic,k,W.mode,isWall?wallFocus:null)).forEach(W.add);W.cap=W.items.length+25;W.update();};
+  const fillW=k=>{(W.revision?buildRevision(MEM.aRevoir(S)):build(W.topic,k,W.mode,isWall?wallFocus:null)).forEach(W.add);W.cap=W.items.length+25;W.update();};
   const reset=()=>{cards.innerHTML="";W.items=[];W.done=0;W.right=0;fillW(isWall&&wallFocus?12:n);};
   again.addEventListener("click",()=>{reset();host.scrollIntoView({block:"start"});});
   if(plus) plus.addEventListener("click",()=>fillW(isWall&&wallFocus?12:20));
@@ -417,7 +416,7 @@ function mountDrill(host){
   return reset;
 }
 
-if(MEM) S=MEM.charger("conjugaison-n5",{furi:"n4",hint:1});
+S=MEM.charger("conjugaison-n5",{furi:"n4",hint:1});
 document.body.className="furi-"+S.set.furi;
 // mise en page pleine largeur : un bloc (section, .cours ou .nuances) qui finit par une série
 // passe sur deux colonnes, texte à gauche (.col-texte) et exercices à droite (voir le style)
@@ -436,7 +435,7 @@ lesson.querySelectorAll("section").forEach(sec=>{
   sec.querySelectorAll("p,li,td,h2,.ex div").forEach(el=>{if(el.innerHTML.includes("[")) el.innerHTML=rb(el.innerHTML);});
 });
 const resets=[...document.querySelectorAll(".drill")].map(mountDrill);
-if(MEM) MEM.brancher({id:"conjugaison-n5",S,reviser:sk=>wallW?wallW.setRevision(sk):0,rafraichir:renderDash,
+MEM.brancher({id:"conjugaison-n5",S,reviser:sk=>wallW?wallW.setRevision(sk):0,rafraichir:renderDash,
   reinitialiser:()=>{if(wallW&&wallW.revision) wallW.setFocus(null);resets.forEach(r=>r());}});
 renderDash();
 document.getElementById("heat").addEventListener("click",e=>{

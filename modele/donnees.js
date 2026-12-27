@@ -4,11 +4,11 @@
 /* =====================================================================
    Données d'une page de consolidation grammaire.
    EXEMPLE : obligation et permission (N5), tiré de la page modalites-n5.
-   Tout ce qui est propre à la leçon est ici. Le moteur (moteur.js) ne
+   Tout ce qui est propre à la leçon est ici. Le moteur (src/moteur/) ne
    contient aucun contenu. Notation des furigana : [漢字|かな].
    Format détaillé : voir templates/grammaire/README.md.
    ===================================================================== */
-const LECON={
+export default {
 
 page:{
   id:"exemple-obligation-permission", // clé de sauvegarde : unique et stable, ne plus la changer après publication

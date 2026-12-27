@@ -5,7 +5,7 @@
 /* Page d'entraînement « Quelqu'un, personne, n'importe qui : 誰か, 誰も, 何か, 何も, 誰でも (N5) ».
    Texte de la leçon ci-dessous ; données et exercices : src/lecons/indefinis-n5/donnees.js. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import donnees from "../lecons/indefinis-n5/donnees.js?raw";
+import script from "../entrees/entrainement.js?lecon=indefinis-n5&paquet";
 ---
 <PageEntrainement
   id="indefinis-n5"
@@ -14,7 +14,7 @@ import donnees from "../lecons/indefinis-n5/donnees.js?raw";
   h1={"Quelqu'un, personne, n'importe qui"}
   chapeau={"Un mot interrogatif (<span class=\"jp\">[誰|だれ]</span>, <span class=\"jp\">[何|なに]</span>, <span class=\"jp\">どこ</span>, <span class=\"jp\">いつ</span>, <span class=\"jp\">どれ</span>…) suivi de か, de も ou de でも change complètement de sens. Leçon détaillée, nuances et politesse, exercices après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouvelles phrases et insiste sur ce que tu rates."}
   debut="#ka"
-  donnees={donnees}
+  script={script}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">

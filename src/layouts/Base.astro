@@ -3,39 +3,36 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /* Socle commun de toutes les pages du site : écran cible, polices, style (style.css puis atelier.css,
-   tous deux inclus dans la page pour qu'elle reste un fichier HTML autonome et téléchargeable),
-   lien d'évitement, comportement de la barre de thèmes (atelier.js), puis navigation au clavier
-   (clavier.js et clavier.css, sur toutes les pages, accueil compris) chargée tout à la fin.
-   La mémoire (memoire.js : progression, statistiques, erreurs, reprise, export) est chargée dans <head>,
-   avec la liste des pages du site (window.SITE), avant les moteurs qui l'utilisent.
-   Barrière d'accès (barriere.js et barriere.css, seulement si src/cle.js définit une empreinte) : chargée dans
-   <head> avant tout le reste, elle cache le contenu jusqu'à ce que la bonne clé ait été donnée dans ce navigateur.
-   Pied d'état collant façon vim (pied.js et pied.css, toutes les pages) : mode NORMAL ou INSERTION, nom de la page,
+   tous deux inclus dans la page pour qu'elle reste un fichier HTML autonome et téléchargeable), lien d'évitement.
+   Script de la page : UN paquet (import "../entrees/<entrée>.js?paquet", voir src/outils-build/paquet.js), écrit tout à
+   la fin du corps. Chaque entrée démarre la page puis le socle commun (src/site/socle.js) : pied d'état, thème courant et
+   progression de lecture, navigation au clavier. La mémoire (src/site/memoire.js) est dans chaque paquet ; la liste des
+   pages du site lui est donnée par window.SITE.
+   Barrière d'accès (src/entrees/barriere.js et barriere.css, seulement si src/cle.js définit une empreinte) : paquet à
+   part, chargé dans <head> avant tout le reste, elle cache le contenu jusqu'à ce que la bonne clé ait été donnée dans ce
+   navigateur.
+   Pied d'état collant façon vim (src/site/pied.js et pied.css, toutes les pages) : mode NORMAL ou INSERTION, nom de la page,
    position, bouton d'aide « ? ». Écrit ici, donc présent sur toute page future ; caché par la barrière comme le reste. */
 import style from "../styles/style.css?raw";
 import atelier from "../styles/atelier.css?raw";
-import atelierJs from "../moteur/atelier.js?raw";
 import clavier from "../styles/clavier.css?raw";
-import clavierJs from "../moteur/clavier.js?raw";
 import memoire from "../styles/memoire.css?raw";
-import memoireJs from "../moteur/memoire.js?raw";
 import pied from "../styles/pied.css?raw";
-import piedJs from "../moteur/pied.js?raw";
 import barriere from "../styles/barriere.css?raw";
-import barriereJs from "../moteur/barriere.js?raw";
+import barriereJs from "../entrees/barriere.js?paquet";
 import { PAGES } from "../catalogue.js";
 import { EMPREINTE_CLE } from "../cle.js";
 
 interface Props {
   titre: string;            // <title>
   description: string;      // <meta name="description"> et claude:search
+  script: string;           // paquet de la page : import script from "../entrees/<entrée>.js?paquet"
   stylePropre?: string;     // CSS propre à la page (couleurs de thème d'une page historique…)
   classeBody?: string;
-  comportement?: boolean;   // barre de thèmes active et progression de lecture (pages d'entraînement)
   langue?: string;          // attribut lang de <html> : "fr" par défaut ("ja" : page de démonstration en japonais)
   evitement?: string;       // texte du lien d'évitement
 }
-const { titre, description, stylePropre = "", classeBody = "", comportement = true, langue = "fr", evitement = "Aller directement à la leçon" } = Astro.props;
+const { titre, description, script, stylePropre = "", classeBody = "", langue = "fr", evitement = "Aller directement à la leçon" } = Astro.props;
 const site = "window.SITE=" + JSON.stringify({
   base: import.meta.env.BASE_URL.replace(/\/?$/, "/"),
   pages: PAGES.map(({ id, niveau, sujet, titre }) => ({ id, niveau, sujet, titre })),
@@ -77,7 +74,6 @@ if(e){r.setAttribute("data-ecran",e);if(e!=="24"&&Math.abs(d-1.5)<.01)r.setAttri
 {empreinte && <style is:inline set:html={barriere}></style>}
 {stylePropre && <style is:inline set:html={stylePropre}></style>}
 <script is:inline set:html={site}></script>
-<script is:inline set:html={memoireJs}></script>
 </head>
 <body class={classeBody || undefined}>
 {empreinte && (
@@ -104,8 +100,6 @@ if(e){r.setAttribute("data-ecran",e);if(e!=="24"&&Math.abs(d-1.5)<.01)r.setAttri
   <div class="pied-zone" data-zone="centre"></div>
   <div class="pied-zone" data-zone="droite"><span class="pied-cmd" hidden></span><span class="pied-pos" title="Position dans la page"></span></div>
 </div>
-<script is:inline set:html={piedJs}></script>
-{comportement && <script is:inline set:html={atelierJs}></script>}
-<script is:inline set:html={clavierJs}></script>
+<script is:inline set:html={script}></script>
 </body>
 </html>

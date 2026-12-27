@@ -485,7 +485,7 @@ footer{margin-top:2rem;border-top:3px solid var(--ink);padding-top:1.4rem}
   section>h2{max-width:30ch}
   #mode-emploi ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   #mode-emploi>p{margin-right:1rem}
-  /* la barre sur plusieurs lignes est plus haute : les ancres tombent sous elle (--nav-h, posé par atelier.js) */
+  /* la barre sur plusieurs lignes est plus haute : les ancres tombent sous elle (--nav-h, posé par themes.js) */
   html{scroll-padding-top:calc(var(--nav-h,6rem) + .5rem)}
   section{scroll-margin-top:0}
   /* Hauteur utile la plus juste (règle de Fred du 11 déc. 2026, voir GUIDE.md « Hauteur utile ») : écrans 1080,
@@ -604,7 +604,7 @@ body.accueil header.top .lead{max-width:70ch}
 .fiche .ouvrir::after{content:" →"}
 
 /* ---------- page de démonstration (français pour japonophones, html lang="ja") ----------
-   Mots français (.mot), transcription phonétique (.api), bouton d'écoute (.ecoute, src/moteur/ecoute.js),
+   Mots français (.mot), transcription phonétique (.api), bouton d'écoute (.ecoute, src/site/ecoute.js),
    et étiquettes écrites par le CSS traduites pour une page en japonais. Sans effet sur les autres pages. */
 .mot{font-family:var(--f-body);font-weight:600}
 .mot b{font-weight:800;text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.2em}

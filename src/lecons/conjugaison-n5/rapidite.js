@@ -10,22 +10,14 @@
      « je ne sais pas », la réponse s'affiche et le verbe suivant arrive. Après une erreur, Entrée sur le texte faux
      inchangé vaut une Entrée sur un champ vide : Entrée Entrée passe aussi.
    - La touche 0 termine l'entraînement (bilan). Rien d'autre ne l'arrête, sauf une durée ou un nombre de verbes choisi.
-   Langue (verbes, formes, conjugaison, diagnostic) : langue.js, inclus avant ce script.
-   Mémoire du site (memoire.js) : une compétence par case famille × forme (« forme:famille », comme la carte de la page
+   Langue (verbes, formes, conjugaison, diagnostic) : langue.js.
+   Mémoire du site (site/memoire.js) : une compétence par case famille × forme (« forme:famille », comme la carte de la page
    conjugaison-n5), temps moyen par case et historique des séries dans les réglages de la page (S.set.vit, S.set.series),
-   donc dans l'export et l'import. */
-(function(){
-"use strict";
-const ID="conjugaison-n5-rapidite";
-const D=document,$=id=>D.getElementById(id);
-const MEM=typeof Memoire!=="undefined"?Memoire:null;
-const el=(t,c,h)=>{const e=D.createElement(t);if(c) e.className=c;if(h!=null) e.innerHTML=h;return e;};
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const jp=s=>'<span class="jp">'+rb(s)+"</span>";
-const rnd=n=>Math.floor(Math.random()*n);
-const DOUBLE=1200;          // ms : deux Entrée sur un champ vide à moins de DOUBLE ms = « je ne sais pas »
-const MAX_TEMPS=60000;      // ms : un temps de réponse plus long (pause, distraction) compte pour MAX_TEMPS
-const SERIES_GARDEES=60;    // séries gardées dans l'historique
+   donc dans l'export et l'import.
+   demarrerRapidite() monte la page ; enKana et lire (Hepburn → kana) sont sans DOM. */
+import {VERBS,FORMS,FORM,HEADS,CLS,CL,CW,conjV,alts,matcher,diagConj,howTo,rb} from "./langue.js";
+import * as MEM from "../../site/memoire.js";
+import {PiedEtat} from "../../site/pied.js";
 
 /* ---------- Hepburn (et Kunrei) → hiragana ---------- */
 const SYL={a:"あ",i:"い",u:"う",e:"え",o:"お","-":"ー"};
@@ -42,7 +34,7 @@ const SYL={a:"あ",i:"い",u:"う",e:"え",o:"お","-":"ー"};
   for(const c in yo) [["a","ゃ"],["u","ゅ"],["o","ょ"]].forEach(([v,k])=>{SYL[c+v]=yo[c]+k;});
 })();
 const VOY=/[aiueoy]/;
-function enKana(s){
+export function enKana(s){
   s=s.toLowerCase().replace(/[āâ]/g,"aa").replace(/[īî]/g,"ii").replace(/[ūû]/g,"uu").replace(/[ēê]/g,"ee").replace(/[ōô]/g,"ou");
   let out="",i=0;
   while(i<s.length){
@@ -64,10 +56,22 @@ function enKana(s){
   return out;
 }
 const hira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)); // katakana → hiragana
-function lire(brut){ // réponse tapée → kana (ou kanji), sans espaces ni ponctuation
+export function lire(brut){ // réponse tapée → kana (ou kanji), sans espaces ni ponctuation
   return hira(enKana(brut.normalize("NFKC").replace(/[\s。、．.,!！?？〜~「」＿_・]/g,"")));
 }
 const latin=s=>/[a-z]/i.test(s);
+
+/* ---------- page ---------- */
+export function demarrerRapidite(){
+const ID="conjugaison-n5-rapidite";
+const D=document,$=id=>D.getElementById(id);
+const el=(t,c,h)=>{const e=D.createElement(t);if(c) e.className=c;if(h!=null) e.innerHTML=h;return e;};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const jp=s=>'<span class="jp">'+rb(s)+"</span>";
+const rnd=n=>Math.floor(Math.random()*n);
+const DOUBLE=1200;          // ms : deux Entrée sur un champ vide à moins de DOUBLE ms = « je ne sais pas »
+const MAX_TEMPS=60000;      // ms : un temps de réponse plus long (pause, distraction) compte pour MAX_TEMPS
+const SERIES_GARDEES=60;    // séries gardées dans l'historique
 
 /* ---------- familles, formes, cases ---------- */
 const GROUPES=[
@@ -77,20 +81,19 @@ const GROUPES=[
   {id:"irr",nom:"する et 来る",cls:["suru","kuru"],c:"var(--c5)"}
 ];
 const DUREES=[["0","sans fin"],["t60","1 min"],["t180","3 min"],["n20","20 verbes"],["n50","50 verbes"]];
-const HEADS={te:"て",ta:"た",nai:"ない",nakatta:"なかった",masu:"ます",masen:"ません",mashita:"ました",masendeshita:"ませんでした"};
 const POLI=new Set(["masu","masen","mashita","masendeshita"]);
 const consigne=F=>F.id==="te"?"à la forme て":F.to;
 const cellId=(f,cls)=>f+":"+cls;
 
 /* ---------- mémoire ---------- */
 const DEFAUT={furi:"n4",hint:1,formes:FORMS.map(f=>f.id).join(","),familles:GROUPES.map(g=>g.id).join(","),duree:"0",vit:"{}",series:"[]"};
-let S=MEM?MEM.charger(ID,DEFAUT):{v:1,sk:{},days:{},set:Object.assign({},DEFAUT),err:[],meta:{}};
+const S=MEM.charger(ID,DEFAUT);
 const json=(t,def)=>{try{const v=JSON.parse(t);return v&&typeof v==="object"?v:def;}catch(e){return def;}};
 let VIT={};      // case → [réponses justes du premier coup chronométrées, temps moyen glissant en ms]
 let SERIES=[];   // séries passées, la plus récente à la fin
 function sauver(){
   S.set.vit=JSON.stringify(VIT);S.set.vitT=Date.now();S.set.series=JSON.stringify(SERIES.slice(-SERIES_GARDEES));
-  if(MEM) MEM.ecrire(ID,S);
+  MEM.ecrire(ID,S);
 }
 // Les réglages survivent à « Effacer cette page » (memoire.js), pas les temps ni les séries : ce qui est plus ancien que
 // le dernier effacement (meta.raz, posé aussi quand on efface depuis l'accueil ou un autre onglet) est oublié.
@@ -101,7 +104,7 @@ function relireReglages(){
 }
 relireReglages();
 const niveau=id=>S.sk[id]?S.sk[id][0]:0;
-const du=id=>!!MEM&&MEM.du(S,id);
+const du=id=>MEM.du(S,id);
 const choix=k=>String(S.set[k]||"").split(",").filter(Boolean);
 
 /* ---------- temps visible (un onglet caché ne compte pas) ---------- */
@@ -292,12 +295,10 @@ function rate(it,brut,n){
   message('<span class="verdict">✗ Pas tout à fait.</span> '+rb(d)+' <span class="aide-touche">Réessaie, ou <b>Entrée</b> <b>Entrée</b> pour passer.</span>',"faux");
 }
 function noterItem(it,score,temps){
-  if(!MEM) return;
   MEM.noter(S,[it.cell.id],score);
   if(score<1){
-    S.err.push({k:it.cell.id,t:"rp",tn:"Rapidité · "+FORM[it.f].fr,q:it.V.v+" ("+it.V.fr+") → "+consigne(FORM[it.f]),
-      r:it.essais.length?it.essais.join(" / "):"(je ne sais pas)",s:conjV(it.V,it.f),d:Date.now()});
-    S.err=S.err.slice(-150);
+    MEM.ajouterErreur(S,{k:it.cell.id,t:"rp",tn:"Rapidité · "+FORM[it.f].fr,q:it.V.v+" ("+it.V.fr+") → "+consigne(FORM[it.f]),
+      r:it.essais.length?it.essais.join(" / "):"(je ne sais pas)",s:conjV(it.V,it.f)});
   }
   if(score===1&&temps!=null){
     const v=VIT[it.cell.id]||[0,0],t=Math.min(MAX_TEMPS,temps);
@@ -357,7 +358,7 @@ function majHud(){
   else barre.hidden=true;
   if(ses.limiteT&&t>=ses.limiteT) terminer();
   const txt=f.length+" verbe"+(f.length>1?"s":"")+" · "+pct(j1.length,f.length)+" · "+(moy?sec(moy)+" s":"–");
-  if(window.PiedEtat&&txt!==textePied){textePied=txt;PiedEtat.ajouter("rapidite",txt,"centre");}
+  if(PiedEtat.pret&&txt!==textePied){textePied=txt;PiedEtat.ajouter("rapidite",txt,"centre");}
 }
 
 /* ---------- bilan ---------- */
@@ -365,7 +366,7 @@ function mediane(a){if(!a.length) return 0;const s=a.slice().sort((x,y)=>x-y),m=
 function terminer(){
   if(!ses||ses.fini) return;
   ses.fini=true;clearInterval(tic);
-  if(window.PiedEtat) PiedEtat.retirer("rapidite");
+  PiedEtat.retirer("rapidite");
   textePied="";
   const f=ses.faits,j1=f.filter(x=>x.score===1),apres=f.filter(x=>x.score===0.5),passes=f.filter(x=>x.score===0);
   const temps=j1.map(x=>x.temps),moy=temps.length?temps.reduce((a,b)=>a+b,0)/temps.length:0;
@@ -446,7 +447,7 @@ function renderHistorique(){
 /* ---------- tableau de bord (compteurs, barres, carte) ---------- */
 function renderDash(){
   const toutes=CLS.flatMap(c=>FORMS.map(F=>cellId(F.id,c.id)));
-  if(MEM){MEM.maitrise(S,toutes.reduce((a,id)=>a+niveau(id),0)/(toutes.length*5));MEM.tableau();}
+  MEM.maitrise(S,toutes.reduce((a,id)=>a+niveau(id),0)/(toutes.length*5));MEM.tableau();
   const bars=$("bars");
   if(bars){
     bars.innerHTML="";
@@ -546,16 +547,16 @@ function demarrer(){
     const b=e.target.closest(".cell");if(!b) return;
     commencer([{id:cellId(b.dataset.f,b.dataset.c),f:b.dataset.f,cls:b.dataset.c}]);
   });
-  if(MEM) MEM.brancher({id:ID,S,
+  MEM.brancher({id:ID,S,
     reviser:ids=>{
       const cases=ids.map(id=>{const m=/^([a-z]+):([a-z0-9]+)$/.exec(id);return m&&FORM[m[1]]&&CL[m[2]]?{id,f:m[1],cls:m[2]}:null;}).filter(Boolean);
       return commencer(cases);
     },
     rafraichir:()=>{relireReglages();renderDash();renderHistorique();if(majFormes) majFormes();if(majFamilles) majFamilles();},
-    reinitialiser:()=>{relireReglages();sauver();if(ses&&!ses.fini){ses.fini=true;clearInterval(tic);if(window.PiedEtat) PiedEtat.retirer("rapidite");textePied="";}vue("reglages");renderDash();renderHistorique();}});
+    reinitialiser:()=>{relireReglages();sauver();if(ses&&!ses.fini){ses.fini=true;clearInterval(tic);PiedEtat.retirer("rapidite");textePied="";}vue("reglages");renderDash();renderHistorique();}});
   vue("reglages");
   verifierReglages();
   renderDash();renderHistorique();
 }
 demarrer();
-})();
+}

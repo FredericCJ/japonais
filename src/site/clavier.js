@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-/* Navigation au clavier façon vim, commune à toutes les pages du site (chargée par Base.astro, en dernier).
+/* Navigation au clavier façon vim, commune à toutes les pages du site (demarrerClavier(), appelé en dernier par chaque entrée).
    Demande de Fred (10 déc. 2026) : se rapprocher des mouvements de vim, adaptés au site.
    - Mode normal, refonte du 11 déc. 2026 (demande de Fred) : hjkl ne bougent qu'entre PETITS éléments, selon la
      disposition réelle à l'écran : h/l carte à gauche/à droite dans la même rangée (rien s'il n'y a qu'une carte
@@ -15,24 +15,24 @@
    - Les chiffres 1 à 9 répondent (QCM, morceaux) : pas de compteur devant un mouvement.
    - Préfixes g, z, [ et ] : la touche suivante complète la commande (gg, gl, gh, gi, zz, ]], [[, ]s, [s), annulée
      après 1,5 s ou par Échap. { } [ ] sont acceptés avec AltGr (AZERTY), que le navigateur voit comme Ctrl + Alt.
-   Ne dépend d'aucun moteur : agit sur le DOM que fabriquent moteur.js et les moteurs historiques
+   Ne dépend d'aucun moteur : agit sur le DOM que fabriquent l'interface commune (src/interface/) et les moteurs historiques
    (.drill, .card, .opts, .tiles, button.b = Vérifier, button.b.ghost = Indice, button.b.quiet = Voir la réponse,
    .more = Nouvelle série, nav.bar = thèmes, #mur, #carte-maitrise, #stats-memoire, #seg-furi, #reprendre,
    #btn-reviser), et sur les fiches de l'accueil.
    Saisie japonaise : aucun raccourci pendant la composition IME (isComposing, keyCode 229), dans un champ
    (sauf Échap et Ctrl+[, qui en ressortent), ni avec Ctrl, Alt ou Cmd (les raccourcis du navigateur restent libres).
    Barrière d'accès (barriere.js) : tant que <html class="verrou">, aucun raccourci (la clé s'écrit librement).
-   Pied d'état (pied.js, chargé avant) : le mode (NORMAL ou INSERTION) et la commande en attente y sont affichés,
+   Pied d'état (pied.js, démarré avant) : le mode (NORMAL ou INSERTION) et la commande en attente y sont affichés,
    avec le bouton d'aide « ? ». Il occupe le bas de la fenêtre : les mouvements visent la hauteur utile (basUtile()).
    Interrupteur « Raccourcis : oui / non » dans le pied d'état (demande de Fred, 11 déc. 2026) : DÉSACTIVÉ par défaut,
    on l'active soi-même (opt-in). Choix gardé dans ce navigateur (localStorage « japonais-clavier » = "oui" quand c'est
    activé, suivi par les autres onglets). Coupé : aucun raccourci, pas même « ? » (le bouton d'aide reste cliquable),
    mode DÉSACTIVÉ dans le pied.
    Pour ajouter un raccourci : une ligne dans AIDE (aide affichée par « ? ») et un cas dans agir() ou SUITES. */
-(function(){
-  "use strict";
+import {PiedEtat as P} from "./pied.js";
+
+export function demarrerClavier(){
   const D=document,R=D.documentElement;
-  const P=window.PiedEtat||{mode(){},commande(){},hauteur(){return 0;}};
   // bas de la zone utile : la fenêtre moins le pied d'état collant
   const basUtile=()=>innerHeight-P.hauteur();
   // interrupteur des raccourcis : coupés par défaut, activés seulement si ce navigateur l'a choisi (opt-in)
@@ -482,7 +482,7 @@
     const liens=nav?[...nav.querySelectorAll("a[href^='#']")]:[];
     const secs=liens.map(a=>D.getElementById(a.getAttribute("href").slice(1)));
     if(!secs.length) return;
-    // thème courant : le dernier dont le haut a passé le premier quart de l'écran (comme atelier.js)
+    // thème courant : le dernier dont le haut a passé le premier quart de l'écran (comme suivreLecture() de themes.js)
     const h=hautUtile(),y=h+innerHeight*.22;
     let i=-1;secs.forEach((s,j)=>{if(s&&s.getBoundingClientRect().top<=y) i=j;});
     let n=i+dir;
@@ -596,4 +596,4 @@
     }
     return false;
   }
-})();
+}

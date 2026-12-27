@@ -10,7 +10,9 @@
    (bouton « Afficher … de plus ») : 10 000 lignes d'un coup coûtaient plusieurs secondes de mise en page.
    Filtres combinables (paliers multiples, durée, sujet, format, public, publication, état, recherche) et vues préréglées.
    Mémoire : localStorage « japonais-ecoute-extensive-v1 » (vidéos écoutées, filtres), export et import JSON qui fusionnent. */
-(function(){
+import {PiedEtat} from "./pied.js";
+
+export function demarrerVideos(){
   const D=window.VIDEOS, CLE="japonais-ecoute-extensive-v1";
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
@@ -101,7 +103,7 @@
     const vis=Object.values(retenues).reduce((a,r)=>a+r.length,0);
     const se=D.v.filter(v=>E.has(v[0])).reduce((a,v)=>a+v[4],0);
     $("compte").innerHTML=`<b>${nb(vis)}</b> retenue${vis>1?"s":""} sur ${nb(D.v.length)} · <b>${nb(E.size)}</b> écoutée${E.size>1?"s":""} (${heures(se)})`;
-    if(window.PiedEtat&&PiedEtat.ajouter){if(!compter.pied){compter.pied=document.createElement("span");compter.pied.className="pied-ecoute";PiedEtat.ajouter("ecoute",compter.pied,"centre");}
+    if(PiedEtat.pret){if(!compter.pied){compter.pied=document.createElement("span");compter.pied.className="pied-ecoute";PiedEtat.ajouter("ecoute",compter.pied,"centre");}
       compter.pied.textContent=nb(E.size)+" écoutée"+(E.size>1?"s":"")+" · "+heures(se);}
   }
   /* ---------- prochaine vidéo, au hasard : parmi les retenues pas encore écoutées ---------- */
@@ -125,4 +127,4 @@
       maj();msg((E.size-avant)+" vidéo(s) écoutée(s) ajoutée(s) par l'import.");}catch(err){msg("Ce fichier n'est pas un export de cette page.");}
     e.target.value="";});});
   filtrer();
-})();
+}
