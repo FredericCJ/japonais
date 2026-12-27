@@ -1,0 +1,23 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* La pile des styles de la refonte, écrite en entier dans les pages qui la demandent (Base.astro, option `refonte`) ; les
+   autres pages gardent l'ancien style. L'ordre des couches est déclaré ICI, une seule fois : une couche l'emporte sur les
+   précédentes quelle que soit la force des sélecteurs. Pas de !important. Tout fichier range ses règles dans une couche :
+   une règle hors couche l'emporterait sur toute la pile. */
+@layer reset, jetons, base, mise-en-page, composants, utilitaires;
+
+@import "./reset.css";
+@import "./jetons.css";
+@import "./base.css";
+@import "./mise-en-page.css";
+@import "./coquille.css";
+@import "./pied.css";
+@import "./barriere.css";
+@import "./aide.css";
+@import "./composants.css";
+@import "./cours.css";
+@import "./exercice.css";
+@import "./tableau-de-bord.css";
+@import "./accueil.css";
+@import "./utilitaires.css";

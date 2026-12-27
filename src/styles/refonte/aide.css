@@ -1,0 +1,46 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Aide des raccourcis (« ? »), construite par src/site/clavier.js, et ce que le mode clavier montre sur les exercices. */
+@layer composants{
+  dialog.aide-clavier{
+    width:min(96rem,calc(100vw - 1.5rem));max-height:calc(100vh - 1.5rem);max-height:calc(100dvh - 1.5rem);
+    overflow:auto;margin:auto;padding:0;border:1px solid var(--encre);background:var(--papier);color:var(--encre);
+    container:aide/inline-size;
+  }
+  dialog.aide-clavier::backdrop{background:rgb(19 20 17 / .55)}
+  .aide-tete{display:flex;flex-wrap:wrap;gap:var(--e2) var(--e3);align-items:center;padding:.6rem var(--e4);border-bottom:1px solid var(--encre)}
+  .aide-tete h2{font-size:1.25rem}
+  .aide-mesure{margin-left:auto;font-size:.82rem;color:var(--encre-2);font-variant-numeric:tabular-nums}
+  .aide-intro{margin:.8rem var(--e4) 0;font-size:.9rem;line-height:1.5}
+  .aide-groupes{columns:4 16rem;column-gap:var(--e5);padding:.8rem var(--e4) .6rem;line-height:1.4}
+  .aide-groupe{min-width:0;margin-bottom:.9rem}
+  .aide-groupe h3{margin-bottom:.4rem;padding-bottom:.2rem;border-bottom:1px solid var(--encre);font-size:.95rem;break-after:avoid}
+  .aide-groupe dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.3rem .7rem;font-size:.88rem}
+  .aide-groupe dt{white-space:nowrap}
+  .aide-groupe dl{align-items:baseline}
+  .aide-groupes kbd{font-size:.75rem;line-height:1.3;border-bottom-width:1px}
+  .aide-tete .b{min-height:2rem}
+  /* demi-écrans : deux colonnes resserrées, l'aide tient sans défiler */
+  @container aide (max-width:56rem){
+    .aide-intro{margin-top:.4rem;font-size:.82rem;line-height:1.4}
+    .aide-groupes{columns:2 14rem;column-gap:var(--e3);padding-block:.4rem .3rem;line-height:1.25}
+    .aide-groupe{margin-bottom:.4rem}
+    .aide-groupe h3{margin-bottom:.25rem;font-size:.88rem}
+    .aide-groupe dl{gap:.1rem .5rem;font-size:.8rem}
+    .aide-tete{padding-block:.25rem}
+    .aide-tete h2{font-size:1.1rem}
+  }
+
+  /* mode clavier : exercice actif et numéros des réponses */
+  .clavier .card.actif{outline:3px solid var(--encre);outline-offset:3px;box-shadow:0 0 0 3px var(--papier)}
+  .clavier .card.actif :is(.opts,.tiles:not(.line)) button[data-touche]::before{
+    content:attr(data-touche);display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;margin-right:.5em;
+    border:1px solid var(--contour);font:600 .8rem/1 var(--police);
+  }
+
+  @media (forced-colors:active){
+    :focus-visible{outline-color:Highlight}
+    .clavier .card.actif{outline-color:Highlight}
+  }
+}

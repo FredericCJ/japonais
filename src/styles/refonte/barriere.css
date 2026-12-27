@@ -1,0 +1,19 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Barrière d'accès (src/site/barriere.js) : tant que <html class="verrou">, le contenu est caché (visibility, pour que
+   la mise en page reste calculée) et seule la fenêtre de la clé s'affiche. Le masquage est dans la couche utilitaires
+   (utilitaires.css) : aucune règle de composant ne peut le défaire. */
+@layer composants{
+  .barriere{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;padding:var(--e4) var(--g);background:var(--papier)}
+  .barriere-boite{width:min(100%,32rem);display:grid;gap:var(--e3)}
+  .barriere .course-eyebrow{display:flex;gap:var(--e3);font-size:.85rem;font-weight:600}
+  .barriere h1{font-size:2.3rem}
+  .barriere label{display:block;margin-bottom:.35rem;font-weight:600}
+  .barriere-ligne{display:flex;flex-wrap:wrap;gap:var(--e2)}
+  .barriere input[type=password]{flex:1 1 12rem;min-width:0;min-height:2.6rem;padding-inline:.7rem;border:0;border-bottom:2px solid var(--encre);background:var(--fond)}
+  .barriere input[aria-invalid=true]{border-bottom-color:var(--bad)}
+  .barriere-msg{min-height:1.7em;font-weight:600;color:var(--bad)}
+  .barriere-note{font-size:.85rem;color:var(--encre-2)}
+  .barriere-id{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0;padding:0}
+}

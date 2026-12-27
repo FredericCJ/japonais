@@ -1,0 +1,48 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Le texte d'une leçon : titres, mode d'emploi, notes et pièges, section nuances, paires, situations, échelle.
+   Classes des pages existantes (voir GUIDE.md) ; les couleurs de thème (--c) ne sont plus utilisées. */
+@layer composants{
+  @container corps (min-width:60rem){.texte td.jp{min-width:15.5rem}}
+  .kicker{font-size:.82rem;font-weight:600;color:var(--accent)}
+  .texte h2{font-size:2.1rem;margin-block:.2rem var(--e3)}
+  .texte h3{margin-block:var(--e5) var(--e2)}
+  .texte p{margin-bottom:var(--e3)}
+  .texte :is(ul,ol):not([class]){padding-left:1.3rem;margin-bottom:var(--e3)}
+  #mode-emploi ul,#mode-emploi ol{padding-left:1.3rem;margin-block:var(--e2) var(--e3)}
+  #mode-emploi li{margin-bottom:var(--e2)}
+
+  .note{margin-block:var(--e3);padding:var(--e1) 0 var(--e1) var(--e3);border-left:3px solid var(--encre)}
+  .note.piege{border-left-color:var(--bad)}
+  .note>p:last-child{margin-bottom:0}
+
+  /* « Nuances et cas d'usage » : le seul bloc sur fond, avec son titre */
+  .nuances,.nu{margin-top:var(--e5);padding:var(--e4) min(var(--e4),4vw);background:var(--fond);border-top:3px solid var(--accent)}
+  .nuances{container:nuances/inline-size}
+  .nuances::before{content:"Nuances et cas d'usage";display:block;margin-bottom:var(--e2);font-size:.82rem;font-weight:600;color:var(--accent)}
+  .nuances h3:first-of-type{margin-top:var(--e2)}
+  html:lang(ja) .nuances::before{content:"使い分けと注意点"}
+  .nuances .drill{background:var(--papier);padding:var(--e3)}
+
+  /* paire minimale : deux phrases proches, puis .diff */
+  .paire{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:var(--e2) var(--e4);margin-block:var(--e2)}
+  .paire>div{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;overflow-wrap:anywhere;gap:var(--e1);padding-top:var(--e2);border-top:1px solid var(--encre)}
+  .paire .jp{display:block}
+  .fr{color:var(--encre-2);font-size:.92rem}
+  .diff{margin-block:var(--e2) var(--e4)}
+
+  /* situations : quand → ce qu'on dit → pourquoi, une ligne par situation */
+  .situations{display:grid;margin-block:var(--e3);border-top:1px solid var(--encre);container:situations/inline-size}
+  .sit{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e1) var(--e3);padding-block:var(--e2);border-bottom:1px solid var(--filet)}
+  .sit .quand{font-size:.9rem;font-weight:600}
+  .sit .pourquoi{font-size:.9rem;color:var(--encre-2)}
+  @container situations (min-width:36rem){.sit{grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);align-items:baseline}}
+
+  /* échelle de registre : du plus familier au plus poli */
+  ol.echelle{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:var(--e3);margin-block:var(--e3);counter-reset:echelle}
+  ol.echelle li{display:grid;align-content:start;gap:var(--e1);padding-top:var(--e2);border-top:1px solid var(--encre);counter-increment:echelle}
+  ol.echelle li::before{content:counter(echelle) " →";font-size:.8rem;font-weight:600;color:var(--encre-2)}
+  ol.echelle li:last-child::before{content:counter(echelle)}
+  ol.echelle small{color:var(--encre-2)}
+}

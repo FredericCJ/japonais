@@ -1,0 +1,44 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Barre du haut des pages en refonte : logo vers l'accueil, titre court de la page, onglets donnés par la page,
+   « N à revoir » (rempli par Barre.revoir() de src/site/barre.js) et menu « Affichage » (furigana, aide devant les champs).
+   Base.astro l'écrit quand la page passe l'option `refonte`. Les réglages du menu portent les identifiants qu'attendent
+   le moteur commun (src/interface/page.js) et le clavier : seg-furi, lab-forme, seg-hint. Une page qui les met dans son
+   menu ne doit pas les écrire une seconde fois ailleurs. */
+export interface OptionsRefonte {
+  titreCourt?: string;    // après le logo : « Comparer » (absent sur l'accueil)
+  onglets?: { href: string; texte: string; courant?: boolean }[];
+  revoir?: string;        // adresse du lien « N à revoir » ; absent : pas de lien
+  affichage?: {           // absent : pas de menu « Affichage »
+    furigana?: { niveau: string; valeur?: string };  // valeur du premier choix : "connu" (moteur commun) ou "n4"
+    aide?: string;        // libellé du réglage d'aide : « Amorce devant les champs », « Forme demandée »
+  };
+}
+const { titreCourt, onglets = [], revoir, affichage } = Astro.props as OptionsRefonte;
+const accueil = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<header class="barre" id="barre">
+<div class="barre-contenu">
+<a class="barre-logo retour" href={accueil} title="Toutes les pages d'entraînement"><span lang="ja">日本語</span></a>
+{titreCourt && <span class="barre-titre">{titreCourt}</span>}
+{onglets.length > 0 && <nav class="onglets" aria-label="Parties de la page">{onglets.map((o) => <a href={o.href} aria-current={o.courant ? "page" : undefined}>{o.texte}</a>)}</nav>}
+<div class="barre-outils">
+{revoir && <a class="barre-revoir" id="barre-revoir" href={revoir} hidden><b>0</b> à revoir</a>}
+{affichage && <button type="button" class="barre-menu-bouton" popovertarget="menu-affichage">Affichage</button>}
+</div>
+</div>
+</header>
+{affichage && (
+<div class="menu" id="menu-affichage" popover role="group" aria-label="Affichage">
+{affichage.furigana && (
+<div class="menu-groupe"><span class="menu-titre">Furigana</span>
+<span class="seg" id="seg-furi"><button type="button" data-v={affichage.furigana.valeur ?? "connu"} aria-pressed="true">au-delà du {affichage.furigana.niveau}</button><button type="button" data-v="all" aria-pressed="false">partout</button><button type="button" data-v="none" aria-pressed="false">aucun</button></span></div>
+)}
+{affichage.aide && (
+<div class="menu-groupe"><span class="menu-titre" id="lab-forme">{affichage.aide}</span>
+<span class="seg" id="seg-hint"><button type="button" data-v="1" aria-pressed="true">affichée</button><button type="button" data-v="0" aria-pressed="false">masquée (plus dur)</button></span></div>
+)}
+</div>
+)}

@@ -12,13 +12,18 @@
    part, chargé dans <head> avant tout le reste, elle cache le contenu jusqu'à ce que la bonne clé ait été donnée dans ce
    navigateur.
    Pied d'état collant façon vim (src/site/pied.js et pied.css, toutes les pages) : mode NORMAL ou INSERTION, nom de la page,
-   position, bouton d'aide « ? ». Écrit ici, donc présent sur toute page future ; caché par la barrière comme le reste. */
+   position, bouton d'aide « ? ». Écrit ici, donc présent sur toute page future ; caché par la barrière comme le reste.
+   Refonte (option `refonte`) : la page reçoit la pile de styles src/styles/refonte/ (à la place de l'ancienne), les polices
+   IBM Plex et la barre du haut (src/components/Barre.astro) ; son contenu est dans .corps, conteneur des requêtes de
+   largeur. Sans l'option, rien ne change. */
 import style from "../styles/style.css?raw";
 import atelier from "../styles/atelier.css?raw";
 import clavier from "../styles/clavier.css?raw";
 import memoire from "../styles/memoire.css?raw";
 import pied from "../styles/pied.css?raw";
 import barriere from "../styles/barriere.css?raw";
+import pileRefonte from "../styles/refonte/index.css?inline";
+import Barre, { type OptionsRefonte } from "../components/Barre.astro";
 import barriereJs from "../entrees/barriere.js?paquet";
 import { PAGES } from "../catalogue.js";
 import { EMPREINTE_CLE } from "../cle.js";
@@ -31,8 +36,9 @@ interface Props {
   classeBody?: string;
   langue?: string;          // attribut lang de <html> : "fr" par défaut ("ja" : page de démonstration en japonais)
   evitement?: string;       // texte du lien d'évitement
+  refonte?: OptionsRefonte; // nouveau design : pile refonte/ et barre du haut (voir Barre.astro)
 }
-const { titre, description, script, stylePropre = "", classeBody = "", langue = "fr", evitement = "Aller directement à la leçon" } = Astro.props;
+const { titre, description, script, stylePropre = "", classeBody = "", langue = "fr", evitement = "Aller directement à la leçon", refonte } = Astro.props;
 const site = "window.SITE=" + JSON.stringify({
   base: import.meta.env.BASE_URL.replace(/\/?$/, "/"),
   pages: PAGES.map(({ id, niveau, sujet, titre }) => ({ id, niveau, sujet, titre })),
@@ -65,6 +71,7 @@ if(e){r.setAttribute("data-ecran",e);if(e!=="24"&&Math.abs(d-1.5)<.01)r.setAttri
 <meta name="description" content={description}>
 <meta name="claude:search" content={description}>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+{!refonte && <>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style is:inline set:html={style}></style>
 <style is:inline set:html={atelier}></style>
@@ -72,6 +79,12 @@ if(e){r.setAttribute("data-ecran",e);if(e!=="24"&&Math.abs(d-1.5)<.01)r.setAttri
 <style is:inline set:html={memoire}></style>
 <style is:inline set:html={pied}></style>
 {empreinte && <style is:inline set:html={barriere}></style>}
+</>}
+{refonte && <>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style is:inline set:html={pileRefonte}></style>
+</>}
 {stylePropre && <style is:inline set:html={stylePropre}></style>}
 <script is:inline set:html={site}></script>
 </head>
@@ -94,7 +107,7 @@ if(e){r.setAttribute("data-ecran",e);if(e!=="24"&&Math.abs(d-1.5)<.01)r.setAttri
 </div>
 )}
 <a class="skip-link" href="#lesson">{evitement}</a>
-<slot />
+{refonte ? <Fragment><Barre {...refonte} /><div class="corps"><slot /></div></Fragment> : <slot />}
 <div class="pied-etat" id="pied-etat" lang={langue !== "fr" ? "fr" : undefined} data-mode="normal" role="region" aria-label="Barre d'état">
   <div class="pied-zone" data-zone="gauche"><span class="pied-mode">NORMAL</span><span class="pied-page" title={titre}>{nomPage}</span></div>
   <div class="pied-zone" data-zone="centre"></div>

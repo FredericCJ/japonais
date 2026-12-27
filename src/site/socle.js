@@ -6,6 +6,7 @@
    thèmes), clavier. Si la page échoue, le reste démarre quand même et l'erreur reste visible dans la console. */
 import {demarrerPied} from "./pied.js";
 import {demarrerClavier} from "./clavier.js";
+import {demarrerBarre} from "./barre.js";
 import {suivreLecture} from "../interface/themes.js";
 
 export function demarrerSocle(page,{lecture=false}={}){
@@ -14,5 +15,6 @@ export function demarrerSocle(page,{lecture=false}={}){
     demarrerPied();
     if(lecture) suivreLecture();
     demarrerClavier();
+    demarrerBarre();
   }
 }

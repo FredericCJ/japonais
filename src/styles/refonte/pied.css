@@ -1,0 +1,38 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Pied d'état façon vim (HTML de Base.astro, vie dans src/site/pied.js). Hauteur 1,75rem, publiée dans --pied-h. */
+@layer composants{
+  .pied-etat{
+    position:fixed;inset:auto 0 0;z-index:30;display:flex;align-items:stretch;min-height:1.75rem;
+    background:var(--encre);color:#fff;font-size:.82rem;line-height:1.2;
+  }
+  .pied-zone{display:flex;align-items:stretch;min-width:0}
+  .pied-zone[data-zone="gauche"]{flex:0 1 auto}
+  .pied-zone[data-zone="centre"]{flex:1 1 auto;justify-content:center}
+  .pied-zone[data-zone="droite"]{flex:0 0 auto;margin-left:auto}
+  .pied-zone>*{display:flex;align-items:center;padding-inline:.75rem;white-space:nowrap}
+  .pied-zone>[hidden]{display:none}
+  .pied-mode{min-width:7.5em;justify-content:center;background:var(--jaune);color:var(--encre);font-weight:700}
+  .pied-etat[data-mode="insertion"] .pied-mode{background:var(--papier);color:var(--encre)}
+  .pied-etat[data-mode="desactive"] .pied-mode{background:var(--vide);color:var(--encre)}
+  .pied-page{display:block;align-content:center;overflow:hidden;text-overflow:ellipsis}
+  .pied-cmd{min-width:2.5em;justify-content:center;background:var(--papier);color:var(--encre);font-weight:700}
+  .pied-pos{min-width:4.5em;justify-content:flex-end;font-variant-numeric:tabular-nums}
+  .pied-etat button{display:flex;align-items:center;gap:.45em;padding-inline:.75rem;border:0;background:none;color:#fff;min-width:1.5rem}
+  .pied-etat button:hover{text-decoration:underline}
+  .pied-etat :focus-visible{outline:2px solid #fff;outline-offset:-3px;box-shadow:none}
+  .pied-clavier .case{display:inline-grid;place-items:center;width:1.1em;height:1.1em;border:1px solid #fff;line-height:1}
+  .pied-clavier[aria-checked="true"] .case{background:#fff;color:var(--encre)}
+  .pied-clavier[aria-checked="true"] .case::before{content:"✓"}
+  .pied-etat kbd{border-color:#fff;background:#fff;color:var(--encre)}
+
+  @media (max-width:40rem){
+    .pied-page,.pied-pos,.pied-zone[data-zone="centre"],.pied-clavier .etiquette{display:none}
+  }
+  @media print{.pied-etat{display:none}}
+  @media (forced-colors:active){
+    .pied-etat{border-top:1px solid CanvasText}
+    .pied-mode{forced-color-adjust:none;background:CanvasText;color:Canvas}
+  }
+}
