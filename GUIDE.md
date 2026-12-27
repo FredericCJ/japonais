@@ -46,7 +46,7 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 | `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états ; aux dix affichages, taille de base, débordement, plus haut exercice dans la zone utile et aide clavier sans défilement | Non |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | Licence MPL-2.0 et déclarations REUSE | Non |
 
-`modalites-n5` est une page historique : elle garde son propre moteur (`src/lecons/modalites-n5/app.js`) mais utilise le même socle, le même style et les mêmes composants (`Base`, `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage`). `conjugaison-n5` est passée au moteur commun le 27 déc. 2026, avec les mêmes compétences (`tests/unite/conjugaison-n5.test.js` le vérifie) ; ses sections « Nuances et cas d'usage » restent à écrire.
+`conjugaison-n5` et `modalites-n5`, nées avec leur propre moteur, sont passées au moteur commun le 27 déc. 2026, avec les mêmes compétences et les mêmes pourcentages de maîtrise (`tests/unite/conjugaison-n5.test.js` et `modalites.test.js` le vérifient). Leurs sections « Nuances et cas d'usage » restent à écrire : le vérificateur les réclame. Seul l'entraînement de rapidité (`conjugaison-n5-rapidite`) garde son propre déroulement.
 
 Chaque page construite (`dist/<id>/index.html`) est **un seul fichier HTML autonome** (style et scripts inclus, seules les polices viennent de Google Fonts). Le lien « Télécharger cette page » du pied de page le donne tel quel, et c'est ce fichier qui va dans `telechargements/<id>.html` du projet.
 
@@ -117,13 +117,14 @@ Chaque liste accepte des tableaux courts (comme dans l'exemple) ; la dernière c
 
 | Clé | Format | Rôle |
 |---|---|---|
-| `page` | `{id, niveau, kanjiConnus, mur, libelleForme}` | Réglages de la page |
+| `page` | `{id, niveau, kanjiConnus, mur, libelleForme, maitrise, registreAvecSens}` | Réglages de la page. `maitrise:"gabarits"` : la maîtrise affichée (accueil, barres) ne compte que les formes à écrire, pas les QCM, l'ordre ni les transformations. `registreAvecSens:true` : les QCM de registre sont comptés et tirés avec ceux de sens (compétence `s:`, dosage `qcm`) au lieu d'être des nuances (`g:`) |
 | `themes` | `[id, nom, couleur 1-8, présent dans le mur]` | Un thème par point de grammaire |
 | `fonctions` | `{fn: [nom, description, sens en français]}` | Sens grammatical : sert aux rappels, aux QCM de sens, à la carte |
+| `regle` | `(mot, jeton)=>"…"` (facultatif) | Règle de conjugaison dans les mots de la leçon, pour les indices et les rappels, à la place de celle du moteur ; les messages d'erreurs typiques du moteur ne servent alors plus |
 | `lexique` | `[contexte avant, mot, classe, sens à l'infinitif, étiquettes]` | Mots utilisés par les gabarits |
 | `gabarits` | `[id, thème, fonction, registre, étiquette, gabarit, construction, sens, options]` | Une forme grammaticale à produire, appliquée à tout le lexique |
 | `variantes` | `{"fn-registre": [gabarits]}` | Autres formes justes acceptées en mode « forme masquée » |
-| `transformations` | `[id, thème, de, vers, construction, consigne, options]` | Contractions, changement de registre, etc. |
+| `transformations` | `[id, thème, de, vers, construction, consigne, options]` | Contractions, changement de registre, etc. Options : `cell` (case de la carte), `regle:"TE"` (ajoute la règle de ce jeton à l'indice), `series:{all:1,ob:.5}` (poids par thème et dans le mur, comme pour un générateur) |
 | `situations` | `[id, thème, situation, fonction, registres justes, pourquoi, registres tolérés]` | QCM de nuance générés : choisir la phrase qui convient |
 | `qcm` | `[id, thème, question, [bonne, fausses…], rappel, options]` | QCM rédigés |
 | `champs` | `[id, thème, consigne, avant, après, [réponses], rappel, options]` | Champs rédigés (trous, réécriture, réponse à une question) |
@@ -154,7 +155,7 @@ Un gabarit décrit une forme à produire, par exemple `{TE}もいい`. Les jeton
 | `{ADV}` | | 高く | 静かに |
 | `{POT}` `{VOL}` `{IMP}` `{PASS}` `{CAUS}` | 書ける, 書こう, 書け, 書かれる, 書かせる | | |
 
-Un gabarit ne s'applique qu'aux mots qui ont tous ses jetons. Options utiles : `pour:"g i s k"` (classes permises), `exige:"k"` (étiquettes requises), `strict:true` (une seule forme acceptée), `contexte:false` (ne pas afficher le complément), `consigne:"…"`, `pieges:[[regex, message]]`, `variantes:[…]`, `usage:"…"` (ajouté au rappel de registre), `retour:false`, `sens:false`, `registre:false`, `poids`.
+Un gabarit ne s'applique qu'aux mots qui ont tous ses jetons. Options utiles : `pour:"g i s k"` (classes permises), `exige:"k"` (étiquettes requises), `strict:true` (une seule forme acceptée), `contexte:false` (ne pas afficher le complément), `consigne:"…"` (peut contenir `{mot}` et `{fr}`), `affichee:true` (forme toujours nommée et seule acceptée, même en mode « forme masquée » : échauffement), `cell:"ligne|colonne"` (case de la carte imposée), `pieges:[[regex, message]]`, `variantes:[…]`, `usage:"…"` (ajouté au rappel de registre), `retour:false`, `sens:false`, `registre:false`, `poids`.
 
 Le sens français vient de `fonctions[fn][2]` ou de la 8ᵉ case du gabarit. Marqueurs : `{fr}`, `{de_fr}` (« de / d' » + sens), `{fr_tu}`, `{fr_vous}`, `{fr_je}` (pronominaux accordés : « se coucher » devient « te coucher »).
 
@@ -166,7 +167,7 @@ Registres : `f` familier, `n` neutre, `e` écrit ou formel (compté comme `n` po
 - **Forme correcte** (QCM) : la bonne phrase parmi des erreurs de conjugaison typiques (faux ichidan, mauvaise rangée, terminaison collée au dictionnaire…).
 - **Retour au dictionnaire** : retrouver la forme de base du verbe.
 - **Sens** et **expression** (QCM) : quelle phrase dit quoi, avec des formes d'autres fonctions comme pièges. Il faut au moins trois fonctions qui ont un sens français.
-- **Registre** (QCM de nuance) : familier, neutre ou poli.
+- **Registre** (QCM de nuance, ou de sens avec `page.registreAvecSens`) : familier, neutre ou poli.
 
 Les situations donnent des QCM de nuance : une phrase au bon registre contre des phrases de même sens à d'autres registres.
 
@@ -251,7 +252,7 @@ Toutes les entrées démarrent `clavier.js` (par `demarrerSocle`) et `Base.astro
 
 - **Spatial** (`spatial()` dans `clavier.js`) : une rangée = les éléments dont le haut est à moins de 8 px l'un de l'autre. `h` / `l` : voisin dans la même rangée ; rien s'il n'y a qu'un élément par rangée (demi-14", mur étroit…) et arrêt au bord, comme vim (pas de retour à la ligne). `j` / `k` : rangée suivante / précédente, élément le plus proche en colonne ; on passe ainsi d'une série à la suivante. Sans exercice actif à l'écran, `h` `j` `k` `l` prennent le premier exercice visible (ou, juste après un saut de bloc ou de section, le premier qui suit).
 - **Ordre de lecture** : `w` / `b` (le mot suivant / précédent de vim) passent à l'exercice suivant / précédent dans l'ordre du document, ce que faisaient `j` / `k` avant.
-- **Blocs** (`}` / `{`, les paragraphes de vim) : mode d'emploi, cours, nuances, chaque série, synthèse, mur ; dans les pages historiques, le texte de chaque thème. `{` au milieu d'un bloc revient à son début. En pleine largeur, cours et série sont côte à côte : `}` passe de l'un à l'autre.
+- **Blocs** (`}` / `{`, les paragraphes de vim) : mode d'emploi, cours, nuances, chaque série, synthèse, mur ; une section sans `.cours` ni `.nuances` compte entière. `{` au milieu d'un bloc revient à son début. En pleine largeur, cours et série sont côte à côte : `}` passe de l'un à l'autre.
 - **Sections** (`]]` / `[[`) : thème suivant / précédent (anciennement `l` / `h`) ; `[[` au milieu d'un thème revient à son début. **Séries** (`]s` / `[s`) : série suivante / précédente, son premier exercice actif.
 - **AltGr** : en AZERTY, `{` `}` `[` `]` demandent AltGr, que le navigateur voit comme `Ctrl` + `Alt`. Ces quatre signes, et eux seuls, sont acceptés avec `Ctrl` + `Alt`, et lus par caractère avant les chiffres (AltGr + 4 = `{`). `(` et `)` ne sont pas utilisés : en AZERTY ce sont les touches des chiffres 5 et 6, qui répondent aux QCM.
 
@@ -368,7 +369,7 @@ Tout est gardé **dans le navigateur** (`localStorage`), par `src/site/memoire.j
 - Boutons dans le HTML : `data-exporter="<id>"` ou `"site"`, `data-effacer="<id>"` ou `"site"`, `input[type=file]`, et une zone `.donnees-msg` (`role="status"`) dans le même bloc ; `brancherDonnees(bloc)` de `memoire.js` les relie.
 - Si le navigateur refuse l'enregistrement (navigation privée stricte, mémoire pleine), le bas du tableau de bord le dit en rouge.
 
-**Brancher un moteur** (déjà fait dans `src/interface/page.js`, `rapidite.js` et l'`app.js` de `modalites-n5` ; un nouveau moteur doit faire pareil) :
+**Brancher un moteur** (déjà fait dans `src/interface/page.js` et `rapidite.js` ; un nouveau moteur doit faire pareil) :
 
 ```js
 import * as MEM from "../site/memoire.js";                // importable sous Node (rien n'y est gardé)
