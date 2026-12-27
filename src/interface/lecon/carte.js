@@ -82,7 +82,10 @@ export function creerCarte(it,{moteur,textes,numero,id,libre=false,finir,suite,r
     actions.append(bIndice,bVoir);
     el.append(meta,q,row,actions,fb);
     const contexte=x=>x?'<span class="amorce">'+rb(x)+"</span>":"";
-    const saisie=()=>{const e=ecart(champ.value,it.acc,moteur);return donnee(e.amorce?"":contexte(it.pre),e.morceaux,contexte(it.post),"ecart");};
+    // sans rapport avec la réponse juste : la saisie telle quelle, nommée, sans rien barrer
+    const saisie=()=>{const e=ecart(champ.value,it.acc,moteur);
+      return e.entiere?'<div class="donnee entiere">'+T.donnee+' <span class="phrase" lang="'+(latine?"fr":"ja")+'">'+esc(e.morceaux[0].texte)+"</span></div>"
+        :donnee(e.amorce?"":contexte(it.pre),e.morceaux,contexte(it.post),"ecart");};
     const juste=(montrer)=>'<div data-reponse=""><span class="sr-only">'+TX.reponse+" </span>"+contexte(it.pre)+'<span class="jp">'+
       (montrer?nouveautes(champ.value,it.answer,moteur).map(x=>x.neuf?"<b>"+rb(x.texte)+"</b>":rb(x.texte)).join(""):rb(it.answer))+"</span>"+contexte(it.post)+"</div>";
     const terminer=(score,texte,avant,regle)=>{champ.disabled=true;clore(score,texte,avant+juste(!!avant)+pourquoi(rb(regle)));};

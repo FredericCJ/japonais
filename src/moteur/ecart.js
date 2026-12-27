@@ -6,8 +6,10 @@
 
      ecart(saisie, acc, {norm})    champ : acc = expression régulière de matcher() (texte.js), qui porte la liste des
                                    formes justes ; rend {morceaux:[{texte}|{texte,faux:true}|{manque:true}], amorce}
-                                   (amorce : la saisie reprenait elle-même le contexte écrit devant le champ)
-     nouveautes(saisie, forme, {norm})   la forme juste, découpée en {texte, neuf} : neuf = absent de la saisie
+                                   (amorce : la saisie reprenait elle-même le contexte écrit devant le champ), ou
+                                   {morceaux:[{texte}], entiere:true} si les deux n'ont presque rien en commun
+     nouveautes(saisie, forme, {norm})   la forme juste, découpée en {texte, neuf} : neuf = absent de la saisie (rien de
+                                   neuf si les deux n'ont presque rien en commun)
      ecartOrdre(pieces, attendu)   phrase à remettre en ordre : [{texte, faux}], faux = morceau pas à sa place
 
    Les formes justes s'écrivent [漢字|かな] : kanji et kana se valent. */
@@ -58,22 +60,29 @@ function aligner(g,U){
 // un caractère juste isolé entre deux passages faux est un hasard : tout le passage est faux
 function lisser(faux){
   for(let j=1;j<faux.length-1;j++) if(!faux[j]&&faux[j-1]&&faux[j+1]) faux[j]=true;
-  const justes=faux.filter(f=>!f).length;
-  return justes<2&&faux.length>2?faux.map(()=>true):faux;
+  return faux;
+}
+
+/* L'écart n'instruit que si la saisie ressemble à la forme : la moitié de la forme y est, ou deux caractères justes de suite
+   et deux cinquièmes de la saisie. Sinon les caractères communs sont un hasard (« たかい » pour « タクシーを待つより… »). */
+function instruit({trous,manquantes},faux,U){
+  if((U.length-manquantes.size)*2>=U.length) return true;
+  const deSuite=faux.some((f,j)=>j&&!f&&!faux[j-1]&&!trous.has(j));
+  return deSuite&&faux.filter(f=>!f).length*5>=faux.length*2;
 }
 
 export function ecart(saisie,acc,{norm}){
   const brut=clean(String(saisie).normalize("NFKC")),g=norm(saisie),fin=brut.slice(g.length); // よ, ね en fin : jamais faux
   if(!g) return {morceaux:[],amorce:false};
   let choix=null;
-  const essayer=(forme,amorce)=>{const a=aligner(g,unites(forme));if(!choix||a.cout<choix.cout) choix={...a,amorce};};
+  const essayer=(forme,amorce)=>{const U=unites(forme),a=aligner(g,U);if(!choix||a.cout<choix.cout) choix={...a,amorce,U};};
   (acc.formes||[]).slice(0,400).forEach(f=>{
     essayer(f,false);
     if(acc.avant) essayer(acc.avant+f,true);
     if(acc.apres) essayer(f+acc.apres,false);
   });
-  if(!choix) return {morceaux:[{texte:brut}],amorce:false};
-  const faux=lisser([...g].map((_,j)=>!choix.gardes.has(j))),morceaux=[];
+  const faux=choix?lisser([...g].map((_,j)=>!choix.gardes.has(j))):[],morceaux=[];
+  if(!choix||!instruit(choix,faux,choix.U)) return {morceaux:[{texte:brut}],amorce:false,entiere:true};
   const poser=(texte,f)=>{const d=morceaux[morceaux.length-1];if(d&&d.texte!=null&&!!d.faux===f) d.texte+=texte;else morceaux.push(f?{texte,faux:true}:{texte});};
   for(let j=0;j<=g.length;j++){
     // un manque collé à un passage barré ne dit rien de plus : ce passage est à remplacer
@@ -85,13 +94,15 @@ export function ecart(saisie,acc,{norm}){
 }
 
 export function nouveautes(saisie,forme,{norm}){
-  const U=String(forme).match(/\[[^|\]]+\|[^\]]+\]|[\s\S]/g)||[],{manquantes}=aligner(norm(saisie),unites(forme)),L=[];
+  const g=norm(saisie),V=unites(forme),a=aligner(g,V),{manquantes}=a,L=[];
+  if(!instruit(a,lisser([...g].map((_,j)=>!a.gardes.has(j))),V)) return [{texte:String(forme),neuf:false}];
+  const U=String(forme).match(/\[[^|\]]+\|[^\]]+\]|[\s\S]/g)||[];
   let u=0; // les signes de ponctuation de la forme n'ont pas d'unité
   U.forEach(x=>{
     const neuf=clean(x)?manquantes.has(u++):!!(L.length&&L[L.length-1].neuf),d=L[L.length-1];
     if(d&&d.neuf===neuf) d.texte+=x;else L.push({texte:x,neuf});
   });
-  return L.every(x=>x.neuf)?L.map(x=>({...x,neuf:false})):L; // tout est neuf : rien à souligner
+  return L;
 }
 
 // plus longue suite de morceaux déjà dans le bon ordre ; les autres ne sont pas à leur place

@@ -374,6 +374,15 @@ test("série au clavier seul : Entrée vérifie puis enchaîne, la faute montre 
   expect((await memoire(page)).err).toHaveLength(1);
 });
 
+test("réponse sans rapport avec la bonne : montrée telle quelle, sans écart", async ({ page }) => {
+  await ouvrir(page, ID, "#yori");
+  for (let i = 0; i < 2; i++) { await champ(page).fill("ねこがすき"); await champ(page).press("Enter"); }
+  const correction = carte(page).locator("[role=status]");
+  await expect(correction.locator(".donnee")).toHaveText("Ta réponse : ねこがすき");
+  await expect(correction.locator("s, .manque, [data-reponse] b")).toHaveCount(0);
+  await expect(correction.locator("[data-reponse]")).not.toBeEmpty();
+});
+
 test("bilan de fin de série : score, fautes à reprendre, révision ; rechargement", async ({ page }) => {
   test.slow();
   await ouvrir(page, ID, "#yori");
