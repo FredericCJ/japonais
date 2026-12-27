@@ -7,6 +7,7 @@
    Réglages facultatifs d'une leçon qui garde ses propres mots ou ses anciennes compétences (modalites-n5) :
      regle:(mot,jeton)=>"…"        règle de conjugaison affichée dans les indices et les rappels, à la place de celle de
                                    conjugaison.js (les messages d'erreurs typiques, écrits pour elle, ne servent plus)
+     page.maitrise:"gabarits"      la maîtrise affichée ne compte que les compétences des gabarits (toutes par défaut)
      page.prefixeRegistre:"s:"     compétence des QCM de registre ("g:" + gabarit par défaut)
      gabarit : cell:"ligne|colonne" case imposée ; affichee:true  forme toujours nommée, même en mode « forme masquée » ;
                consigne  peut contenir {mot} et {fr}

@@ -21,6 +21,11 @@ test("regle : la leçon explique la conjugaison avec ses mots, dans l'indice et 
   assert.equal(creerCorrection(it,m).ecrire("帰てもいいです").rappel,"La fin est bonne. C'est la forme て du mot qui cloche. Règle de 帰る pour TE.");
   const sans=moteur();assert.match(creerCorrection(faire(sans,"perm-p","帰"),sans).ecrire("帰てもいいです").rappel,/godan déguisé/);
 });
+test("page.maitrise : seules les compétences des gabarits comptent dans la maîtrise affichée",()=>{
+  const seuls=moteur({page:{...lecon.page,maitrise:"gabarits"}}),ids=t=>lecon.gabarits.map(g=>Array.isArray(g)?g:[g.id,g.t]).filter(g=>!t||g[1]===t).map(g=>g[0]).sort();
+  assert.deepEqual(seuls.comptees().sort(),ids());for(const t of seuls.N.themes) assert.deepEqual(seuls.comptees(t.id).sort(),ids(t.id),t.id);
+  const toutes=moteur();assert.deepEqual(toutes.comptees().sort(),[...new Set(toutes.fabriques().map(f=>f.skill))].sort());
+});
 test("page.prefixeRegistre : compétence des QCM de registre",()=>{
   const de=m=>m.fabriques().filter(f=>f.cat==="nuance"&&f.make(new Set()).chips[0]==="registre").map(f=>[f.skill,f.make(new Set()).skill]);
   assert.deepEqual(de(moteur())[0],["g:perm-p","g:perm-p"]);
