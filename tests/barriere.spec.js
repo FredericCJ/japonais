@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { EXERCICES, PAGES, estPolice, expect, nom, ouvrir, test } from "./donnees/commun.js";
+import { EXERCICES, LECONS, PAGES, estPolice, expect, nom, ouvrir, test } from "./donnees/commun.js";
 
 const EMPREINTE = /EMPREINTE_CLE = "([0-9a-f]*)"/.exec(readFileSync(new URL("../src/cle.js", import.meta.url), "utf8"))?.[1];
 const fichier = (p) => pathToFileURL(fileURLToPath(new URL(`../dist/${p ? p + "/" : ""}index.html`, import.meta.url))).href;
@@ -127,6 +127,8 @@ for (const p of PAGES) {
 for (const p of EXERCICES) {
   test(`${nom(p)} : marche ouverte comme fichier`, async ({ page }) => {
     await page.goto(fichier(p));
-    await expect(page.locator(".drill .card").first()).toBeVisible();
+    // la nouvelle page de leçon s'ouvre sur son mode d'emploi : le premier exercice est derrière « Commencer »
+    if (LECONS.includes(p)) await page.getByRole("button", { name: /^Commencer/ }).click();
+    await expect(page.locator(LECONS.includes(p) ? "#exo .card" : ".drill .card").first()).toBeVisible();
   });
 }

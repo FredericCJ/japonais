@@ -30,7 +30,7 @@
     .lecon-page[data-place="texte"]{grid-template-columns:14.5rem minmax(0,1fr)}
   }
   .texte{padding-top:0}
-  .texte>.sel-theme{margin-bottom:var(--e3)}
+  .texte>.sel-theme{margin-bottom:var(--e3);padding-block:0} /* barre, sélecteur et pied : moins de 7 rem collants en tout */
   .sel-theme>button:disabled{color:var(--contour);border-bottom:2px dashed var(--contour)}
   .sel-theme>select{flex:0 1 auto}
   @container corps (min-width:96rem){.texte{padding-top:var(--e4)}}
