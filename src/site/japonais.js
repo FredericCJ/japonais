@@ -7,7 +7,9 @@
    - .jp, .ctx et <ruby> reçoivent l'attribut ; un <ruby> qui en suit un autre sans rien entre eux (一番忙しい) reçoit aussi
      la classe suite, qui écarte un peu les deux lectures (base.css) ;
    - ailleurs, chaque suite de caractères japonais est mise dans <span lang="ja"> (classe ja-mot si elle est courte : elle
-     ne se coupe alors pas dans un titre, un bouton ou un onglet, voir base.css).
+     ne se coupe alors pas dans un titre, un bouton ou un onglet, voir base.css) ;
+   - « 〜 » et le début du mot qui le suit, et はい devant une virgule, vont dans un <span class="ja-lie"> : le navigateur
+     coupe sinon après « 〜 » et au milieu de はい.
    Le texte lui-même ne change pas (textContent identique). Un parent en flex ou en grille reçoit le texte entier dans un
    seul <span>, pour que ses morceaux ne deviennent pas des éléments séparés. */
 const SUITE=/[\u3005-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff9f]+/g;
@@ -15,6 +17,7 @@ const A_DU_JAPONAIS=/[\u3041-\u30fa\u3400-\u9fff]/;
 const IGNORES="script,style,textarea,input,select,option,svg,rt,rp,ruby,[lang|=ja],.jp,.ctx";
 const COURT=12; // caractères : au-delà, c'est une phrase, qui doit pouvoir passer à la ligne
 const MOT=8;    // jusque-là, un mot reste entier aussi dans le texte courant (classe ja-court)
+const LIES=/〜[\u3041-\u30ff\u3400-\u9fff]{1,10}|はい(?=、)/g; // 10 caractères tiennent dans l'écran le plus étroit
 const SANS_ESPACES="script,style,textarea,code,pre,kbd,svg";
 
 /* Espaces insécables du français, à l'affichage seulement (les données ne changent pas) : après « et avant » : %,
@@ -70,15 +73,37 @@ function marquerTexte(t){
   }else t.replaceWith(morceaux);
 }
 
+// un morceau de texte et ce qui ne doit pas en être séparé à la ligne
+function lier(t){
+  const p=t.parentElement,s=t.nodeValue;
+  if(!p||!/〜|はい、/.test(s)||p.closest("rt,rp,.ja-lie,"+SANS_ESPACES)||/flex|grid/.test(getComputedStyle(p).display)) return;
+  const morceaux=document.createDocumentFragment();let fin=0;
+  for(const m of s.matchAll(LIES)){
+    const span=document.createElement("span");span.className="ja-lie";span.textContent=m[0];
+    morceaux.append(s.slice(fin,m.index));
+    if(/、〜$/.test(s.slice(0,m.index+1))) morceaux.append(document.createElement("wbr")); // « いいえ、〜 » : coupure permise après la virgule
+    morceaux.append(span);fin=m.index+m[0].length;
+  }
+  if(fin){morceaux.append(s.slice(fin));t.replaceWith(morceaux);}
+}
+function textes(racine){
+  const marche=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT),L=[];
+  while(marche.nextNode()) L.push(marche.currentNode);
+  return L;
+}
+
 export function marquerJaponais(racine){
-  if(racine.nodeType===3){espacer(racine);marquerTexte(racine);return;}
+  if(racine.nodeType===3){
+    const p=racine.parentElement;espacer(racine);marquerTexte(racine);
+    if(racine.isConnected) lier(racine);else if(p) textes(p).forEach(lier);
+    return;
+  }
   if(racine.nodeType!==1) return;
   const elements=[...racine.querySelectorAll(".jp,.ctx,ruby")];
   if(racine.matches(".jp,.ctx,ruby")) elements.push(racine);
   elements.forEach(e=>{if(!e.closest("[lang|=ja]")) e.lang="ja";motEntier(e);if(e.tagName==="RUBY"&&suitUnRuby(e)) e.classList.add("suite");});
-  const marche=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT),textes=[];
-  while(marche.nextNode()) textes.push(marche.currentNode);
-  textes.forEach(t=>{espacer(t);marquerTexte(t);});
+  textes(racine).forEach(t=>{espacer(t);marquerTexte(t);});
+  textes(racine).forEach(lier);
 }
 
 // marque la racine, puis tout ce qui y est ajouté ensuite (cartes, verdicts, lignes d'état…)
