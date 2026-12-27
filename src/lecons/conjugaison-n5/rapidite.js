@@ -361,6 +361,7 @@ function majHud(){
   const f=ses.faits,j1=f.filter(x=>x.score===1),t=maintenant()-ses.debut;
   const moy=j1.length?j1.reduce((a,x)=>a+x.temps,0)/j1.length:0;
   $("hud-n").textContent=f.length+(ses.limiteN?" / "+ses.limiteN:"");
+  $("hud-n-nom").textContent=(ses.limiteN||f.length)>1?"verbes":"verbe";
   $("hud-j").textContent=pct(j1.length,f.length);
   $("hud-moy").textContent=moy?sec(moy)+" s":"–";
   $("hud-serie").textContent=ses.serie;
