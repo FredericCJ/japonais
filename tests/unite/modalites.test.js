@@ -10,7 +10,7 @@ import {readFileSync} from "node:fs";
 import {creerMoteur} from "../../src/moteur/moteur.js";
 import {creerCorrection} from "../../src/moteur/correction.js";
 import {creerAlea,graine} from "../../src/moteur/alea.js";
-import {vide,propre,REGLAGES} from "../../src/moteur/progression.js";
+import {vide,propre,partMaitrisee,REGLAGES} from "../../src/moteur/progression.js";
 import {kana,kanji} from "../../src/moteur/texte.js";
 import lecon from "../../src/lecons/modalites-n5/donnees.js";
 
@@ -71,6 +71,26 @@ test("carte de maîtrise : chaque exercice a sa case, chaque case donne une sér
 test("progression enregistrée par l'ancienne page : gardée, réglage des furigana compris",()=>{
   const S=propre(sauvegarde,REGLAGES);
   assert.equal(sauvegarde.set.furi,"n4");assert.equal(S.set.furi,"connu");assert.deepEqual(S.sk,sauvegarde.sk);assert.equal(S.err.length,sauvegarde.err.length);
+});
+test("maîtrise : mêmes pourcentages que l'ancienne page, en tout et par thème, quelle que soit la sauvegarde",()=>{
+  // ancienne formule : somme des niveaux des formes à écrire (patrons), divisée par 5 fois leur nombre
+  const ancienne=(S,t)=>{const l=avant.patrons.filter(p=>!t||p[1]===t);return l.reduce((a,p)=>a+(S.sk[p[0]]?S.sk[p[0]][0]:0),0)/(l.length*5);};
+  const themes=["fo","ob","in","pe","co","de"],vus=new Set();
+  assert.equal(avant.patrons.length,39);assert.equal(M.comptees().length,39);
+  assert.deepEqual(N.themes.map(t=>t.id).filter(t=>M.comptees(t).length),themes,"pas de barre « Mélange »");
+  const compare=(S,nom)=>{
+    assert.equal(partMaitrisee(S,M.comptees()),ancienne(S),nom);vus.add(Math.round(ancienne(S)*100));
+    for(const t of themes) assert.equal(partMaitrisee(S,M.comptees(t)),ancienne(S,t),nom+" "+t);
+  };
+  compare(sauvegarde,"sauvegarde du site");
+  for(let n=1;n<=60;n++){ // les 171 compétences à des niveaux variés, et des cases de la carte
+    const alea=graine(n),S=vide(REGLAGES),biais=n/60;
+    for(const k of [...avant.competences,"@ob|f","@pa|p"]){const v=Math.min(5,Math.floor(alea()*6*(.4+1.2*biais)));S.sk[k]=[v,v+1,v,"2026-12-01",0,0];}
+    compare(S,"tirage "+n);
+  }
+  assert.ok(vus.size>20,"sauvegardes variées");
+  const S=vide(REGLAGES);for(const k of avant.competences) S.sk[k]=[avant.patrons.some(p=>p[0]===k)?0:5,5,5,"2026-12-01",0,0];
+  assert.equal(partMaitrisee(S,M.comptees()),0,"sens, contractions, QCM et ordre ne comptent pas");
 });
 test("toute réponse affichée est acceptée, en kana et en kanji",()=>{
   for(const hint of [1,0]){const m=moteur({hint},hint+5);for(const it of m.build("all",300,"ecrire")) for(const r of [kana(it.answer),kanji(it.pre+it.answer)]) assert.ok(it.acc.test(m.norm(r)),it.skill+" "+r);}

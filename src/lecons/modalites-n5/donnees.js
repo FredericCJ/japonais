@@ -31,6 +31,7 @@ page:{
   kanjiConnus:"",
   mur:40,
   libelleForme:"Forme demandée",
+  maitrise:"gabarits",   // la maîtrise affichée est celle des formes à écrire (o1, i1…), comme depuis le début de la page
   prefixeRegistre:"s:",  // les QCM de registre comptent avec ceux de sens (s:o1…), comme depuis le début de la page
   libelles:{ordreRappel:"Rappel : le verbe vient après son complément, puis les morceaux de la terminaison s'enchaînent sans rien entre eux."}
 },
