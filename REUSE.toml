@@ -10,3 +10,9 @@ path = ["package.json", "package-lock.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 FredericCJ"
 SPDX-License-Identifier = "MPL-2.0"
+
+[[annotations]]
+path = [".nvmrc", "tests/donnees/progression-site.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 FredericCJ"
+SPDX-License-Identifier = "MPL-2.0"
