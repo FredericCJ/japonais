@@ -394,7 +394,9 @@ test("bilan de fin de série : score, fautes à reprendre, révision ; rechargem
   expect(fautes).toBeGreaterThan(10);
   await bilan(page).locator(".bilan-fautes button").first().click(); // revoir la première faute
   await expect(carte(page).locator("[role=status]")).toBeVisible();
-  await segments(page).last().click();
+  // toutes les variantes ajoutées : la piste dépasserait deux lignes, une barre la remplace
+  await expect(serie(page).getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(total));
+  await expect(principal(page)).toHaveText("Voir le bilan");
   await principal(page).click();
   await bilan(page).getByRole("button", { name: "Réviser mes erreurs" }).click();
   await expect(page).toHaveURL(/#reviser$/);
@@ -442,6 +444,33 @@ test("grille au choix, mémorisée à part pour les thèmes et pour S'entraîner
   await page.locator("#yori").getByRole("button", { name: "Un par un" }).first().click();
   await expect(page.locator("#exo .card:visible")).toHaveCount(1);
   expect((await memoire(page)).set.vueThemes).toBe("un");
+});
+
+test("piste de plus de deux lignes à 320 px : une barre de progression, les exercices restent accessibles", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await ouvrir(page, ID, "#entrainement");
+  const piste = serie(page).locator(".piste"), barre = serie(page).getByRole("progressbar");
+  await expect(piste).toBeHidden();
+  await expect(barre).toHaveAttribute("aria-valuetext", "0 sur 40 fait");
+  expect((await barre.boundingBox()).height).toBeLessThanOrEqual(24);
+  await rater(page);
+  await expect(barre).toHaveAttribute("aria-valuenow", "1");
+  await expect(barre.locator("i").first()).toHaveAttribute("data-etat", "faux");
+  await serie(page).getByRole("button", { name: "Exercice suivant" }).click();
+  await expect(compte(page)).toContainText("2 sur 4");
+  await serie(page).getByRole("button", { name: "Exercice précédent" }).click();
+  await expect(compte(page)).toContainText("1 sur 4");
+  await serie(page).getByRole("button", { name: "Grille" }).click();
+  expect(await serie(page).locator(".card:visible").count()).toBeGreaterThanOrEqual(40);
+  await serie(page).getByRole("button", { name: "Un par un" }).click();
+  // série courte, ou écran plus large : la piste de boutons revient
+  await page.setViewportSize({ width: 900, height: 900 });
+  await expect(piste).toBeVisible();
+  await expect(barre).toBeHidden();
+  await page.setViewportSize({ width: 320, height: 900 });
+  await expect(piste).toBeHidden();
+  await ecrire(page, "#yori");
+  await expect(piste).toBeVisible();
 });
 
 test("S'entraîner : filtres de thème, de type et de nombre ; chaque choix garde sa série", async ({ page }) => {

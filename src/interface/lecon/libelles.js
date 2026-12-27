@@ -8,7 +8,7 @@ export function creerTextes({N}){
     lecon:"Leçon",entrainement:"S'entraîner",progression:"Progression",modeEmploi:"Mode d'emploi",
     precedent:"Précédent",suivant:"Suivant",themePrecedent:"Thème précédent",themeSuivant:"Thème suivant",
     application:"Application",nuances:"Nuances",exercicePrecedent:"Exercice précédent",exerciceSuivant:"Exercice suivant",
-    unParUn:"Un par un",grille:"Grille",affichage:"Affichage des exercices",nouvelle:"Nouvelle série",piste:"Exercices de la série",
+    unParUn:"Un par un",grille:"Grille",affichage:"Affichage des exercices",nouvelle:"Nouvelle série",piste:"Exercices de la série",faits:"Exercices faits",exercicesFaits:"{fait} sur {total} fait{sf}",
     exercice:"Exercice {n}",compteUn:"{n} sur {total} · {juste} juste{s}",compteGrille:"{fait} sur {total} fait{sf} · {juste} juste{s}",
     etats:{juste:"juste",aide:"juste avec de l'aide",faux:"faux",afaire:"à faire",courant:"en cours"},
     choisis:"Choisis une réponse.",refaire:"Refaire",libre:"essai libre, non compté",voirBilan:"Voir le bilan",

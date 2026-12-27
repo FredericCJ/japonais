@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /* Vue d'une série d'exercices (celle d'un thème, ou celle de « S'entraîner ») : un exercice à la fois, ou tous en grille.
-   En-tête et compte, piste cliquable, carte, navigation, puis bilan. Ce qui est tiré et compté : moteur/serie.js.
+   En-tête et compte, piste cliquable (ou simple barre de progression si elle dépassait deux lignes), carte, navigation,
+   puis bilan. Ce qui est tiré et compté : moteur/serie.js.
    Une vue garde ses cartes tant que la page est ouverte : la quitter et y revenir ne perd rien. */
 import {$,bouton} from "../dom.js";
 import {creerCarte} from "./carte.js";
 
+const ECART=3; // px entre deux segments de la piste (composants.css)
 let uid=0;
 
 /* serie : creerSerie(moteur,…) ; titre : HTML ; reglage : {lire() → "un" ou "grille", choisir(valeur)}, mémorisé par la page ;
@@ -23,6 +25,7 @@ export function creerVueSerie({serie,titre,annonce="",moteur,textes,reglage,enre
   h.id="serie-"+num;el.setAttribute("aria-labelledby",h.id);
   const bandeau=$("div","focus");bandeau.hidden=true;
   const piste=$("div","piste");piste.setAttribute("role","toolbar");piste.setAttribute("aria-label",T.piste);
+  const barre=$("div","avancee");barre.setAttribute("role","progressbar");barre.setAttribute("aria-label",T.faits);barre.setAttribute("aria-valuemin","0");barre.hidden=true;
   const zone=$("div","cartes"),bilan=$("div","bilan");bilan.hidden=true;
   const nav=$("div","serie-nav");
   const prec=bouton("prec","<span aria-hidden=\"true\">◂</span> "+T.precedent),suiv=bouton("suiv",T.suivant+" <span aria-hidden=\"true\">▸</span>");
@@ -32,7 +35,7 @@ export function creerVueSerie({serie,titre,annonce="",moteur,textes,reglage,enre
   neuve.setAttribute("aria-keyshortcuts","Shift+O");
   milieu.append(choix,neuve);nav.append(prec,milieu,suiv);
   if(annonce){bandeau.hidden=false;bandeau.innerHTML="<span>"+annonce+"</span>";}
-  el.append(tete,bandeau,piste,zone,bilan,nav);
+  el.append(tete,bandeau,piste,barre,zone,bilan,nav);
 
   const total=()=>serie.exercices.length,grille=()=>reglage.lire()==="grille";
   const finie=i=>resultats[i]!=null,toutFait=()=>total()>0&&serie.faits>=total();
@@ -74,6 +77,22 @@ export function creerVueSerie({serie,titre,annonce="",moteur,textes,reglage,enre
       b.title=t("exercice",{n:i+1})+", "+T.etats[e];
       b.setAttribute("aria-label",b.title);
     });
+    // la même chose en une barre : un trait par exercice, sans bouton
+    while(barre.children.length>total()) barre.lastElementChild.remove();
+    while(barre.children.length<total()) barre.append($("i"));
+    [...barre.children].forEach((x,i)=>{x.dataset.etat=i===vu&&!finie(i)?"courant":etatDe(i);x.classList.toggle("ici",i===vu);});
+    barre.setAttribute("aria-valuemax",total());barre.setAttribute("aria-valuenow",serie.faits);
+    barre.setAttribute("aria-valuetext",t("exercicesFaits",{fait:serie.faits,total:total(),sf:s(serie.faits)}));
+    if(grandir) formerPiste(true);
+  }
+  // piste de boutons, ou barre quand elle dépasserait deux lignes ; revu si la largeur ou la taille du texte change
+  let mesure="";
+  function formerPiste(force=false){
+    const l=el.clientWidth,rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if(!l||(!force&&mesure===l+"/"+rem)) return;
+    mesure=l+"/"+rem;
+    const parLigne=Math.floor((l+ECART)/(Math.max(24,1.5*rem)+ECART)),enBarre=total()>2*parLigne;
+    piste.hidden=!total()||enBarre;barre.hidden=!enBarre;
   }
   function compter(){
     const v={total:total(),juste:serie.justes,s:s(serie.justes),fait:serie.faits,sf:s(serie.faits),n:Math.min(index+1,total())};
@@ -84,7 +103,6 @@ export function creerVueSerie({serie,titre,annonce="",moteur,textes,reglage,enre
     un.setAttribute("aria-pressed",String(!g));gr.setAttribute("aria-pressed",String(g));
     prec.hidden=suiv.hidden=g;
     prec.disabled=index<=0;suiv.disabled=index>=total()||(index===total()-1&&!toutFait());
-    piste.hidden=!total();
   }
   function rendreBilan(){
     const aide=resultats.filter(x=>x===.5).length,faux=resultats.filter(x=>x===0).length;
@@ -126,7 +144,7 @@ export function creerVueSerie({serie,titre,annonce="",moteur,textes,reglage,enre
     rendrePiste();compter();rendreNav();ajuster();
   }
   const nommerSuite=(c,i)=>c.nommerSuite(toutFait()?T.voirBilan:T.suivant);
-  const ajuster=()=>cartes.forEach(c=>{if(c&&c.el.isConnected) c.ajuster();});
+  const ajuster=()=>{formerPiste();cartes.forEach(c=>{if(c&&c.el.isConnected) c.ajuster();});};
 
   /* ---------- déplacements ---------- */
   function focaliser(c,champ=ecrireDirect()){

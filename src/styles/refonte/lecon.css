@@ -88,6 +88,19 @@
   .piste>[data-etat="aide"]::before{background:var(--papier);border:2px solid var(--ok)}
   .piste>:hover::before{outline:1px solid var(--encre)}
   .piste>:focus-visible{outline-offset:0}
+  .piste[hidden],.avancee[hidden]{display:none}
+  /* la piste quand elle dépasserait deux lignes : une barre, un trait par exercice, mêmes états */
+  .avancee{display:flex;align-items:center;gap:1px;height:1rem}
+  .avancee>i{flex:1 1 0;min-width:0;height:.45rem;background:var(--vide)}
+  .avancee>[data-etat="juste"]{background:var(--ok)}
+  .avancee>[data-etat="aide"]{background:var(--papier);border:1px solid var(--ok)}
+  .avancee>[data-etat="faux"]{background:repeating-linear-gradient(135deg,var(--bad) 0 2px,var(--papier) 2px 3px)}
+  .avancee>[data-etat="courant"]{background:var(--encre)}
+  .avancee>.ici{height:1rem}
+  @media (forced-colors:active){
+    .avancee>i{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}
+    .avancee>:is([data-etat="juste"],[data-etat="courant"]){background:CanvasText}
+  }
   .serie-nav .milieu{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--e3)}
   .serie-nav .choix{display:inline-flex;gap:var(--e1)}
   .serie-nav .milieu:first-child:last-child{margin-inline:auto}
