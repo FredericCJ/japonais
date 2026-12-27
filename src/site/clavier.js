@@ -35,6 +35,7 @@ import {PiedEtat as P} from "./pied.js";
 
 export function demarrerClavier(page=null){
   const D=document,R=D.documentElement;
+  const X=(k,def)=>globalThis.TEXTES_SITE?.[k]??def; // page en japonais : textes-ja.js
   // bas de la zone utile : la fenêtre moins le pied d'état collant
   const basUtile=()=>innerHeight-P.hauteur();
   // interrupteur des raccourcis : coupés par défaut, activés seulement si ce navigateur l'a choisi (opt-in)
@@ -119,13 +120,13 @@ export function demarrerClavier(page=null){
   ];
   const touches=t=>t.map(k=>k==="…"?"…":"<kbd>"+k+"</kbd>").join(" ");
   const aide=D.createElement("dialog");
-  aide.className="aide-clavier";aide.id="aide-clavier";if(D.documentElement.lang!=="fr") aide.lang="fr";aide.setAttribute("aria-labelledby","aide-clavier-titre");
-  aide.innerHTML='<div class="aide-tete"><h2 id="aide-clavier-titre">Raccourcis clavier, façon vim</h2>'+
-    '<span class="aide-mesure" title="Zone d\'affichage de cette fenêtre, en px CSS (cible du site : au moins 943 × 900)">Fenêtre <b data-mesure></b></span>'+
-    '<button type="button" class="b quiet" data-fermer>Fermer <kbd>Échap</kbd></button></div>'+
-    '<p class="aide-intro"><b>Mode normal</b> : chaque touche est une commande. <b>Mode insertion</b> (<kbd>i</kbd>) : on écrit, '+
+  aide.className="aide-clavier";aide.id="aide-clavier";if(D.documentElement.lang!=="fr"&&!globalThis.TEXTES_SITE) aide.lang="fr";aide.setAttribute("aria-labelledby","aide-clavier-titre");
+  aide.innerHTML='<div class="aide-tete"><h2 id="aide-clavier-titre">'+X("aideTitre","Raccourcis clavier, façon vim")+'</h2>'+
+    '<span class="aide-mesure" title="'+X("fenetreTitre","Zone d\'affichage de cette fenêtre, en px CSS (cible du site : au moins 943 × 900)")+'">'+X("fenetre","Fenêtre")+' <b data-mesure></b></span>'+
+    '<button type="button" class="b quiet" data-fermer>'+X("fermer","Fermer")+' <kbd>'+X("echap","Échap")+'</kbd></button></div>'+
+    '<p class="aide-intro">'+X("aideIntro",'<b>Mode normal</b> : chaque touche est une commande. <b>Mode insertion</b> (<kbd>i</kbd>) : on écrit, '+
     'même au clavier japonais ; <kbd>Échap</kbd> en ressort. Mode affiché en bas à gauche, interrupteur « Raccourcis » '+
-    'en bas à droite. Les chiffres répondent : pas de compteur.</p>'+
+    'en bas à droite. Les chiffres répondent : pas de compteur.')+'</p>'+
     '<div class="aide-groupes">'+AIDE.map(g=>'<div class="aide-groupe"><h3>'+g[0]+'</h3><dl>'+
       g[1].map(l=>"<dt>"+touches(l[0])+"</dt><dd>"+l[1]+"</dd>").join("")+"</dl></div>").join("")+"</div>";
   D.body.append(aide);
@@ -146,12 +147,12 @@ export function demarrerClavier(page=null){
   const zoneAide=D.querySelector('#pied-etat [data-zone="droite"]');
   const inter=D.createElement("button");
   inter.type="button";inter.className="pied-clavier";inter.setAttribute("role","switch");
-  inter.innerHTML='<span class="case" aria-hidden="true"></span><span class="etiquette">Raccourcis :</span> <b></b>';
-  inter.setAttribute("aria-label","Navigation au clavier façon vim");
+  inter.innerHTML='<span class="case" aria-hidden="true"></span><span class="etiquette">'+X("raccourcis","Raccourcis :")+'</span> <b></b>';
+  inter.setAttribute("aria-label",X("raccourcisNom","Navigation au clavier façon vim"));
   function montrerChoix(){
     inter.setAttribute("aria-checked",String(actifClavier));
-    inter.querySelector("b").textContent=actifClavier?"oui":"non";
-    inter.title=actifClavier?"Navigation au clavier activée : clique pour la couper":"Navigation au clavier coupée : clique pour la réactiver";
+    inter.querySelector("b").textContent=actifClavier?X("oui","oui"):X("non","non");
+    inter.title=actifClavier?X("couperTitre","Navigation au clavier activée : clique pour la couper"):X("activerTitre","Navigation au clavier coupée : clique pour la réactiver");
   }
   function choisirClavier(on,{garder=true}={}){
     actifClavier=on;
@@ -162,7 +163,7 @@ export function demarrerClavier(page=null){
       D.querySelectorAll(".card.actif").forEach(c=>c.classList.remove("actif"));
     }
     montrerChoix();etat();
-    if(garder) dire(on?"Navigation au clavier activée":"Navigation au clavier désactivée");
+    if(garder) dire(on?X("active","Navigation au clavier activée"):X("desactivee","Navigation au clavier désactivée"));
   }
   inter.addEventListener("click",()=>choisirClavier(!actifClavier));
   addEventListener("storage",e=>{if(e.key===CLE_CLAVIER||e.key===null){const v=lireChoix();if(v!==actifClavier) choisirClavier(v,{garder:false});}});
@@ -170,7 +171,7 @@ export function demarrerClavier(page=null){
     montrerChoix();zoneAide.append(inter);
     const b=D.createElement("button");
     b.type="button";b.className="pied-aide";b.setAttribute("aria-keyshortcuts","Shift+?");b.setAttribute("aria-haspopup","dialog");
-    b.innerHTML="<kbd>?</kbd> Aide";b.title="Raccourcis clavier";b.setAttribute("aria-label","Raccourcis clavier (touche ?)");
+    b.innerHTML="<kbd>?</kbd> "+X("aide","Aide");b.title=X("aideBouton","Raccourcis clavier");b.setAttribute("aria-label",X("aideNom","Raccourcis clavier (touche ?)"));
     b.addEventListener("click",ouvrirAide);zoneAide.append(b);
   }
 
@@ -233,7 +234,7 @@ export function demarrerClavier(page=null){
     rangee.sort((a,b)=>Math.abs(centre(a[1])-cx)-Math.abs(centre(b[1])-cx));
     return rangee[0][0];
   }
-  const BORD={h:"Rien à gauche",l:"Rien à droite",j:"Rien en dessous",k:"Rien au-dessus"};
+  const BORD={h:X("gauche","Rien à gauche"),l:X("droite","Rien à droite"),j:X("dessous","Rien en dessous"),k:X("dessus","Rien au-dessus")};
 
   /* ---------- page qui apporte ses touches (leçon en refonte) ---------- */
   if(page){

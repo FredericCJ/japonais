@@ -39,9 +39,9 @@ Règles à garder : aucune règle de correction ou de tirage dans `src/interface
 2. Ajouter l'identifiant à `LECONS` dans `tests/donnees/commun.js`, et le retirer de `SEGMENTS_ROGNES` dans `tests/affichages.spec.js` (défaut corrigé). `tests/clavier.spec.js` et la fin de `tests/progression.spec.js` visent l'ancien affichage : y remplacer la page par une autre, ou retirer le cas.
 3. Lancer `npm test`, puis regarder les captures, comme pour toute page.
 
-La démonstration a sa propre entrée (`demonstration.js`, écoute des mots) et ses libellés en japonais : il lui faut une entrée équivalente et les textes de `libelles.js` dans `page.libelles`. L'entraînement de rapidité n'utilise pas `PageEntrainement`.
+La démonstration est passée : voir sa section. L'entraînement de rapidité n'utilise pas `PageEntrainement`.
 
-**Supprimer l'ancien affichage**, une fois toutes les leçons et la démonstration passées : `src/interface/ancien/`, `src/entrees/entrainement.js`, `src/components/EnTete.astro` et `Mur.astro`, la branche `Base` de `PageEntrainement.astro`, `suivreLecture` dans `src/site/socle.js` et le bloc des pages d'entraînement (avec son aide) dans `src/site/clavier.js`. et les styles `style.css`, `atelier.css`, `clavier.css`, `memoire.css` aux pages qui n'ont pas l'option `refonte`.
+**Supprimer l'ancien affichage**, une fois toutes les leçons passées : `src/interface/ancien/`, `src/entrees/entrainement.js`, `src/components/EnTete.astro` et `Mur.astro`, la branche `Base` de `PageEntrainement.astro`, `suivreLecture` dans `src/site/socle.js` et le bloc des pages d'entraînement (avec son aide) dans `src/site/clavier.js`. et les styles `style.css`, `atelier.css`, `clavier.css`, `memoire.css` aux pages qui n'ont pas l'option `refonte`.
 
 ## Organisation
 
@@ -237,12 +237,13 @@ Elle passe par le même moteur, le même layout et les mêmes composants que les
 | Réglage | Où | Effet |
 |---|---|---|
 | `page.saisie: "latin"` | `donnees.js` | Réponses en lettres latines : minuscules et majuscules confondues, apostrophes typographiques acceptées, accents exigés (un oubli d'accent reçoit le rappel `accents`). Sans ce réglage : kana ou kanji, lettres latines refusées. |
-| `page.libelles` | `donnees.js` | Remplace les textes du moteur (boutons, verdicts, filtres du mur, carte…) : liste complète et valeurs françaises par défaut dans `src/moteur/libelles.js`. |
-| `langue`, `libelles`, `memoire` | propriétés de `PageEntrainement` | `langue` = `lang` de `<html>` (la barrière, le pied et l'aide clavier gardent `lang="fr"`). `libelles` = textes du haut de page, du tableau de bord, du mur et du pied de page (clés et défauts dans chaque composant : `l.cle ?? "texte français"`). `memoire` = phrases du tableau de bord écrites par `memoire.js` (`window.TEXTES_PAGE`). |
+| `page.libelles` | `donnees.js` | Remplace les textes du moteur et de la page de leçon (boutons, verdicts, filtres, carte, séries, bilan…) : listes et valeurs françaises par défaut dans `src/moteur/libelles.js` et `src/interface/lecon/libelles.js`. |
+| `langue`, `libelles`, `memoire` | propriétés de `PageEntrainement` | `langue` = `lang` de `<html>` `libelles` = textes de la page : onglets, progression, pied de page (clés et défauts dans chaque composant : `l.cle ?? "texte français"`). `memoire` = phrases de la progression écrites par `memoire.js` (`window.TEXTES_PAGE`). |
 | `demo: true`, `cadre` | `src/catalogue.js` | Fiche présentée à part sur l'accueil (« Page de démonstration »), hors du décompte des pages et des niveaux ; `cadre` remplace « JLPT » devant le niveau ; réglage des furigana caché. |
-| `html:lang(ja)` | `atelier.css` | Étiquettes écrites par le CSS (« Tableau de bord », « Nuances et cas d'usage », « Point clé », « Piège ») traduites pour une page en japonais. |
+| `window.TEXTES_SITE` | `src/site/textes-ja.js` | Sur une page en japonais, `Base.astro` y écrit les textes communs au site : barre du haut, pied d'état, aide des raccourcis, fenêtre de la clé, progression. Les scripts communs gardent leur texte français quand une clé manque : tout nouveau texte commun doit y entrer (`tests/demonstration.spec.js`). |
+| `html:lang(ja)` | `refonte/cours.css`, `japonais.js` | Étiquette « Nuances et cas d'usage » traduite ; les espaces insécables du français ne s'appliquent qu'au français étudié (`lang="fr"`). |
 
-Restent en français, communs au site (choix de Fred) : l'aide des raccourcis, le pied d'état, la fenêtre de la clé et le détail du panneau « Statistiques » (calendrier, chiffres, liste des erreurs).
+Depuis le passage à la page de leçon (28 déc. 2026), **plus rien de l'interface ne reste en français**. Son entrée (`src/entrees/demonstration.js`) démarre la page de leçon, l'écoute, et remplace en japonais l'aide des raccourcis et les messages de `src/interface/lecon/clavier.js` ; son style propre est `src/styles/demonstration.css`.
 
 **Écoute** : `src/site/ecoute.js` (inclus par l'entrée de cette page seule) lit les mots français avec la synthèse vocale du navigateur (voix française : en ligne dans Chrome et Edge ; Firefox sous Windows seulement si une voix française est installée). Chaque `.mot[lang=fr]` du cours reçoit un bouton ▶ ; dans les exercices, les générateurs écrivent eux-mêmes des `button.ecoute[data-dire]`. Le pied d'état (zone centrale) affiche la voix utilisée ou « 音声なし ». Les transcriptions (`.api`) utilisent « Noto Sans » réduite aux signes utilisés (paramètre `text` de Google Fonts), pour que le tilde des voyelles nasales tienne sur sa lettre.
 

@@ -19,12 +19,14 @@ const MOT=8;    // jusque-là, un mot reste entier aussi dans le texte courant (
 const SANS_ESPACES="script,style,textarea,code,pre,kbd,svg";
 
 /* Espaces insécables du français, à l'affichage seulement (les données ne changent pas) : après « et avant » : %,
-   fine insécable avant ; ? !. Le copier-coller rend des espaces ordinaires (voir copieOrdinaire). */
+   fine insécable avant ; ? !. Sur une page en japonais, seulement dans le français étudié (lang="fr"). Le copier-coller rend des espaces ordinaires (voir copieOrdinaire). */
 export function insecables(s){
   return s.replace(/«[ \t\n]+/g,"«\u00a0").replace(/[ \t\n]+(?=[»:%])/g,"\u00a0").replace(/[ \t\n]+(?=[;?!])/g,"\u202f");
 }
 function espacer(t){
   if(!t.parentElement||t.parentElement.closest(SANS_ESPACES)) return;
+  // page en japonais : les règles françaises ne s'appliquent qu'au français étudié, marqué lang="fr"
+  if(document.documentElement.lang.startsWith("ja")&&!t.parentElement.closest("[lang]").lang.startsWith("fr")) return;
   const s=insecables(t.nodeValue);
   if(s!==t.nodeValue) t.nodeValue=s;
 }
