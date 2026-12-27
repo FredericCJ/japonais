@@ -4,7 +4,10 @@
 // Tests navigateur sur le site construit, servi par `astro preview` (npm test).
 import { defineConfig } from "@playwright/test";
 
-const PORT = 4817; // port peu courant : aucun autre serveur ne doit être pris pour celui-ci
+// Réglables pour que plusieurs arbres de travail testent en même temps :
+//   JAPONAIS_PORT=4818 JAPONAIS_WORKERS=4 npm test
+const PORT = Number(process.env.JAPONAIS_PORT) || 4817; // peu courant : aucun autre serveur ne doit être pris pour celui-ci
+const WORKERS = Number(process.env.JAPONAIS_WORKERS) || (process.env.CI ? 2 : 8);
 const URL_SITE = `http://127.0.0.1:${PORT}/japonais/`;
 const apercu = `npm run preview -- --host 127.0.0.1 --port ${PORT} --ignore-lock`;
 
@@ -12,7 +15,7 @@ export default defineConfig({
   testDir: "./tests",
   testMatch: "*.spec.js", // tests/unite/ relève de node --test
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 8,
+  workers: WORKERS,
   forbidOnly: true,
   reporter: "list",
   timeout: 60_000,
