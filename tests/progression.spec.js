@@ -9,8 +9,9 @@ import { EXERCICES, expect, ouvrir, repondre, test } from "./donnees/commun.js";
 const SAUVEGARDE = fileURLToPath(new URL("./donnees/progression-site.json", import.meta.url));
 const MAINTENANT = new Date("2026-12-27T13:00:00Z"); // le jour de la sauvegarde, une heure après
 
+// maîtrise | détail | à revoir : les trois parties de la ligne de suivi d'une leçon
 const ligne = (maitrise, justes, revoir) =>
-  `Maîtrise ${maitrise} % · 36 réponses · ${justes} % justes · ${revoir} à revoir · vue aujourd'hui`;
+  `Maîtrise ${maitrise} % | 36 réponses · ${justes} % justes · vue aujourd'hui | ${revoir} à revoir`;
 // page → ligne de suivi de l'accueil et nombre d'exercices à revoir
 const SUIVI = {
   "conjugaison-n5": [ligne(0, 19, 28), 28],
@@ -29,7 +30,9 @@ const ATTENDU = {
 
 const releve = (page) => page.evaluate(() => ({
   totaux: Object.fromEntries(["g-today", "g-serie", "g-total", "g-revoir"].map((i) => [i, document.getElementById(i).textContent])),
-  fiches: Object.fromEntries([...document.querySelectorAll(".fiche[data-id]")].map((f) => [f.dataset.id, f.querySelector(".suivi").textContent.replace(/[\u00a0\u202f]/g, " ")])), // les insécables d'affichage mises à part
+  // les insécables d'affichage mises à part
+  fiches: Object.fromEntries([...document.querySelectorAll(".fiche[data-id]")].map((f) => [f.dataset.id,
+    [...f.querySelector(".suivi").children].map((e) => e.textContent.replace(/[\u00a0\u202f]/g, " ")).join(" | ")])),
 }));
 
 async function importer(page, fichier) {

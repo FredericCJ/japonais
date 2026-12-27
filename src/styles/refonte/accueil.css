@@ -1,56 +1,79 @@
 /* SPDX-FileCopyrightText: 2026 FredericCJ
    SPDX-License-Identifier: MPL-2.0 */
 
-/* Habillage de l'accueil actuel (src/pages/index.astro), structure inchangée : sa refonte vient après. */
+/* Accueil (src/pages/index.astro). En une colonne, l'ordre est celui du DOM : reprendre, leçons, chiffres, sauvegarde. À
+   partir de 60rem, les leçons passent à droite et les chiffres sous « Reprendre ». */
 @layer composants{
-  .accueil .wrap{padding-inline:var(--g)}
-  .accueil header.top{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e3) var(--e6);align-items:start;padding-block:var(--e5) var(--e4)}
-  .accueil header.top .course-eyebrow{display:flex;flex-wrap:wrap;gap:0 var(--e3);font-size:.85rem;color:var(--encre-2)}
-  .accueil header.top h1{max-width:14ch}
-  .accueil header.top .lead{max-width:56ch}
-  .accueil .hero-actions{display:flex;flex-wrap:wrap;gap:var(--e2)}
-  .accueil .hero-action.reprise{border-color:var(--accent);color:var(--accent)}
-  .accueil .dash{display:grid;gap:var(--e4);min-width:0}
-  .accueil .dash .nums{border-top:1px solid var(--encre);padding-top:var(--e3)}
-  .accueil .dash .calendrier{--case:1.2rem}
-  .accueil .activite{display:grid;gap:var(--e2)}
-  .accueil .cal-aide{columns:2 18rem;column-gap:var(--e4);font-size:.85rem;color:var(--encre-2)}
-  .accueil .dash .donnees{border-top:1px solid var(--filet);padding-top:var(--e3);font-size:.95rem}
-  /* une seule action pleine dans la vue : « Choisir une leçon » */
-  .accueil .donnees .b:not(.quiet){border-color:var(--contour);background:var(--papier);color:var(--encre)}
+  .accueil .a-grille{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "lecons" "chiffres" "sauvegarde";gap:var(--e5);align-content:start;padding:var(--e4) var(--g) 0}
+  .a-tete{grid-area:tete;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e3);align-content:start}
+  .a-lecons{grid-area:lecons;min-width:0}
+  .a-chiffres{grid-area:chiffres;min-width:0}
+  .a-sauvegarde{grid-area:sauvegarde;min-width:0}
+  .accueil h1{max-width:14ch}
+  .accueil .lead{color:var(--encre-2)}
 
-  .accueil main>section{padding-block:var(--e4)}
-  .accueil section h2{margin-block:0 var(--e3)}
-  .accueil section h3{margin-block:var(--e5) var(--e2)}
-  .fiches{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,28rem),1fr));column-gap:var(--e5)}
-  .fiche{position:relative;display:flex;flex-direction:column;gap:var(--e1);padding-block:var(--e3);border-top:1px solid var(--encre)}
+  .a-carte{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e1);justify-items:start;padding:min(var(--e4),5vw);overflow-wrap:break-word;background:var(--accent-fond)}
+  .a-carte .a-page{font-size:1.2rem;font-weight:600;line-height:1.35}
+  .a-carte .hero-action{margin-top:var(--e2);max-width:100%}
+  .a-note{font-size:.9rem;color:var(--encre-2)}
+  .a-carte .a-note{margin-top:var(--e2);color:var(--encre)}
+
+  .a-titre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--e2);padding-bottom:var(--e2);border-bottom:1px solid var(--encre);font-size:.9rem;color:var(--encre-2)}
+  .accueil .a-titre h2,.accueil .donnees h2{min-width:0;margin:0;font-size:1.35rem;color:var(--encre)}
+  .a-lecons>*+.a-titre{margin-top:var(--e6)}
+  .a-lecons>.a-note{padding-block:var(--e2)}
+  .fiches{list-style:none;padding:0}
+  /* une ligne : titre et détail | maîtrise | à revoir ; toute la ligne ouvre la page, « à revoir » ouvre la révision */
+  .fiche{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 9rem 6.5rem;grid-template-areas:"titre maitrise revoir" "sujet maitrise revoir" "detail maitrise revoir";align-content:center;gap:0 var(--e4);min-height:4.3rem;padding-block:var(--e2);border-bottom:1px solid var(--filet)}
   .fiche:has(h3 a:focus-visible){outline:3px solid var(--encre);outline-offset:3px}
   .fiche h3 a:focus-visible{outline:none;box-shadow:none}
-  .fiche .meta{display:flex;flex-wrap:wrap;gap:0 var(--e3);font-size:.82rem;color:var(--encre-2)}
-  .accueil .fiche h3{margin:0;font-size:1.15rem;line-height:1.35}
+  .accueil .fiche h3{grid-area:titre;margin:0;font-size:1.1rem;line-height:1.35}
   .fiche h3 a{color:var(--encre);text-decoration:none}
   .fiche h3 a::after{content:"";position:absolute;inset:0}
   .fiche:hover h3 a{color:var(--accent);text-decoration:underline}
-  .fiche p{font-size:.95rem}
-  .fiche .suivi{display:grid;gap:.3rem;margin-top:auto;font-size:.85rem;color:var(--encre-2);font-variant-numeric:tabular-nums}
-  .suivi-barre{display:block;height:.3rem;background:var(--vide)}
-  .suivi-barre>span{display:block;height:100%;background:var(--encre)}
-  .suivi-texte b{color:var(--encre)}
-  .fiche .ouvrir{display:none}
-  .fiches-ressources .fiche,.fiches-demo .fiche{border-top-style:dashed}
+  .f-sujet{grid-area:sujet;font-size:.9rem;line-height:1.4;color:var(--encre-2)}
+  .fiche .suivi{display:contents}
+  .suivi-detail{grid-area:detail;font-size:.85rem;line-height:1.4;color:var(--encre-2);font-variant-numeric:tabular-nums}
+  .suivi-maitrise{grid-area:maitrise;align-self:center;display:grid;gap:var(--e1);font-size:.85rem;font-variant-numeric:tabular-nums}
+  .suivi-revoir,.suivi-ajour{grid-area:revoir;place-self:center end;font-size:.9rem;font-variant-numeric:tabular-nums}
+  .suivi-revoir{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:2rem}
+  .fiches-ressources .fiche{grid-template-columns:minmax(0,1fr);grid-template-areas:"titre" "sujet"}
 
+  .accueil .dash{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4);align-content:start;overflow-wrap:break-word}
+  .accueil .activite,.accueil .cal-bloc{min-width:0;grid-template-columns:minmax(0,1fr)}
+  .accueil .dash .nums{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--encre);padding-top:var(--e3)}
+  .accueil .dash .calendrier{--case:1.2rem}
+  .accueil .activite{display:grid;gap:var(--e2)}
+  .cal-aide{display:grid;gap:var(--e2);max-width:65ch;font-size:.85rem;color:var(--encre-2)}
+
+  .a-sauvegarde{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4) var(--e6);align-content:start;padding-top:var(--e4);border-top:1px solid var(--encre)}
+  .accueil .donnees{display:grid;gap:var(--e2);align-content:start;font-size:.95rem}
+  .donnees p{max-width:65ch}
+  /* une seule action pleine dans la vue : « Reprendre » ou « Commencer » */
+  .accueil .donnees .b:not(.quiet){border-color:var(--contour);background:var(--papier);color:var(--encre)}
+  .accueil .sauvegarde-pages{min-width:0}
+  .accueil .sauvegarde-pages h3{margin:0 0 var(--e2)}
   .table-sauvegarde td{vertical-align:middle}
   .table-sauvegarde tbody th{font-weight:500}
-  .table-sauvegarde th .chip{margin-right:var(--e2)}
+  .table-sauvegarde th a{display:inline-block;min-width:1.5rem;padding-block:.15rem}
   .table-sauvegarde .b{min-height:2.1rem;padding:.2rem .7rem;font-size:.85rem}
-  .accueil footer{padding-block:var(--e4);border-top:1px solid var(--filet);font-size:.9rem;color:var(--encre-2)}
+  .accueil footer{grid-column:1/-1;padding-block:var(--e4);border-top:1px solid var(--filet);font-size:.9rem;color:var(--encre-2)}
 
+  @container corps (max-width:14rem){
+    .accueil .dash .nums{grid-template-columns:minmax(0,1fr)}
+  }
+  @container corps (min-width:34rem){
+    .accueil .dash .nums{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
   @container corps (min-width:60rem){
-    .accueil header.top{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:repeat(3,auto) 1fr}
-    .accueil header.top>:not(.dash){grid-column:1}
-    .accueil header.top>.dash{grid-column:2;grid-row:1/span 4}
+    .accueil .a-grille{grid-template-columns:minmax(0,28rem) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"tete lecons" "chiffres lecons" "sauvegarde sauvegarde";column-gap:var(--e6)}
+    .accueil .dash .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .accueil .dash .calendrier{--case:.8rem}
+    .a-sauvegarde{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
   }
   @container corps (max-width:40rem){
+    .fiche{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"titre titre" "sujet sujet" "maitrise revoir" "detail detail";gap:var(--e1) var(--e3)}
+    .suivi-maitrise{max-width:14rem}
     .table-sauvegarde,.table-sauvegarde tbody,.table-sauvegarde tr,.table-sauvegarde th,.table-sauvegarde td{display:block}
     .table-sauvegarde thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
     .table-sauvegarde tr{padding-block:var(--e2);border-bottom:1px solid var(--filet)}

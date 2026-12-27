@@ -5,7 +5,7 @@
 @layer composants{
   .pied-etat{
     position:fixed;inset:auto 0 0;z-index:30;display:flex;align-items:stretch;min-height:1.75rem;
-    background:var(--encre);color:#fff;font-size:.82rem;line-height:1.2;
+    background:var(--encre);color:#fff;font-size:.82rem;line-height:1.2;container:pied/inline-size;
   }
   .pied-zone{display:flex;align-items:stretch;min-width:0}
   .pied-zone[data-zone="gauche"]{flex:0 1 auto}
@@ -27,8 +27,14 @@
   .pied-clavier[aria-checked="true"] .case::before{content:"✓"}
   .pied-etat kbd{border-color:#fff;background:#fff;color:var(--encre)}
 
-  @media (max-width:40rem){
+  /* en container query, rem suit la taille du texte : à 200 %, le pied s'allège au lieu de se chevaucher */
+  @container pied (max-width:32rem){
     .pied-page,.pied-pos,.pied-zone[data-zone="centre"],.pied-clavier .etiquette{display:none}
+  }
+  @container pied (max-width:16rem){
+    .pied-zone{flex-wrap:wrap}
+    .pied-mode{min-width:0}
+    .pied-zone>*,.pied-etat button{padding-inline:.35rem}
   }
   @media print{.pied-etat{display:none}}
   @media (forced-colors:active){

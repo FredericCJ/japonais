@@ -23,6 +23,7 @@
   b,strong,th{font-weight:600}
   small{font-size:.85rem}
   p{text-wrap:pretty}
+  h1,h2,h3{overflow-wrap:break-word} /* texte agrandi : un mot plus large que l'écran se coupe au lieu de déborder */
 
   /* japonais : coupures entre groupes de mots, jamais n'importe où ; un peu plus grand que le texte latin */
   :lang(ja){word-break:auto-phrase;line-break:strict}
