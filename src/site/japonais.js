@@ -4,7 +4,8 @@
 /* Texte affiché des pages en refonte : espaces insécables du français, mots japonais courts gardés entiers, et
    lang="ja" sur tout passage japonais, posé à l'exécution s'il manque (pages en refonte) : sans lui, le navigateur ne sait
    ni couper entre les groupes de mots (word-break:auto-phrase) ni choisir les bons glyphes.
-   - .jp, .ctx et <ruby> reçoivent l'attribut ;
+   - .jp, .ctx et <ruby> reçoivent l'attribut ; un <ruby> qui en suit un autre sans rien entre eux (一番忙しい) reçoit aussi
+     la classe suite, qui écarte un peu les deux lectures (base.css) ;
    - ailleurs, chaque suite de caractères japonais est mise dans <span lang="ja"> (classe ja-mot si elle est courte : elle
      ne se coupe alors pas dans un titre, un bouton ou un onglet, voir base.css).
    Le texte lui-même ne change pas (textContent identique). Un parent en flex ou en grille reçoit le texte entier dans un
@@ -41,6 +42,15 @@ function motEntier(e){
   if(s&&s.length<=MOT&&!/\s/.test(s)) e.classList.add("ja-court");
 }
 
+// ce qui précède r, même hors des <span> ou <b> qui l'entourent, est-il un autre <ruby> ?
+function suitUnRuby(r){
+  let n=r;
+  while(!n.previousSibling&&n.parentElement&&n.parentElement.matches("span,b,strong,em")) n=n.parentElement;
+  n=n.previousSibling;
+  while(n&&n.nodeType===1&&n.tagName!=="RUBY") n=n.lastChild;
+  return !!n&&n.tagName==="RUBY";
+}
+
 function marquerTexte(t){
   const parent=t.parentElement,s=t.nodeValue;
   if(!parent||!A_DU_JAPONAIS.test(s)||parent.closest(IGNORES)) return;
@@ -65,7 +75,7 @@ export function marquerJaponais(racine){
   if(racine.nodeType!==1) return;
   const elements=[...racine.querySelectorAll(".jp,.ctx,ruby")];
   if(racine.matches(".jp,.ctx,ruby")) elements.push(racine);
-  elements.forEach(e=>{if(!e.closest("[lang|=ja]")) e.lang="ja";motEntier(e);});
+  elements.forEach(e=>{if(!e.closest("[lang|=ja]")) e.lang="ja";motEntier(e);if(e.tagName==="RUBY"&&suitUnRuby(e)) e.classList.add("suite");});
   const marche=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT),textes=[];
   while(marche.nextNode()) textes.push(marche.currentNode);
   textes.forEach(t=>{espacer(t);marquerTexte(t);});
