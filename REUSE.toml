@@ -12,7 +12,7 @@ SPDX-FileCopyrightText = "2026 FredericCJ"
 SPDX-License-Identifier = "MPL-2.0"
 
 [[annotations]]
-path = [".nvmrc", "tests/donnees/progression-site.json"]
+path = [".nvmrc", "tests/donnees/progression-site.json", "tests/donnees/conjugaison-n5.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 FredericCJ"
 SPDX-License-Identifier = "MPL-2.0"
