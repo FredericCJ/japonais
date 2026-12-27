@@ -2,46 +2,29 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-/* Page d'entraînement historique « Conjugaison : godan, ない, て, passé (N5) ».
-   Elle garde son propre moteur (src/lecons/conjugaison-n5/app.js) mais partage le socle, le style atelier,
-   le haut de page, le tableau de bord, le mur et le pied de page des autres pages.
-   Verbes et conjugaison : src/lecons/conjugaison-n5/langue.js, partagé avec l'entraînement
-   de rapidité (page conjugaison-n5-rapidite, lien dans le haut de page, le mode d'emploi et avant le mur). */
-import Base from "../layouts/Base.astro";
-import EnTete from "../components/EnTete.astro";
-import TableauDeBord from "../components/TableauDeBord.astro";
-import Mur from "../components/Mur.astro";
-import PiedDePage from "../components/PiedDePage.astro";
-import script from "../entrees/conjugaison-n5.js?paquet";
-import { fiche } from "../catalogue.js";
-const f = fiche("conjugaison-n5");
+/* Page d'entraînement « Conjugaison : godan, ない, て, passé (N5) ».
+   Texte de la leçon ci-dessous ; données et exercices : src/lecons/conjugaison-n5/donnees.js. Verbes et règles :
+   src/lecons/conjugaison-n5/langue.js, partagé avec l'entraînement de rapidité (page conjugaison-n5-rapidite, lien dans
+   le haut de page, le mode d'emploi et avant le mur). */
+import PageEntrainement from "../layouts/PageEntrainement.astro";
+import script from "../entrees/entrainement.js?lecon=conjugaison-n5&paquet";
 const rapidite = new URL(import.meta.env.BASE_URL, Astro.site).href + "conjugaison-n5-rapidite/";
-const titre = "Conjugaison : godan, ない, て, passé (N5)";
-const description = "Page d'entraînement de conjugaison japonaise niveau N5 en français : verbes godan par terminaison, faux ichidan en -iru/-eru (帰る, 入る, 走る, 知る, 切る), négation en ない, forme て et passé (た, なかった, ました, ませんでした). Leçon détaillée, exercices à remplir après chaque thème, grand mur d'exercices mélangés et carte de maîtrise par terminaison et par forme. Drill, quiz et cahier de conjugaison interactif.";
-// couleurs de thème (palette commune --c1 à --c8) et furigana au-delà du N5
-const stylePropre = `:root{--t-gd:var(--c1); --t-fx:var(--c4); --t-na:var(--c2); --t-te:var(--c3); --t-pa:var(--c5); --t-mx:var(--c8);}
-body.furi-n4 ruby.n5 rt{display:none}`;
 ---
-<Base titre={titre} description={description} script={script} stylePropre={stylePropre} classeBody="furi-n4">
-  <EnTete niveau={f.niveau} sujet={f.sujet} titre={"Conjuguer sans hésiter : godan, ない, て, passé"}
-    chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux verbes et revient sur les terminaisons que tu rates. Ta progression est gardée d'un jour à l'autre."} debut="#godan"
-    voisine={{ href: rapidite, texte: "Entraînement de rapidité" }}>
-    <TableauDeBord id="conjugaison-n5" furi="n4" niveau={f.niveau} libelleForme="Terminaison demandée"
-      resumeCarte="15 familles × 8 formes · clique une case pour lancer une série ciblée"
-      ariaCarte="Carte de maîtrise par terminaison et par forme" />
-  </EnTete>
-
-<nav class="bar" aria-label="Thèmes"><div class="wrap">
-  <a href="#godan" style="--c:var(--t-gd)">Godan</a>
-  <a href="#faux" style="--c:var(--t-fx)">Faux ichidan</a>
-  <a href="#negation" style="--c:var(--t-na)">Négation ない</a>
-  <a href="#te" style="--c:var(--t-te)">Forme て</a>
-  <a href="#passe" style="--c:var(--t-pa)">Passé</a>
-  <a href="#carte" style="--c:var(--t-mx)">Vue d'ensemble</a>
-  <a href="#mur" style="--c:var(--accent)">Le mur</a>
-</div></nav>
-
-<main class="wrap" id="lesson">
+<PageEntrainement
+  id="conjugaison-n5"
+  titre={"Conjugaison : godan, ない, て, passé (N5)"}
+  description={"Page d'entraînement de conjugaison japonaise niveau N5 en français : verbes godan par terminaison, faux ichidan en -iru/-eru (帰る, 入る, 走る, 知る, 切る), négation en ない, forme て et passé (た, なかった, ました, ませんでした). Leçon détaillée, exercices à remplir après chaque thème, grand mur d'exercices mélangés et carte de maîtrise par terminaison et par forme. Drill, quiz et cahier de conjugaison interactif."}
+  h1={"Conjuguer sans hésiter : godan, ない, て, passé"}
+  chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux verbes et revient sur les terminaisons que tu rates. Ta progression est gardée d'un jour à l'autre."}
+  debut="#godan"
+  script={script}
+  voisine={{ href: rapidite, texte: "Entraînement de rapidité" }}
+  ariaCarte="Carte de maîtrise par terminaison et par forme"
+  libelles={{
+    murIntro: `Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur les cases de la carte que tu rates ou que tu n'as pas encore vues. Chaque erreur ajoute une variante à la fin du mur. Relance autant de fois que tu veux : les verbes, les phrases et les formes changent à chaque tirage. Pour travailler la vitesse plutôt que la règle : l'<a href="${rapidite}">entraînement de rapidité</a>.`,
+    piedNote: "Les exercices à écrire acceptent les kana comme les kanji. La ponctuation et un よ ou un ね final ne comptent pas.",
+  }}
+>
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">
   <h2>Comment t'en servir sur plusieurs jours</h2>
@@ -55,7 +38,7 @@ body.furi-n4 ruby.n5 rt{display:none}`;
   <p><b>Pour gagner en vitesse</b>, une fois les règles en place : l'<a href={rapidite}>entraînement de rapidité</a>. Un verbe, une forme, Entrée, en hiragana ou en Hepburn, chronométré.</p>
 </section>
 
-<section id="godan" style="--c:var(--t-gd)">
+<section id="godan" data-t="gd">
   <div class="kicker">Thème 1</div>
   <h2>Les verbes godan, terminaison par terminaison</h2>
   <p>Le japonais a trois familles de verbes. Les <b>godan</b> (五段, « cinq rangées », aussi appelés groupe 1 ou verbes en u) sont les plus nombreux. Les <b>ichidan</b> (一段, « une rangée », groupe 2, verbes en ru) se terminent tous par ‑iru ou ‑eru. Et il y a deux irréguliers : する et <span class="jp">[来|く]る</span>.</p>
@@ -120,7 +103,7 @@ body.furi-n4 ruby.n5 rt{display:none}`;
   <div class="drill" data-topic="gd" data-n="14" data-title="Application : les godan"></div>
 </section>
 
-<section id="faux" style="--c:var(--t-fx)">
+<section id="faux" data-t="fx">
   <div class="kicker">Thème 2</div>
   <h2>Les faux ichidan&nbsp;: ‑iru et ‑eru qui sont des godan</h2>
   <p>Ces verbes ont la tête d'un ichidan (‑iru, ‑eru) mais se conjuguent comme <span class="jp">[作|つく]る</span> : る passe par ら, り, って. Il n'y a aucune règle pour les deviner, il faut les apprendre comme une liste. Bonne nouvelle : la liste des verbes courants est courte.</p>
@@ -162,7 +145,7 @@ body.furi-n4 ruby.n5 rt{display:none}`;
   <div class="drill" data-topic="fx" data-n="14" data-title="Application : godan déguisés ou vrais ichidan ?"></div>
 </section>
 
-<section id="negation" style="--c:var(--t-na)">
+<section id="negation" data-t="na" data-nav="Négation ない">
   <div class="kicker">Thème 3</div>
   <h2>La négation&nbsp;: ない et ません</h2>
   <p>Deux registres. La forme <b>ない</b> est la négation neutre (entre amis, dans la tête, à l'écrit simple). La forme <b>ません</b> est la négation polie, construite sur le même radical que ます.</p>
@@ -186,7 +169,7 @@ body.furi-n4 ruby.n5 rt{display:none}`;
   <div class="drill" data-topic="na" data-n="14" data-title="Application : la négation"></div>
 </section>
 
-<section id="te" style="--c:var(--t-te)">
+<section id="te" data-t="te">
   <div class="kicker">Thème 4</div>
   <h2>La forme て</h2>
   <p>La forme て relie : elle enchaîne des actions, demande (<span class="jp">てください</span>), décrit une action en cours (<span class="jp">ています</span>), permet (<span class="jp">てもいい</span>), interdit (<span class="jp">てはいけない</span>). Elle ne dit rien du temps : c'est le dernier verbe de la phrase qui le fixe.</p>
@@ -220,7 +203,7 @@ body.furi-n4 ruby.n5 rt{display:none}`;
   <div class="drill" data-topic="te" data-n="14" data-title="Application : la forme て"></div>
 </section>
 
-<section id="passe" style="--c:var(--t-pa)">
+<section id="passe" data-t="pa">
   <div class="kicker">Thème 5</div>
   <h2>Le passé&nbsp;: た, なかった, ました, ませんでした</h2>
   <p>Quatre formes, deux questions : positif ou négatif, neutre ou poli. Chaque forme se construit sur une base que tu connais déjà.</p>
@@ -251,7 +234,7 @@ body.furi-n4 ruby.n5 rt{display:none}`;
   <div class="drill" data-topic="pa" data-n="14" data-title="Application : le passé"></div>
 </section>
 
-<section id="carte" style="--c:var(--t-mx)">
+<section id="carte" data-nav="Vue d'ensemble" style="--c:var(--t-mx)">
   <div class="kicker">Synthèse</div>
   <h2>Vue d'ensemble&nbsp;: huit formes, dix verbes</h2>
   <div class="tw"><table>
@@ -270,9 +253,4 @@ body.furi-n4 ruby.n5 rt{display:none}`;
   <div class="note"><p><b>Trois réflexes.</b> Rangée a pour ない et なかった. Rangée i pour tout ce qui finit en ます. Les quatre groupes de terminaisons (って, んで, いて/いで, して) pour て et た, avec <span class="jp">[行|い]って</span> en exception et les faux ichidan dans la colonne って.</p></div>
 </section>
 
-<Mur nav={false}>
-  <p>Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur les cases de la carte que tu rates ou que tu n'as pas encore vues. Chaque erreur ajoute une variante à la fin du mur. Relance autant de fois que tu veux : les verbes, les phrases et les formes changent à chaque tirage. Pour travailler la vitesse plutôt que la règle : l'<a href={rapidite}>entraînement de rapidité</a>.</p>
-</Mur>
-<PiedDePage id="conjugaison-n5">Les exercices à écrire acceptent les kana comme les kanji. La ponctuation et un よ ou un ね final ne comptent pas.</PiedDePage>
-</main>
-</Base>
+</PageEntrainement>

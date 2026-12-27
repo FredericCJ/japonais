@@ -7,17 +7,21 @@ export function creerTirage({N,alea,poids,factories}){
   const {rnd,shuffle,pickW}=alea;
   let liste=null;
   const FACT=()=>liste||(liste=factories()); // les fabriques de la page, faites une seule fois
+  // poids d'une fabrique dans les séries d'un thème ("all" : le mur), 0 = jamais. Par défaut : son thème et le mur ;
+  // un générateur peut le fixer lui-même (series:{all:1,na:1,gd:2}), par exemple pour servir plusieurs thèmes
+  const part=(f,theme)=>f.series?f.series[theme]||0:theme==="all"?((N.THEME[f.t]||{mur:true}).mur!==false?1:0):f.t===theme?1:0;
   function build(topic,n,mode,focus){
     const used=new Set(),shares=N.dosage[mode]||N.dosage.all;
     let pool=focus?FACT().filter(f=>f.cells&&f.cells.has(focus)) // série ciblée : tous thèmes confondus
-      :FACT().filter(f=>topic==="all"?(N.THEME[f.t]||{mur:true}).mur!==false:f.t===topic);
+      :FACT().filter(f=>part(f,topic)>0);
+    const theme=focus||topic==="all"?null:topic;
     const mult=new Map(),items=[];
     const drawFrom=(P,k)=>{
       let tries=0;
       while(k>0&&P.length&&tries<k*6){
         tries++;
-        const i=pickW(P,f=>poids(f.skill)*f.poids*(mult.get(f)||1)),f=P[i];
-        const it=f.make(used,focus);
+        const i=pickW(P,f=>poids(f.skill)*f.poids*(focus?1:part(f,topic))*(mult.get(f)||1)),f=P[i];
+        const it=f.make(used,focus,theme);
         if(!f.gen) P.splice(i,1); else mult.set(f,(mult.get(f)||1)*.35);
         if(it){it.make=f;items.push(it);k--;}
       }
@@ -43,5 +47,5 @@ export function creerTirage({N,alea,poids,factories}){
     return shuffle(items);
   }
 
-  return {fabriques:FACT,build,buildRevision};
+  return {fabriques:FACT,part,build,buildRevision};
 }

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import {creerMoteur} from "../../src/moteur/moteur.js";
 import {creerCorrection} from "../../src/moteur/correction.js";
 import {creerAlea,graine} from "../../src/moteur/alea.js";
-import {vide,propre,REGLAGES} from "../../src/moteur/progression.js";
+import {vide,REGLAGES} from "../../src/moteur/progression.js";
 import {kanji} from "../../src/moteur/texte.js";
 import {lecon} from "./outils/lecon.js";
 
@@ -39,9 +39,4 @@ test("transformation : règle d'un jeton ajoutée à l'indice",()=>{
   const k=o=>({transformations:[["k1","perm","{TE}もいいです","{TE}もいい","Sans です.",void 0,o]]});
   assert.equal(faire(moteur(k({})),"k1").hint,"Sans です.");
   const it=faire(moteur(k({regle:"TE"})),"k1","食");assert.match(it.hint,/^Sans です\. .*ichidan/);assert.equal(it.why2,it.hint);assert.equal(it.why,"Sans です.");
-});
-test("ancien nom du réglage des furigana (n4) : compris par une page au moteur commun, laissé aux autres",()=>{
-  const furi=(v,set)=>propre({v:1,set:{furi:v}},set).set.furi;
-  assert.equal(furi("n4",REGLAGES),"connu");assert.equal(furi("none",REGLAGES),"none");
-  assert.equal(furi("n4",{furi:"n4",hint:1}),"n4");assert.equal(furi("n4"),"n4");
 });

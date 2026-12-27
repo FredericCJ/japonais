@@ -47,6 +47,11 @@ test("état lu : valeurs étranges écartées ou bornées",()=>{
   const S=propre({v:1,sk:{a:[9,"3",1,"2026-01-01"],b:"x",c:[-4]},days:{"2026-01-01":[1,1],hier:[1]},set:{furi:"all",x:{}},err:[{k:"a",r:5},null,{}],meta:{vu:"12",m:250,pos:{id:"s",f:4}},autre:1});
   assert.deepEqual(S,{v:1,sk:{a:[5,3,1,"2026-01-01",0,0],c:[0,0,0,"",0,0]},days:{"2026-01-01":[1,1,0]},set:{furi:"all"},err:[{k:"a",t:"",tn:"",q:"",r:"5",s:"",d:0}],meta:{vu:12,m:100,pos:{id:"s",nom:"",f:1,d:0}}});
 });
+test("réglage des furigana d'avant le moteur commun : « n4 » devient « connu », seulement pour une page qui l'emploie",()=>{
+  const lu=(furi,set)=>propre({v:1,set:{furi,hint:0}},set).set;
+  assert.deepEqual(lu("n4",{furi:"connu",hint:1}),{furi:"connu",hint:0});assert.deepEqual(lu("all",{furi:"connu"}),{furi:"all",hint:0});
+  assert.equal(lu("n4",{furi:"n4"}).furi,"n4","page de rapidité");assert.equal(lu("n4").furi,"n4","accueil, export et import");
+});
 test("statistiques : jours de suite, record, totaux de plusieurs pages",t=>{
   horloge(t);const auj=new Date(),j=n=>jour(decale(auj,-n));
   const A={days:{[j(1)]:[5,4,60],[j(2)]:[3,3,0],[j(3)]:[0,0,20]}},B={days:{[j(2)]:[1,0,0],[j(6)]:[1,1,0],[j(7)]:[0,0,400],[j(8)]:[2,1,0]}};

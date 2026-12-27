@@ -34,7 +34,7 @@ export function creerMaitrise(moteur){
     rows.forEach(r=>{
       h+="<tr><td>"+rb(nomCase(C.lignes,r))+"</td>"+cols.map(c=>{
         const id=r+"|"+c;if(!cells.has(id)) return "<td></td>";
-        const s=S.sk["@"+id],l=s?String(s[0]):"n";
+        const s=S.sk[N.competenceCase(id)],l=s?String(s[0]):"n";
         const lab=kanji(nomCase(C.lignes,r))+", "+kanji(nomCase(C.colonnes,c))+(s?tx("niveau",{n:s[0],r:s[1]}):TX.pasVu);
         return '<td><button type="button" class="cell" data-cell="'+id+'" data-l="'+l+'" title="'+lab+'" aria-label="'+lab+'">'+(s?s[0]:"")+'</button></td>';
       }).join("")+"</tr>";

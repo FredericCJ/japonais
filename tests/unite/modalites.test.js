@@ -71,9 +71,6 @@ test("carte de maîtrise : chaque exercice a sa case, chaque case donne une sér
 test("progression enregistrée par l'ancienne page : gardée, réglage des furigana compris",()=>{
   const S=propre(sauvegarde,REGLAGES);
   assert.equal(sauvegarde.set.furi,"n4");assert.equal(S.set.furi,"connu");assert.deepEqual(S.sk,sauvegarde.sk);assert.equal(S.err.length,sauvegarde.err.length);
-  assert.equal(propre({v:1,set:{furi:"all"}},REGLAGES).set.furi,"all");
-  assert.equal(propre(sauvegarde,{furi:"n4",hint:1}).set.furi,"n4","les pages à moteur propre gardent leur nom");
-  assert.equal(propre(sauvegarde).set.furi,"n4","export et accueil : rien n'est réécrit");
 });
 test("toute réponse affichée est acceptée, en kana et en kanji",()=>{
   for(const hint of [1,0]){const m=moteur({hint},hint+5);for(const it of m.build("all",300,"ecrire")) for(const r of [kana(it.answer),kanji(it.pre+it.answer)]) assert.ok(it.acc.test(m.norm(r)),it.skill+" "+r);}
