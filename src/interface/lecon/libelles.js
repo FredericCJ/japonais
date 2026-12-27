@@ -16,7 +16,7 @@ export function creerTextes({N}){
     bilan:"Fin de la série",bilanScore:"{juste} sur {total}",bilanPremier:"juste{s} du premier coup",bilanAide:"{n} avec de l'aide",bilanFaux:"{n} faux",variante:"Variante ajoutée en fin de série.",
     bilanParfait:"Aucune faute.",reprendre:"À reprendre",reviser:"Réviser mes erreurs",ajouter:"Ajouter 20 exercices",ajouterCible:"Ajouter 12 exercices",poser:"Pose les morceaux dans l'ordre.",
     versNuances:"Continuer : les nuances",versTheme:"Continuer : {nom}",
-    revenir:"Revenir à ma série",rienARevoir:"Aucune erreur à revoir pour l'instant.",
+    revenir:"Revenir à ma série",titreCible:"Série ciblée",titreRevision:"Révision",rienARevoir:"Aucune erreur à revoir pour l'instant.",
     commencer:"Commencer : {nom}",inviteTheme:"Les exercices commencent avec le premier thème.",
     inviteTout:"Tu as fait le tour de la leçon. Mélange maintenant tous les thèmes."
   },N.page.libelles||{});

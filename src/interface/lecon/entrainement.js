@@ -28,8 +28,8 @@ export function creerEntrainement({moteur,textes,racine,titre,nombre,nomCase,cre
     const serie=creerSerie(moteur,{theme:sorte==="libre"?sTheme.value:"all",n:+sNombre.value,mode:sorte==="libre"?sType.value:"all"});
     reglerSerie(serie);
     const g={sorte,vue:null};
-    g.vue=creerVue(serie,{titre,annonce,suites:()=>suitesDe(g.vue,sorte)});
-    if(sorte!=="libre"){const r=bouton("b ghost",T.revenir);r.addEventListener("click",()=>revenir({focus:true}));g.vue.bandeau.append(r);}
+    g.vue=creerVue(serie,{titre:sorte==="cible"?T.titreCible:sorte==="revision"?T.titreRevision:titre,annonce,suites:()=>suitesDe(g.vue,sorte)});
+    if(sorte!=="libre"){const r=bouton("b quiet",T.revenir);r.addEventListener("click",()=>revenir({focus:true}));g.vue.bandeau.append(r);}
     gardees.set(k,g);
     return g;
   }
@@ -52,7 +52,7 @@ export function creerEntrainement({moteur,textes,racine,titre,nombre,nomCase,cre
     entrer(){if(!cle||!gardees.has(cle)) revenir();else montrer(cle);},
     cibler(c,{focus=true}={}){ // case « ligne|colonne » de la carte de maîtrise
       const k="cible:"+c,[a,b]=c.split("|"),g=gardees.get(k);
-      if(!g||g.vue.finie) fabriquer(k,"cible",s=>{s.cible=c;},TX.ciblee+"<b>"+rb(nomCase(N.carte.lignes,a))+"</b>, "+rb(nomCase(N.carte.colonnes,b)));
+      if(!g||g.vue.finie) fabriquer(k,"cible",s=>{s.cible=c;},"<b>"+rb(nomCase(N.carte.lignes,a))+"</b>, "+rb(nomCase(N.carte.colonnes,b)));
       montrer(k,{focus});
     },
     // erreurs à revoir : reprend la révision commencée si elle contient tout ce qui est à revoir, sinon la refait

@@ -58,7 +58,13 @@ export function demarrerLecon(lecon){
   const colle=el=>{if(!el||!el.checkVisibility()||getComputedStyle(el).position!=="sticky") return 0;return el.offsetHeight;};
   const haut=()=>colle($("barre"))+(vues&&vues.courante&&vues.courante.vue==="lecon"?colle($("sel-theme")):0);
   const bas=()=>innerHeight-PiedEtat.hauteur();
-  const publierHaut=()=>R.style.setProperty("--haut",haut()+"px"); // pour scroll-padding-top (lecon.css)
+  // pour lecon.css : data-barre-haute (barre sur deux rangées), data-bas (moins de 46 rem de haut), --haut (scroll-padding-top)
+  function publierHaut(){
+    const rem=parseFloat(getComputedStyle(R).fontSize);
+    R.toggleAttribute("data-barre-haute",$("barre").offsetHeight>4*rem);
+    R.toggleAttribute("data-bas",innerHeight<46*rem);
+    R.style.setProperty("--haut",haut()+"px");
+  }
   /* amène un élément dans la zone utile. debut : la carte vient d'être ouverte, elle se place en haut si elle n'aurait pas la
      place de sa correction ; sinon, le plus petit défilement qui la montre en entier. */
   function placer(el,{debut=false}={}){
@@ -204,6 +210,7 @@ export function demarrerLecon(lecon){
   vues.demarrer(r=>{if(precedente&&precedente.id===r.entree.id&&precedente.f>.05) allerPosition(r.entree,precedente.f);});
   lu=vues.courante.vue==="lecon"&&!precedente; // une première visite compte dès l'ouverture
   main.classList.add("pret");
+  addEventListener("resize",publierHaut,{passive:true});
   if(window.ResizeObserver) new ResizeObserver(()=>{publierHaut();panneau.verifierPlace();entrainement.vues().forEach(v=>v.ajuster());}).observe(pageLecon.parentNode);
   // au clic ou au toucher dans un champ : la carte se place pour que sa correction tienne à l'écran
   D.addEventListener("focusin",e=>{

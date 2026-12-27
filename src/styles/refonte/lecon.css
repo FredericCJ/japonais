@@ -6,7 +6,12 @@
 @layer composants{
   .page-lecon:not(.pret){visibility:hidden} /* le script choisit la vue et le thème : pas d'éclair de la page entière */
   html:has(.page-lecon){scroll-padding-top:calc(var(--haut,var(--h-barre)) + var(--e2))} /* --haut : tout ce qui colle en haut */
+  .entrees>section[id]{scroll-margin-top:100vh} /* le saut du navigateur vers un thème, à l'ouverture, va au haut de la page */
   .page-lecon>.vue[hidden],.entrees>section[hidden]{margin:0;padding:0;border:0}
+
+  /* texte très agrandi : la barre passe sur deux rangées (data-barre-haute, posé par page.js) ; elle ne colle plus */
+  [data-barre-haute] .barre{position:static}
+  [data-barre-haute] .sel-theme{top:0}
 
   /* ---------- vue Leçon ---------- */
   .lecon-page{--place:texte}
@@ -46,7 +51,6 @@
 
   /* ---------- panneau ---------- */
   .exo{gap:.6rem;padding-block:var(--e3) 0;padding-inline:6px} /* 6px : le trait de focus n'est pas rogné */
-  @container corps (min-width:60rem){.exo{container:exo/size}} /* il a une hauteur : la fenêtre moins la barre et le pied */
   .exo[hidden]{display:none}
   .exo-choix{flex-wrap:nowrap;font-size:.9rem}
   .exo .serie-tete{flex-wrap:wrap;align-items:center;gap:var(--e1) var(--e3)}
@@ -56,7 +60,7 @@
   .exo-accueil{display:grid;justify-items:start;gap:var(--e3);padding-top:var(--e4);border-top:1px solid var(--encre)}
 
   /* ---------- série ---------- */
-  .serie{display:flex;flex-direction:column;gap:.6rem;min-width:0}
+  .serie{display:flex;flex-direction:column;gap:.6rem;min-width:0;container:vue-serie/inline-size}
   .serie-tete{flex-wrap:nowrap}
   .serie-tete h3,.texte .serie-tete h3{margin:0;min-width:0;font-size:1rem;letter-spacing:0;text-wrap:wrap}
   .serie-tete .compte{flex:none}
@@ -74,6 +78,13 @@
   .serie-nav button[aria-pressed="false"]:not(:hover){text-decoration-line:none}
   .serie-nav button[aria-pressed="true"]{text-decoration-thickness:3px}
   .serie-nav button[aria-pressed="true"]::before{content:"✓ "}
+
+  /* étroit : Précédent et Suivant de part et d'autre, le reste dessous ; le début de phrase passe au-dessus du champ */
+  @container vue-serie (max-width:27rem){
+    .serie-nav .milieu{order:3;flex:1 0 100%}
+    .serie .card .row .ctx:first-child{flex:1 0 100%}
+    .serie .card input.ans{flex-basis:9rem}
+  }
 
   /* ---------- carte ----------
      Ordre fixe : énoncé, réponse, actions, correction. Rien de ce qui précède les actions ne change de taille quand la
@@ -118,28 +129,27 @@
   .serie .fb .verdict small{color:var(--encre-2);font-weight:400}
   .serie .fb s{color:var(--bad)}
 
-  /* panneau bas (14 et 27 pouces à 150 %) : tout se resserre pour que la carte tienne avec sa correction */
-  @container exo (max-height:46rem){
-    .exo>.serie{gap:.4rem}
-    .exo .serie-tete:has(.exo-choix:not([hidden])) h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-    .exo .exo-choix button{min-height:1.8rem;padding-block:0}
-    .exo .card{gap:.5rem;padding:.5rem .9rem .6rem}
-    .exo .card .q{line-height:1.45}
-    .exo .card .q .jp{font-size:1.2rem}
-    .exo .card input.ans{height:2.6rem;font-size:1.2rem}
-    .exo .opts{gap:.35rem}
-    .exo .opts button{min-height:2.3rem;padding-block:.1rem;font-size:1.05rem;line-height:1.4}
-    .exo .tiles{gap:.35rem}
-    .exo .tiles button{min-height:2.2rem;padding-block:.1rem;font-size:1.05rem;line-height:1.4}
-    .exo .fb{line-height:1.45}
-    .exo .fb .why{font-size:.92rem}
-  }
+  /* fenêtre basse (data-bas, posé par page.js : 14 pouces à 150 %) : tout se resserre pour que la carte tienne avec sa correction */
+  [data-bas] .exo .serie{gap:.4rem}
+  [data-bas] .exo .serie-tete:has(.exo-choix:not([hidden])) h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-bas] .exo-choix button{min-height:1.8rem;padding-block:0}
+  [data-bas] .serie .card{gap:.5rem;padding:.5rem .9rem .6rem}
+  [data-bas] .serie .card .q{line-height:1.45}
+  [data-bas] .serie .card .q .jp{font-size:1.2rem}
+  [data-bas] .serie .card input.ans{height:2.6rem;font-size:1.2rem}
+  [data-bas] .serie .opts{gap:.35rem}
+  [data-bas] .serie .opts button{min-height:2.3rem;padding-block:.1rem;font-size:1.05rem;line-height:1.4}
+  [data-bas] .serie .tiles{gap:.35rem}
+  [data-bas] .serie .tiles button{min-height:2.2rem;padding-block:.1rem;font-size:1.05rem;line-height:1.4}
+  [data-bas] .serie .fb{line-height:1.45}
+  [data-bas] .serie .fb .why{font-size:.92rem}
 
   .grille-exos .card{min-height:0}
   .grille-exos .card:is(.ok,.bad) .actions .b:not(.ghost){border-color:var(--contour);background:var(--papier);color:var(--encre)}
 
   /* ---------- bilan ---------- */
-  .serie .bilan{gap:var(--e2);padding:var(--e3)}
+  .serie .bilan{grid-template-columns:minmax(0,1fr);gap:var(--e2);padding:var(--e3)}
+  .serie .bilan :is(p,li){max-width:none;margin-bottom:0}
   .bilan[hidden]{display:none}
   .bilan h4{font-size:1rem}
   .bilan-score small{font-size:1rem;font-weight:400}
@@ -173,6 +183,8 @@
     .progression-corps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     .progression-corps .donnees{grid-column:1/-1}
   }
+
+  dialog.aide-clavier .aide-groupe{break-inside:avoid} /* quatre groupes, une à quatre colonnes */
 
   .pied-lecon footer{margin-top:var(--e4);padding-block:var(--e3) var(--e5);border-top:1px solid var(--filet);font-size:.9rem;color:var(--encre-2)}
   .pied-lecon footer .b.quiet{padding-inline:0;font-size:1em}
