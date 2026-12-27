@@ -313,6 +313,25 @@ test("Précédent et Suivant du navigateur, titre, focus et position", async ({ 
   await expect(page).toHaveURL(/#hodo$/);
 });
 
+test("titre qui reçoit le focus : aucun cadre à la souris, un cadre de la largeur du texte au clavier", async ({ page }) => {
+  await ouvrir(page, ID, "#yori");
+  const cadre = () => page.evaluate(() => {
+    const e = document.activeElement, r = document.createRange(); r.selectNodeContents(e);
+    return { titre: e.tagName, trait: getComputedStyle(e).outlineStyle !== "none", marge: e.offsetWidth - r.getBoundingClientRect().width };
+  });
+  await champ(page).click(); await page.keyboard.type("あ"); // une saisie au clavier juste avant ne change rien
+  await onglet(page, "Progression").click();
+  expect(await cadre()).toMatchObject({ titre: "H2", trait: false });
+  await onglet(page, "Leçon").click();
+  expect(await cadre()).toMatchObject({ titre: "H2", trait: false });
+  for (const nom of ["Progression", "S'entraîner", "Leçon"]) {
+    await onglet(page, nom).focus(); await page.keyboard.press("Enter");
+    const c = await cadre();
+    expect(c, nom).toMatchObject({ titre: "H2", trait: true });
+    expect(c.marge, nom).toBeLessThan(24);
+  }
+});
+
 test("thème suivant et précédent en bas de page ; le dernier thème lu est repris", async ({ page }) => {
   await ouvrir(page, ID, "#yori");
   await page.locator("#theme-suite").getByRole("link").last().click();

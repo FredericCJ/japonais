@@ -38,7 +38,11 @@
   .lecon-tete h1{margin-block:var(--e3) var(--e3);font-size:2.1rem}
   .lecon-tete .lead{font-size:1.05rem}
   .texte .entrees h2{margin-top:0}
-  :is(.lecon-tete h1,.entrees h2,.vue h2,.bilan h4):focus-visible{outline-width:2px;outline-offset:0} /* titre qui reçoit le focus : sans mordre sur la ligne du dessus */
+  /* titre qui reçoit le focus au clavier : le cadre suit le texte (sur toute la largeur, il aurait l'air d'un champ), sans mordre
+     sur la ligne du dessus ; la largeur est la même sans focus, rien ne bouge
+     (pretty : équilibré, un titre sur deux lignes laisserait un vide dans le cadre) */
+  :is(.lecon-tete h1,.entrees h2,.vue h2,.bilan h4)[tabindex="-1"]{width:fit-content;max-width:100%;justify-self:start;padding-inline:.2em;margin-inline:-.2em;text-wrap:pretty}
+  :is(.lecon-tete h1,.entrees h2,.vue h2,.bilan h4):focus-visible{outline-width:2px;outline-offset:0}
   .entrees .drill{margin-bottom:0}
 
   /* ---------- tableaux de la leçon ----------
