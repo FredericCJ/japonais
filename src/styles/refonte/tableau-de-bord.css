@@ -4,7 +4,9 @@
 /* Ce que remplit la mémoire (src/site/memoire.js) et les moteurs : compteurs, calendrier, carte de maîtrise,
    statistiques, erreurs, sauvegarde. */
 @layer composants{
-  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:var(--e3);font-size:.88rem;line-height:1.4}
+  /* quatre chiffres : quatre de front ou deux et deux, jamais trois et un */
+  .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3);font-size:.88rem;line-height:1.4}
+  @container corps (width>=34rem){.nums{grid-template-columns:repeat(4,minmax(0,1fr))}}
   .nums b{display:block;font-size:1.7rem;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
   .nums small{display:block;font-size:.8rem;color:var(--encre-2)}
   .nums .b{display:flex;width:max-content;max-width:100%;margin-top:var(--e2);font-size:.85rem;min-height:2.1rem}

@@ -40,8 +40,8 @@
   @container situations (min-width:36rem){.sit{grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);align-items:baseline}}
 
   /* échelle de registre : du plus familier au plus poli */
-  ol.echelle{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:var(--e3);margin-block:var(--e3);counter-reset:echelle}
-  ol.echelle li{display:grid;align-content:start;gap:var(--e1);padding-top:var(--e2);border-top:1px solid var(--encre);counter-increment:echelle}
+  ol.echelle{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--e3);margin-block:var(--e3);counter-reset:echelle}
+  ol.echelle li{display:grid;min-width:0;overflow-wrap:anywhere;align-content:start;gap:var(--e1);padding-top:var(--e2);border-top:1px solid var(--encre);counter-increment:echelle}
   ol.echelle li::before{content:counter(echelle) " →";font-size:.8rem;font-weight:600;color:var(--encre-2)}
   ol.echelle li:last-child::before{content:counter(echelle)}
   ol.echelle small{color:var(--encre-2)}
