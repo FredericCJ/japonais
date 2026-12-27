@@ -45,6 +45,7 @@
   /* mot court : entier dans le texte courant ; coupé seulement s'il déborderait sa ligne */
   .ja-court{word-break:keep-all;overflow-wrap:break-word}
   rt{font-size:.5em;letter-spacing:0;line-height:1.3;user-select:none}
+  ruby.suite>rt{padding-left:.3em} /* deux mots voisins (一番忙しい) : leurs lectures ne se touchent pas */
   .furi-connu ruby.connu rt,.furi-none rt{display:none}
 
   a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px}

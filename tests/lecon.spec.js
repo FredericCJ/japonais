@@ -313,6 +313,21 @@ test("Précédent et Suivant du navigateur, titre, focus et position", async ({ 
   await expect(page).toHaveURL(/#hodo$/);
 });
 
+test("furigana de deux mots voisins (一番忙しい) : un espace entre les lectures, les kanji restent en place", async ({ page }) => {
+  await ouvrir(page, ID, "#ichiban");
+  const paires = await page.locator("#ichiban").evaluate((s) => {
+    const boite = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
+    return [...s.querySelectorAll("ruby.suite")].filter((r) => r.checkVisibility()).map((r) => {
+      let n = r; while (!n.previousSibling) n = n.parentElement;
+      n = n.previousSibling; while (n.tagName !== "RUBY") n = n.lastChild;
+      const l = (x) => boite(x.querySelector("rt").firstChild), k = (x) => boite(x.firstChild), taille = parseFloat(getComputedStyle(r).fontSize);
+      return { mots: n.firstChild.data + r.firstChild.data, meme: Math.abs(l(n).top - l(r).top) < 3, lectures: (l(r).left - l(n).right) / taille, kanji: (k(r).left - k(n).right) / taille };
+    }).filter((x) => x.meme);
+  });
+  expect(paires.length).toBeGreaterThan(3);
+  for (const x of paires) { expect(x.lectures, x.mots).toBeGreaterThan(0.12); expect(x.kanji, x.mots).toBeLessThan(0.5); }
+});
+
 test("titre qui reçoit le focus : aucun cadre à la souris, un cadre de la largeur du texte au clavier", async ({ page }) => {
   await ouvrir(page, ID, "#yori");
   const cadre = () => page.evaluate(() => {
