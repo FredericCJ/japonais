@@ -48,7 +48,12 @@ for (const [affichage, width, height, sw, sh, echelle, base] of affichages.AFFIC
           expect.soft(m.carteMax, `plus haut exercice dans la zone utile (${m.utile} px) ${vue}`).toBeLessThanOrEqual(m.utile);
         });
         if (EXERCICES.includes(p)) expect(cartes, "exercices présents").toBeGreaterThan(0);
-        if (LECONS.includes(p)) expect(cartes, "tous les exercices de la page mesurés").toBeGreaterThan(150);
+        // tous les exercices de la leçon ont été mesurés : au moins ceux des séries en grille, et les 40 de S'entraîner
+        if (LECONS.includes(p)) {
+          const annonces = await page.locator("#texte .drill").evaluateAll((l) => l.reduce((n, d) => n + Number(d.dataset.n), 0));
+          expect(annonces, "exercices des séries de la leçon").toBeGreaterThanOrEqual(60);
+          expect(cartes, "tous les exercices de la page mesurés").toBeGreaterThanOrEqual(annonces + 40);
+        }
 
         // défaut connu à 14d@150 sur les pages d'exercices à l'ancien affichage : vérifié à part, plus bas
         if (!(affichage === AIDE_QUI_DEFILE && EXERCICES.includes(p))) await verifierAide(page);
@@ -72,10 +77,7 @@ for (const [affichage, width, height, sw, sh, echelle, base] of affichages.AFFIC
 }
 
 const TEXTE_200 = "texte à 200 %";
-const SEGMENTS_ROGNES = [
-  "conjugaison-n5", "conjugaison-n5-rapidite", "modalites-n5", "mada-mou-n5", "indefinis-n5",
-  "questions-reponses-n5",
-];
+const SEGMENTS_ROGNES = ["conjugaison-n5", "conjugaison-n5-rapidite", "modalites-n5", "mada-mou-n5", "indefinis-n5", "questions-reponses-n5"]; // corrigé dans la nouvelle page de leçon
 
 async function preparer(page, p, css) {
   await ouvrir(page, p);

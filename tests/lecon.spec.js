@@ -4,12 +4,18 @@
 // Nouvelle page de leçon (src/layouts/PageLecon.astro) : trois vues, un thème et un exercice à la fois.
 // La tenue à l'écran est mesurée en jouant : la carte entière reste visible avant et après la réponse, et le bouton
 // d'action ne bouge pas entre « Vérifier » et « Suivant ». « Un seul fichier » : barriere.spec.js.
+// Le détail est éprouvé sur comparaison-yori ; ce qui dépend du contenu (cartes, tableaux, coupures, nuances, réglages,
+// clavier) l'est sur chaque leçon.
 import { fileURLToPath } from "node:url";
 import affichages from "../outils/affichages.cjs";
-import { LECONS, activerClavier, choisirAffichage, expect, ouvrir, test } from "./donnees/commun.js";
+import { LECONS, activerClavier, choisirAffichage, expect, ouvrir, test, themesAvecSerie } from "./donnees/commun.js";
 import { controler } from "./donnees/controle.js";
 
 const ID = "comparaison-yori", CLE = `gram-${ID}-v1`;
+// tableaux de chaque leçon, écrits en dur : une page qui en perd un doit faire échouer les tests
+const TABLEAUX_ATTENDUS = {
+  "conjugaison-n5": 11, "modalites-n5": 7, "mada-mou-n5": 10, "indefinis-n5": 9, "questions-reponses-n5": 14, "comparaison-yori": 15,
+};
 const SAUVEGARDE = fileURLToPath(new URL("./donnees/progression-site.json", import.meta.url));
 
 test.use({ viewport: { width: 1920, height: 900 }, screen: { width: 1920, height: 1080 } });
@@ -106,69 +112,115 @@ const TABLEAUX = async () => {
       n++; etats[etat] = (etats[etat] || 0) + 1;
       if (tw.scrollWidth > tw.clientWidth + 1) fautes.push(`${ou} défile de ${tw.scrollWidth - tw.clientWidth} px`);
       if (etat === "fiches") return;
-      const lignes = (e) => { // hors furigana, posés au-dessus de la ligne
+      const retours = (e) => { // retours à la ligne ; hors furigana, posés au-dessus de la ligne
         const y = [], m = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), r = document.createRange();
         while (m.nextNode()) if (!m.currentNode.parentElement.closest("rt")) { r.selectNodeContents(m.currentNode); y.push(...[...r.getClientRects()].map((x) => x.bottom)); }
-        return Math.max(...y) - Math.min(...y) > rem;
+        return y.sort((a, b) => a - b).filter((v, i) => i && v - y[i - 1] > rem * .8).length;
       };
-      tw.querySelectorAll(".entier").forEach((e) => { if (lignes(e)) fautes.push(`${ou} coupe « ${e.textContent} »`); });
+      tw.querySelectorAll(".entier").forEach((e) => { if (retours(e) > e.querySelectorAll("br").length) fautes.push(`${ou} coupe « ${e.textContent} »`); });
       tw.querySelectorAll("th").forEach((th) => {
-        const voulu = Math.min(parseFloat(th.style.getPropertyValue("--mini")) || 0, etat === "serre" ? 7 : 9);
+        const demande = (v) => parseFloat(th.style.getPropertyValue(v)) || 0;
+        const voulu = Math.max(Math.min(demande("--mini"), etat === "serre" ? 7 : 9), demande("--long"));
         if (th.offsetWidth < voulu * rem - 1) fautes.push(`${ou}, colonne « ${th.textContent} » : ${(th.offsetWidth / rem).toFixed(1)} rem`);
       });
     });
   }
   return { fautes, n, etats };
 };
-const tableauxTenus = async (page) => {
+const tableauxTenus = async (page, id = ID) => {
   const r = await page.evaluate(TABLEAUX);
   expect(r.fautes).toEqual([]);
-  expect(r.n, "tableaux vus").toBe(15);
+  expect(r.n, "tableaux vus").toBe(TABLEAUX_ATTENDUS[id]);
   return r.etats;
+};
+
+// comparaison-yori aux dix affichages ; les autres leçons aux deux plus serrés : panneau le plus bas, demi-écran le plus étroit
+const SERRES = ["14@150", "14d@150"];
+
+// Coupures de ligne interdites dans le texte de chaque thème : renvoie « ce qui précède | ce qui suit ».
+const COUPURES = async () => {
+  const fautes = [];
+  for (const t of [...document.querySelectorAll("#sel-theme option")].map((o) => o.value)) {
+    location.hash = "#" + t;
+    await new Promise((r) => setTimeout(r, 50));
+    for (const bloc of document.querySelectorAll(`#${t} :is(p, li, td, h2, h3, .quand, .pourquoi, .sit > .jp, .paire .jp)`)) {
+      if (!bloc.checkVisibility() || bloc.closest(".drill, [role=row]:first-child")) continue;
+      const lettres = [], m = document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT), r = document.createRange();
+      while (m.nextNode()) {
+        const n = m.currentNode;
+        if (n.parentElement.closest("rt, rp")) continue;
+        for (let i = 0; i < n.length; i++) {
+          r.setStart(n, i); r.setEnd(n, i + 1);
+          const q = r.getClientRects();
+          lettres.push({ c: n.nodeValue[i], y: /\s/.test(n.nodeValue[i]) || !q.length ? null : q[q.length - 1] });
+        }
+      }
+      for (let i = 1; i < lettres.length; i++) {
+        const a = lettres[i - 1], b = lettres[i];
+        if (!a.y || !b.y || b.y.top < a.y.bottom - 2) continue; // même ligne, ou coupure à une espace
+        const suite = lettres.slice(i, i + 2).map((x) => x.c).join("");
+        if (a.c === "〜" || /[」』）。、？！ょゃゅっー]/.test(b.c) || (a.c === "は" && suite === "い、"))
+          fautes.push(`${t} : ${lettres.slice(Math.max(0, i - 8), i).map((x) => x.c).join("")} | ${lettres.slice(i, i + 8).map((x) => x.c).join("")}`);
+      }
+    }
+  }
+  return fautes;
+};
+
+// ce que cache le réglage d'aide de chaque leçon (page.libelleForme)
+const REGLAGE = {
+  "conjugaison-n5": "Terminaison demandée", "modalites-n5": "Forme demandée", "mada-mou-n5": "Forme demandée", "indefinis-n5": "Forme du verbe",
+  "questions-reponses-n5": "Traduction française", "comparaison-yori": "Aide (amorce, traduction)",
 };
 
 for (const [affichage, width, height, sw, sh, echelle] of affichages.AFFICHAGES) {
   test.describe(`affichage ${affichage}`, () => {
     test.use({ viewport: { width, height }, screen: { width: sw, height: sh }, deviceScaleFactor: echelle });
 
-    test("carte entière à l'écran avant et après la réponse, bouton immobile, 7 rem collants au plus", async ({ page }) => {
-      test.slow();
-      await ouvrir(page, ID, "#yori");
-      const collants = await page.evaluate(() => {
-        const l = [...document.querySelectorAll("body *")].filter((e) => /sticky|fixed/.test(getComputedStyle(e).position) && e.checkVisibility()
-          && !e.closest("#exo, #rail, .skip-link")); // panneau et rail : à côté du texte ; lien d'évitement : hors de l'écran
-        return { rem: l.reduce((h, e) => h + e.offsetHeight, 0) / parseFloat(getComputedStyle(document.documentElement).fontSize), noms: l.map((e) => e.id) };
-      });
-      expect.soft(collants.rem, `éléments collants : ${collants.noms}`).toBeLessThanOrEqual(7);
+    for (const id of LECONS.filter((p) => p === ID || SERRES.includes(affichage))) {
+      test(`${id} : carte entière à l'écran avant et après la réponse, bouton immobile, 7 rem collants au plus`, async ({ page }) => {
+        test.slow();
+        await ouvrir(page, id);
+        const themes = await themesAvecSerie(page);
+        await ecrire(page, "#" + themes[0]);
+        const collants = await page.evaluate(() => {
+          const l = [...document.querySelectorAll("body *")].filter((e) => /sticky|fixed/.test(getComputedStyle(e).position) && e.checkVisibility()
+            && !e.closest("#exo, #rail, .skip-link")); // panneau et rail : à côté du texte ; lien d'évitement : hors de l'écran
+          return { rem: l.reduce((h, e) => h + e.offsetHeight, 0) / parseFloat(getComputedStyle(document.documentElement).fontSize), noms: l.map((e) => e.id) };
+        });
+        expect.soft(collants.rem, `éléments collants : ${collants.noms}`).toBeLessThanOrEqual(7);
 
-      const total = { champ: 0, qcm: 0, ordre: 0 }, fautes = [];
-      const jouer = async (selecteur) => {
-        const r = await page.evaluate(JOUER, selecteur);
-        fautes.push(...r.fautes);
-        for (const g in total) total[g] += r.genres[g];
-      };
-      const themes = await page.locator("#sel-theme option").evaluateAll((l) => l.map((o) => o.value));
-      for (const t of themes) {
-        await ecrire(page, "#" + t);
-        await expect.poll(() => theme(page)).toEqual([t]);
-        const choix = page.locator("#exo .exo-choix button"), n = await page.locator(`#${t} .drill`).count();
-        for (let i = 0; i < n; i++) {
-          if (await page.locator("#exo").isVisible()) {
-            if (n > 1) await choix.nth(i).click();
-            await jouer("#exo .serie");
-          } else {
-            await page.evaluate(([t, i]) => document.querySelectorAll(`#${t} .drill`)[i].setAttribute("data-essai", i), [t, i]);
-            await jouer(`#${t} .drill[data-essai="${i}"] .serie`);
+        const total = { champ: 0, qcm: 0, ordre: 0 }, fautes = [];
+        let annonces = 40; // S'entraîner
+        const jouer = async (selecteur) => {
+          const r = await page.evaluate(JOUER, selecteur);
+          fautes.push(...r.fautes);
+          for (const g in total) total[g] += r.genres[g];
+        };
+        for (const t of themes) {
+          await ecrire(page, "#" + t);
+          await expect.poll(() => theme(page)).toEqual([t]);
+          const choix = page.locator("#exo .exo-choix button"), series = page.locator(`#${t} .drill`), n = await series.count();
+          for (let i = 0; i < n; i++) {
+            annonces += Number(await series.nth(i).getAttribute("data-n"));
+            if (await page.locator("#exo").isVisible()) {
+              if (n > 1) await choix.nth(i).click();
+              await jouer("#exo .serie");
+            } else {
+              await page.evaluate(([t, i]) => document.querySelectorAll(`#${t} .drill`)[i].setAttribute("data-essai", i), [t, i]);
+              await jouer(`#${t} .drill[data-essai="${i}"] .serie`);
+            }
           }
         }
-      }
-      await ecrire(page, "#entrainement");
-      await jouer("#vue-entrainement .serie");
-      expect(fautes).toEqual([]);
-      expect(total.champ, "champs joués").toBeGreaterThan(50);
-      expect(total.qcm, "QCM joués").toBeGreaterThan(30);
-      expect(total.ordre, "phrases remises en ordre").toBeGreaterThan(5);
-    });
+        await ecrire(page, "#entrainement");
+        await jouer("#vue-entrainement .serie");
+        expect(fautes).toEqual([]);
+        expect(total.champ + total.qcm + total.ordre, "exercices joués").toBeGreaterThanOrEqual(annonces);
+        expect(total.champ, "champs joués").toBeGreaterThan(id === ID ? 50 : 20);
+        expect(total.qcm, "QCM joués").toBeGreaterThan(id === ID ? 30 : 20);
+        expect(total.ordre, "phrases remises en ordre").toBeGreaterThan(id === ID ? 5 : 0);
+      });
+    }
 
     test("chaque état tient en largeur et reste lisible", async ({ page }) => {
       await ouvrir(page, ID, "#hodo");
@@ -179,11 +231,14 @@ for (const [affichage, width, height, sw, sh, echelle] of affichages.AFFICHAGES)
       await onglet(page, "Progression").click(); await largeur("progression");
     });
 
-    test("tableaux de la leçon : colonnes réparties selon leur contenu, sans défilement", async ({ page }) => {
-      await ouvrir(page, ID, "#yori");
-      const etats = await tableauxTenus(page);
-      expect(etats.fiches || 0, "tableaux passés en fiches").toBeLessThan(8); // un tableau reste d'abord un tableau
-    });
+    for (const id of LECONS) {
+      test(`${id} : tableaux répartis selon leur contenu, sans défilement`, async ({ page }) => {
+        await ouvrir(page, id);
+        const etats = await tableauxTenus(page, id);
+        // un tableau reste d'abord un tableau, sauf dans la colonne étroite d'un demi-écran de 14 pouces
+        if (id === ID || !affichage.startsWith("14")) expect(etats.fiches || 0, "tableaux passés en fiches").toBeLessThan(TABLEAUX_ATTENDUS[id] / 2 + .5);
+      });
+    }
   });
 }
 
@@ -199,11 +254,86 @@ test("tableaux à 320 px : une fiche par ligne, chaque valeur nommée", async ({
   await expect(page.locator("#principe td[colspan]")).not.toHaveAttribute("data-colonne");
 });
 
-test("tableaux avec un texte à 200 %", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = "200%"; }));
-  await ouvrir(page, ID, "#yori");
-  await tableauxTenus(page);
+for (const id of LECONS) {
+  test(`${id} : tableaux à 320 px, puis avec un texte à 200 %`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await ouvrir(page, id);
+    expect((await tableauxTenus(page, id)).fiches).toBe(TABLEAUX_ATTENDUS[id]);
+    // en fiches, une case vide ne laisse pas une étiquette seule
+    expect(await page.locator("#texte td").evaluateAll((l) => l.filter((c) => !c.textContent.trim() && c.dataset.colonne).length)).toBe(0);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = "200%"; }));
+    await page.reload();
+    await tableauxTenus(page, id);
+  });
+
+  // le navigateur couperait après « 〜 », au milieu de はい, ou devant une ponctuation quand un mot dépasse sa colonne
+  test(`${id} : le japonais de la leçon ne se coupe pas n'importe où`, async ({ page }) => {
+    test.slow();
+    for (const [width, screen] of [[1920, "24"], [1440, "14 à 150 %"], [703, "demi-écran"]]) {
+      await page.setViewportSize({ width, height: 900 });
+      await ouvrir(page, id);
+      expect(await page.evaluate(COUPURES), screen).toEqual([]);
+    }
+  });
+
+  // leçon sans « Nuances et cas d'usage » : ni choix à un seul bouton, ni bloc vide ; le titre de la série reste complet
+  test(`${id} : le choix Application / Nuances n'apparaît que s'il y a deux séries`, async ({ page }) => {
+    await ouvrir(page, id);
+    for (const t of await themesAvecSerie(page)) {
+      await ecrire(page, "#" + t);
+      await expect.poll(() => theme(page)).toEqual([t]);
+      const n = await page.locator(`#${t} .drill`).count(), titre = await page.locator(`#${t} .drill`).first().getAttribute("data-title");
+      await expect(page.locator("#exo .exo-choix button:visible"), t).toHaveCount(n > 1 ? n : 0);
+      await expect(page.locator(`#${t} .nuances`), t).toHaveCount(n > 1 ? 1 : 0);
+      if (n < 2) expect(await page.locator("#exo .serie-tete h3").evaluate((h) => h.innerText.replace(/\s/g, " ")), t).toBe(titre.replace(/\s/g, " "));
+      // le titre garde sous le choix le même écart qu'au-dessus de la piste
+      for (let i = 0; n > 1 && i < n; i++) {
+        await page.locator("#exo .exo-choix button").nth(i).click();
+        const [choix, h3, piste] = [await page.locator("#exo .exo-choix").boundingBox(), await page.locator("#exo .serie-tete h3").boundingBox(), await page.locator("#exo .piste").boundingBox()];
+        expect(h3.y - choix.y - choix.height, `${t}, série ${i + 1}`).toBeGreaterThan(9);
+        expect(Math.abs((h3.y - choix.y - choix.height) - (piste.y - h3.y - h3.height)), `${t}, série ${i + 1}`).toBeLessThan(2);
+      }
+    }
+  });
+
+  test(`${id} : le réglage de l'aide, dans « Affichage », dit ce qu'il cache et agit sur les exercices`, async ({ page }) => {
+    await ouvrir(page, id, "#entrainement");
+    await page.getByRole("button", { name: "Grille" }).click();
+    const textes = () => page.locator("#mur .card").evaluateAll((l) => l.map((c) => c.innerText).join("\n"));
+    const avant = await textes();
+    await page.getByRole("button", { name: /^Affichage/ }).focus();
+    await page.keyboard.press("Enter");
+    const menu = page.locator("[popover]").filter({ has: page.locator("#seg-hint") });
+    await expect(menu).toBeVisible();
+    await expect(menu.locator("#lab-forme")).toHaveText(REGLAGE[id]);
+    await expect(menu.locator('#seg-hint [aria-pressed="true"]')).toContainText("affichée");
+    await menu.getByRole("button", { name: /masquée/ }).focus();
+    await page.keyboard.press("Enter");
+    await expect(menu.locator('#seg-hint [aria-pressed="true"]')).toContainText("masquée");
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    expect(await textes(), "les exercices pas commencés sont refaits").not.toBe(avant);
+    await page.reload(); // le choix est gardé, et le mode d'emploi le nomme comme le menu
+    await expect(page.locator('#seg-hint [aria-pressed="true"]')).toContainText("masquée");
+    const mode = await page.locator("#mode-emploi").textContent();
+    expect(mode.replace(/\s/g, " ")).toContain(`« ${REGLAGE[id]} »`);
+  });
+}
+
+test("le rail numérote les thèmes comme le texte de la leçon", async ({ page }) => {
+  for (const id of LECONS) {
+    await ouvrir(page, id);
+    const entrees = await page.locator("#rail a").evaluateAll((l) => l.map((a) => {
+      const s = document.querySelector(a.getAttribute("href")), k = s.querySelector(".kicker");
+      return { id: s.id, rail: a.firstElementChild.textContent, texte: /\d+/.exec(k?.textContent ?? "")?.[0] ?? "", serie: !!s.querySelector(".drill"), note: /%/.test(a.textContent) };
+    }));
+    expect(entrees.length, id).toBeGreaterThan(4);
+    for (const e of entrees) {
+      expect(e.rail, `${id}#${e.id}`).toBe(e.texte);
+      if (!e.serie) expect(e.note, `${id}#${e.id} : pas de maîtrise sans exercices`).toBe(false);
+    }
+  }
 });
 
 /* ---------- contraste, axe, cibles, dans chaque état ---------- */
@@ -658,6 +788,45 @@ test("]s [s w b n G gg gl r ? : mêmes touches que sur les autres pages, adapté
   await expect(aide(page)).toBeHidden();
 });
 
+for (const id of LECONS.filter((p) => p !== ID)) {
+  test(`${id} : au clavier seul, changer de thème et d'exercice, répondre, écrire`, async ({ page }) => {
+    await activerClavier(page);
+    await ouvrir(page, id);
+    const [premier, second] = await themesAvecSerie(page);
+    await ecrire(page, "#" + premier);
+    await page.keyboard.type("]s");
+    await expect.poll(() => theme(page)).toEqual([second]);
+    expect(await carte(page).evaluate((c) => c.contains(document.activeElement))).toBe(true);
+    await expect(mode(page)).toHaveText("NORMAL");
+    const avancer = async (genre) => {
+      for (let i = 0; i < 60; i++) {
+        if (await carte(page).locator(genre).count() && !await carte(page).evaluate((c) => c.matches(".ok, .bad"))) return;
+        await page.keyboard.press("w");
+      }
+      throw new Error(`aucun exercice ${genre}`);
+    };
+    await page.keyboard.press("Shift+G"); // S'entraîner : tous les genres
+    await expect.poll(() => vue(page)).toBe("entrainement");
+    await avancer(".opts");
+    const rang = await compte(page).textContent();
+    await page.keyboard.press("1");
+    await expect(carte(page)).toHaveClass(/\b(ok|bad)\b/);
+    await page.keyboard.press("Enter");
+    await expect(compte(page)).not.toHaveText(rang);
+    await avancer("input.ans");
+    await page.keyboard.type("gi");
+    await expect(champ(page)).toBeFocused();
+    await expect(mode(page)).toHaveText("INSERTION");
+    await page.keyboard.type("jw1G?");
+    await expect(champ(page)).toHaveValue("jw1G?");
+    await expect(aide(page)).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(mode(page)).toHaveText("NORMAL");
+    await page.keyboard.press("Shift+Slash");
+    await expect(aide(page)).toBeVisible();
+  });
+}
+
 test("1 à 9 répondent ou posent un morceau, x le reprend, Entrée enchaîne", async ({ page }) => {
   await activerClavier(page);
   await ouvrir(page, ID, "#hodo");
@@ -723,7 +892,7 @@ test("réglages : aide masquée refait les exercices pas commencés, garde les a
   expect((await memoire(page)).set.hint).toBe(0);
 });
 
-test("les pages de cette liste ont bien la nouvelle page de leçon", async ({ page }) => {
+test("les pages de la liste LECONS ont bien la nouvelle page de leçon", async ({ page }) => {
   for (const p of LECONS) {
     await ouvrir(page, p);
     await choisirAffichage(page, "Un par un");

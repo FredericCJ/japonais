@@ -4,7 +4,7 @@
 // Progression : une sauvegarde faite avant la refonte doit redonner exactement les mêmes chiffres.
 // tests/donnees/progression-site.json a été exportée par le site le 27 décembre 2026.
 import { fileURLToPath } from "node:url";
-import { EXERCICES, expect, ouvrir, repondre, test } from "./donnees/commun.js";
+import { EXERCICES, LECONS, expect, ouvrir, repondre, test } from "./donnees/commun.js";
 
 const SAUVEGARDE = fileURLToPath(new URL("./donnees/progression-site.json", import.meta.url));
 const MAINTENANT = new Date("2026-12-27T13:00:00Z"); // le jour de la sauvegarde, une heure après
@@ -96,8 +96,7 @@ test("effacer une page laisse les autres", async ({ page }) => {
   });
 });
 
-// les trois moteurs d'exercices
-for (const id of ["mada-mou-n5", "conjugaison-n5", "modalites-n5"]) {
+for (const id of LECONS) {
   test(`${id} : une erreur est « à revoir » et « Réviser mes erreurs » la repropose`, async ({ page }) => {
     await ouvrir(page, id);
     const reviser = page.locator("#btn-reviser"), compteur = page.locator("#n-revoir");
@@ -106,13 +105,14 @@ for (const id of ["mada-mou-n5", "conjugaison-n5", "modalites-n5"]) {
     await repondre(page);
     await expect(compteur).not.toHaveText("0");
     await expect(reviser).toBeEnabled();
-    await page.locator("#stats-memoire summary").click();
+    await page.locator("#barre").getByRole("link", { name: "Progression" }).click();
     await expect(page.locator("#liste-erreurs li").first()).toContainText("à revoir");
     await reviser.click();
+    await expect(page).toHaveURL(/#reviser$/);
     const mur = page.locator("#mur");
     await expect(mur).toContainText("Révision de tes erreurs");
-    await expect(mur.getByRole("button", { name: "Revenir au mur complet" })).toBeVisible();
-    expect(await mur.locator(".card").count()).toBeGreaterThan(0);
+    await expect(mur.getByRole("button", { name: "Revenir à ma série" })).toBeVisible();
+    await expect(mur.locator(".card").first()).toBeVisible();
     await expect(mur.locator(".card.ok, .card.bad")).toHaveCount(0);
   });
 }

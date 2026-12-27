@@ -85,10 +85,15 @@ export const activerClavier = (page) =>
 
 const deuxImages = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-// Nouvelle page de leçon : exercices tous affichés (grille) ou un par un, dans les thèmes et dans S'entraîner.
+// Nouvelle page de leçon : identifiants des thèmes qui ont au moins une série, dans l'ordre de la page.
+export const themesAvecSerie = (page) => page.evaluate(() =>
+  [...document.querySelectorAll("#sel-theme option")].map((o) => o.value).filter((id) => document.querySelector(`#${id} .drill`)));
+
+// Nouvelle page de leçon : exercices tous affichés (grille) ou un par un, dans S'entraîner et dans les thèmes. La page reste
+// sur le premier thème qui a une série.
 export async function choisirAffichage(page, texte) {
-  for (const ancre of ["#entrainement", "#yori"]) {
-    await page.evaluate((a) => { location.hash = a; }, ancre);
+  for (const id of ["entrainement", (await themesAvecSerie(page))[0]]) {
+    await page.evaluate((a) => { location.hash = a; }, id);
     await deuxImages(page);
     await page.locator(".serie").getByRole("button", { name: texte }).first().click();
   }
@@ -111,11 +116,11 @@ export async function pourChaqueVue(page, p, controle) {
 }
 
 // Répond jusqu'à avoir au moins un QCM juste et un faux, puis rate deux champs (deux essais chacun).
-// Nouvelle page de leçon : dans la grille de son premier thème.
+// Nouvelle page de leçon : dans la grille de son premier thème, puis, pour les genres qui y manquent, dans celle de S'entraîner.
 export async function repondre(page) {
   if (await page.locator("#sel-theme").count()) await choisirAffichage(page, "Grille");
   const bilan = await page.evaluate(() => {
-    const cartes = [...document.querySelectorAll(".drill .card")];
+    const cartes = [...document.querySelectorAll(".drill .card, #mur .card")];
     let i = 0;
     for (const c of cartes.filter((x) => x.querySelector(".opts"))) {
       if (document.querySelector(".card.ok .opts") && document.querySelector(".card.bad .opts")) break;

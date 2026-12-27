@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-// Navigation au clavier façon vim : coupée par défaut, puis les mouvements et les réponses.
+// Navigation au clavier façon vim sur une page à l'ancien affichage : coupée par défaut, puis les mouvements et les réponses.
+// La nouvelle page de leçon a ses propres raccourcis, éprouvés sur chaque leçon dans lecon.spec.js.
 import { activerClavier, expect, ouvrir, test } from "./donnees/commun.js";
 
 test.use({ viewport: { width: 1920, height: 900 }, screen: { width: 1920, height: 1080 } });
@@ -25,7 +26,7 @@ async function allerSur(page, genre) {
   throw new Error(`aucun exercice ${genre}`);
 }
 
-// deux moteurs d'exercices : le commun et un historique
+// pages encore à l'ancien affichage
 for (const id of ["mada-mou-n5", "conjugaison-n5"]) {
   test.describe(id, () => {
     test("raccourcis coupés par défaut, activés par l'interrupteur", async ({ page }) => {
