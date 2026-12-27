@@ -154,7 +154,7 @@ qcm:[
   ["h-gd9","gd","「[書|か]こう」 (écrivons !) utilise quelle rangée ?",["La rangée o (volitif : N4)","La rangée u","La rangée a","La rangée e"],"Rangée o + う : 書こう, 飲もう, 行こう."],
   ["h-gd10","gd","[言|い]う à la forme ます :",["[言|い]います","[言|い]わます","[言|い]うます","[言|い]えます"],"Rangée i de う : い. 言います."],
   ["h-gd11","gd","ある à la forme ない :",["ない","あらない","ありない","あない"],"ある est l'exception : sa négation est ない tout court."],
-  ["h-gd12","gd","Quelle forme ます trahit un godan en る ?",["[帰|かえ]ります : le り","[食|た]べます","[見|み]ます","[寝|ね]ます"],"〜ります = godan en る. Un ichidan fait 〜ます sans り."],
+  ["h-gd12","gd","Laquelle de ces formes ます vient d'un godan en る ?",["[帰|かえ]ります","[借|か]ります","[食|た]べます","[見|み]ます"],"帰る → 帰ります : る devient り. 借ります a aussi un り, mais il vient de 借りる, un ichidan : le り y est déjà dans le radical."],
   ["h-gd13","gd","[死|し]ぬ est intéressant parce que…",["c'est le seul verbe courant en ぬ","c'est un ichidan","il est irrégulier","il n'a pas de forme ない"],"死ぬ : 死なない, 死にます, 死んで, 死んだ. Régulier, mais seul de sa catégorie."],
   ["h-gd14","gd","[泳|およ]ぐ à la forme ます :",["[泳|およ]ぎます","[泳|およ]ぐます","[泳|およ]がます","[泳|およ]きます"],"ぐ → ぎ (rangée i), puis ます."],
   ["h-fx1","fx","Lequel de ces verbes est un godan ?",["[帰|かえ]る","[食|た]べる","[見|み]る","[起|お]きる"],"帰る est un godan déguisé : 帰らない, 帰ります, 帰って."],
