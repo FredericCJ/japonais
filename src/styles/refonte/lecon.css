@@ -40,6 +40,23 @@
   .texte .entrees h2{margin-top:0}
   :is(.lecon-tete h1,.entrees h2,.vue h2,.bilan h4):focus-visible{outline-width:2px;outline-offset:0} /* titre qui reçoit le focus : sans mordre sur la ligne du dessus */
   .entrees .drill{margin-bottom:0}
+
+  /* ---------- tableaux de la leçon ----------
+     Contenu noté par tableaux.js : ce qui est court ne se coupe pas, une colonne de texte ou de phrases garde au moins 9 rem
+     (7 rem « serré »), le reste de la largeur se partage. Trop étroit : une fiche par ligne, sans défilement. */
+  .entrees .tw th{min-width:min(var(--mini,0rem),var(--texte-mini,9rem));padding-right:.9rem}
+  .entrees .tw .entier,.entrees .tw[data-tableau="aise"] .phrase{white-space:nowrap}
+  .entrees .tw .formes,.entrees .tw .formes :lang(ja){word-break:keep-all;overflow-wrap:normal}
+  .entrees .tw[data-tableau="serre"]{--texte-mini:7rem}
+  .entrees .tw[data-tableau="serre"] :is(th,td):not(:last-child){padding-right:.6rem}
+  [data-tableau="fiches"] :is(table,tbody,tr,td){display:block}
+  [data-tableau="fiches"] tr:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-tableau="fiches"] tr:not(:first-child){padding-block:var(--e2);border-bottom:1px solid var(--filet)}
+  [data-tableau="fiches"] tr:nth-child(2){border-top:1px solid var(--encre)}
+  .entrees .tw[data-tableau="fiches"] td{padding:0;border:0;white-space:normal}
+  [data-tableau="fiches"] td:first-child{font-weight:600}
+  [data-tableau="fiches"] td[data-colonne]::before{content:attr(data-colonne) " : ";content:attr(data-colonne) " : " / "";font-size:.82rem;color:var(--encre-2)}
+
   .theme-suite{display:flex;flex-wrap:wrap;gap:var(--e2) var(--e4);justify-content:space-between;max-width:43rem;margin-top:var(--e5);padding-top:var(--e3);border-top:1px solid var(--encre)}
   .theme-suite a{display:grid;align-content:start;min-height:2.6rem;padding-block:var(--e1);color:var(--encre);font-weight:600;text-decoration:none}
   .theme-suite a:hover span{text-decoration:underline;text-underline-offset:.2em}

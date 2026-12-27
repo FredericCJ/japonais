@@ -26,7 +26,7 @@ Prototype sur `comparaison-yori`, en attente de l'accord de Fred. Une page à tr
 |---|---|
 | `src/layouts/PageLecon.astro`, `src/components/lecon/` | Squelette et vues ; `PageEntrainement.astro` y envoie les pages qui passent `refonte` |
 | `src/entrees/lecon.js` | Entrée de la page |
-| `src/interface/lecon/page.js` | Relie le tout ; à côté : `vues.js` (adresses, historique, focus), `themes.js`, `panneau.js` (séries du thème), `serie.js` et `carte.js` (une série, un exercice), `entrainement.js`, `clavier.js` (raccourcis), `libelles.js` (textes) |
+| `src/interface/lecon/page.js` | Relie le tout ; à côté : `vues.js` (adresses, historique, focus), `themes.js`, `panneau.js` (séries du thème), `serie.js` et `carte.js` (une série, un exercice), `entrainement.js`, `clavier.js` (raccourcis), `libelles.js` (textes), `tableaux.js` (largeur des colonnes : un tableau trop étroit devient une liste de fiches, il ne défile pas) |
 | `src/styles/refonte/lecon.css` | Style propre à ces pages |
 | `src/moteur/ecart.js` | Écart entre la réponse donnée et la bonne |
 | `tests/lecon.spec.js` | Tenue à l'écran mesurée en jouant toutes les séries aux dix affichages, adresses, clavier, progression |

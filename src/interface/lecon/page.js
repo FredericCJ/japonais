@@ -5,6 +5,7 @@
    à la fois, un exercice à la fois. Ce fichier charge la progression, crée le moteur et relie les morceaux :
      vues.js          adresses, historique, titre, focus
      themes.js        entrées de la leçon, rail, sélecteur, maîtrise
+     tableaux.js      largeur des colonnes des tableaux de la leçon
      panneau.js       séries du thème, à côté du texte ou dedans
      entrainement.js  S'entraîner : filtres, série ciblée, révision
      serie.js, carte.js   une série, un exercice
@@ -22,6 +23,7 @@ import {creerMaitrise} from "../maitrise.js";
 import {rendreTableau} from "../tableau.js";
 import {creerTextes} from "./libelles.js";
 import {creerThemes} from "./themes.js";
+import {preparerTableaux,ajusterTableaux} from "./tableaux.js";
 import {creerVueSerie} from "./serie.js";
 import {creerPanneau} from "./panneau.js";
 import {creerEntrainement} from "./entrainement.js";
@@ -41,6 +43,7 @@ export function demarrerLecon(lecon){
   afficherFurigana(S.set.furi);
   convertirFurigana(main,rb);
   preparerSections(texte,moteur);
+  preparerTableaux(texte);
   h1.tabIndex=-1;
 
   const sauver=()=>Memoire.ecrire(N.page.id,S);
@@ -155,6 +158,7 @@ export function demarrerLecon(lecon){
         const ici=r.entree===debut;
         tete.hidden=!ici;(ici?tete:main).prepend(h1);h1.classList.toggle("sr-only",!ici);
         if(themes.courante!==r.entree){themes.montrer(r.entree);panneau.entrer();}else panneau.verifierPlace();
+        ajusterTableaux(r.entree.el);
       }else{
         main.prepend(h1);h1.classList.add("sr-only");
         if(r.vue==="entrainement"){
@@ -203,7 +207,7 @@ export function demarrerLecon(lecon){
   const segFuri=$("seg-furi");
   $("lab-forme").textContent=N.page.libelleForme;
   segFuri.querySelector('[data-v="connu"]').textContent=tx("auDela",{niveau:N.page.niveau});
-  seg(segFuri,S.set.furi,v=>{S.set.furi=v;afficherFurigana(v);sauver();panneau.verifierPlace();});
+  seg(segFuri,S.set.furi,v=>{S.set.furi=v;afficherFurigana(v);sauver();panneau.verifierPlace();ajusterTableaux(themes.courante.el);});
   seg($("seg-hint"),S.set.hint?1:0,v=>{S.set.hint=+v;sauver();panneau.vues().concat(entrainement.vues()).forEach(x=>x.refaireNonCommences());});
 
   /* ---------- premier affichage ---------- */
@@ -211,7 +215,7 @@ export function demarrerLecon(lecon){
   lu=vues.courante.vue==="lecon"&&!precedente; // une première visite compte dès l'ouverture
   main.classList.add("pret");
   addEventListener("resize",publierHaut,{passive:true});
-  if(window.ResizeObserver) new ResizeObserver(()=>{publierHaut();panneau.verifierPlace();entrainement.vues().forEach(v=>v.ajuster());}).observe(pageLecon.parentNode);
+  if(window.ResizeObserver) new ResizeObserver(()=>{publierHaut();panneau.verifierPlace();ajusterTableaux(themes.courante.el);entrainement.vues().forEach(v=>v.ajuster());}).observe(pageLecon.parentNode);
   // au clic ou au toucher dans un champ : la carte se place pour que sa correction tienne à l'écran
   D.addEventListener("focusin",e=>{
     const c=e.target.closest&&e.target.closest(".card");

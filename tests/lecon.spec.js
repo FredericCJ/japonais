@@ -94,6 +94,39 @@ const JOUER = async (selecteurSerie) => {
   return { genres, fautes };
 };
 
+// Tableaux de la leçon : aucun ne défile, rien de court n'est coupé, une colonne de texte garde sa largeur minimale.
+const TABLEAUX = async () => {
+  const fautes = [], rem = parseFloat(getComputedStyle(document.documentElement).fontSize), etats = {};
+  let n = 0;
+  for (const t of [...document.querySelectorAll("#sel-theme option")].map((o) => o.value)) {
+    location.hash = "#" + t;
+    await new Promise((r) => setTimeout(r, 50));
+    document.querySelectorAll(`#${t} .tw`).forEach((tw, i) => {
+      const etat = tw.dataset.tableau, ou = `${t} ${i} (${etat})`;
+      n++; etats[etat] = (etats[etat] || 0) + 1;
+      if (tw.scrollWidth > tw.clientWidth + 1) fautes.push(`${ou} défile de ${tw.scrollWidth - tw.clientWidth} px`);
+      if (etat === "fiches") return;
+      const lignes = (e) => { // hors furigana, posés au-dessus de la ligne
+        const y = [], m = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), r = document.createRange();
+        while (m.nextNode()) if (!m.currentNode.parentElement.closest("rt")) { r.selectNodeContents(m.currentNode); y.push(...[...r.getClientRects()].map((x) => x.bottom)); }
+        return Math.max(...y) - Math.min(...y) > rem;
+      };
+      tw.querySelectorAll(".entier").forEach((e) => { if (lignes(e)) fautes.push(`${ou} coupe « ${e.textContent} »`); });
+      tw.querySelectorAll("th").forEach((th) => {
+        const voulu = Math.min(parseFloat(th.style.getPropertyValue("--mini")) || 0, etat === "serre" ? 7 : 9);
+        if (th.offsetWidth < voulu * rem - 1) fautes.push(`${ou}, colonne « ${th.textContent} » : ${(th.offsetWidth / rem).toFixed(1)} rem`);
+      });
+    });
+  }
+  return { fautes, n, etats };
+};
+const tableauxTenus = async (page) => {
+  const r = await page.evaluate(TABLEAUX);
+  expect(r.fautes).toEqual([]);
+  expect(r.n, "tableaux vus").toBe(15);
+  return r.etats;
+};
+
 for (const [affichage, width, height, sw, sh, echelle] of affichages.AFFICHAGES) {
   test.describe(`affichage ${affichage}`, () => {
     test.use({ viewport: { width, height }, screen: { width: sw, height: sh }, deviceScaleFactor: echelle });
@@ -145,8 +178,33 @@ for (const [affichage, width, height, sw, sh, echelle] of affichages.AFFICHAGES)
       await raterSerie(page); await largeur("bilan");
       await onglet(page, "Progression").click(); await largeur("progression");
     });
+
+    test("tableaux de la leçon : colonnes réparties selon leur contenu, sans défilement", async ({ page }) => {
+      await ouvrir(page, ID, "#yori");
+      const etats = await tableauxTenus(page);
+      expect(etats.fiches || 0, "tableaux passés en fiches").toBeLessThan(8); // un tableau reste d'abord un tableau
+    });
   });
 }
+
+test("tableaux à 320 px : une fiche par ligne, chaque valeur nommée", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await ouvrir(page, ID, "#hou");
+  expect((await tableauxTenus(page)).fiches).toBe(15);
+  await ecrire(page, "#hou");
+  const cellules = page.locator("#hou .tw").nth(1).getByRole("row").nth(2).getByRole("cell");
+  await expect(cellules.first()).toHaveText("BよりAのほうが P");
+  await expect(cellules.nth(1)).toHaveAttribute("data-colonne", "Angle");
+  // une cellule qui couvre plusieurs colonnes ne porte pas le nom de la première
+  await expect(page.locator("#principe td[colspan]")).not.toHaveAttribute("data-colonne");
+});
+
+test("tableaux avec un texte à 200 %", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = "200%"; }));
+  await ouvrir(page, ID, "#yori");
+  await tableauxTenus(page);
+});
 
 /* ---------- contraste, axe, cibles, dans chaque état ---------- */
 
