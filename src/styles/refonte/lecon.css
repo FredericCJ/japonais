@@ -38,6 +38,7 @@
   .lecon-tete h1{margin-block:var(--e3) var(--e3);font-size:2.1rem}
   .lecon-tete .lead{font-size:1.05rem}
   .texte .entrees h2{margin-top:0}
+  :is(.lecon-tete h1,.entrees h2,.vue h2,.bilan h4):focus-visible{outline-width:2px;outline-offset:0} /* titre qui reçoit le focus : sans mordre sur la ligne du dessus */
   .entrees .drill{margin-bottom:0}
   .theme-suite{display:flex;flex-wrap:wrap;gap:var(--e2) var(--e4);justify-content:space-between;max-width:43rem;margin-top:var(--e5);padding-top:var(--e3);border-top:1px solid var(--encre)}
   .theme-suite a{display:grid;align-content:start;min-height:2.6rem;padding-block:var(--e1);color:var(--encre);font-weight:600;text-decoration:none}

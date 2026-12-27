@@ -12,7 +12,36 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 
 ## Refonte en cours (depuis le 27 déc. 2026)
 
-Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` à `Base.astro` (aujourd'hui : l'accueil) ; les autres gardent le style « atelier » jusqu'à l'accord de Fred. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
+Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` (aujourd'hui : l'accueil, et la leçon `comparaison-yori` par `PageEntrainement.astro`, voir « Page de leçon en refonte ») ; les autres gardent le style « atelier » jusqu'à l'accord de Fred. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
+
+## Page de leçon en refonte
+
+Prototype sur `comparaison-yori`, en attente de l'accord de Fred. Une page à trois vues, un thème et un exercice à la fois :
+
+- **Leçon** (`#<thème>`) : un thème visible, les autres en `hidden="until-found"` (Ctrl+F les trouve et les ouvre ; sans cette fonction du navigateur, ils sont cachés pour de bon et la recherche ne voit que le thème ouvert). Rail des thèmes à 96 rem et plus, sélecteur en dessous, avec la maîtrise. Exercices dans un panneau à côté du texte dès 60 rem, sinon à leur place dans le texte.
+- **S'entraîner** (`#entrainement`, ancienne adresse `#mur`) : l'ancien mur, avec ses filtres, la série ciblée et la révision des erreurs (`#reviser`).
+- **Progression** (`#progression`) : compteurs, carte de maîtrise, dernières erreurs, activité, sauvegarde.
+
+| Fichier | Rôle |
+|---|---|
+| `src/layouts/PageLecon.astro`, `src/components/lecon/` | Squelette et vues ; `PageEntrainement.astro` y envoie les pages qui passent `refonte` |
+| `src/entrees/lecon.js` | Entrée de la page |
+| `src/interface/lecon/page.js` | Relie le tout ; à côté : `vues.js` (adresses, historique, focus), `themes.js`, `panneau.js` (séries du thème), `serie.js` et `carte.js` (une série, un exercice), `entrainement.js`, `clavier.js` (raccourcis), `libelles.js` (textes) |
+| `src/styles/refonte/lecon.css` | Style propre à ces pages |
+| `src/moteur/ecart.js` | Écart entre la réponse donnée et la bonne |
+| `tests/lecon.spec.js` | Tenue à l'écran mesurée en jouant toutes les séries aux dix affichages, adresses, clavier, progression |
+
+Règles à garder : aucune règle de correction ou de tirage dans `src/interface/lecon/` (elles sont dans `src/moteur/`) ; la correction s'ajoute **sous** les boutons, pour que « Vérifier » devienne « Suivant » sans bouger ; la barre, le sélecteur et le pied ne prennent pas plus de 7 rem collants ; ne jamais comparer une réponse au texte affiché, qui porte des espaces insécables. Réglages mémorisés avec la progression : `set.vueThemes` et `set.vueTout` (« un » ou « grille »), `set.nombre`. Une série commencée survit au changement de thème ou de vue, pas au rechargement.
+
+**Passer une leçon au nouveau design** (essayé sans commit le 27 déc. 2026 sur `mada-mou-n5`, `indefinis-n5`, `questions-reponses-n5`, `conjugaison-n5` et `modalites-n5`) :
+
+1. Dans `src/pages/<id>.astro`, remplacer l'entrée `../entrees/entrainement.js` par `../entrees/lecon.js` (garder `?lecon=<id>&paquet`) et ajouter la propriété `refonte={{ titreCourt: "…" }}`, un ou deux mots pour la barre du haut. Rien d'autre à changer dans le texte ni dans les données.
+2. Ajouter l'identifiant à `LECONS` dans `tests/donnees/commun.js`, et le retirer de `SEGMENTS_ROGNES` dans `tests/affichages.spec.js` (défaut corrigé). `tests/clavier.spec.js` et la fin de `tests/progression.spec.js` visent l'ancien affichage : y remplacer la page par une autre, ou retirer le cas.
+3. Lancer `npm test`, puis regarder les captures, comme pour toute page.
+
+La démonstration a sa propre entrée (`demonstration.js`, écoute des mots) et ses libellés en japonais : il lui faut une entrée équivalente et les textes de `libelles.js` dans `page.libelles`. L'entraînement de rapidité n'utilise pas `PageEntrainement`.
+
+**Supprimer l'ancien affichage**, une fois toutes les leçons et la démonstration passées : `src/interface/ancien/`, `src/entrees/entrainement.js`, `src/components/EnTete.astro` et `Mur.astro`, la branche `Base` de `PageEntrainement.astro`, `suivreLecture` dans `src/site/socle.js` et le bloc des pages d'entraînement (avec son aide) dans `src/site/clavier.js`. `TableauDeBord.astro` sert encore à `conjugaison-n5-rapidite`, et les styles `style.css`, `atelier.css`, `clavier.css`, `memoire.css` aux pages qui n'ont pas l'option `refonte`.
 
 ## Organisation
 
@@ -28,7 +57,7 @@ Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` à `
 | `src/entrees/` | Une entrée par type de page (`entrainement`, `demonstration`, `accueil`…) : ce que la page démarre. `barriere.js` est à part, dans `<head>` | Non |
 | `src/outils-build/paquet.js` | Réunit une entrée et ses modules en un seul script écrit dans la page (`import script from "../entrees/….js?paquet"`) | Non |
 | `src/moteur/` | Moteur sans affichage, utilisable sous Node (`creerMoteur(lecon,{etat,alea})` dans `moteur.js`) : texte, conjugaison, fabriques d'exercices, tirage, correction, séries, progression | Non |
-| `src/interface/` | Affichage d'une page au moteur commun : cartes, séries et mur, tableau de bord, carte de maîtrise, furigana, colonnes, barre de thèmes (`page.js` relie le tout) | Non |
+| `src/interface/` | Affichage d'une page au moteur commun : carte de maîtrise, tableau de bord et furigana, communs ; `ancien/` : cartes, séries et mur, colonnes, barre de thèmes ; `lecon/` : page de leçon en refonte | Non |
 | `src/site/memoire.js` | Mémoire du navigateur (toutes les pages) : stockage, statistiques, erreurs à revoir, reprise, export et import | Non |
 | `src/site/socle.js` | Mise en route commune à toutes les pages : pied d'état, thème courant et progression de lecture, clavier | Non |
 | `src/cle.js` | Empreinte SHA-256 de la clé d'accès du site (vide = pas de barrière), écrite par `npm run cle` | Non |
@@ -259,6 +288,8 @@ Toutes les entrées démarrent `clavier.js` (par `demarrerSocle`) et `Base.astro
 - **Blocs** (`}` / `{`, les paragraphes de vim) : mode d'emploi, cours, nuances, chaque série, synthèse, mur ; une section sans `.cours` ni `.nuances` compte entière. `{` au milieu d'un bloc revient à son début. En pleine largeur, cours et série sont côte à côte : `}` passe de l'un à l'autre.
 - **Sections** (`]]` / `[[`) : thème suivant / précédent (anciennement `l` / `h`) ; `[[` au milieu d'un thème revient à son début. **Séries** (`]s` / `[s`) : série suivante / précédente, son premier exercice actif.
 - **AltGr** : en AZERTY, `{` `}` `[` `]` demandent AltGr, que le navigateur voit comme `Ctrl` + `Alt`. Ces quatre signes, et eux seuls, sont acceptés avec `Ctrl` + `Alt`, et lus par caractère avant les chiffres (AltGr + 4 = `{`). `(` et `)` ne sont pas utilisés : en AZERTY ce sont les touches des chiffres 5 et 6, qui répondent aux QCM.
+
+**Page de leçon en refonte** : mêmes touches et même sens, adaptés aux trois vues (`src/interface/lecon/clavier.js`, qui a sa propre liste `AIDE`). Un par un, `h` `k` reculent d'un exercice et `j` `l` avancent ; en grille, ils suivent la disposition. `]s` `[s` : thème voisin, sur son exercice (filtre de thème voisin dans S'entraîner). `]]` `[[` : thème voisin, sur son titre. `Maj` + `G` : S'entraîner. `c` et `s` : carte et statistiques, dans Progression. En plus : `g` `t` / `g` `T` changent de vue, `o` passe d'application à nuances, `v` bascule un par un ou grille. Le tableau ci-dessous vaut pour les autres pages.
 
 | Touche | Action |
 |---|---|
