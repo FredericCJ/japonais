@@ -1,0 +1,62 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Page de leçon au nouveau design : trois vues (Leçon, S'entraîner, Progression) dans une seule page. Appelé par
+   PageEntrainement.astro quand la page passe l'option `refonte` ; mêmes sections de leçon en slot que l'ancien affichage.
+   La vie de la page : src/interface/lecon/ (entrée src/entrees/lecon.js) ; ses styles : src/styles/refonte/lecon.css. */
+import Base from "./Base.astro";
+import Entrainement from "../components/lecon/Entrainement.astro";
+import Progression from "../components/lecon/Progression.astro";
+import PiedDePage from "../components/PiedDePage.astro";
+import styleLecon from "../styles/refonte/lecon.css?inline";
+import { fiche } from "../catalogue.js";
+
+interface Props {
+  id: string; titre: string; description: string; h1: string; chapeau: string; script: string;
+  titreCourt: string;    // dans la barre du haut
+  voisine?: { href: string; texte: string };
+  ariaCarte?: string;
+  langue?: string;
+  libelles?: Record<string, string>;
+  memoire?: Record<string, string>;
+}
+const { id, titre, description, h1, chapeau, script, titreCourt, voisine, ariaCarte, langue, libelles: l = {}, memoire } = Astro.props;
+if (!script.includes("vue-entrainement"))
+  throw new Error(`${id} : l'option refonte demande l'entrée lecon.js (import script from "../entrees/lecon.js?lecon=${id}&paquet").`);
+const f = fiche(id);
+const textes = { sync: "Progression enregistrée dans ce navigateur, sur cet appareil. Pour la retrouver ailleurs : Exporter, puis Importer de l'autre côté.", ...memoire };
+const textesPage = "window.TEXTES_PAGE=" + JSON.stringify(textes).replace(/</g, "\\u003c") + ";";
+const refonte = {
+  titreCourt,
+  onglets: [
+    { href: "#lecon", texte: l.vueLecon ?? "Leçon", courant: true },
+    { href: "#entrainement", texte: l.vueEntrainement ?? "S'entraîner" },
+    { href: "#progression", texte: l.vueProgression ?? "Progression" },
+  ],
+  revoir: "#reviser",
+  affichage: { furigana: f.demo ? undefined : { niveau: f.niveau }, aide: "Aide" }, // le libellé d'aide vient de donnees.js
+};
+---
+<Base titre={titre} description={description} script={script} classeBody="furi-connu" langue={langue} evitement={l.evitement} stylePropre={styleLecon} refonte={refonte}>
+  <script is:inline set:html={textesPage}></script>
+  <main class="page-lecon" id="lesson">
+    <h1 set:html={h1} />
+    <div class="vue lecon-page" id="vue-lecon">
+      <nav class="rail" id="rail" aria-label={l.themes ?? "Thèmes"}></nav>
+      <div class="texte">
+        <div class="sel-theme" id="sel-theme" role="group" aria-label={l.themes ?? "Thèmes"}><button type="button" aria-label={l.themePrecedent ?? "Thème précédent"}><span aria-hidden="true">◂</span></button><select aria-label={l.theme ?? "Thème"}></select><button type="button" aria-label={l.themeSuivant ?? "Thème suivant"}><span aria-hidden="true">▸</span></button></div>
+        <header class="lecon-tete" id="lecon-tete">
+          <p class="lead" set:html={chapeau} />
+          {voisine && <p><a href={voisine.href}>{voisine.texte}</a></p>}
+        </header>
+        <div class="entrees" id="texte"><slot /></div>
+        <nav class="theme-suite" id="theme-suite" aria-label={l.themeSuite ?? "Thème précédent, thème suivant"}></nav>
+      </div>
+      <aside class="exo" id="exo" aria-label={l.exercices ?? "Exercices"}></aside>
+    </div>
+    <Entrainement l={l} />
+    <Progression id={id} ariaCarte={ariaCarte} l={l} />
+    <div class="page pied-lecon"><PiedDePage id={id} l={l} /></div>
+  </main>
+</Base>

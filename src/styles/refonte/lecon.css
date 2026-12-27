@@ -1,0 +1,183 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Page de leçon à trois vues (src/layouts/PageLecon.astro, src/interface/lecon/) : ce qui s'ajoute à la pile commune, écrit
+   seulement dans les pages de leçon. */
+@layer composants{
+  .page-lecon:not(.pret){visibility:hidden} /* le script choisit la vue et le thème : pas d'éclair de la page entière */
+  html:has(.page-lecon){scroll-padding-top:calc(var(--haut,var(--h-barre)) + var(--e2))} /* --haut : tout ce qui colle en haut */
+  .page-lecon>.vue[hidden],.entrees>section[hidden]{margin:0;padding:0;border:0}
+
+  /* ---------- vue Leçon ---------- */
+  .lecon-page{--place:texte}
+  @container corps (min-width:60rem){
+    .lecon-page{--place:panneau}
+    .lecon-page[data-place="panneau"]{grid-template-columns:minmax(0,40rem) minmax(24rem,1fr)}
+  }
+  @container corps (min-width:96rem){
+    .lecon-page[data-place="panneau"]{grid-template-columns:14.5rem minmax(0,43rem) minmax(24rem,1fr)}
+  }
+  /* séries dans le texte (écran étroit, ou grille) : le cours garde sa largeur de lecture, les exercices prennent tout */
+  .lecon-page[data-place="texte"]{grid-template-columns:minmax(0,1fr)}
+  .lecon-page[data-place="texte"] :is(.cours,.nuances)>:not(.drill),
+  .lecon-page[data-place="texte"] .entrees>section>:not(.cours,.nuances,.drill){max-width:43rem}
+  @container corps (min-width:96rem){
+    .lecon-page[data-place="texte"]{grid-template-columns:14.5rem minmax(0,1fr)}
+  }
+  .texte{padding-top:0}
+  .texte>.sel-theme{margin-bottom:var(--e3)}
+  .sel-theme>button:disabled{color:var(--contour);border-bottom:2px dashed var(--contour)}
+  .sel-theme>select{flex:0 1 auto}
+  @container corps (min-width:96rem){.texte{padding-top:var(--e4)}}
+  .lecon-tete{padding-bottom:var(--e3);margin-bottom:var(--e4);border-bottom:1px solid var(--filet)}
+  .lecon-tete h1{margin-block:var(--e3) var(--e3);font-size:2.1rem}
+  .lecon-tete .lead{font-size:1.05rem}
+  .texte .entrees h2{margin-top:0}
+  .entrees .drill{margin-bottom:0}
+  .theme-suite{display:flex;flex-wrap:wrap;gap:var(--e2) var(--e4);justify-content:space-between;max-width:43rem;margin-top:var(--e5);padding-top:var(--e3);border-top:1px solid var(--encre)}
+  .theme-suite a{display:grid;align-content:start;min-height:2.6rem;padding-block:var(--e1);color:var(--encre);font-weight:600;text-decoration:none}
+  .theme-suite a:hover span{text-decoration:underline;text-underline-offset:.2em}
+  .theme-suite a span{color:var(--accent)}
+  .theme-suite small{font-size:.82rem;font-weight:400;color:var(--encre-2)}
+  .theme-suite .avant span::before{content:"◂ "}
+  .theme-suite .apres{margin-left:auto;text-align:right}
+  .theme-suite .apres span::after{content:" ▸"}
+  .theme-suite a[hidden]{display:none}
+
+  /* ---------- panneau ---------- */
+  .exo{gap:.6rem;padding-block:var(--e3) 0;padding-inline:6px} /* 6px : le trait de focus n'est pas rogné */
+  @container corps (min-width:60rem){.exo{container:exo/size}} /* il a une hauteur : la fenêtre moins la barre et le pied */
+  .exo[hidden]{display:none}
+  .exo-choix{flex-wrap:nowrap;font-size:.9rem}
+  .exo .serie-tete{flex-wrap:wrap;align-items:center;gap:var(--e1) var(--e3)}
+  .exo .serie-tete:has(.exo-choix:not([hidden])) h3{order:3;flex:1 0 100%} /* le titre passe sous le choix et le compte */
+  .exo .prefixe{display:none} /* le choix Application / Nuances le dit déjà */
+  .exo>.serie{flex:1}
+  .exo-accueil{display:grid;justify-items:start;gap:var(--e3);padding-top:var(--e4);border-top:1px solid var(--encre)}
+
+  /* ---------- série ---------- */
+  .serie{display:flex;flex-direction:column;gap:.6rem;min-width:0}
+  .serie-tete{flex-wrap:nowrap}
+  .serie-tete h3,.texte .serie-tete h3{margin:0;min-width:0;font-size:1rem;letter-spacing:0;text-wrap:wrap}
+  .serie-tete .compte{flex:none}
+  .serie .focus{margin:0;padding-block:var(--e1);font-size:.9rem}
+  .serie .focus .b{min-height:2rem}
+  .piste>*{cursor:pointer}
+  .piste>[data-etat="aide"]::before{background:var(--papier);border:2px solid var(--ok)}
+  .piste>:hover::before{outline:1px solid var(--encre)}
+  .piste>:focus-visible{outline-offset:0}
+  .serie-nav .milieu{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--e3)}
+  .serie-nav .choix{display:inline-flex;gap:var(--e1)}
+  .serie-nav .milieu:first-child:last-child{margin-inline:auto}
+  .serie-nav{padding-block:.3rem}
+  .serie-nav button:not(:disabled){text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+  .serie-nav button[aria-pressed="false"]:not(:hover){text-decoration-line:none}
+  .serie-nav button[aria-pressed="true"]{text-decoration-thickness:3px}
+  .serie-nav button[aria-pressed="true"]::before{content:"✓ "}
+
+  /* ---------- carte ----------
+     Ordre fixe : énoncé, réponse, actions, correction. Rien de ce qui précède les actions ne change de taille quand la
+     réponse est donnée : « Vérifier » devient « Suivant » au même endroit. */
+  .serie .card{position:relative;gap:.6rem;padding:.7rem var(--e3) .9rem}
+  .serie .card .q{line-height:1.55}
+  .serie .card .q .jp{font-size:1.3rem}
+  .serie .card .row .ctx{font-size:1.2rem}
+  .serie .card input.ans{height:2.8rem;min-height:0}
+  .serie .card input.ans:disabled{border-bottom-style:solid;border-bottom-color:var(--contour)}
+  .serie .card .actions{min-height:2.6rem}
+  .serie .card .actions .attente{font-size:.95rem;color:var(--encre-2)}
+  .serie .card .actions .attente[hidden]{display:none}
+  /* un par un, dans un thème : le numéro et le thème sont déjà écrits au-dessus */
+  #vue-lecon .serie[data-vue="un"] .meta>:is(.num-ex,.chip.t){display:none}
+  #vue-lecon .serie[data-vue="un"] .meta:not(:has(.chip:not(.t))){display:none}
+  /* QCM : la place du signe ✓ ou ✗ est réservée, les bords ne changent pas d'épaisseur */
+  .serie .opts button{position:relative;padding-right:1.9rem;line-height:1.5}
+  .serie .opts button:disabled{color:var(--encre)}
+  .serie .opts button.right{border-width:1px;border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok);font-weight:400}
+  .serie .opts button.wrong{border:1px dashed var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+  .serie .opts button:is(.right,.wrong)::after{position:absolute;right:.55rem;top:50%;translate:0 -50%;margin:0;content:"✓"}
+  .serie .opts button.wrong::after{content:"✗"}
+  /* remise en ordre */
+  .serie .tiles button{min-height:2.5rem;padding-inline:.7rem;font-size:1.1rem;line-height:1.5}
+  .serie .tiles button:disabled{color:var(--encre)}
+  .serie .tiles .ecart{border:1px dashed var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+  .serie .tiles.mesure{position:absolute;visibility:hidden;min-height:0}
+  .serie .card .tiles[hidden]{display:none}
+  /* correction */
+  .serie .fb{gap:.15rem;padding-block:0;line-height:1.55}
+  .serie .fb .verdict.faux{--k:var(--bad)}
+  .serie .fb:has(>.verdict.faux){--k:var(--bad)}
+  .serie .card.aide .fb{--k:var(--ok)}
+  .serie .fb .phrase{font-size:1.15rem}
+  .serie .fb [data-reponse]{font-size:1.15rem}
+  .serie .fb [data-reponse] .jp{font-size:inherit}
+  .serie .fb [data-reponse] b{font-weight:700;border-bottom:2px solid var(--ok)}
+  .serie .fb .amorce{color:var(--encre-2)}
+  .serie .fb .manque{display:inline-block;width:1.1em;height:1em;margin-inline:.1em;border:1px dashed var(--bad);vertical-align:-.1em}
+  .serie .fb .verdict{display:flex;flex-wrap:wrap;gap:0 var(--e2);align-items:baseline;justify-content:space-between}
+  .serie .fb .verdict small{color:var(--encre-2);font-weight:400}
+  .serie .fb s{color:var(--bad)}
+
+  /* panneau bas (14 et 27 pouces à 150 %) : tout se resserre pour que la carte tienne avec sa correction */
+  @container exo (max-height:46rem){
+    .exo>.serie{gap:.4rem}
+    .exo .serie-tete:has(.exo-choix:not([hidden])) h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .exo .exo-choix button{min-height:1.8rem;padding-block:0}
+    .exo .card{gap:.5rem;padding:.5rem .9rem .6rem}
+    .exo .card .q{line-height:1.45}
+    .exo .card .q .jp{font-size:1.2rem}
+    .exo .card input.ans{height:2.6rem;font-size:1.2rem}
+    .exo .opts{gap:.35rem}
+    .exo .opts button{min-height:2.3rem;padding-block:.1rem;font-size:1.05rem;line-height:1.4}
+    .exo .tiles{gap:.35rem}
+    .exo .tiles button{min-height:2.2rem;padding-block:.1rem;font-size:1.05rem;line-height:1.4}
+    .exo .fb{line-height:1.45}
+    .exo .fb .why{font-size:.92rem}
+  }
+
+  .grille-exos .card{min-height:0}
+  .grille-exos .card:is(.ok,.bad) .actions .b:not(.ghost){border-color:var(--contour);background:var(--papier);color:var(--encre)}
+
+  /* ---------- bilan ---------- */
+  .serie .bilan{gap:var(--e2);padding:var(--e3)}
+  .bilan[hidden]{display:none}
+  .bilan h4{font-size:1rem}
+  .bilan-score small{font-size:1rem;font-weight:400}
+  .bilan .reprendre{margin-top:var(--e2)}
+  .serie .bilan-fautes li{display:flex;flex-wrap:wrap;gap:0 var(--e2);align-items:baseline;padding-block:.15rem}
+  .serie .bilan-fautes li.aide::before{content:"✓ ";color:var(--ok)}
+  .bilan-fautes .b{min-height:2rem;min-width:0;padding:0;font-size:.9rem}
+  .bilan-juste{min-width:0;flex:1 1 12rem}
+
+  /* ---------- vue S'entraîner ---------- */
+  .vue.page{padding-block:var(--e4) var(--e5)}
+  .vue.page>h2,.entrainement-tete>h2{font-size:2.1rem;margin-bottom:var(--e3)}
+  .entrainement-tete p{max-width:65ch}
+  .filtres{display:flex;flex-wrap:wrap;gap:var(--e2) var(--e4);margin-block:var(--e3)}
+  .filtres label{display:grid;gap:.1rem;min-width:0;font-size:.9rem}
+  .filtres label span{font-weight:600}
+  .filtres select{min-height:2.4rem;max-width:100%}
+  .serie-tout .serie[data-vue="un"]{max-width:52rem}
+  @container corps (min-width:60rem){
+    #vue-entrainement:not([hidden]):has(.serie[data-vue="un"]){display:grid;grid-template-columns:minmax(0,20rem) minmax(0,46rem);justify-content:center;gap:0 var(--e6);align-items:start}
+    #vue-entrainement:has(.serie[data-vue="un"]) .filtres{flex-direction:column}
+  }
+
+  /* ---------- vue Progression ---------- */
+  .progression-corps{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e5) var(--e6);margin-top:var(--e5)}
+  .progression-corps>*{min-width:0}
+  .progression-corps h3{margin-bottom:var(--e2);padding-bottom:var(--e1);border-bottom:1px solid var(--encre)}
+  .progression-corps ol.liste-erreurs{max-height:none;border-top:0}
+  .progression-corps .donnees p{max-width:65ch}
+  @container corps (min-width:60rem){
+    .progression-corps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .progression-corps .donnees{grid-column:1/-1}
+  }
+
+  .pied-lecon footer{margin-top:var(--e4);padding-block:var(--e3) var(--e5);border-top:1px solid var(--filet);font-size:.9rem;color:var(--encre-2)}
+  .pied-lecon footer .b.quiet{padding-inline:0;font-size:1em}
+
+  @media (forced-colors:active){
+    .serie .opts button:is(.right,.wrong){outline:2px solid CanvasText}
+  }
+}
