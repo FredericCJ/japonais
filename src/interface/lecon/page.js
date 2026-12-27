@@ -59,7 +59,15 @@ export function demarrerLecon(lecon){
 
   /* ---------- zone utile : sous ce qui colle en haut, au-dessus du pied ---------- */
   const colle=el=>{if(!el||!el.checkVisibility()||getComputedStyle(el).position!=="sticky") return 0;return el.offsetHeight;};
-  const tableaux=()=>{if(themes.courante) ajusterTableaux(themes.courante.el);}; // aucun thème tant que la leçon n'a pas été ouverte
+  /* tableaux du thème ouvert (aucun tant que la leçon n'a pas été ouverte). Une vue d'ensemble sans exercices dont un tableau
+     ne tient pas à côté du panneau prend toute la largeur (data-large) ; l'invitation à s'entraîner passe dessous. */
+  function tableaux(){
+    const e=themes.courante;if(!e) return;
+    pageLecon.removeAttribute("data-large");
+    if(ajusterTableaux(e.el)!=="fiches"||panneau.place!=="panneau"||panneau.series(e).length) return;
+    pageLecon.setAttribute("data-large","");
+    if(ajusterTableaux(e.el)==="fiches"){pageLecon.removeAttribute("data-large");ajusterTableaux(e.el);}
+  }
   const haut=()=>colle($("barre"))+(vues&&vues.courante&&vues.courante.vue==="lecon"?colle($("sel-theme")):0);
   const bas=()=>innerHeight-PiedEtat.hauteur();
   // pour lecon.css : data-barre-haute (barre sur deux rangées), data-bas (moins de 46 rem de haut), --haut (scroll-padding-top)
@@ -159,7 +167,7 @@ export function demarrerLecon(lecon){
         const ici=r.entree===debut;
         tete.hidden=!ici;(ici?tete:main).prepend(h1);h1.classList.toggle("sr-only",!ici);
         if(themes.courante!==r.entree){themes.montrer(r.entree);panneau.entrer();}else panneau.verifierPlace();
-        ajusterTableaux(r.entree.el);
+        tableaux();
       }else{
         main.prepend(h1);h1.classList.add("sr-only");
         if(r.vue==="entrainement"){
