@@ -1,15 +1,16 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-"use strict";
-/* Langue de la page conjugaison-n5, commune à la page elle-même (app.js) et à son entraînement de rapidité
-   (rapidite.js, page conjugaison-n5-rapidite) : verbes, familles, formes, conjugaison et diagnostic des erreurs.
-   Script classique inclus AVANT app.js ou rapidite.js : ses constantes et fonctions sont globales. */
+/* Langue de la page conjugaison-n5, commune à la leçon (donnees.js) et à son entraînement de rapidité (rapidite.js, page
+   conjugaison-n5-rapidite) : verbes, familles, formes, règles expliquées et diagnostic des erreurs.
+   La conjugaison elle-même est celle du moteur commun (src/moteur/conjugaison.js), comme les furigana et la comparaison des
+   réponses (src/moteur/texte.js). Module sans DOM, importable sous Node. */
+import {analyse,formes,fill} from "../../moteur/conjugaison.js";
+import {kana,creerTexte} from "../../moteur/texte.js";
+
+const {rb,matcher}=creerTexte({niveau:"N5"});
+
 /* ---------- données ---------- */
-const N5="一二三四五六七八九十百千万円日月火水木金土年時分半間今先午前後毎何週上下左右中外東西南北人男女子父母友名大小高安新古長多少白行来食見聞読書話買出入立休会学校生本語電車駅道店社国山川天気雨飲";
-const GO={"う":["わ","い","って","った"],"つ":["た","ち","って","った"],"る":["ら","り","って","った"],"む":["ま","み","んで","んだ"],"ぶ":["ば","び","んで","んだ"],"ぬ":["な","に","んで","んだ"],"く":["か","き","いて","いた"],"ぐ":["が","ぎ","いで","いだ"],"す":["さ","し","して","した"]};
-const IROW="いきしちにひみりぎじぢびぴ", EROW="えけせてねへめれげぜでべぺ";
-const ENDCLS={"う":"u","つ":"tsu","る":"ru","む":"mu","ぶ":"bu","ぬ":"nu","く":"ku","ぐ":"gu","す":"su"};
 // familles : id, étiquette courte (carte), description longue (avec article)
 const CLS=[
 ["u","〜う","un godan en う"],["tsu","〜つ","un godan en つ"],["ru","〜る","un godan en る (‑aru, ‑uru, ‑oru)"],
@@ -19,8 +20,9 @@ const CLS=[
 ["aru","ある","l'exception ある"],["suru","する","irrégulier (する)"],["kuru","来る","irrégulier (来る)"]
 ].map(a=>({id:a[0],short:a[1],long:a[2]}));
 const CL=Object.fromEntries(CLS.map(c=>[c.id,c]));
-const GODAN=["u","tsu","ru","mu","bu","nu","ku","gu","su","iku","r2","aru"];
-// formes : id, étiquette japonaise, nom français, « mets-le … », base, suffixe
+// famille d'un verbe pour le moteur → famille de cette page (son nom est dans les compétences enregistrées : ne pas le changer)
+const FAMILLE={"g-う":"u","g-つ":"tsu","g-る":"ru","g-む":"mu","g-ぶ":"bu","g-ぬ":"nu","g-く":"ku","g-ぐ":"gu","g-す":"su",iku:"iku","g-r2":"r2",ichi:"ichi",aru:"aru",suru:"suru",kuru:"kuru"};
+// formes : id, étiquette japonaise, nom français, « mets-le … », base (jeton du moteur), suffixe
 const FORMS=[
 ["te","〜て / 〜で","forme て","à la forme て","TE",""],
 ["ta","〜た / 〜だ","passé neutre","au passé neutre","TA",""],
@@ -30,21 +32,10 @@ const FORMS=[
 ["masen","〜ません","négatif poli","au négatif poli","I","ません"],
 ["mashita","〜ました","passé poli","au passé poli","I","ました"],
 ["masendeshita","〜ませんでした","passé négatif poli","au passé négatif poli","I","ませんでした"]
-].map(a=>({id:a[0],lab:a[1],fr:a[2],to:a[3],base:a[4],suf:a[5]}));
+].map(a=>({id:a[0],lab:a[1],fr:a[2],to:a[3],base:a[4],suf:a[5],gabarit:"{"+a[4]+"}"+a[5]}));
 const FORM=Object.fromEntries(FORMS.map(f=>[f.id,f]));
 const HEADS={te:"て",ta:"た",nai:"ない",nakatta:"なかった",masu:"ます",masen:"ません",mashita:"ました",masendeshita:"ませんでした"};
-const PAST=new Set(["ta","nakatta","mashita","masendeshita"]);
-// thèmes : formes et familles travaillées
-const ALLCLS=CLS.map(c=>c.id), ALLF=FORMS.map(f=>f.id);
-const TOPICS={
-gd:{name:"Godan",forms:ALLF,cls:["u","tsu","ru","mu","bu","nu","ku","gu","su","iku","aru"]},
-fx:{name:"Faux ichidan",forms:ALLF,cls:["r2","r2","ichi"]},
-na:{name:"Négation",forms:["nai","masen"],cls:ALLCLS},
-te:{name:"Forme て",forms:["te"],cls:ALLCLS},
-pa:{name:"Passé",forms:["ta","nakatta","mashita","masendeshita"],cls:ALLCLS},
-all:{name:"Mélange",forms:ALLF,cls:ALLCLS}
-};
-const TOPIC={gd:"Godan",fx:"Faux ichidan",na:"Négation",te:"Forme て",pa:"Passé",mx:"Mélange"};
+// poids des familles dans le tirage : plus sur ce qui trompe, moins sur les verbes seuls de leur famille
 const CW={nu:.35,aru:.5,kuru:.7,iku:.7,suru:.8,r2:1.6,ichi:1.2,ru:1.2};
 
 // verbes : [dictionnaire, groupe (1, 2, "s" = する, "k" = 来る), sens, contexte, suites permises (k ください, i います, d ないでください, h たほうがいい), poids]
@@ -97,47 +88,18 @@ const VERBS=[
 ["[運動|うんどう]する","s","faire du sport","",A],
 ["[来|く]る","k","venir","[日本|にほん]に",A]
 ].map(mkVerb);
-function mkVerb(a){
-  const V={v:a[0],g:a[1],fr:a[2],pre:a[3],post:a[4]||"",w:a[5]||1};
-  if(V.g==="s"){V.cls="suru";V.rule="suru";V.stem=V.v.slice(0,-2);}
-  else if(V.g==="k"){V.cls="kuru";V.rule="kuru";V.stem="";}
-  else{
-    V.stem=V.v.slice(0,-1);V.end=V.v.slice(-1);
-    if(V.g===2){V.cls="ichi";V.rule="ichi";}
-    else if(V.v==="[行|い]く"){V.cls="iku";V.rule="iku";}
-    else if(V.v==="ある"){V.cls="aru";V.rule="aru";}
-    else{
-      V.rule="g:"+V.end;V.cls=ENDCLS[V.end];
-      if(V.end==="る"){const k=kana(V.v),p=k.slice(-2,-1);if(IROW.includes(p)||EROW.includes(p)) V.cls="r2";}
-    }
-  }
-  return V;
+function mkVerb([v,g,fr,pre,post="",w=1]){
+  const V=analyse({mot:v,cl:{1:"g",2:"i",s:"s",k:"k"}[g]});
+  return Object.assign(V,{v,fr,pre,post,w,cls:FAMILLE[V.fam]});
 }
 const HOMO={}; // homophones (même lecture, famille différente)
 VERBS.forEach(V=>{const k=kana(V.v);(HOMO[k]=HOMO[k]||[]).push(V);});
 
-/* ---------- moteur de langue ---------- */
-function rb(s){return s.replace(/\[([^|\]]+)\|([^\]]+)\]/g,(m,b,r)=>{const n5=[...b].every(c=>N5.includes(c)||!/[一-鿿]/.test(c));return "<ruby"+(n5?' class="n5"':"")+">"+b+"<rt>"+r+"</rt></ruby>";});}
-function kana(s){return s.replace(/\[([^|\]]+)\|([^\]]+)\]/g,"$2");}
-function kanji(s){return s.replace(/\[([^|\]]+)\|([^\]]+)\]/g,"$1");}
-function toRe(s){return s.replace(/\[([^|\]]+)\|([^\]]+)\]|([.*+?^${}()|\\])/g,(m,b,r,sp)=>sp?"\\"+sp:"(?:"+b+"|"+r+")");}
-function norm(x){return x.normalize("NFKC").replace(/[\s。、．.,!！?？〜~「」＿_]/g,"").replace(/(よね|よ|ね)$/,"");}
-function clean(x){return x.replace(/[\s。、．.,!！?？〜~「」＿_]/g,"");}
-function matcher(list,pre,post){const R=x=>toRe(clean(x));return new RegExp("^"+(pre?"(?:"+R(pre)+")?":"")+"(?:"+list.map(R).join("|")+")"+(post?"(?:"+R(post)+")?":"")+"$");}
-function parts(stem,rule){
-  if(rule==="ichi") return {A:stem,I:stem,TE:stem+"て",TA:stem+"た"};
-  if(rule==="suru") return {A:stem+"し",I:stem+"し",TE:stem+"して",TA:stem+"した"};
-  if(rule==="kuru") return {A:"[来|こ]",I:"[来|き]",TE:"[来|き]て",TA:"[来|き]た"};
-  const e=rule==="iku"?"く":rule==="aru"?"る":rule.slice(2),m=GO[e];
-  const P={A:stem+m[0],I:stem+m[1],TE:stem+m[2],TA:stem+m[3]};
-  if(rule==="iku"){P.TE=stem+"って";P.TA=stem+"った";}
-  if(rule==="aru") P.A="";
-  return P;
-}
-function conj(stem,rule,f){const F=FORM[f];return parts(stem,rule)[F.base]+F.suf;}
-function conjV(V,f){return conj(V.stem,V.rule,f);}
+/* ---------- formes, règles, diagnostic ---------- */
+// forme f du verbe ; regle : comme s'il suivait la règle d'une autre famille ("ichi", "g:う"…, "iku"), pour les erreurs
+export const conjV=(V,f,regle)=>fill(FORM[f].gabarit,formes(V,regle));
 function alts(V,f){ // variantes acceptées quand la terminaison est masquée
-  const P=parts(V.stem,V.rule);
+  const P=formes(V);
   if(f==="masen") return [P.A+"ないです"];
   if(f==="masendeshita") return [P.A+"なかったです"];
   return [];
@@ -149,15 +111,14 @@ function howTo(V,f){
   if(c==="aru"&&F.base==="A") return "ある est l'exception : ない, なかった.";
   if(c==="iku"&&F.base[0]==="T") return "[行|い]く est l'exception des verbes en く : [行|い]って, [行|い]った.";
   if(c==="ichi") return V.v+" est un ichidan : on enlève る, puis "+(F.base==="TE"?"て":F.base==="TA"?"た":F.suf)+".";
-  const e=V.end,m=GO[e],who=V.v+" est "+CL[c].long+" : ";
-  if(F.base==="A") return who+e+" → "+m[0]+" (rangée a), puis "+F.suf+".";
-  if(F.base==="I") return who+e+" → "+m[1]+" (rangée i), puis "+F.suf+".";
-  return who+e+" → "+m[F.base==="TE"?2:3]+".";
+  const e=V.end,fin=formes(V)[F.base].slice(V.stem.length),who=V.v+" est "+CL[c].long+" : ";
+  if(F.base==="A") return who+e+" → "+fin+" (rangée a), puis "+F.suf+".";
+  if(F.base==="I") return who+e+" → "+fin+" (rangée i), puis "+F.suf+".";
+  return who+e+" → "+fin+".";
 }
 function art(F){return F.id==="te"?"la forme て":"le "+F.fr;}
-function sample(V){return conjV(V,"nai")+", "+conjV(V,"masu")+", "+conjV(V,"te");}
-function grpOf(V){return V.cls==="ichi"?1:(V.cls==="suru"||V.cls==="kuru")?2:0;}
-const RULES=["ichi","g:う","g:つ","g:る","g:む","g:ぶ","g:ぬ","g:く","g:ぐ","g:す","iku"];
+export const FINALES=[..."うつるむぶぬくぐす"]; // les neuf fins d'un godan
+const RULES=["ichi",...FINALES.map(e=>"g:"+e),"iku"];
 function ruleMsg(V,r,f){
   if(V.cls==="r2"&&r==="ichi") return "Piège ! "+V.v+" a l'air d'un ichidan, mais c'est un godan déguisé, comme "+(V.v==="[帰|かえ]る"?"[入|はい]る":"[帰|かえ]る")+". "+howTo(V,f);
   if(V.cls==="ichi"&&r==="g:る") return V.v+" est un vrai ichidan : on enlève る, sans passer par ら, り ou って. Les godan déguisés forment une petite liste ([帰|かえ]る, [入|はい]る, [走|はし]る, [知|し]る, [切|き]る, [要|い]る…), et "+V.v+" n'en fait pas partie.";
@@ -172,9 +133,9 @@ function diagConj(it,n){
   for(const W of HOMO[kana(V.v)]||[]) if(W!==V&&M(conjV(W,f))) return "Ça, c'est la forme de "+W.v+" ("+W.fr+"), qui est "+CL[W.cls].long+". Ici, c'est "+V.v+" ("+V.fr+"), "+CL[V.cls].long+". "+howTo(V,f);
   if(alts(V,f).some(M)) return "Même sens, mais c'est la variante parlée. Ici on attend "+F.lab+".";
   for(const G of FORMS) if(G.id!==f&&M(conjV(V,G.id))) return "Tu as écrit "+art(G)+" ("+G.lab+"). On attend "+art(F)+" ("+F.lab+").";
-  if(V.cls!=="suru"&&V.cls!=="kuru") for(const r of RULES) if(r!==V.rule&&M(conj(V.stem,r,f))) return ruleMsg(V,r,f);
+  if(V.cls!=="suru"&&V.cls!=="kuru") for(const r of RULES) if(r!==V.rule&&M(conjV(V,f,r))) return ruleMsg(V,r,f);
   if(V.cls==="aru"&&(M("あら"+F.suf)||M("あり"+F.suf))&&F.base==="A") return ruleMsg(V,"g:る",f);
-  const P=parts(V.stem,V.rule);
+  const P=formes(V);
   if(F.base==="A"&&P.I!==P.A&&M(P.I+F.suf)) return "Rangée i, c'est pour ます. Pour ない et なかった, on prend la rangée a. "+howTo(V,f);
   if(F.base==="I"&&P.I!==P.A&&M(P.A+F.suf)) return "Rangée a, c'est pour ない. Pour ます, ません, ました, ませんでした, on prend la rangée i. "+howTo(V,f);
   if((F.base==="A"||F.base==="I")&&M(V.v+F.suf)) return "On ne colle pas la terminaison à la forme du dictionnaire : la dernière syllabe change d'abord. "+howTo(V,f);
@@ -191,4 +152,5 @@ function revRule(f){
   if(f==="nai") return "Pour remonter : godan, rangée a → rangée u (か → く, わ → う, ら → る…) ; ichidan, ない → る ; しない ← する ; こない ← [来|く]る ; ない seul ← ある.";
   return "Pour remonter : godan, rangée i → rangée u (き → く, い → う, り → る…) ; ichidan, ます → る ; します ← する ; きます ← [来|く]る.";
 }
-if(typeof module!=="undefined") module.exports={VERBS,FORMS,FORM,CLS,CL,conjV,conj,parts,kana,kanji,norm,clean,matcher,diagConj,howTo,alts,rb,N5};
+
+export {VERBS,FORMS,FORM,HEADS,CLS,CL,CW,HOMO,matcher,diagConj,howTo,revRule,alts,rb};

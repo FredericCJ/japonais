@@ -4,9 +4,9 @@
 
 /* MODÈLE de page d'entraînement : copier ce fichier en src/pages/<id>.astro et modele/donnees.js
    en src/lecons/<id>/donnees.js, puis remplacer partout « exemple-obligation-permission » par <id>
-   (ici, dans donnees.js → page.id, et dans src/catalogue.js). Voir GUIDE.md. */
+   (ici : import et id ; dans donnees.js → page.id, et dans src/catalogue.js). Voir GUIDE.md. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import donnees from "../lecons/exemple-obligation-permission/donnees.js?raw";
+import script from "../entrees/entrainement.js?lecon=exemple-obligation-permission&paquet";
 ---
 <PageEntrainement
   id="exemple-obligation-permission"
@@ -15,7 +15,7 @@ import donnees from "../lecons/exemple-obligation-permission/donnees.js?raw";
   h1={"Obligation et permission"}
   chapeau={"Leçon détaillée, nuances et cas d'usage, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux exercices et insiste sur ce que tu rates. Ta progression est gardée d'un jour à l'autre."}
   debut="#obligation"
-  donnees={donnees}
+  script={script}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">

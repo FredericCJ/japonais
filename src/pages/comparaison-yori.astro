@@ -5,7 +5,7 @@
 /* Page d'entraînement « Comparer : より, のほうが, どちら, 一番, ほど ».
    Texte de la leçon ci-dessous ; données et générateurs d'exercices : src/lecons/comparaison-yori/donnees.js. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import donnees from "../lecons/comparaison-yori/donnees.js?raw";
+import script from "../entrees/lecon.js?lecon=comparaison-yori&paquet";
 ---
 <PageEntrainement
   id="comparaison-yori"
@@ -14,7 +14,8 @@ import donnees from "../lecons/comparaison-yori/donnees.js?raw";
   h1={"Comparer&nbsp;: より, のほうが, どちら, 一番, ほど"}
   chapeau={"Ta clé, « par rapport à A, B est plus P », est la bonne. Cette page la transforme en réflexe : d'abord comprendre qui gagne sans traduire, puis produire les phrases dans tous les ordres, passer d'une structure à l'autre, et finir par les raccourcis que les Japonais utilisent vraiment. Des milliers de phrases sont générées : chaque série est nouvelle, et ce que tu rates revient plus souvent."}
   debut="#principe"
-  donnees={donnees}
+  script={script}
+  refonte={{ titreCourt: "Comparer" }}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">
@@ -23,7 +24,7 @@ import donnees from "../lecons/comparaison-yori/donnees.js?raw";
     <li><b>Jour 1.</b> Lis « Le principe », puis les thèmes 1 et 2 (より, のほうが). Fais chaque série jusqu'à ne plus hésiter sur <b>qui gagne</b>. C'est le cœur de la page : tant que tu dois traduire pour savoir qui est le plus grand, recommence.</li>
     <li><b>Jour 2.</b> Thèmes 3 et 4 (どちら, 一番) : choisir entre deux, puis dans un groupe. Lis bien les sections « Nuances et cas d'usage » : registre, réponses naturelles, pièges.</li>
     <li><b>Jour 3.</b> Thème 5 (ほど, 同じ) : basculer d'une phrase à son équivalent vu de l'autre côté. Puis le thème 6, les expressions et raccourcis, du N5 au N2.</li>
-    <li><b>Jours suivants.</b> Va droit au mur : 40 exercices, puis relance. La carte de maîtrise croise huit notions avec cinq types d'exercices (<b>comprendre, écrire, transformer, choisir, ordre</b>). Un clic sur une case lance une série ciblée.</li>
+    <li><b>Jours suivants.</b> Va dans « S'entraîner » : 40 exercices, puis relance. La carte de maîtrise croise huit notions avec cinq types d'exercices (<b>comprendre, écrire, transformer, choisir, ordre</b>). Un clic sur une case lance une série ciblée.</li>
     <li><b>Quand ça devient facile.</b> Passe « Aide (amorce, traduction) » sur « masquée » : plus de début de phrase écrit devant le champ (toute phrase juste est acceptée, dans n'importe quel ordre) et plus de traduction sous les questions japonaises.</li>
   </ul>
   <p>Dans les champs, écris en japonais, en kana ou avec les kanji. Quand le début de la phrase est déjà écrit devant le champ, écris seulement la suite. Si tu te trompes, tu reçois un rappel ciblé (« inversé ! », « pas de とても », « ほど veut le négatif »…) et un deuxième essai.</p>

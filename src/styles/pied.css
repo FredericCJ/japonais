@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 FredericCJ
    SPDX-License-Identifier: MPL-2.0 */
 
-/* Pied d'état collant, façon ligne d'état de vim (src/moteur/pied.js), sur toutes les pages.
+/* Pied d'état collant, façon ligne d'état de vim (src/site/pied.js), sur toutes les pages.
    Une seule ligne noire en bas de la fenêtre : mode (NORMAL sur jaune, INSERTION sur bleu), nom de la page,
    zone libre au centre (usages futurs), commande en attente, position, interrupteur des raccourcis, bouton d'aide « ? ».
    Hauteur fixe de 1,75 rem (≈ 33 px au 24", 42 au 27", 47 au 14", la même taille physique partout) : sur la

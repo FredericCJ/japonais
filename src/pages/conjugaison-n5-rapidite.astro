@@ -12,8 +12,7 @@
 import Base from "../layouts/Base.astro";
 import TableauDeBord from "../components/TableauDeBord.astro";
 import PiedDePage from "../components/PiedDePage.astro";
-import langue from "../lecons/conjugaison-n5/langue.js?raw";
-import moteur from "../lecons/conjugaison-n5/rapidite.js?raw";
+import script from "../entrees/conjugaison-n5-rapidite.js?paquet";
 import style from "../styles/rapidite.css?raw";
 import { fiche } from "../catalogue.js";
 const f = fiche("conjugaison-n5-rapidite");
@@ -23,10 +22,10 @@ const titre = "Conjugaison N5 : entraînement de rapidité";
 const description = "Entraînement de rapidité en conjugaison japonaise (N5), à côté de la page « Conjuguer sans hésiter » : un verbe à la forme du dictionnaire, une forme à produire (て, た, ない, なかった, ます, ません, ました, ませんでした), réponse en hiragana ou en Hepburn, Entrée pour valider, temps de réponse, records et carte de vitesse par famille de verbes.";
 // --t-rp : couleur des erreurs de cette page dans le tableau de bord ; furigana au-delà du N5 (comme la leçon)
 const stylePropre = `:root{--t-rp:var(--c1)}
-body.furi-n4 ruby.n5 rt{display:none}
+body.furi-n4 ruby.connu rt{display:none}
 ` + style;
 ---
-<Base titre={titre} description={description} stylePropre={stylePropre} classeBody="furi-n4" comportement={false} evitement="Aller directement à l'entraînement">
+<Base titre={titre} description={description} script={script} stylePropre={stylePropre} classeBody="furi-n4" evitement="Aller directement à l'entraînement">
 <div class="wrap">
 <header class="top">
   <div class="course-eyebrow" aria-label="Niveau et sujet"><a href={accueil} class="retour" lang="ja" title="Toutes les pages d'entraînement">日本語</a><span>JLPT {f.niveau}</span><span>Conjugaison</span><span>Rapidité</span></div>
@@ -120,7 +119,4 @@ body.furi-n4 ruby.n5 rt{display:none}
 
 <PiedDePage id="conjugaison-n5-rapidite">Réponses en hiragana, en kanji ou en Hepburn (<i>shi</i> ou <i>si</i>, <i>tsu</i> ou <i>tu</i>, <i>n</i> ou <i>nn</i>, consonne doublée pour っ). Les autres formes justes de même sens (<span lang="ja">ないです</span> pour <span lang="ja">ません</span>) ne sont acceptées que quand la terminaison est masquée.</PiedDePage>
 </main>
-
-<script is:inline set:html={langue}></script>
-<script is:inline set:html={moteur}></script>
 </Base>

@@ -10,39 +10,76 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 
 **Style de référence (règle de Fred, 10 déc. 2026) :** la refonte graphique « atelier » de la page conjugaison-n5. Toutes les pages, existantes et futures, l'utilisent, à travers les fichiers communs ci-dessous. Ne jamais écrire de style dans une page.
 
+## Refonte en cours (depuis le 27 déc. 2026)
+
+Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` (aujourd'hui : l'accueil, et la leçon `comparaison-yori` par `PageEntrainement.astro`, voir « Page de leçon en refonte ») ; les autres gardent le style « atelier » en attendant leur passage. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
+
+## Page de leçon en refonte
+
+En service sur `comparaison-yori` (design accepté le 28 décembre 2026) ; les autres leçons suivent. Une page à trois vues, un thème et un exercice à la fois :
+
+- **Leçon** (`#<thème>`) : un thème visible, les autres en `hidden="until-found"` (Ctrl+F les trouve et les ouvre ; sans cette fonction du navigateur, ils sont cachés pour de bon et la recherche ne voit que le thème ouvert). Rail des thèmes à 96 rem et plus, sélecteur en dessous, avec la maîtrise. Exercices dans un panneau à côté du texte dès 60 rem, sinon à leur place dans le texte.
+- **S'entraîner** (`#entrainement`, ancienne adresse `#mur`) : l'ancien mur, avec ses filtres, la série ciblée et la révision des erreurs (`#reviser`).
+- **Progression** (`#progression`) : compteurs, carte de maîtrise, dernières erreurs, activité, sauvegarde.
+
+| Fichier | Rôle |
+|---|---|
+| `src/layouts/PageLecon.astro`, `src/components/lecon/` | Squelette et vues ; `PageEntrainement.astro` y envoie les pages qui passent `refonte` |
+| `src/entrees/lecon.js` | Entrée de la page |
+| `src/interface/lecon/page.js` | Relie le tout ; à côté : `vues.js` (adresses, historique, focus), `themes.js`, `panneau.js` (séries du thème), `serie.js` et `carte.js` (une série, un exercice), `entrainement.js`, `clavier.js` (raccourcis), `libelles.js` (textes), `tableaux.js` (largeur des colonnes : un tableau trop étroit devient une liste de fiches, il ne défile pas) |
+| `src/styles/refonte/lecon.css` | Style propre à ces pages |
+| `src/moteur/ecart.js` | Écart entre la réponse donnée et la bonne |
+| `tests/lecon.spec.js` | Tenue à l'écran mesurée en jouant toutes les séries aux dix affichages, adresses, clavier, progression |
+
+Règles à garder : aucune règle de correction ou de tirage dans `src/interface/lecon/` (elles sont dans `src/moteur/`) ; la correction s'ajoute **sous** les boutons, pour que « Vérifier » devienne « Suivant » sans bouger ; la barre, le sélecteur et le pied ne prennent pas plus de 7 rem collants ; ne jamais comparer une réponse au texte affiché, qui porte des espaces insécables ; une piste qui dépasserait deux lignes devient une barre de progression ; une réponse sans rapport avec la bonne se montre entière, sans écart ; le cadre de focus d'un titre suit son texte. Réglages mémorisés avec la progression : `set.vueThemes` et `set.vueTout` (« un » ou « grille »), `set.nombre`. Une série commencée survit au changement de thème ou de vue, pas au rechargement.
+
+**Passer une leçon au nouveau design** (essayé sans commit le 27 déc. 2026 sur `mada-mou-n5`, `indefinis-n5`, `questions-reponses-n5`, `conjugaison-n5` et `modalites-n5`) :
+
+1. Dans `src/pages/<id>.astro`, remplacer l'entrée `../entrees/entrainement.js` par `../entrees/lecon.js` (garder `?lecon=<id>&paquet`) et ajouter la propriété `refonte={{ titreCourt: "…" }}`, un ou deux mots pour la barre du haut. Rien d'autre à changer dans le texte ni dans les données.
+2. Ajouter l'identifiant à `LECONS` dans `tests/donnees/commun.js`, et le retirer de `SEGMENTS_ROGNES` dans `tests/affichages.spec.js` (défaut corrigé). `tests/clavier.spec.js` et la fin de `tests/progression.spec.js` visent l'ancien affichage : y remplacer la page par une autre, ou retirer le cas.
+3. Lancer `npm test`, puis regarder les captures, comme pour toute page.
+
+La démonstration a sa propre entrée (`demonstration.js`, écoute des mots) et ses libellés en japonais : il lui faut une entrée équivalente et les textes de `libelles.js` dans `page.libelles`. L'entraînement de rapidité n'utilise pas `PageEntrainement`.
+
+**Supprimer l'ancien affichage**, une fois toutes les leçons et la démonstration passées : `src/interface/ancien/`, `src/entrees/entrainement.js`, `src/components/EnTete.astro` et `Mur.astro`, la branche `Base` de `PageEntrainement.astro`, `suivreLecture` dans `src/site/socle.js` et le bloc des pages d'entraînement (avec son aide) dans `src/site/clavier.js`. `TableauDeBord.astro` sert encore à `conjugaison-n5-rapidite`, et les styles `style.css`, `atelier.css`, `clavier.css`, `memoire.css` aux pages qui n'ont pas l'option `refonte`.
+
 ## Organisation
 
 | Fichier | Rôle | À modifier pour une leçon ? |
 |---|---|---|
 | `src/catalogue.js` | Liste des pages (accueil, étiquettes du haut de page) | Ajouter la page |
 | `src/pages/<id>.astro` | Texte de la leçon : sections de cours, nuances, séries | Créer |
-| `src/lecons/<id>/donnees.js` | L'objet `LECON` : thèmes, lexique, gabarits, exercices | Créer |
-| `src/lecons/conjugaison-n5/langue.js` | Verbes, formes et conjugaison communs à `conjugaison-n5` et à son entraînement de rapidité | Non |
+| `src/lecons/<id>/donnees.js` | L'objet de la leçon (`export default {…}`) : thèmes, lexique, gabarits, exercices | Créer |
+| `src/lecons/conjugaison-n5/langue.js` | Verbes, familles, explications et diagnostic des erreurs, communs à `conjugaison-n5` et à son entraînement de rapidité ; la conjugaison vient de `src/moteur/conjugaison.js` | Non |
 | `src/layouts/PageEntrainement.astro` | Squelette d'une page au moteur commun : haut de page, tableau de bord, barre de thèmes, mur, pied de page, scripts | Non |
-| `src/layouts/Base.astro` | Socle de toutes les pages : écran cible, polices, style, lien d'évitement, comportement de la barre | Non |
+| `src/layouts/Base.astro` | Socle de toutes les pages : écran cible, polices, style, lien d'évitement, script de la page (un paquet) | Non |
 | `src/components/` | `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage` | Non |
-| `src/moteur/moteur.js` | Exercices, correction, rappels ciblés, indices, mur, carte de maîtrise, révision des erreurs | Non |
-| `src/moteur/memoire.js` | Mémoire du navigateur (toutes les pages) : progression, statistiques, erreurs à revoir, reprise, export et import | Non |
-| `src/moteur/atelier.js` | Thème courant surligné dans la barre, barre de progression de lecture | Non |
+| `src/entrees/` | Une entrée par type de page (`entrainement`, `demonstration`, `accueil`…) : ce que la page démarre. `barriere.js` est à part, dans `<head>` | Non |
+| `src/outils-build/paquet.js` | Réunit une entrée et ses modules en un seul script écrit dans la page (`import script from "../entrees/….js?paquet"`) | Non |
+| `src/moteur/` | Moteur sans affichage, utilisable sous Node (`creerMoteur(lecon,{etat,alea})` dans `moteur.js`) : texte, conjugaison, fabriques d'exercices, tirage, correction, séries, progression | Non |
+| `src/interface/` | Affichage d'une page au moteur commun : carte de maîtrise, tableau de bord et furigana, communs ; `ancien/` : cartes, séries et mur, colonnes, barre de thèmes ; `lecon/` : page de leçon en refonte | Non |
+| `src/site/memoire.js` | Mémoire du navigateur (toutes les pages) : stockage, statistiques, erreurs à revoir, reprise, export et import | Non |
+| `src/site/socle.js` | Mise en route commune à toutes les pages : pied d'état, thème courant et progression de lecture, clavier | Non |
 | `src/cle.js` | Empreinte SHA-256 de la clé d'accès du site (vide = pas de barrière), écrite par `npm run cle` | Non |
-| `src/moteur/ecoute.js` | Écoute des mots français (synthèse vocale du navigateur) : page de démonstration seulement | Non |
-| `src/moteur/barriere.js`, `src/styles/barriere.css` | Barrière d'accès : fenêtre de la clé, contenu caché tant qu'elle n'a pas été donnée | Non |
-| `src/moteur/clavier.js` | Navigation au clavier façon vim de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
+| `src/site/ecoute.js` | Écoute des mots français (synthèse vocale du navigateur) : page de démonstration seulement | Non |
+| `src/site/barriere.js`, `src/styles/barriere.css` | Barrière d'accès : fenêtre de la clé, contenu caché tant qu'elle n'a pas été donnée | Non |
+| `src/site/clavier.js` | Navigation au clavier façon vim de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
 | `src/styles/style.css` | Style de base : trois écrans cibles, directive visuelle, composants des nuances | Non |
 | `src/styles/atelier.css` | Refonte « atelier », chargée après `style.css` et prioritaire | Non |
 | `src/styles/clavier.css` | Focus visible, exercice actif, numéros des réponses, fenêtre d'aide | Non |
-| `src/moteur/pied.js`, `src/styles/pied.css` | Pied d'état collant façon vim, sur toutes les pages : mode NORMAL ou INSERTION, nom de la page, position, bouton d'aide « ? », zones libres pour de futurs usages | Non |
+| `src/site/pied.js`, `src/styles/pied.css` | Pied d'état collant façon vim, sur toutes les pages : mode NORMAL ou INSERTION, nom de la page, position, bouton d'aide « ? », zones libres pour de futurs usages | Non |
 | `src/styles/memoire.css` | Compteurs, panneau « Statistiques, erreurs et sauvegarde », calendrier d'activité, tableau de bord de l'accueil | Non |
 | `modele/page.astro`, `modele/donnees.js` | Modèle complet commenté (obligation et permission) | Copier |
 | `outils/cle.cjs` | `npm run cle` : définir, changer ou retirer la clé d'accès | Non |
-| `outils/verifier-barriere.cjs` | Contrôle (CI) : chaque page construite porte la barrière d'accès et le pied d'état | Non |
+| `outils/verifier-barriere.cjs` | Contrôle (CI) : chaque page construite porte la barrière d'accès et le pied d'état, et tient en un seul fichier | Non |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
+| `tests/unite/` | Tests du moteur, de la progression et des paquets : `node --test "tests/unite/*.test.js"` | Non |
 | `outils/affichages.cjs` | Les dix affichages cibles (largeur, **hauteur utile réelle**, échelle de Windows), partagés par les deux outils suivants ; `node outils/affichages.cjs` les liste en px et en rem | Non |
 | `outils/captures-ecrans.cjs` | Captures aux dix affichages (plein écran et demi-écran, à 100 % et à 150 %), taille de base, débordement, erreurs JavaScript | Non |
 | `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états ; aux dix affichages, taille de base, débordement, plus haut exercice dans la zone utile et aide clavier sans défilement | Non |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | Licence MPL-2.0 et déclarations REUSE | Non |
 
-`conjugaison-n5` et `modalites-n5` sont des pages historiques : elles gardent leur propre moteur (`src/lecons/<id>/app.js`) mais utilisent le même socle, le même style et les mêmes composants (`Base`, `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage`).
+`conjugaison-n5` et `modalites-n5`, nées avec leur propre moteur, sont passées au moteur commun le 27 déc. 2026, avec les mêmes compétences et les mêmes pourcentages de maîtrise (`tests/unite/conjugaison-n5.test.js` et `modalites.test.js` le vérifient). Leurs sections « Nuances et cas d'usage » restent à écrire : le vérificateur les réclame. Seul l'entraînement de rapidité (`conjugaison-n5-rapidite`) garde son propre déroulement.
 
 Chaque page construite (`dist/<id>/index.html`) est **un seul fichier HTML autonome** (style et scripts inclus, seules les polices viennent de Google Fonts). Le lien « Télécharger cette page » du pied de page le donne tel quel, et c'est ce fichier qui va dans `telechargements/<id>.html` du projet.
 
@@ -65,7 +102,7 @@ Pour modifier une page : changer `src/pages/<id>.astro` ou `src/lecons/<id>/donn
 ## Ce que Fred attend du contenu
 
 - Tout en français, tutoiement, phrases complètes, ton de professeur clair.
-- **La section « Nuances et cas d'usage » est la plus importante.** Elle est obligatoire dans chaque thème : sans elle, la page affiche une alerte rouge et `outils/verifier.cjs` échoue. Elle doit comparer les formes de même sens, donner les registres (familier, neutre, poli, très poli, écrit), les contractions, les pièges, et surtout dire **quand utiliser quoi**, avec des situations concrètes de la vie au Japon (travail, mail, amis, client, panneau).
+- **La section « Nuances et cas d'usage » est la plus importante.** Elle est obligatoire dans chaque thème : sans elle, la page affiche une alerte rouge en local (jamais sur le site publié) et `outils/verifier.cjs` échoue. Seules exceptions, publiées avant cette règle et encore à compléter : les thèmes listés dans `NUANCES_A_ECRIRE` (`outils/verifier.cjs`). Elle doit comparer les formes de même sens, donner les registres (familier, neutre, poli, très poli, écrit), les contractions, les pièges, et surtout dire **quand utiliser quoi**, avec des situations concrètes de la vie au Japon (travail, mail, amis, client, panneau).
 - Des exercices d'application directe juste après le cours de chaque thème, puis une série de nuances juste après la section nuances.
 - Beaucoup d'exercices et une grande variété. Repères par thème : au moins 4 sources à écrire, 10 QCM, 6 exercices de nuance, 2 phrases à remettre en ordre. Les gabarits multiplient ces chiffres automatiquement.
 - Vocabulaire du niveau visé. Furigana au-delà du niveau (voir plus bas).
@@ -113,22 +150,23 @@ Chaque liste accepte des tableaux courts (comme dans l'exemple) ; la dernière c
 
 | Clé | Format | Rôle |
 |---|---|---|
-| `page` | `{id, niveau, kanjiConnus, mur, libelleForme}` | Réglages de la page |
+| `page` | `{id, niveau, kanjiConnus, mur, libelleForme, maitrise, registreAvecSens}` | Réglages de la page. `maitrise:"gabarits"` : la maîtrise affichée (accueil, barres) ne compte que les formes à écrire, pas les QCM, l'ordre ni les transformations. `registreAvecSens:true` : les QCM de registre sont comptés et tirés avec ceux de sens (compétence `s:`, dosage `qcm`) au lieu d'être des nuances (`g:`) |
 | `themes` | `[id, nom, couleur 1-8, présent dans le mur]` | Un thème par point de grammaire |
 | `fonctions` | `{fn: [nom, description, sens en français]}` | Sens grammatical : sert aux rappels, aux QCM de sens, à la carte |
+| `regle` | `(mot, jeton)=>"…"` (facultatif) | Règle de conjugaison dans les mots de la leçon, pour les indices et les rappels, à la place de celle du moteur ; les messages d'erreurs typiques du moteur ne servent alors plus |
 | `lexique` | `[contexte avant, mot, classe, sens à l'infinitif, étiquettes]` | Mots utilisés par les gabarits |
 | `gabarits` | `[id, thème, fonction, registre, étiquette, gabarit, construction, sens, options]` | Une forme grammaticale à produire, appliquée à tout le lexique |
 | `variantes` | `{"fn-registre": [gabarits]}` | Autres formes justes acceptées en mode « forme masquée » |
-| `transformations` | `[id, thème, de, vers, construction, consigne, options]` | Contractions, changement de registre, etc. |
+| `transformations` | `[id, thème, de, vers, construction, consigne, options]` | Contractions, changement de registre, etc. Options : `cell` (case de la carte), `regle:"TE"` (ajoute la règle de ce jeton à l'indice), `series:{all:1,ob:.5}` (poids par thème et dans le mur, comme pour un générateur) |
 | `situations` | `[id, thème, situation, fonction, registres justes, pourquoi, registres tolérés]` | QCM de nuance générés : choisir la phrase qui convient |
 | `qcm` | `[id, thème, question, [bonne, fausses…], rappel, options]` | QCM rédigés |
 | `champs` | `[id, thème, consigne, avant, après, [réponses], rappel, options]` | Champs rédigés (trous, réécriture, réponse à une question) |
 | `ordre` | `[id, thème, sens, [morceaux], options]` | Phrases à remettre en ordre |
 | `pieges` | `[[regex, message]]` | Erreurs fréquentes reconnues dans toutes les réponses écrites |
-| `carte` | `{lignes, colonnes}` ou `null` | Carte de maîtrise : axes parmi `fn`, `reg`, `t`, `gabarit`, `famille` |
+| `carte` | `{lignes, colonnes, competence}` ou `null` | Carte de maîtrise : axes parmi `fn`, `reg`, `t`, `gabarit`, `famille`. `competence:(ligne,colonne)=>id` (facultatif) nomme la compétence qui porte le niveau d'une case, au lieu de `@ligne\|colonne` ; la maîtrise de la page et des thèmes est alors la moyenne des cases |
 | `genres` | `{remplir, forme, retour, sens, prod, registre, situation, transformation, famille, qcm, champ, ordre}` | Poids relatifs des genres d'exercices |
-| `dosage` | `{all: {ecrire, qcm, nuance, ordre}, …}` | Part de chaque catégorie par mode (facultatif) |
-| `generateurs` | `[{id, t, cat, poids, fabrique(outils, déjà)}]` | Exercices générés sur mesure |
+| `dosage` | `{all: {ecrire, qcm, nuance, ordre}, …}` | Part de chaque catégorie par mode (facultatif) ; une catégorie peut être propre à la leçon (`cat` d'un générateur) |
+| `generateurs` | `[{id, t, cat, poids, cells, series, fabrique(outils, déjà)}]` | Exercices générés sur mesure |
 
 ### Lexique
 
@@ -150,7 +188,7 @@ Un gabarit décrit une forme à produire, par exemple `{TE}もいい`. Les jeton
 | `{ADV}` | | 高く | 静かに |
 | `{POT}` `{VOL}` `{IMP}` `{PASS}` `{CAUS}` | 書ける, 書こう, 書け, 書かれる, 書かせる | | |
 
-Un gabarit ne s'applique qu'aux mots qui ont tous ses jetons. Options utiles : `pour:"g i s k"` (classes permises), `exige:"k"` (étiquettes requises), `strict:true` (une seule forme acceptée), `contexte:false` (ne pas afficher le complément), `consigne:"…"`, `pieges:[[regex, message]]`, `variantes:[…]`, `usage:"…"` (ajouté au rappel de registre), `retour:false`, `sens:false`, `registre:false`, `poids`.
+Un gabarit ne s'applique qu'aux mots qui ont tous ses jetons. Options utiles : `pour:"g i s k"` (classes permises), `exige:"k"` (étiquettes requises), `strict:true` (une seule forme acceptée), `contexte:false` (ne pas afficher le complément), `consigne:"…"` (peut contenir `{mot}` et `{fr}`), `affichee:true` (forme toujours nommée et seule acceptée, même en mode « forme masquée » : échauffement), `cell:"ligne|colonne"` (case de la carte imposée), `pieges:[[regex, message]]`, `variantes:[…]`, `usage:"…"` (ajouté au rappel de registre), `retour:false`, `sens:false`, `registre:false`, `poids`.
 
 Le sens français vient de `fonctions[fn][2]` ou de la 8ᵉ case du gabarit. Marqueurs : `{fr}`, `{de_fr}` (« de / d' » + sens), `{fr_tu}`, `{fr_vous}`, `{fr_je}` (pronominaux accordés : « se coucher » devient « te coucher »).
 
@@ -162,7 +200,7 @@ Registres : `f` familier, `n` neutre, `e` écrit ou formel (compté comme `n` po
 - **Forme correcte** (QCM) : la bonne phrase parmi des erreurs de conjugaison typiques (faux ichidan, mauvaise rangée, terminaison collée au dictionnaire…).
 - **Retour au dictionnaire** : retrouver la forme de base du verbe.
 - **Sens** et **expression** (QCM) : quelle phrase dit quoi, avec des formes d'autres fonctions comme pièges. Il faut au moins trois fonctions qui ont un sens français.
-- **Registre** (QCM de nuance) : familier, neutre ou poli.
+- **Registre** (QCM de nuance, ou de sens avec `page.registreAvecSens`) : familier, neutre ou poli.
 
 Les situations donnent des QCM de nuance : une phrase au bon registre contre des phrases de même sens à d'autres registres.
 
@@ -186,7 +224,9 @@ generateurs:[{id:"g-wa-ga",t:"pa",cat:"ecrire",poids:1,fabrique:(O,deja)=>{
 
 Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la carte de maîtrise qu'il alimente (le clic sur cette case le tire, et chaque erreur ajoute une variante en fin de série). Un objet `ordre` peut porter `consigne` (HTML, remplace « Remets les morceaux en ordre »). Exemple complet : `src/lecons/questions-reponses-n5/donnees.js` (six générateurs par paire question-réponse). Autre exemple : `src/lecons/comparaison-yori/donnees.js` (comparaisons avec より, のほうが, どちら, 一番, ほど) : tout est fabriqué à partir de tables (prédicats avec leur français, comparaisons vraies, **paires neutres sans gagnant connu** pour les exercices de compréhension, où la connaissance du monde ne doit pas aider), les exercices rédigés posent leur case avec `cell`, le réglage « Aide » masqué retire l'amorce devant les champs (toute phrase juste est alors acceptée, dans n'importe quel ordre), et `page.libelles.carteAxes` renomme les axes de la carte (« notions × types d'exercice »).
 
-`fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
+Un générateur peut servir **plusieurs thèmes** : `series:{all:1,na:1,gd:2}` donne son poids dans la série de chaque thème et dans le mur (`all`) ; absent ou 0, il n'y sort jamais. L'exercice porte alors le thème de la série qui l'a tiré, et `t` dans le mur. Exemple : `src/lecons/conjugaison-n5/donnees.js` (un générateur par case « famille de verbes × forme » ; 帰る au négatif sert les séries « Négation » et « Faux ichidan »).
+
+`fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Un champ accepte aussi `chips` (étiquettes au-dessus de l'énoncé) et `diag(réponse)` (rappel ciblé calculé par la leçon ; `null` : rappel habituel). Un QCM à ordre fixe (`ordreFixe:true`) peut donner le rang de la bonne réponse avec `juste` (0 par défaut). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
 
 ## La page de démonstration (`demo-combinaisons-lettres`)
 
@@ -197,14 +237,14 @@ Elle passe par le même moteur, le même layout et les mêmes composants que les
 | Réglage | Où | Effet |
 |---|---|---|
 | `page.saisie: "latin"` | `donnees.js` | Réponses en lettres latines : minuscules et majuscules confondues, apostrophes typographiques acceptées, accents exigés (un oubli d'accent reçoit le rappel `accents`). Sans ce réglage : kana ou kanji, lettres latines refusées. |
-| `page.libelles` | `donnees.js` | Remplace les textes du moteur (boutons, verdicts, filtres du mur, carte…) : liste complète et valeurs françaises par défaut dans `TX`, en tête de la partie 3 de `moteur.js`. |
+| `page.libelles` | `donnees.js` | Remplace les textes du moteur (boutons, verdicts, filtres du mur, carte…) : liste complète et valeurs françaises par défaut dans `src/moteur/libelles.js`. |
 | `langue`, `libelles`, `memoire` | propriétés de `PageEntrainement` | `langue` = `lang` de `<html>` (la barrière, le pied et l'aide clavier gardent `lang="fr"`). `libelles` = textes du haut de page, du tableau de bord, du mur et du pied de page (clés et défauts dans chaque composant : `l.cle ?? "texte français"`). `memoire` = phrases du tableau de bord écrites par `memoire.js` (`window.TEXTES_PAGE`). |
 | `demo: true`, `cadre` | `src/catalogue.js` | Fiche présentée à part sur l'accueil (« Page de démonstration »), hors du décompte des pages et des niveaux ; `cadre` remplace « JLPT » devant le niveau ; réglage des furigana caché. |
 | `html:lang(ja)` | `atelier.css` | Étiquettes écrites par le CSS (« Tableau de bord », « Nuances et cas d'usage », « Point clé », « Piège ») traduites pour une page en japonais. |
 
 Restent en français, communs au site (choix de Fred) : l'aide des raccourcis, le pied d'état, la fenêtre de la clé et le détail du panneau « Statistiques » (calendrier, chiffres, liste des erreurs).
 
-**Écoute** : `src/moteur/ecoute.js` (inclus par la page seule) lit les mots français avec la synthèse vocale du navigateur (voix française : en ligne dans Chrome et Edge ; Firefox sous Windows seulement si une voix française est installée). Chaque `.mot[lang=fr]` du cours reçoit un bouton ▶ ; dans les exercices, les générateurs écrivent eux-mêmes des `button.ecoute[data-dire]`. Le pied d'état (zone centrale) affiche la voix utilisée ou « 音声なし ». Les transcriptions (`.api`) utilisent « Noto Sans » réduite aux signes utilisés (paramètre `text` de Google Fonts), pour que le tilde des voyelles nasales tienne sur sa lettre.
+**Écoute** : `src/site/ecoute.js` (inclus par l'entrée de cette page seule) lit les mots français avec la synthèse vocale du navigateur (voix française : en ligne dans Chrome et Edge ; Firefox sous Windows seulement si une voix française est installée). Chaque `.mot[lang=fr]` du cours reçoit un bouton ▶ ; dans les exercices, les générateurs écrivent eux-mêmes des `button.ecoute[data-dire]`. Le pied d'état (zone centrale) affiche la voix utilisée ou « 音声なし ». Les transcriptions (`.api`) utilisent « Noto Sans » réduite aux signes utilisés (paramètre `text` de Google Fonts), pour que le tilde des voyelles nasales tienne sur sa lettre.
 
 **Données** : tout est fabriqué par des générateurs à partir de tables (sons, lignes de la carte, mots découpés en graphèmes, paires minimales, exceptions) ; la carte de maîtrise croise les sons (21 lignes) et sept types d'exercices. Le texte du cours est une chaîne convertie dans le frontmatter (`⟦mot|api⟧`, `⟪api⟫`) : voir l'en-tête de `src/pages/demo-combinaisons-lettres.astro`.
 
@@ -212,7 +252,7 @@ Restent en français, communs au site (choix de Fred) : l'aide des raccourcis, l
 
 Demande de Fred (22 déc. 2026) : une liste de vidéos YouTube en japonais pour l'écoute extensive, **rangée uniquement par difficulté** (une seule progression en 8 paliers, jamais par chaîne), avec la chaîne et des **étiquettes de sujet et de format** sur chaque lien, des sujets aussi variés que possible, des **filtres multiples** et des **vues préréglées**. **Aucune vidéo qui n'est qu'une liste** (vocabulaire, TPR, salutations, phrases utiles, kana, grammaire…) : seulement des gens qui parlent de quelque chose.
 
-- Page : `src/pages/ecoute-extensive.astro` ; moteur : `src/moteur/videos.js` ; style : `src/styles/videos.css` (passé à `Base` par `stylePropre`).
+- Page : `src/pages/ecoute-extensive.astro` ; moteur : `src/site/videos.js` ; style : `src/styles/videos.css` (passé à `Base` par `stylePropre`).
 - Données **générées** (ne pas éditer à la main) : `src/ressources/ecoute-extensive/videos.js` (`window.VIDEOS`, une ligne compacte par vidéo) et `infos.js` (chiffres, chaînes écartées). Les scripts de collecte (pages de chaînes et recherches YouTube, score de difficulté, étiquettes, filtre anti-listes, vérification des liens par oEmbed) sont hors du dépôt.
 - Fiche de l'accueil : `ressource: true` dans `src/catalogue.js` → section « Ressources », hors du décompte des pages, des niveaux et de la sauvegarde.
 - Affichage par tranches de 120 vidéos par palier (10 000 lignes d'un coup = 5 s de mise en page) ; bouton « Afficher N vidéos de plus ».
@@ -230,12 +270,12 @@ Demande de Fred (23 déc. 2026) : un entraînement de vitesse **à côté** de l
 - **Réglages** gardés : formes (8, raccourcis toutes, neutres, polies), familles (godan, faux ichidan, ichidan, する et 来る), durée (sans fin, 1 min, 3 min, 20 ou 50 verbes), furigana, terminaison affichée ou masquée (masquée : ないです, なかったです acceptés).
 - **Tirage** : une case famille × forme pondérée comme dans la leçon (niveau, pas encore vue, à revoir) et par la lenteur (temps moyen de la case comparé à la moyenne) ; un verbe raté revient 4 à 6 verbes plus loin dans la série. Un onglet caché ne compte pas dans les temps ; un temps est plafonné à 60 s.
 - **Mémoire** : clé `gram-conjugaison-n5-rapidite-v1`, compétences `forme:famille` (mêmes noms que la carte de la leçon, mais propres à cette page), erreurs, jours. Temps moyen par case (`set.vit`) et 60 dernières séries (`set.series`) sont dans les réglages, donc dans l'export ; ils sont oubliés après « Effacer cette page » (comparés à `meta.raz`). La carte de maîtrise devient « Carte de vitesse » (temps moyen en secondes ; clic = série ciblée).
-- **Fichiers** : `src/pages/conjugaison-n5-rapidite.astro`, `src/lecons/conjugaison-n5/rapidite.js`, `src/styles/rapidite.css` (passé à `Base`). Les verbes, formes, la conjugaison et le diagnostic sont dans `src/lecons/conjugaison-n5/langue.js`, inclus avant `app.js` (la leçon) et avant `rapidite.js` : ajouter un verbe là le fait apparaître dans les deux pages.
+- **Fichiers** : `src/pages/conjugaison-n5-rapidite.astro`, `src/lecons/conjugaison-n5/rapidite.js`, `src/styles/rapidite.css` (passé à `Base`). Les verbes, les explications et le diagnostic sont dans `src/lecons/conjugaison-n5/langue.js`, importé par `donnees.js` (la leçon) et par `rapidite.js` : ajouter un verbe là le fait apparaître dans les deux pages (et demande de compléter `tests/donnees/conjugaison-n5.json`).
 - **Vues** posées sur `<html data-rapidite>` (`reglages`, `course`, `bilan`). Pendant une série, seule la série est affichée et remplit exactement la zone utile (fenêtre moins le filet du haut et le pied d'état) aux dix affichages. `clavier.js` reconnaît la page à `#vue-course` (mode INSERTION dans le champ grâce à `[data-insertion]`, aide propre, `gg`, `G`, `d`, `u`, `i`).
 
 ## Navigation au clavier (façon vim)
 
-`Base.astro` charge `clavier.js` et `clavier.css` sur **toutes** les pages : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#stats-memoire`, `#seg-furi`, `#reprendre`, `#btn-reviser`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.
+Toutes les entrées démarrent `clavier.js` (par `demarrerSocle`) et `Base.astro` charge `clavier.css` : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#stats-memoire`, `#seg-furi`, `#reprendre`, `#btn-reviser`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.
 
 **Désactivée par défaut, à activer soi-même** (choix de Fred, 11 déc. 2026) : l'interrupteur « Raccourcis : oui / non » du pied d'état l'active ou la coupe. Le choix est gardé dans ce navigateur (`localStorage` « japonais-clavier » = `oui` quand c'est activé ; sans cette entrée, c'est coupé), vaut pour toutes les pages et suit les autres onglets ouverts. Tant que c'est coupé, aucune touche n'agit (pas même `?`), le pied affiche le mode `DÉSACTIVÉ` (gris), et le bouton `? Aide` reste cliquable. « Effacer tout le site » ne touche pas à ce réglage. `controle-ergonomie.cjs` active les raccourcis avant d'ouvrir l'aide avec `?`.
 
@@ -245,9 +285,11 @@ Demande de Fred (23 déc. 2026) : un entraînement de vitesse **à côté** de l
 
 - **Spatial** (`spatial()` dans `clavier.js`) : une rangée = les éléments dont le haut est à moins de 8 px l'un de l'autre. `h` / `l` : voisin dans la même rangée ; rien s'il n'y a qu'un élément par rangée (demi-14", mur étroit…) et arrêt au bord, comme vim (pas de retour à la ligne). `j` / `k` : rangée suivante / précédente, élément le plus proche en colonne ; on passe ainsi d'une série à la suivante. Sans exercice actif à l'écran, `h` `j` `k` `l` prennent le premier exercice visible (ou, juste après un saut de bloc ou de section, le premier qui suit).
 - **Ordre de lecture** : `w` / `b` (le mot suivant / précédent de vim) passent à l'exercice suivant / précédent dans l'ordre du document, ce que faisaient `j` / `k` avant.
-- **Blocs** (`}` / `{`, les paragraphes de vim) : mode d'emploi, cours, nuances, chaque série, synthèse, mur ; dans les pages historiques, le texte de chaque thème. `{` au milieu d'un bloc revient à son début. En pleine largeur, cours et série sont côte à côte : `}` passe de l'un à l'autre.
+- **Blocs** (`}` / `{`, les paragraphes de vim) : mode d'emploi, cours, nuances, chaque série, synthèse, mur ; une section sans `.cours` ni `.nuances` compte entière. `{` au milieu d'un bloc revient à son début. En pleine largeur, cours et série sont côte à côte : `}` passe de l'un à l'autre.
 - **Sections** (`]]` / `[[`) : thème suivant / précédent (anciennement `l` / `h`) ; `[[` au milieu d'un thème revient à son début. **Séries** (`]s` / `[s`) : série suivante / précédente, son premier exercice actif.
 - **AltGr** : en AZERTY, `{` `}` `[` `]` demandent AltGr, que le navigateur voit comme `Ctrl` + `Alt`. Ces quatre signes, et eux seuls, sont acceptés avec `Ctrl` + `Alt`, et lus par caractère avant les chiffres (AltGr + 4 = `{`). `(` et `)` ne sont pas utilisés : en AZERTY ce sont les touches des chiffres 5 et 6, qui répondent aux QCM.
+
+**Page de leçon en refonte** : mêmes touches et même sens, adaptés aux trois vues (`src/interface/lecon/clavier.js`, qui a sa propre liste `AIDE`). Un par un, `h` `k` reculent d'un exercice et `j` `l` avancent ; en grille, ils suivent la disposition. `]s` `[s` : thème voisin, sur son exercice (filtre de thème voisin dans S'entraîner). `]]` `[[` : thème voisin, sur son titre. `Maj` + `G` : S'entraîner. `c` et `s` : carte et statistiques, dans Progression. En plus : `g` `t` / `g` `T` changent de vue, `o` passe d'application à nuances, `v` bascule un par un ou grille. Le tableau ci-dessous vaut pour les autres pages.
 
 | Touche | Action |
 |---|---|
@@ -332,13 +374,13 @@ Empreinte à la main, sans Node : `printf '%s' 'ma clé' | sha256sum` (Linux) ou
 
 ## Mémoire, statistiques et sauvegarde
 
-Tout est gardé **dans le navigateur** (`localStorage`), par `src/moteur/memoire.js`, chargé dans `<head>` de toutes les pages par `Base.astro` (avec `window.SITE`, la liste des pages du catalogue). Rien n'est envoyé nulle part : la progression est propre à chaque navigateur et à chaque appareil (choix de Fred, 10 déc. 2026). L'ancienne synchronisation avec le compte Claude (artifacts) est supprimée : elle ne marchait pas sur GitHub Pages.
+Tout est gardé **dans le navigateur** (`localStorage`), par `src/site/memoire.js`, inclus dans le script de chaque page (`Base.astro` lui donne `window.SITE`, la liste des pages du catalogue). Rien n'est envoyé nulle part : la progression est propre à chaque navigateur et à chaque appareil (choix de Fred, 10 déc. 2026). L'ancienne synchronisation avec le compte Claude (artifacts) est supprimée : elle ne marchait pas sur GitHub Pages.
 
-**Une clé par page** : `gram-<id>-v1` (`n5-conjugaison-v1` et `n5-modalites-v1` pour les deux pages historiques, clés d'origine gardées pour ne rien perdre). Contenu :
+**Une clé par page** : `gram-<id>-v1` (`n5-conjugaison-v1` et `n5-modalites-v1` pour les deux premières pages, clés d'origine gardées pour ne rien perdre). Contenu :
 
 | Champ | Contenu |
 |---|---|
-| `sk[compétence]` | `[niveau 0-5, réponses, justes du premier coup, dernier jour, heure de la dernière erreur, réussites depuis]`. Juste du premier coup +1, faux −2, aidé ±0. Les cases de la carte sont des compétences `@ligne\|colonne`. |
+| `sk[compétence]` | `[niveau 0-5, réponses, justes du premier coup, dernier jour, heure de la dernière erreur, réussites depuis]`. Juste du premier coup +1, faux −2, aidé ±0. Les cases de la carte sont des compétences `@ligne\|colonne` (`forme:famille` pour `conjugaison-n5`). |
 | `days["AAAA-MM-JJ"]` | `[réponses, justes du premier coup, secondes d'activité]` (temps compté par tranches de 15 s, page visible et action dans les 2 dernières minutes) |
 | `err` | 150 dernières erreurs : compétence, thème, question, ta réponse, bonne réponse (furigana gardés), heure |
 | `meta` | `vu` (dernière visite), `pos` (section et position de lecture), `m` (maîtrise en %, affichée sur l'accueil) |
@@ -362,10 +404,10 @@ Tout est gardé **dans le navigateur** (`localStorage`), par `src/moteur/memoire
 - Boutons dans le HTML : `data-exporter="<id>"` ou `"site"`, `data-effacer="<id>"` ou `"site"`, `input[type=file]`, et une zone `.donnees-msg` (`role="status"`) dans le même bloc ; `brancherDonnees(bloc)` de `memoire.js` les relie.
 - Si le navigateur refuse l'enregistrement (navigation privée stricte, mémoire pleine), le bas du tableau de bord le dit en rouge.
 
-**Brancher un moteur** (déjà fait dans `moteur.js` et les deux `app.js` historiques ; un nouveau moteur doit faire pareil) :
+**Brancher un moteur** (déjà fait dans `src/interface/page.js` et `rapidite.js` ; un nouveau moteur doit faire pareil) :
 
 ```js
-const MEM=typeof Memoire!=="undefined"?Memoire:null;     // absent sous Node (outils/verifier.cjs)
+import * as MEM from "../site/memoire.js";                // importable sous Node (rien n'y est gardé)
 S=MEM.charger(id,{furi:"connu",hint:1});                 // état complet, réglages par défaut
 MEM.noter(S,[compétence,"@"+case],score);                // à chaque réponse : 1, 0.5 ou 0
 if(score<1) MEM.erreur(S,compétence,carte);              // lit la carte corrigée (.q, input.ans, .opts .wrong/.right, « Réponse : » dans .fb)
@@ -436,7 +478,7 @@ Les mesures publiques concordent : la zone d'affichage la plus fréquente sur or
 - chaque exercice tient entier dans la zone utile (le plus haut : ≈ 640 px au 24" pour 781 à 806 px utiles) ;
 - le pied d'état ne prend que 1,75 rem (33 px au 24", moins de 4 % de la hauteur).
 Toute nouvelle règle de mise en page se contrôle à ces hauteurs : un élément qui doit se lire d'un coup d'œil (exercice, fenêtre, aide) doit tenir dans la zone utile.
-- Pleine largeur : haut de page sur deux colonnes (titre et actions, tableau de bord), barre de thèmes collante, puis chaque bloc « cours + série » et « nuances + série » sur deux colonnes (`colonnes()` dans le moteur : la série doit être le **dernier enfant** de `.cours` ou de `.nuances`).
+- Pleine largeur : haut de page sur deux colonnes (titre et actions, tableau de bord), barre de thèmes collante, puis chaque bloc « cours + série » et « nuances + série » sur deux colonnes (`src/interface/colonnes.js` : la série doit être le **dernier enfant** de `.cours` ou de `.nuances`).
 
 ### Windows à 150 % (demande de Fred, 12 déc. 2026)
 

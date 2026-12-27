@@ -2,121 +2,132 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-/* Accueil du site : tableau de bord global (mémoire du navigateur, rempli par Memoire.accueil() de
-   src/moteur/memoire.js : compteurs, calendrier, reprise, export, import, effacement) et liste des pages
-   d'entraînement (src/catalogue.js), chacune avec son suivi. */
+/* Accueil du site. Ordre du DOM, qui est aussi l'ordre en une colonne : reprendre (ou commencer), leçons avec leur suivi,
+   ressource et démonstration, puis chiffres, activité et sauvegarde. Les données viennent de la mémoire du navigateur
+   (accueil() de src/site/memoire.js) ; la liste des pages vient de src/catalogue.js. */
 import Base from "../layouts/Base.astro";
+import script from "../entrees/accueil.js?paquet";
 import { PAGES } from "../catalogue.js";
 const base = import.meta.env.BASE_URL;
 const LECONS = PAGES.filter((p) => !p.demo && !p.ressource);   // pages d'entraînement au japonais
 const RESSOURCES = PAGES.filter((p) => p.ressource);             // ressources (liste de vidéos…), sans exercices ni progression dans la mémoire du site
 const DEMOS = PAGES.filter((p) => p.demo);      // page de démonstration (en japonais, pour des collègues japonais), présentée à part
+// « Titre : détail » du catalogue, affiché sur deux lignes ; sans « : », la seconde ligne est le sujet
+const enDeux = (p) => { const [titre, ...reste] = p.titre.split(/\s:\s/); return [titre, reste.join(" : ") || p.sujet]; }; // \s : insécable comprise
 const niveaux = [...new Set(LECONS.map((p) => p.niveau))].join(", ");
 ---
-<Base titre="Entraînement au japonais" description="Pages d'entraînement au japonais de Fred : leçons de grammaire détaillées, nuances et cas d'usage, exercices corrigés, mur d'exercices et carte de maîtrise." classeBody="accueil" comportement={false}>
-<div class="wrap">
-<header class="top">
-  <div class="course-eyebrow" aria-label="Site"><span lang="ja">日本語</span><span>JLPT {niveaux}</span><span>{LECONS.length} pages</span></div>
+<Base titre="Entraînement au japonais" description="Pages d'entraînement au japonais de Fred : leçons de grammaire détaillées, nuances et cas d'usage, exercices corrigés, mur d'exercices et carte de maîtrise." script={script} classeBody="accueil" refonte={{
+  onglets: [
+    { href: "#pages", texte: "Leçons", courant: true },
+    { href: `${base}ecoute-extensive/`, texte: "Écoute" },
+    { href: "#donnees-site", texte: "Sauvegarde" },
+  ],
+  revoir: "#pages",
+}}>
+<main class="wrap a-grille" id="lesson">
+<header class="top a-tete">
   <h1>Entraînement au japonais</h1>
-  <p class="lead">Une page par point de grammaire : leçon détaillée, nuances et cas d'usage, exercices corrigés après chaque thème, puis un grand mur d'exercices mélangés qui revient sur ce que tu rates. Ta progression est gardée dans ce navigateur, page par page.</p>
-  <div class="hero-actions" aria-label="Actions principales"><a class="hero-action primary" href="#pages">Choisir une leçon</a><a class="hero-action secondary reprise" id="reprendre" href="#pages" aria-keyshortcuts="p" hidden>Reprendre</a></div>
-  <div class="dash dash-site" id="dash">
-    <div class="nums">
-      <div><b id="g-today">0</b>réponses aujourd'hui<small id="g-today-sub"></small></div>
-      <div><b id="g-serie">0</b>jours de suite<small id="g-serie-sub"></small></div>
-      <div><b id="g-total">0</b>réponses au total<small id="g-total-sub"></small></div>
-      <div><b id="g-revoir">0</b>exercices à revoir<small id="g-revoir-sub"></small></div>
-    </div>
-    <div class="activite">
-      <h3 class="memoire-titre">Activité, toutes pages, 26 dernières semaines</h3>
-      <div class="cal-bloc">
-        <div class="calendrier" id="calendrier" role="img"></div>
-        <p class="cal-legende" aria-hidden="true"><span>moins</span><i class="cal-j" data-n="0"></i><i class="cal-j" data-n="1"></i><i class="cal-j" data-n="2"></i><i class="cal-j" data-n="3"></i><i class="cal-j" data-n="4"></i><span>plus</span></p>
-      </div>
-      <div class="cal-aide">
-        <p>Une case par jour, une colonne par semaine. Plus la case est foncée, plus tu as répondu ce jour-là. Survole une case pour le détail.</p>
-        <p>Un jour compte dès une réponse, ou dès cinq minutes de lecture d'une leçon. La série se poursuit tant que tu ne sautes pas de jour.</p>
-      </div>
-    </div>
-    <div class="donnees" id="donnees-site">
-      <h3 class="memoire-titre">Sauvegarde</h3>
-      <p>Ta progression reste dans ce navigateur, sur cet appareil : rien n'est envoyé nulle part. Pour la retrouver dans un autre navigateur, sur un autre ordinateur ou dans une page téléchargée, exporte un fichier puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu, qu'il s'agisse d'une page ou de tout le site.</p>
-      <p class="donnees-actions"><button type="button" class="b" data-exporter="site">Exporter tout le site</button><label class="b fichier">Importer une sauvegarde<input type="file" accept="application/json,.json"></label><button type="button" class="b quiet" data-effacer="site">Effacer tout le site</button></p>
-      <p class="donnees-note">Page par page : <a href="#sauvegarde">exporter ou effacer une seule page</a>. Effacer garde tes réglages et demande deux clics.</p>
-      <p class="donnees-msg" role="status"></p>
-    </div>
-    <div class="sync" id="sync">Progression enregistrée dans ce navigateur.</div>
+  <p class="lead">Grammaire, exercices corrigés et révision de tes erreurs.</p>
+  <div class="a-carte" id="reprise" hidden>
+    <p class="kicker">Reprendre</p>
+    <p class="a-page" id="reprise-page"></p>
+    <p id="reprise-detail"></p>
+    <a class="hero-action primary reprise" id="reprendre" href="#pages" aria-keyshortcuts="p" hidden>Reprendre la leçon</a>
+  </div>
+  <div class="a-carte" id="invitation" hidden>
+    <p class="kicker">Première visite</p>
+    <p class="a-page">Commence par une leçon</p>
+    <p>Lis un thème, fais ses exercices : ce que tu rates reviendra tout seul.</p>
+    <a class="hero-action primary" href={`${base}${LECONS[0].id}/`}>Commencer la première leçon</a>
+    <p class="a-note">Tu as déjà une progression ailleurs ? <a href="#donnees-site">Importe ta sauvegarde</a>.</p>
   </div>
 </header>
-</div>
-<main class="wrap" id="lesson">
-<section id="pages" style="--c:var(--ink)">
-  <div class="kicker">Pages d'entraînement</div>
-  <h2>Choisis une leçon</h2>
+<section id="pages" class="a-lecons">
+  <div class="a-titre"><h2>Leçons {niveaux}</h2><span>{LECONS.length} pages</span></div>
   <ul class="fiches">
     {LECONS.map((p) => (
-      <li class="fiche" data-id={p.id} style={`--c:var(--c${p.couleur})`}>
-        <div class="meta"><span>JLPT {p.niveau}</span><span class="chip t">{p.sujet}</span></div>
-        <h3><a href={`${base}${p.id}/`}>{p.titre}</a></h3>
-        <p>{p.resume}</p>
-        <p class="suivi"></p>
-        <p class="ouvrir" aria-hidden="true">Ouvrir la page</p>
+      <li class="fiche" data-id={p.id}>
+        <h3><a href={`${base}${p.id}/`}>{enDeux(p)[0]}</a></h3>
+        <p class="f-sujet">{enDeux(p)[1]}</p>
+        <div class="suivi"></div>
       </li>
     ))}
   </ul>
   {RESSOURCES.length > 0 && <>
-  <h3>Ressources</h3>
+  <div class="a-titre"><h2>Écoute</h2><span>sans exercices</span></div>
   <ul class="fiches fiches-ressources">
     {RESSOURCES.map((p) => (
-      <li class="fiche ressource" style={`--c:var(--c${p.couleur})`}>
-        <div class="meta"><span>{p.niveau}</span><span class="chip t">{p.sujet}</span></div>
+      <li class="fiche ressource">
         <h3><a href={`${base}${p.id}/`}>{p.titre}</a></h3>
-        <p>{p.resume}</p>
-        <p class="ouvrir" aria-hidden="true">Ouvrir la page</p>
+        <p class="f-sujet">{p.resume}</p>
       </li>
     ))}
   </ul>
   </>}
   {DEMOS.length > 0 && <>
-  <h3>Page de démonstration</h3>
-  <p>Hors programme : une page entièrement en japonais, pour des Japonais qui apprennent le français. Elle utilise le même moteur que les leçons et sert à faire essayer le site à des collègues japonais et à recueillir leur avis sur le design.</p>
+  <div class="a-titre"><h2>Démonstration</h2><span>hors programme</span></div>
+  <p class="a-note">Une page entièrement en japonais, pour des Japonais qui apprennent le français. Même moteur que les leçons : elle sert à faire essayer le site à des collègues japonais et à recueillir leur avis.</p>
   <ul class="fiches fiches-demo">
     {DEMOS.map((p) => (
-      <li class="fiche demo" data-id={p.id} style={`--c:var(--c${p.couleur})`}>
-        <div class="meta"><span>Démonstration</span><span class="chip t" lang="ja">{p.sujet}</span></div>
+      <li class="fiche demo" data-id={p.id}>
         <h3 lang="ja"><a href={`${base}${p.id}/`}>{p.titre}</a></h3>
-        <p>{p.resume}</p>
-        <p class="suivi"></p>
-        <p class="ouvrir" aria-hidden="true">Ouvrir la page</p>
+        <p class="f-sujet" lang="ja">{p.sujet}</p>
+        <div class="suivi"></div>
       </li>
     ))}
   </ul>
   </>}
 </section>
-<section id="sauvegarde" class="sauvegarde-pages" style="--c:var(--ink)">
-  <div class="kicker">Sauvegarde</div>
-  <h2>Ta progression, page par page</h2>
-  <p>Exporte une seule page (pour la reprendre dans un autre navigateur ou dans sa version téléchargée), ou efface-la pour repartir de zéro. Les boutons globaux sont dans le tableau de bord, en haut.</p>
-  <div class="tw">
-    <table class="table-sauvegarde">
-      <thead><tr><th scope="col">Page</th><th scope="col">Dans ce navigateur</th><th scope="col">Exporter</th><th scope="col">Effacer</th></tr></thead>
-      <tbody>
-        {PAGES.filter((p) => !p.ressource).map((p) => (
-          <tr data-id={p.id}>
-            <th scope="row"><span class="chip t" style={`--c:var(--c${p.couleur})`}>{p.sujet}</span> <a href={`${base}${p.id}/`}>{p.titre}</a></th>
-            <td class="sauv-etat">–</td>
-            <td><button type="button" class="b ghost" data-exporter={p.id}>Exporter</button></td>
-            <td><button type="button" class="b quiet" data-effacer={p.id}>Effacer</button></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+<section class="a-chiffres dash dash-site" id="dash" aria-label="Chiffres et activité" hidden>
+  <div class="nums">
+    <div><b id="g-today">0</b><span id="g-today-lib">réponses aujourd'hui</span><small id="g-today-sub"></small></div>
+    <div><b id="g-serie">0</b><span id="g-serie-lib">jours de suite</span><small id="g-serie-sub"></small></div>
+    <div><b id="g-total">0</b><span id="g-total-lib">réponses au total</span><small id="g-total-sub"></small></div>
+    <div><b id="g-revoir">0</b><span id="g-revoir-lib">exercices à revoir</span><small id="g-revoir-sub"></small></div>
   </div>
-  <p class="donnees-msg" role="status"></p>
+  <div class="activite">
+    <h2 class="memoire-titre">Activité des 26 dernières semaines</h2>
+    <div class="cal-bloc">
+      <div class="calendrier" id="calendrier" role="img"></div>
+      <p class="cal-legende" aria-hidden="true"><span>moins</span><i class="cal-j" data-n="0"></i><i class="cal-j" data-n="1"></i><i class="cal-j" data-n="2"></i><i class="cal-j" data-n="3"></i><i class="cal-j" data-n="4"></i><span>plus</span></p>
+    </div>
+    <div class="cal-aide">
+      <p>Une case par jour, une colonne par semaine, toutes pages confondues. Plus la case est foncée, plus tu as répondu ce jour-là. Survole une case pour le détail.</p>
+      <p>Un jour compte dès une réponse, ou dès cinq minutes de lecture d'une leçon. La série se poursuit tant que tu ne sautes pas de jour.</p>
+    </div>
+  </div>
 </section>
-<footer>
-  <p>Chaque page fonctionne aussi hors ligne : en bas de chaque page, « Télécharger cette page » donne un seul fichier HTML à ouvrir dans le navigateur.</p>
-</footer>
+<div class="a-sauvegarde">
+  <div class="donnees" id="donnees-site">
+    <h2>Sauvegarde</h2>
+    <p>Ta progression reste dans ce navigateur, sur cet appareil : rien n'est envoyé nulle part. Pour la retrouver dans un autre navigateur, sur un autre ordinateur ou dans une page téléchargée, exporte un fichier puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu.</p>
+    <p class="donnees-actions"><button type="button" class="b" data-exporter="site">Exporter tout le site</button><label class="b fichier">Importer une sauvegarde<input type="file" accept="application/json,.json"></label><button type="button" class="b quiet" data-effacer="site">Effacer tout le site</button></p>
+    <p class="donnees-note">Effacer garde tes réglages et demande deux clics.</p>
+    <p class="donnees-msg" role="status"></p>
+    <div class="sync" id="sync">Progression enregistrée dans ce navigateur.</div>
+  </div>
+  <section id="sauvegarde" class="sauvegarde-pages">
+    <h3>Page par page</h3>
+    <div class="tw">
+      <table class="table-sauvegarde">
+        <thead><tr><th scope="col">Page</th><th scope="col">Dans ce navigateur</th><th scope="col">Exporter</th><th scope="col">Effacer</th></tr></thead>
+        <tbody>
+          {PAGES.filter((p) => !p.ressource).map((p) => (
+            <tr data-id={p.id}>
+              <th scope="row"><a href={`${base}${p.id}/`}>{p.sujet}</a></th>
+              <td class="sauv-etat">–</td>
+              <td><button type="button" class="b ghost" data-exporter={p.id}>Exporter</button></td>
+              <td><button type="button" class="b quiet" data-effacer={p.id}>Effacer</button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="donnees-msg" role="status"></p>
+  </section>
+  <footer>
+    <p>Chaque page fonctionne aussi hors ligne : en bas de chaque page, « Télécharger cette page » donne un seul fichier HTML à ouvrir dans le navigateur.</p>
+  </footer>
+</div>
 </main>
-<script is:inline>Memoire.accueil();</script>
 </Base>

@@ -30,7 +30,7 @@ const PCT=/[\s。、．.,!！?？〜~「」『』（）()＿_・…\/]/g;
 const net=s=>String(s).replace(PCT,"").replace(/(よね|よ|ね)$/,"");
 const pick=(O,a)=>a[O.rnd(a.length)];
 const uniqT=o=>{const vu=new Set();return o.filter(x=>{const t=net(Array.isArray(x)?x[0]:x);if(vu.has(t)) return false;vu.add(t);return true;});};
-const dur=()=>typeof S!=="undefined"&&S.set&&String(S.set.hint)==="0"; // « traduction masquée »
+const dur=O=>O.masque(); // « traduction masquée »
 const PERS={p:["Ton chef","Une collègue","Ton professeur","Un voisin","Une collègue d'un autre service"],
             f:["Un ami","Ta sœur","Une amie","Ton colocataire"],
             pp:["Un client","La cliente d'un magasin","Le directeur, devant un client"]};
@@ -461,7 +461,7 @@ function generateursDe(P){
     const reg=regAu(O,P),F=O.formes(W),as=P.ans.filter(a=>a[reg]),a=pick(O,as);
     const faux=O.shuffle(P.faux.filter(f=>f[reg])).slice(0,3).map(f=>[aff(rend(O,f[reg],W,F)),sub(f.why,W)]);
     const o=uniqT([aff(rend(O,a[reg][0],W,F))].concat(faux));if(o.length<3) return null;
-    return {type:"qcm",q:bulle(pick(O,PERS[reg]),question(O,P,W,F,reg))+(dur()?"":qfrHtml(P,W))+"<br>"+(a.fr?"Tu veux dire : « "+a.fr(W)+" »":"Tu veux répondre « "+a.lab+" »")+". Quelle réponse est juste ?",o,e:P.e};
+    return {type:"qcm",q:bulle(pick(O,PERS[reg]),question(O,P,W,F,reg))+(dur(O)?"":qfrHtml(P,W))+"<br>"+(a.fr?"Tu veux dire : « "+a.fr(W)+" »":"Tu veux répondre « "+a.lab+" »")+". Quelle réponse est juste ?",o,e:P.e};
   }});
   // 2. réponse → question (QCM)
   G.push({id:P.id+"-rq",t:P.t,cat:"qcm",poids:1.2*P.poids,cells:[cellDe(P,"rq")],fabrique:(O,deja)=>{
@@ -479,7 +479,7 @@ function generateursDe(P){
     const rep=ecritures(O,a[reg].filter(t=>decoupe(rend(O,t,W,F)).pre===pre),W,F);
     const libre=a.con; // question négative : はい / いいえ à écrire soi-même
     const pieges=piegesDe(O,P,W,F,reg,libre?"":pre);
-    return {type:"champ",q:bulle(pick(O,PERS[reg]),question(O,P,W,F,reg))+(dur()?"":qfrHtml(P,W))+"<br>"+consigneDe(a,W,reg)+(libre?" Commence par はい / いいえ (ou うん / ううん).":""),
+    return {type:"champ",q:bulle(pick(O,PERS[reg]),question(O,P,W,F,reg))+(dur(O)?"":qfrHtml(P,W))+"<br>"+consigneDe(a,W,reg)+(libre?" Commence par はい / いいえ (ou うん / ううん).":""),
       avant:libre?"":pre,apres:"",rep:libre?avecDebut(O,a[reg],W,F):rep,
       e:P.e,indice:P.e,pieges};
   }});
@@ -503,7 +503,7 @@ function generateursDe(P){
     const o=[R(ctx)];["pp","p","f"].filter(r=>r!==ctx&&a[r]).forEach(r=>o.push([R(r),WHY[r]]));
     const f=P.faux.filter(x=>x[qreg==="pp"?"p":qreg]);if(f.length){const x=pick(O,f);o.push([aff(rend(O,x[qreg==="pp"?"p":qreg],W,F)),sub(x.why,W)]);}
     const oo=uniqT(o);if(oo.length<3) return null;
-    return {type:"qcm",q:bulle(pick(O,PERS[ctx]),W.avant+aff(rend(O,P.q[qreg][0],W,F)))+(dur()?"":qfrHtml(P,W))+"<br>Tu réponds « "+a.lab+" ». Quelle réponse convient le mieux à cette personne ?",o:oo,
+    return {type:"qcm",q:bulle(pick(O,PERS[ctx]),W.avant+aff(rend(O,P.q[qreg][0],W,F)))+(dur(O)?"":qfrHtml(P,W))+"<br>Tu réponds « "+a.lab+" ». Quelle réponse convient le mieux à cette personne ?",o:oo,
       e:"On répond dans le registre de la question : familier à un ami, poli à un collègue ou un inconnu, très poli à un client. "+P.e,nuance:true};
   }});
   // 6. remettre la réponse en ordre (si une réponse a au moins trois morceaux)
@@ -512,7 +512,7 @@ function generateursDe(P){
     const reg=regAu(O,P),F=O.formes(W),as=P.ans.filter(a=>a[reg]&&morceaux(rend(O,a[reg][0],W,F)).length>=3),a=pick(O,as);if(!a) return null;
     const ch=morceaux(rend(O,a[reg][0],W,F)).map(x=>x.replace(/[。？]$/,""));
     const intrus=[];O.shuffle(P.faux.filter(f=>f[reg])).forEach(f=>{morceaux(rend(O,f[reg],W,F)).map(x=>x.replace(/[。？]$/,"")).forEach(x=>{if(!intrus.length&&!ch.includes(x)) intrus.push(x);});});
-    return {type:"ordre",consigne:bulle(pick(O,PERS[reg]),question(O,P,W,F,reg))+(dur()?"":qfrHtml(P,W))+"<br>Remets la réponse « "+a.lab+" » en ordre ("+REGNOM[reg]+"). Un morceau ne sert à rien.",
+    return {type:"ordre",consigne:bulle(pick(O,PERS[reg]),question(O,P,W,F,reg))+(dur(O)?"":qfrHtml(P,W))+"<br>Remets la réponse « "+a.lab+" » en ordre ("+REGNOM[reg]+"). Un morceau ne sert à rien.",
       fr:a.lab,ch,intrus,e:P.e,indice:"Commence par はい / いいえ (ou うん / ううん…), puis l'adverbe s'il y en a un, puis le verbe et sa terminaison."};
   }});
   return G;
@@ -533,13 +533,13 @@ const GEN_DE=[
   {id:"in-de-qr",t:"in",cat:"qcm",poids:1.2,cells:["in-de|qr"],fabrique:O=>{
     const d=pick(O,DEMOTS),reg=O.rnd(5)<3?"p":"f";
     const q=reg==="p"?d[0]+"がいいですか。":d[1]+"がいい？",bon=reg==="p"?d[2]+"いいです。":d[3]+"いいよ。";
-    return {type:"qcm",q:bulle(pick(O,PERS[reg]),q)+(dur()?"":"<br><span class=\"fr\">«\u00a0"+d[4]+"\u00a0»</span>")+"<br>Tout te va. Quelle réponse est juste\u00a0?",o:uniqT([bon].concat(O.shuffle(FAUX_DE(d)).slice(0,3))),
+    return {type:"qcm",q:bulle(pick(O,PERS[reg]),q)+(dur(O)?"":"<br><span class=\"fr\">«\u00a0"+d[4]+"\u00a0»</span>")+"<br>Tout te va. Quelle réponse est juste\u00a0?",o:uniqT([bon].concat(O.shuffle(FAUX_DE(d)).slice(0,3))),
       e:"Mot interrogatif + でもいい = « n'importe… me va » : [何|なん]でも, いつでも, どこでも, どれでも, どちらでも (familier どっちでも)."};}},
   {id:"in-de-ch",t:"in",cat:"ecrire",poids:1.2,cells:["in-de|qr"],fabrique:O=>{
     const d=pick(O,DEMOTS),reg=O.rnd(5)<3?"p":"f";
     const q=reg==="p"?d[0]+"がいいですか。":d[1]+"がいい？";
     const rep=reg==="p"?[d[2]+"いいです",d[2]+"[大丈夫|だいじょうぶ]です",d[2]+"かまいません",d[2]+"[結構|けっこう]です"]:[d[3]+"いい",d[3]+"[大丈夫|だいじょうぶ]",d[2]+"いい"];
-    return {type:"champ",q:bulle(pick(O,PERS[reg]),q)+(dur()?"":"<br><span class=\"fr\">«\u00a0"+d[4]+"\u00a0»</span>")+"<br>Réponds « n'importe… me va » ("+REGNOM[reg]+").",avant:"",apres:"",rep,
+    return {type:"champ",q:bulle(pick(O,PERS[reg]),q)+(dur(O)?"":"<br><span class=\"fr\">«\u00a0"+d[4]+"\u00a0»</span>")+"<br>Réponds « n'importe… me va » ("+REGNOM[reg]+").",avant:"",apres:"",rep,
       e:"Mot interrogatif + でもいい.",indice:"Reprends le mot interrogatif de la question, ajoute でも, puis いい"+(reg==="p"?"です.":"."),
       pieges:[["(?<!で)もいい","も + affirmatif ne veut pas dire « n'importe » : でも."],["かいい","か = « quelque… » : ici でも."],["^はい","Question ouverte : pas de はい."],["なにでも","Lecture : なんでも."]]};}},
   {id:"in-de-re",t:"in",cat:"nuance",poids:.9,cells:["in-de|re"],fabrique:O=>{
@@ -553,8 +553,8 @@ const GEN_DE=[
       e:"どちらでも結構です / かまいません : formel. 〜でもいいです : poli. どっちでもいい : familier. Seul, 何でもいい peut sembler indifférent : ajoute une idée."};}}
 ];
 
-/* ---------- l'objet LECON ---------- */
-const LECON={
+/* ---------- l'objet de la leçon ---------- */
+export default {
 page:{
   id:"questions-reponses-n5",
   niveau:"N5",

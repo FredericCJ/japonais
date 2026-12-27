@@ -1,0 +1,40 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Mise en page. Les paliers sont des CONTAINER QUERIES sur `corps` (le contenu de la page, ni le pied ni les éléments
+   fixes) : dans une requête de conteneur, rem suit la taille de base du site, pas dans @media.
+   Paliers : moins de 60rem (une colonne) ; 60 à 96rem (leçon + panneau) ; 96rem et plus (rail + leçon + panneau).
+   Largeurs réelles : moitiés d'écran 39 à 53rem, 14" plein 80, 24" et 27" pleins 101 à 107. */
+@layer mise-en-page{
+  .corps{container:corps/inline-size}
+  .page{padding-inline:var(--g)}
+  .lecture{max-width:65ch}
+
+  /* page de leçon : .lecon-page > .rail + .texte + .exo, précédés au besoin de .sel-theme dans .texte */
+  .lecon-page{display:grid;grid-template-columns:minmax(0,1fr);gap:0 2.5rem;padding-inline:var(--g);align-items:start}
+  .lecon-page>*{min-width:0}
+  .lecon-page>.rail{display:none}
+  .texte{padding-block:var(--e4) var(--e6)}
+  .texte p,.texte li{max-width:65ch}
+
+  /* accueil et pages à deux blocs : .duo > .duo-a + .duo-b */
+  .duo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4) var(--e6);align-items:start}
+  .duo>*{min-width:0}
+
+  /* grille d'exercices : colonnes d'au moins 25rem */
+  .grille-exos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(25rem,100%),1fr));gap:var(--e3);align-items:start}
+
+  @container corps (min-width:60rem){
+    .lecon-page{grid-template-columns:minmax(0,43rem) minmax(22rem,1fr);justify-content:center}
+    .lecon-page>.exo{
+      position:sticky;top:var(--h-barre);
+      height:calc(100vh - var(--h-barre) - var(--pied-h));height:calc(100dvh - var(--h-barre) - var(--pied-h));
+      overflow-y:auto;overscroll-behavior:contain;
+    }
+    .duo{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  }
+  @container corps (min-width:96rem){
+    .lecon-page{grid-template-columns:14.5rem minmax(0,43rem) minmax(24rem,1fr);justify-content:start;gap:0 3rem}
+    .lecon-page>.rail{display:block;position:sticky;top:var(--h-barre);max-height:calc(100vh - var(--h-barre) - var(--pied-h));overflow-y:auto}
+  }
+}

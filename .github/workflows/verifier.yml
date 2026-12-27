@@ -2,17 +2,25 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-# Contrôle de chaque pull request : en-têtes SPDX (REUSE), build Astro et vérification des pages au moteur commun.
+# Contrôles de chaque pull request : en-têtes SPDX (REUSE), build Astro, barrière d'accès, données des pages,
+# tests unitaires et tests navigateur. Réutilisé tel quel par deploy.yml avant toute publication.
 name: Vérifier
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      publier:
+        description: Garder le site vérifié pour le publier sur GitHub Pages
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
 
 jobs:
   reuse:
@@ -24,18 +32,37 @@ jobs:
 
   verifier:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run build
       - name: Barrière d'accès sur chaque page (accueil et pages futures comprises)
-        run: node outils/verifier-barriere.cjs
+        run: npm run verifier-barriere
       - name: Vérifier les données des pages
         run: |
           for f in src/lecons/*/donnees.js; do
-            node outils/verifier.cjs "$(basename "$(dirname "$f")")"
+            npm run verifier -- "$(basename "$(dirname "$f")")"
           done
+      - name: Tests unitaires
+        run: npm run test:unite
+      - name: Installer Chromium pour les tests navigateur
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Tests navigateur
+        run: npm test
+      - name: Garder les traces des tests en échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tests-navigateur
+          path: test-results/
+          if-no-files-found: ignore
+      - name: Téléverser le site vérifié
+        if: inputs.publier
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist

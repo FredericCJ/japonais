@@ -1,0 +1,78 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Vue « Progression » de la page de leçon : compteurs, carte de maîtrise, maîtrise par thème, dernières erreurs, activité
+   et sauvegarde. Les identifiants sont ceux que remplissent src/interface/{tableau,maitrise}.js et src/site/memoire.js. */
+interface Props {
+  id: string;             // page (clé de sauvegarde)
+  ariaCarte?: string;     // nom de la carte pour les lecteurs d'écran
+  l?: Record<string, string>; // libellés propres à la page
+}
+const { id, ariaCarte = "Carte de maîtrise", l = {} } = Astro.props;
+// libellé qui s'accorde avec son compteur (memoire.js), sauf s'il est propre à la page
+const accorde = (compteur: string, propre?: string) => (propre ? undefined : `${compteur}-lib`);
+---
+<div class="vue page" id="vue-progression" hidden>
+  <h2 tabindex="-1">{l.progression ?? "Progression"}</h2>
+  <div class="nums">
+    <div><b id="n-today">0</b><span id={accorde("n-today", l.aujourdhui)}>{l.aujourdhui ?? "réponse aujourd'hui"}</span><small id="n-today-sub"></small></div>
+    <div><b id="n-serie">0</b><span id={accorde("n-serie", l.serie)}>{l.serie ?? "jour de suite"}</span><small id="n-serie-sub"></small></div>
+    <div><b id="n-total">0</b><span id={accorde("n-total", l.total)}>{l.total ?? "réponse au total"}</span><small id="n-total-sub"></small></div>
+    <div class="revoir"><b id="n-revoir">0</b><span id={accorde("n-revoir", l.revoir)}>{l.revoir ?? "exercice à revoir"}</span><button type="button" class="b reviser" id="btn-reviser" aria-keyshortcuts="r" disabled>{l.reviser ?? "Réviser mes erreurs"}</button></div>
+  </div>
+
+  <div class="progression-corps">
+    <section id="carte-maitrise">
+      <h3>{l.carte ?? "Carte de maîtrise"}</h3>
+      <p class="donnees-note" id="carte-resume"></p>
+      <div class="tw heatwrap"><table class="heat" id="heat" aria-label={ariaCarte}></table></div>
+      <div class="legend">
+        <span><i class="cell" data-l="n"></i>{l.nonVu ?? "pas encore vu"}</span>
+        <span><i class="cell" data-l="0">0</i>{l.rate ?? "raté récemment"}</span>
+        <span><i class="cell" data-l="1">1</i><i class="cell" data-l="2">2</i><i class="cell" data-l="3">3</i><i class="cell" data-l="4">4</i>{l.enCours ?? "en cours"}</span>
+        <span><i class="cell" data-l="5">5</i>{l.acquis ?? "acquis"}</span>
+      </div>
+    </section>
+
+    <section id="maitrise-themes">
+      <h3>{l.maitriseThemes ?? "Maîtrise par thème"}</h3>
+      <div class="bars" id="bars"></div>
+    </section>
+
+    <section class="erreurs" id="erreurs">
+      <h3>{l.erreurs ?? "Dernières erreurs"}</h3>
+      <ol class="liste-erreurs" id="liste-erreurs"></ol>
+    </section>
+
+    <section id="stats-memoire">
+      <h3>{l.activite ?? "Activité, 18 dernières semaines"}</h3>
+      <p class="donnees-note" id="stats-resume"></p>
+      <div class="calendrier" id="calendrier" role="img"></div>
+      <p class="cal-legende" aria-hidden="true"><span>{l.moins ?? "moins"}</span><i class="cal-j" data-n="0"></i><i class="cal-j" data-n="1"></i><i class="cal-j" data-n="2"></i><i class="cal-j" data-n="3"></i><i class="cal-j" data-n="4"></i><span>{l.plus ?? "plus"}</span></p>
+      <dl class="chiffres" id="chiffres"></dl>
+    </section>
+
+    <section class="donnees" id="donnees-page">
+      <h3>{l.sauvegarde ?? "Sauvegarde"}</h3>
+      <p>{l.sauvegardeTexte ?? "Ta progression reste dans ce navigateur, sur cet appareil. Pour la retrouver dans un autre navigateur ou dans la page téléchargée : exporte un fichier, puis importe-le de l'autre côté. L'import fusionne, rien n'est perdu. Effacer garde tes réglages (furigana, aide affichée) et demande deux clics."}</p>
+      <div class="donnees-grille">
+        <div class="donnees-groupe">
+          <h4>{l.cettePage ?? "Cette page"}</h4>
+          <p class="donnees-actions"><button type="button" class="b ghost" data-exporter={id}>{l.exporterPage ?? "Exporter cette page"}</button><button type="button" class="b quiet" data-effacer={id}>{l.effacerPage ?? "Effacer cette page"}</button></p>
+        </div>
+        <div class="donnees-groupe">
+          <h4>{l.toutSite ?? "Tout le site, dans ce navigateur"}</h4>
+          <p class="donnees-actions"><button type="button" class="b ghost" data-exporter="site">{l.exporterSite ?? "Exporter tout le site"}</button><button type="button" class="b quiet" data-effacer="site">{l.effacerSite ?? "Effacer tout le site"}</button></p>
+        </div>
+        <div class="donnees-groupe">
+          <h4>{l.importer ?? "Importer"}</h4>
+          <p class="donnees-actions"><label class="b ghost fichier">{l.importerBouton ?? "Importer une sauvegarde"}<input type="file" accept="application/json,.json"></label></p>
+          <p class="donnees-note">{l.importerNote ?? "Une page ou tout le site : chaque page du fichier est fusionnée avec la tienne."}</p>
+        </div>
+      </div>
+      <p class="donnees-msg" role="status"></p>
+      <p class="sync" id="sync">{l.sync ?? "Progression enregistrée dans ce navigateur."}</p>
+    </section>
+  </div>
+</div>

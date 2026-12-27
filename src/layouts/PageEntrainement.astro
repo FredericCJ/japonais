@@ -2,17 +2,20 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-/* Layout des pages d'entraînement au moteur commun (src/moteur/moteur.js).
-   Une page = src/pages/<id>.astro (le texte de la leçon, en slot) + src/lecons/<id>/donnees.js (l'objet LECON),
-   importé en texte brut : <PageEntrainement id="…" donnees={donnees} …>sections…</PageEntrainement>.
-   Le layout ajoute le haut de page, le tableau de bord, la barre de thèmes (fabriquée par le moteur
-   à partir des <section data-t> et <section data-nav>), le mur, le pied de page et les scripts. */
+/* Layout des pages d'entraînement au moteur commun (src/moteur/, src/interface/).
+   Une page = src/pages/<id>.astro (le texte de la leçon, en slot) + src/lecons/<id>/donnees.js (les données, un module) :
+     import script from "../entrees/entrainement.js?lecon=<id>&paquet";
+     <PageEntrainement id="<id>" script={script} …>sections…</PageEntrainement>
+   Le layout ajoute le haut de page, le tableau de bord, la barre de thèmes (fabriquée dans la page à partir des
+   <section data-t> et <section data-nav>), le mur, le pied de page et le script.
+   Nouveau design : refonte={{ titreCourt: "…" }} et l'entrée "../entrees/lecon.js?lecon=<id>&paquet" ; la page passe alors
+   par PageLecon.astro. Tout ce qui ne sert qu'à l'ancien affichage est listé dans GUIDE.md (« Supprimer l'ancien affichage »). */
 import Base from "./Base.astro";
+import PageLecon from "./PageLecon.astro";
 import EnTete from "../components/EnTete.astro";
 import TableauDeBord from "../components/TableauDeBord.astro";
 import Mur from "../components/Mur.astro";
 import PiedDePage from "../components/PiedDePage.astro";
-import moteur from "../moteur/moteur.js?raw";
 import { fiche } from "../catalogue.js";
 
 interface Props {
@@ -22,21 +25,26 @@ interface Props {
   h1: string;
   chapeau: string;
   debut: string;         // ancre du premier thème, pour « Commencer la leçon »
-  donnees: string;       // contenu de src/lecons/<id>/donnees.js (import ?raw)
+  script: string;        // entrée de la page avec ses données (import ?lecon=<id>&paquet)
   mur?: number;
+  voisine?: { href: string; texte: string }; // lien de plus dans le haut de page, vers une page voisine
+  ariaCarte?: string;    // nom de la carte de maîtrise pour les lecteurs d'écran
   langue?: string;       // langue du contenu (attribut lang de <html>) : "fr" par défaut, "ja" pour la page de démonstration
   libelles?: Record<string, string>; // libellés propres à la page (haut de page, tableau de bord, mur, pied), français par défaut
   memoire?: Record<string, string>;  // phrases du tableau de bord écrites par memoire.js (window.TEXTES_PAGE)
+  refonte?: { titreCourt: string };  // nouveau design (trois vues) ; titreCourt : nom de la page dans la barre du haut
 }
-const { id, titre, description, h1, chapeau, debut, donnees, mur = 40, langue, libelles = {}, memoire } = Astro.props;
+const { id, titre, description, h1, chapeau, debut, script, mur = 40, voisine, ariaCarte, langue, libelles = {}, memoire, refonte } = Astro.props;
 const f = fiche(id);
 const textesPage = memoire ? "window.TEXTES_PAGE=" + JSON.stringify(memoire).replace(/</g, "\\u003c") + ";" : "";
-if (donnees.toLowerCase().includes("</script")) throw new Error(id + " : donnees.js ne doit pas contenir « </script »");
 ---
-<Base titre={titre} description={description} classeBody="furi-connu" langue={langue} evitement={libelles.evitement}>
+{refonte ?
+<PageLecon id={id} titre={titre} description={description} h1={h1} chapeau={chapeau} script={script} titreCourt={refonte.titreCourt} voisine={voisine} ariaCarte={ariaCarte} langue={langue} libelles={libelles} memoire={memoire}><slot /></PageLecon>
+:
+<Base titre={titre} description={description} script={script} classeBody="furi-connu" langue={langue} evitement={libelles.evitement}>
   {textesPage && <script is:inline set:html={textesPage}></script>}
-  <EnTete niveau={f.niveau} cadre={f.cadre} sujet={f.sujet} titre={h1} chapeau={chapeau} debut={debut} l={libelles}>
-    <TableauDeBord id={id} niveau={f.niveau} furigana={!f.demo} l={libelles} />
+  <EnTete niveau={f.niveau} cadre={f.cadre} sujet={f.sujet} titre={h1} chapeau={chapeau} debut={debut} voisine={voisine} l={libelles}>
+    <TableauDeBord id={id} niveau={f.niveau} furigana={!f.demo} ariaCarte={ariaCarte} l={libelles} />
   </EnTete>
 
   <nav class="bar" id="nav" aria-label={libelles.themes ?? "Thèmes"}><div class="wrap"></div></nav>
@@ -46,7 +54,5 @@ if (donnees.toLowerCase().includes("</script")) throw new Error(id + " : donnees
     <Mur n={mur} l={libelles} />
     <PiedDePage id={id} l={libelles} />
   </main>
-
-  <script is:inline set:html={donnees}></script>
-  <script is:inline set:html={moteur}></script>
 </Base>
+}

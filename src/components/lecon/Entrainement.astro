@@ -1,0 +1,23 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Vue « S'entraîner » de la page de leçon : les exercices mélangés (l'ancien mur), leurs filtres et la série.
+   Les listes sont remplies par src/interface/lecon/entrainement.js. #mur : ancienne adresse, encore visée par la mémoire
+   (src/site/memoire.js) quand elle ouvre la révision des erreurs. */
+interface Props { l?: Record<string, string> } // libellés propres à la page : murTitre, murIntro, murSerie, filtreNombre
+const { l = {} } = Astro.props;
+---
+<div class="vue page" id="vue-entrainement" data-serie={l.murSerie ?? "Exercices mélangés"} hidden>
+  <div class="entrainement-tete">
+    <h2 tabindex="-1">{l.murTitre ?? "S'entraîner"}</h2>
+    <p set:html={l.murIntro ?? "Des exercices tirés au hasard dans tous les thèmes, avec plus de poids sur ce que tu rates. Chaque erreur ajoute une variante à la fin de la série. Les mots et les phrases changent à chaque tirage."} />
+    <div class="filtres" role="group" aria-label={l.filtres ?? "Filtres"}>
+      <label><span>{l.filtreTheme ?? "Thème"}</span><select></select></label>
+      <label><span>{l.filtreType ?? "Type"}</span><select></select></label>
+      <label><span>{l.filtreNombre ?? "Nombre"}</span><select></select></label>
+    </div>
+    <p class="bandeau" id="message-revision" hidden>{l.rienARevoir ?? "Aucune erreur à revoir pour l'instant. Voici des exercices mélangés."}</p>
+  </div>
+  <div class="serie-tout" id="mur"></div>
+</div>

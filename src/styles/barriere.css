@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 FredericCJ
    SPDX-License-Identifier: MPL-2.0 */
 
-/* Barrière d'accès (src/moteur/barriere.js) : tant que <html class="verrou">, le contenu est caché
+/* Barrière d'accès (src/site/barriere.js) : tant que <html class="verrou">, le contenu est caché
    (visibility et non display, pour que les moteurs mesurent la page normalement) et seule la fenêtre
    de la clé s'affiche, dans le style atelier. Seulement des couleurs existantes. */
 html.verrou{overflow:hidden}

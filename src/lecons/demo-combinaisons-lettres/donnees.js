@@ -16,8 +16,6 @@
    Colonnes de la carte : つづり (écrire la graphie), 音 (quel son ?), 単語 (quel mot a ce son ?),
    組み立て (assembler la graphie, avec un intrus), 書き取り (dictée), 聞き分け (paires minimales), 例外.
    ===================================================================== */
-const LECON=(()=>{
-
 /* ---------- sons : [description courte, graphies de ce son, graphies trompeuses] ---------- */
 const SONS={
   "u":["唇を丸めて突き出す「ウ」",["ou","où"],["u","o"]],
@@ -335,7 +333,7 @@ const api=s=>'<span class="api">['+s+"]</span>";
 const ecoute=(m,cache)=>'<button type="button" class="ecoute" data-dire="'+esc(m)+'" aria-label="'+(cache?"発音を聞く":esc(m)+" の発音を聞く")+'"></button>';
 const marque=W=>'<span class="mot" lang="fr">'+W.g.map((x,i)=>i===W.i?"<b>"+esc(x)+"</b>":esc(x)).join("")+"</span>";
 const sonTxt=s=>api(s)+"<small>"+SONS[s][0]+"</small>";
-const dur=()=>typeof S!=="undefined"&&S.set&&String(S.set.hint)==="0"; // « 発音記号：非表示 »
+const dur=O=>O.masque(); // « 発音記号：非表示 »
 const pick=(O,a)=>a[O.rnd(a.length)];
 const COL={sp:"つづり",son:"音",mot:"単語",ord:"組み立て",dic:"書き取り",pai:"聞き分け",exc:"例外"};
 const cell=(rang,col)=>RANGS[rang][1]+"|"+COL[col];
@@ -366,7 +364,7 @@ THEMES.forEach(t=>{
       "<b>"+esc(x)+"</b> も "+api(W.son)+" と読むつづりですが、"+mot(W.mot)+" では <b>"+esc(W.cible)+"</b> と書きます。"])
       .concat(SONS[W.son][2].filter(x=>x!==W.cible).map(x=>["^(?:"+re(avant.toLowerCase())+")?"+re(x)+"(?:"+re(apres.toLowerCase())+")?$",
       "<b>"+esc(x)+"</b> では "+api(W.son)+" の音になりません。"]));
-    return {type:"champ",cell:cell(W.rang,"sp"),q:"「"+W.ja+"」"+(dur()?"":" "+api(W.api))+" "+ecoute(W.mot)+"<br>空欄に入るつづりを書こう。",
+    return {type:"champ",cell:cell(W.rang,"sp"),q:"「"+W.ja+"」"+(dur(O)?"":" "+api(W.api))+" "+ecoute(W.mot)+"<br>空欄に入るつづりを書こう。",
       avant,apres,rep:[W.cible],indice:"空欄の音は "+api(W.son)+"（"+SONS[W.son][0]+"）。",e:regle(W),pieges};
   }});
   // 音 : quel son fait la graphie dans ce mot ?
@@ -394,7 +392,7 @@ THEMES.forEach(t=>{
     const accent1=x=>x.length===1&&/[^a-z]/.test(x); // û, ô, è… : intrus trop visible
     const pool=SONS[W.son][2].concat(alternatives(W)).filter(x=>!W.g.includes(x)&&x!==W.cible&&!accent1(x));
     return {type:"ordre",cell:cell(W.rang,"ord"),ch:W.g.map(x=>x.replace(/'/g,"’")),intrus:pool.length?[pick(O,pool)]:[],
-      consigne:"「"+W.ja+"」"+(dur()?"":" "+api(W.api))+" "+ecoute(W.mot,true)+"<br>つづりのかたまりを並べて単語を作ろう。",
+      consigne:"「"+W.ja+"」"+(dur(O)?"":" "+api(W.api))+" "+ecoute(W.mot,true)+"<br>つづりのかたまりを並べて単語を作ろう。",
       indice:api(W.son)+" の音のつづりに気をつけよう。",e:regle(W)};
   }});
   // 書き取り : dictée d'un mot
@@ -402,7 +400,7 @@ THEMES.forEach(t=>{
     const W=tirer(O,deja,t,"dic",focus);if(!W) return null;
     const av=W.g.slice(0,W.i).join("").toLowerCase(),ap=W.g.slice(W.i+1).join("").toLowerCase();
     const pieges=alternatives(W).map(x=>["^"+re(av+x+ap)+"$","音は合っています。でも "+api(W.son)+" のつづりはいくつもあり、この単語は <b>"+esc(W.cible)+"</b> と書きます。"]);
-    return {type:"champ",cell:cell(W.rang,"dic"),q:ecoute(W.mot,true)+" 「"+W.ja+"」"+(dur()?"":" "+api(W.api))+"<br>単語をつづろう。",
+    return {type:"champ",cell:cell(W.rang,"dic"),q:ecoute(W.mot,true)+" 「"+W.ja+"」"+(dur(O)?"":" "+api(W.api))+"<br>単語をつづろう。",
       avant:"",apres:"",rep:[W.mot],indice:"太字のつづりを思い出そう："+api(W.son)+" は "+SONS[W.son][1].map(x=>"<b>"+esc(x)+"</b>").join("・")+"。",
       e:regle(W)+" "+mot(W.mot)+" "+api(W.api),pieges};
   }});
@@ -507,7 +505,7 @@ const ordre=[
   O_("o-il-2","il","Le soleil brille sur la ville.","lə sɔlɛj bʁij syʁ la vil","町に太陽が照っている。",["Le","soleil","brille","sur","la","ville."]),
 ];
 
-return {
+export default {
   page:{id:"demo-combinaisons-lettres",niveau:"A1",mur:40,saisie:"latin",libelleForme:"発音記号",
     libelles:{
       verifier:"答え合わせ",indice:"ヒント",voir:"答えを見る",reponse:"正解：",phrase:"文：",taReponse:"あなたの答え",placeholder:"アルファベットで入力",
@@ -528,4 +526,3 @@ return {
   dosage:{all:{ecrire:.4,qcm:.3,nuance:.2,ordre:.1}},
   qcm,champs,ordre,generateurs,
 };
-})();

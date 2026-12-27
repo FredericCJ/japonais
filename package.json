@@ -4,17 +4,26 @@
   "version": "1.0.0",
   "private": true,
   "description": "Site d'entraînement au japonais de Fred (pages de grammaire interactives)",
+  "engines": {
+    "node": ">=24.24 <25"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "playwright test",
+    "test:unite": "node --test \"tests/unite/**/*.test.js\"",
     "verifier": "node outils/verifier.cjs",
     "captures": "node outils/captures-ecrans.cjs",
-    "ergonomie": "node outils/controle-ergonomie.cjs",
     "cle": "node outils/cle.cjs",
     "verifier-barriere": "node outils/verifier-barriere.cjs"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "rolldown": "1.4.0"
   }
 }

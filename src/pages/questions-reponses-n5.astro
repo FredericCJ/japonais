@@ -5,7 +5,7 @@
 /* Page d'entraînement « Questions et réponses : quelle question, quelle réponse (N5) ».
    Texte de la leçon ci-dessous ; données et exercices : src/lecons/questions-reponses-n5/donnees.js. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import donnees from "../lecons/questions-reponses-n5/donnees.js?raw";
+import script from "../entrees/entrainement.js?lecon=questions-reponses-n5&paquet";
 ---
 <PageEntrainement
   id="questions-reponses-n5"
@@ -14,7 +14,7 @@ import donnees from "../lecons/questions-reponses-n5/donnees.js?raw";
   h1={"Questions et réponses&nbsp;: quelle question appelle quelle réponse"}
   chapeau={"Tous les points vus jusqu'ici (conjugaison, permission, obligation, demande, 何か / 何も, まだ / もう), mais sous forme d'échanges. Pour chaque question : quelles réponses sont justes, lesquelles sont fausses et pourquoi. Et dans l'autre sens : à partir d'une réponse, retrouver la question. Exercices après chaque thème, puis un grand mur mélangé. Ta progression est gardée d'un jour à l'autre."}
   debut="#principe"
-  donnees={donnees}
+  script={script}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">

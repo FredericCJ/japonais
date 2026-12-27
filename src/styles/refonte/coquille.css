@@ -1,0 +1,56 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Barre du haut (src/components/Barre.astro), ses onglets et ses menus, lien d'évitement. */
+@layer composants{
+  .barre{position:sticky;top:0;z-index:20;container:barre/inline-size;background:var(--papier);border-bottom:1px solid var(--encre)}
+  .barre-contenu{display:flex;align-items:stretch;gap:var(--e4);min-height:calc(var(--h-barre) - 1px);padding-inline:var(--g);font-size:.9rem;line-height:1.2;white-space:nowrap}
+  .barre-logo{display:flex;align-items:center;gap:.5rem;color:var(--encre);font-weight:700;text-decoration:none}
+  .barre-logo::before{content:"";flex:none;width:.95rem;height:.95rem;border-radius:50%;border:.3rem solid var(--accent)}
+  .barre-titre{display:flex;align-items:center;gap:.6rem;font-weight:600;min-width:0;overflow:hidden}
+  .barre-titre::before{content:"/";color:var(--contour);font-weight:400}
+  .onglets{display:flex;margin-inline:auto;gap:var(--e4)}
+  .onglets a{display:flex;align-items:center;justify-content:center;min-width:1.5rem;border-block:3px solid transparent;color:var(--encre);font-weight:500;text-decoration:none}
+  .onglets a:hover{border-bottom-color:var(--filet)}
+  .onglets a[aria-current]{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
+  .onglets a:focus-visible{outline-offset:-3px;box-shadow:none}
+  .barre-outils{display:flex;align-items:stretch;gap:var(--e3);margin-left:auto}
+  .onglets+.barre-outils{margin-left:0}
+  .barre-outils>*{display:flex;align-items:center;gap:.3em;min-width:1.5rem;min-height:1.5rem}
+  .barre-revoir{color:var(--encre);font-weight:500;text-decoration:none}
+  .barre-revoir b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .barre-revoir[hidden]{display:none}
+  .barre-menu-bouton{padding:0;border:0;background:none;font-weight:500}
+  .barre-menu-bouton::after{content:"▾";font-size:.8em}
+
+  /* menu : popover natif (Échap et clic à côté le ferment) */
+  .menu:popover-open{
+    position:fixed;top:var(--h-barre);right:var(--g);left:auto;bottom:auto;
+    display:grid;gap:var(--e3);width:max-content;max-width:calc(100vw - 1rem);max-height:calc(100dvh - var(--h-barre) - var(--pied-h));overflow:auto;
+    padding:var(--e3) var(--e4);border:1px solid var(--encre);background:var(--papier);font-size:.9rem;
+  }
+  .menu-groupe{display:grid;gap:.35rem;justify-items:start}
+  .menu-groupe>.menu-titre{font-weight:600}
+  .menu a{color:var(--encre);padding-block:.2rem}
+
+  .skip-link{position:fixed;left:var(--e3);top:var(--e2);z-index:100;transform:translateY(-200%);padding:var(--e2) var(--e3);border:2px solid var(--encre);background:var(--papier);color:var(--encre);font-weight:600}
+  .skip-link:focus{transform:none}
+
+  /* place manquante : le titre de la page s'efface d'abord ; très étroit, les onglets passent à la ligne et la barre
+     ne colle plus (les éléments collants ne mangent jamais plus de 7rem) */
+  @container barre (max-width:60rem){
+    .barre-titre{display:none}
+    .barre-contenu{gap:var(--e3)}
+    .onglets{gap:var(--e3)}
+  }
+  @container barre (max-width:36rem){
+    .barre-contenu{flex-wrap:wrap;column-gap:var(--e2)}
+    .barre-contenu>*{min-height:2.4rem}
+    .onglets{order:1;flex:1 0 100%;margin:0;justify-content:space-between;border-top:1px solid var(--filet);white-space:normal;flex-wrap:wrap}
+    .onglets+.barre-outils{margin-left:auto}
+  }
+  @media (max-width:36rem){.barre{position:static}}
+
+  @media print{.barre{display:none}}
+  @media (forced-colors:active){.barre-logo::before{border-color:CanvasText}}
+}

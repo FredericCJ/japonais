@@ -9,12 +9,11 @@
    Restent en français, communs au site : aide des raccourcis, pied d'état, fenêtre de la clé, détail des statistiques.
 
    Écriture du texte : le cours est une chaîne (LECON_HTML) convertie ici :
-     ⟦mot⟧ = mot français (.mot lang="fr", reçoit un bouton ▶ d'écoute, src/moteur/ecoute.js)
+     ⟦mot⟧ = mot français (.mot lang="fr", reçoit un bouton ▶ d'écoute, src/site/ecoute.js)
      ⟦mot|api⟧ = mot français suivi de sa transcription [api] ; *lettres* = graphie mise en gras dans le mot
      ⟪api⟫ = transcription seule. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import donnees from "../lecons/demo-combinaisons-lettres/donnees.js?raw";
-import ecoute from "../moteur/ecoute.js?raw";
+import script from "../entrees/demonstration.js?lecon=demo-combinaisons-lettres&paquet";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const mot = (w: string) => '<span class="mot" lang="fr">' + esc(w).replace(/\*([^*]+)\*/g, "<b>$1</b>") + "</span>";
@@ -386,12 +385,11 @@ const LECON_HTML = convertir(`
   h1={"フランス語のつづりの組み合わせをマスターする"}
   chapeau={"ou、eau、ai、oi、an、on、in、ch、gn、ill……フランス語では、2〜3文字のかたまりで1つの音を表します。かたまりごとの読み方、例外、聞き分けを、解説と練習問題でまとめて身につけましょう。▶ を押すと発音を聞けます。"}
   debut="#ou"
-  donnees={donnees}
+  script={script}
   langue="ja"
   libelles={libelles}
   memoire={memoire}
 >
 <link rel="stylesheet" href={policeApi}>
 <Fragment set:html={LECON_HTML} />
-<script is:inline set:html={ecoute}></script>
 </PageEntrainement>

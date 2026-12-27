@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 FredericCJ
    SPDX-License-Identifier: MPL-2.0 */
 
-/* Mémoire du site (src/moteur/memoire.js), chargée après atelier.css et clavier.css sur toutes les pages :
+/* Mémoire du site (src/site/memoire.js), chargée après atelier.css et clavier.css sur toutes les pages :
    compteurs du tableau de bord, bouton « Réviser mes erreurs », panneau « Statistiques, erreurs et sauvegarde »
    (calendrier d'activité, chiffres, dernières erreurs, export et import), reprise, et tableau de bord de l'accueil.
    Couleurs : seulement celles du site. Calendrier = une seule teinte (--accent), du clair au foncé,

@@ -28,13 +28,13 @@ const PCT=/[\s。、．.,!！?？〜~「」『』（）()＿_・…\/]/g;
 const net=s=>String(s).replace(PCT,"").replace(/(よね|よ|ね)$/,"");
 const pick=(O,a)=>a[O.rnd(a.length)];
 const uniqT=o=>{const vu=new Set();return o.filter(x=>{const t=net(Array.isArray(x)?x[0]:x);if(vu.has(t)) return false;vu.add(t);return true;});};
-const dur=()=>typeof S!=="undefined"&&S.set&&String(S.set.hint)==="0"; // aide masquée
+const dur=O=>O.masque(); // aide masquée
 const tire=(O,a,deja)=>{const l=a.filter(x=>!deja||!deja.has(x));const x=pick(O,l.length?l:a);if(deja) deja.add(x);return x;};
 const REGNOM={n:"neutre",p:"poli",f:"familier"};
 const jpS=s=>"<span class=\"jp\">"+s+"</span>";
 const bulle=(qui,s)=>"<span class=\"fr\">"+qui+" :</span> "+jpS("「"+s+"」");
 const PERSP={p:["Ton chef","Une collègue","Un voisin","Ta professeure"],f:["Un ami","Ta sœur","Ton colocataire","Une amie"]};
-const trad=fr=>dur()?"":"<br><span class=\"fr\">« "+fr+" »</span>";
+const trad=(O,fr)=>dur(O)?"":"<br><span class=\"fr\">« "+fr+" »</span>";
 
 /* ---------- prédicats ---------- */
 // français : plus (« est plus grand »), pas (« n'est pas aussi grand »), aussi, sup (« est le plus grand »)
@@ -278,13 +278,13 @@ const G_DIAL={id:"g-qui-dial",t:"do",cat:"qcm",poids:1,cells:["do|comp"],fabriqu
 }};
 // production : « A est plus P que B »
 const G_ECR_YO={id:"g-ecr-yo",t:"yo",cat:"ecrire",poids:1.6,cells:["yo|ecr"],fabrique:(O,deja)=>{
-  const p=paire(O,deja,"tout"),r=O.rnd(2)?"p":"n",libre=dur();
+  const p=paire(O,deja,"tout"),r=O.rnd(2)?"p":"n",libre=dur(O);
   return {type:"champ",q:"Traduis ("+REGNOM[r]+") :<br><span class=\"fr\">« "+frPlus(p)+" »</span>"+(libre?"":"<br>Commence par le thème (は)."),
     avant:libre?"":p.A+"は",apres:"",rep:libre?repLibre(p,r):repYo(p,r).concat(repLibre(p,r)),e:E_YO(p),
     indice:"Thème + は, puis la référence + より, puis l'adjectif tel quel"+(r==="p"?" + です":"")+" : 「"+p.A+"は ___より ___」.",pieges:pgComp(p).concat(pgReg(r))};
 }};
 const G_ECR_HO={id:"g-ecr-ho",t:"ho",cat:"ecrire",poids:1.6,cells:["ho|ecr"],fabrique:(O,deja)=>{
-  const p=paire(O,deja,"tout"),r=O.rnd(2)?"p":"n",libre=dur();
+  const p=paire(O,deja,"tout"),r=O.rnd(2)?"p":"n",libre=dur(O);
   return {type:"champ",q:"Traduis ("+REGNOM[r]+") :<br><span class=\"fr\">« "+frPlus(p)+" »</span>"+(libre?"":"<br>Commence par la référence (より), puis le gagnant avec のほうが."),
     avant:libre?"":p.B+"より",apres:"",rep:libre?repLibre(p,r):repHo(p,r).concat(repLibre(p,r)),e:E_YO(p),
     indice:"「"+p.B+"より」 (que "+p.fb+") est déjà écrit. Reste le gagnant + のほうが + l'adjectif"+(r==="p"?" + です":"")+".",pieges:pgComp(p).concat(pgReg(r))};
@@ -292,13 +292,13 @@ const G_ECR_HO={id:"g-ecr-ho",t:"ho",cat:"ecrire",poids:1.6,cells:["ho|ecr"],fab
 // transformations : même sens, autre structure
 const G_TR_HO={id:"g-tr-ho",t:"ho",cat:"ecrire",poids:1.2,cells:["ho|tr"],fabrique:(O,deja)=>{
   const p=paire(O,deja,"tout"),r=O.rnd(2)?"p":"n";
-  return {type:"champ",q:"Récris avec のほうが, en commençant par 「"+p.B+"より」 :<br>"+jpS(J.yo(p,r)+"。")+trad(frPlus(p)),
+  return {type:"champ",q:"Récris avec のほうが, en commençant par 「"+p.B+"より」 :<br>"+jpS(J.yo(p,r)+"。")+trad(O,frPlus(p)),
     avant:p.B+"より",apres:"",rep:repHo(p,r),e:"Même sens : 「"+p.A+"は"+p.B+"より…」 = 「"+p.B+"より"+p.A+"のほうが…」. Le gagnant passe de は à のほうが, la référence garde より.",
     indice:"Le gagnant ("+p.A+") + のほうが + le même adjectif.",pieges:pgComp(p).concat(pgReg(r))};
 }};
 const G_TR_YO={id:"g-tr-yo",t:"yo",cat:"ecrire",poids:1.2,cells:["yo|tr"],fabrique:(O,deja)=>{
   const p=paire(O,deja,"tout"),r=O.rnd(2)?"p":"n",s=O.rnd(2)?J.ho(p,r):J.ho2(p,r);
-  return {type:"champ",q:"Récris en commençant par 「"+p.A+"は」 :<br>"+jpS(s+"。")+trad(frPlus(p)),
+  return {type:"champ",q:"Récris en commençant par 「"+p.A+"は」 :<br>"+jpS(s+"。")+trad(O,frPlus(p)),
     avant:p.A+"は",apres:"",rep:repYo(p,r),e:"Le gagnant devient le thème (は) ; la référence garde より ; のほう disparaît.",
     indice:"「"+p.A+"は」 + la référence + より + l'adjectif.",pieges:pgComp(p).concat(pgReg(r))};
 }};
@@ -335,13 +335,13 @@ const G_ECR_HD={id:"g-ecr-hd",t:"hd",cat:"ecrire",poids:1.4,cells:["hd|ecr"],fab
 }};
 const G_TR_HD={id:"g-tr-hd",t:"hd",cat:"ecrire",poids:1.3,cells:["hd|tr"],fabrique:(O,deja)=>{
   const p=paire(O,deja,"tout"),r=O.rnd(2)?"p":"n";
-  return {type:"champ",q:"Même information, du point de vue de l'autre : commence par 「"+p.B+"は」 et utilise ほど.<br>"+jpS(J.yo(p,r)+"。")+trad(frPlus(p)),
+  return {type:"champ",q:"Même information, du point de vue de l'autre : commence par 「"+p.B+"は」 et utilise ほど.<br>"+jpS(J.yo(p,r)+"。")+trad(O,frPlus(p)),
     avant:p.B+"は",apres:"",rep:repHd(p,r),e:"「"+p.A+"は"+p.B+"より…」 → 「"+p.B+"は"+p.A+"ほど…ない」 : les deux noms échangent leurs particules (より ↔ ほど) et l'adjectif passe au négatif.",
     indice:"Le gagnant prend ほど, l'adjectif passe au négatif.",pieges:pgHd(p).concat(pgReg(r))};
 }};
 const G_TR_HD2={id:"g-tr-hd2",t:"hd",cat:"ecrire",poids:1,cells:["hd|tr"],fabrique:(O,deja)=>{
   const p=paire(O,deja,"tout"),r=O.rnd(2)?"p":"n";
-  return {type:"champ",q:"Même information, avec より : commence par 「"+p.A+"は」.<br>"+jpS(J.hd(p,r)+"。")+trad(frPas(p)),
+  return {type:"champ",q:"Même information, avec より : commence par 「"+p.A+"は」.<br>"+jpS(J.hd(p,r)+"。")+trad(O,frPas(p)),
     avant:p.A+"は",apres:"",rep:repYo(p,r),e:"「"+p.B+"は"+p.A+"ほど…ない」 → 「"+p.A+"は"+p.B+"より…」 : celui qui portait ほど gagne, l'adjectif repasse à l'affirmatif.",
     indice:"La référence ("+p.B+") + より + l'adjectif à l'affirmatif.",pieges:pgComp(p).concat(pgReg(r))};
 }};
@@ -385,7 +385,7 @@ const G_DO_R={id:"g-do-r",t:"do",cat:"ecrire",poids:1.3,cells:["do|ecr"],fabriqu
   const p=paire(O,deja,"tout"),r=O.rnd(5)<3?"p":"f";
   const q=r==="p"?p.A+"と"+p.B+"と、どちらが"+aff(p.P,"p")[0]+"か。":p.B+"と"+p.A+"、どっちが"+aff(p.P,"f")[0]+"？";
   const rep=aff(p.P,r).map(x=>p.A+"の[方|ほう]が"+x).concat(r==="p"?[p.A+"の[方|ほう]です"]:[p.A+"の[方|ほう]",p.A+"の[方|ほう]だ"]);
-  return {type:"champ",q:bulle(pick(O,PERSP[r]),q)+trad(QUI(p))+"<br>Réponds que c'est "+p.fa+", avec のほう ("+REGNOM[r]+").",avant:"",apres:"",rep,
+  return {type:"champ",q:bulle(pick(O,PERSP[r]),q)+trad(O,QUI(p))+"<br>Réponds que c'est "+p.fa+", avec のほう ("+REGNOM[r]+").",avant:"",apres:"",rep,
     e:"Réponse type : 「"+p.A+"のほうが…」 ou, plus court, 「"+p.A+"のほう"+(r==="p"?"です":"")+"」.",indice:"「"+p.A+"のほう…」",
     pieges:[["(?:^|は)"+reJ(net(p.A))+"より","「"+p.A+"より」 = « "+que(p.fa)+" » : tu dirais que c'est l'autre qui gagne."],["(?:一番|いちばん)","Entre deux : のほう, pas 一番."],["^(?:はい|うん)","Question ouverte (どちら) : pas de はい / うん."],["(?:^)"+reJ(net(p.A))+"(?:ほう|方)","Entre un nom et ほう : の."]].concat(pgReg(r))};
 }};
@@ -399,7 +399,7 @@ const G_DO_CH={id:"g-do-ch",t:"do",cat:"qcm",poids:1.1,cells:["do|ch"],fabrique:
     [p.B+"の[方|ほう]が"+x+"。","C'est "+p.fb+" : l'inverse."],
     [p.A+"の[方|ほう]は"+x+"。","のほうが : が désigne le gagnant. は ne choisit pas."]
   ]).slice(0,3));
-  return {type:"qcm",q:bulle(pick(O,PERSP[r]),q)+trad(QUI(p))+"<br>Tu réponds que c'est "+p.fa+".",o,e:"À どちら / どっち, on répond avec のほう : 「"+p.A+"のほうが…」."};
+  return {type:"qcm",q:bulle(pick(O,PERSP[r]),q)+trad(O,QUI(p))+"<br>Tu réponds que c'est "+p.fa+".",o,e:"À どちら / どっち, on répond avec のほう : 「"+p.A+"のほうが…」."};
 }};
 const G_DO_OR={id:"g-do-or",t:"do",cat:"ordre",poids:.7,cells:["do|ord"],fabrique:(O,deja)=>{
   const p=paire(O,deja,"tout");
@@ -514,13 +514,13 @@ const G_IC_INT={id:"g-ic-int",t:"ic",cat:"qcm",poids:1.1,cells:["ic|ch"],fabriqu
   const G=groupe(O,deja,O.rnd(3)===0),P=PR[G.g.k];
   const exclus={nani:["dore"],dore:["nani"],itsu:["dore","nani"],doko:["nani"],dare:["dore"]}[G.int]||[];
   const faux=O.shuffle(Object.keys(INT).filter(k=>k!==G.int&&k!=="dochira"&&!exclus.includes(k))).slice(0,2).concat(["dochira"]);
-  return {type:"qcm",q:jpS("「"+G.pre[0]+"（　）が[一番|いちばん]"+aff(P,"p")[0]+"か。」")+trad(G.fq)+"<br>Quel mot interrogatif ?",
+  return {type:"qcm",q:jpS("「"+G.pre[0]+"（　）が[一番|いちばん]"+aff(P,"p")[0]+"か。」")+trad(O,G.fq)+"<br>Quel mot interrogatif ?",
     o:[INT[G.int]].concat(faux.map(k=>[INT[k],INT_WHY[k]])),e:INT_WHY[G.int]};
 }};
 const G_IC_REP={id:"g-ic-rep",t:"ic",cat:"qcm",poids:1,cells:["ic|ch"],fabrique:(O,deja)=>{
   const G=groupe(O,deja,false),P=PR[G.g.k],x=aff(P,"p")[0],it=G.it[0];
   const q=G.pre[0]+INT[G.int]+"が[一番|いちばん]"+x+"か。";
-  return {type:"qcm",q:bulle(pick(O,PERSP.p),q)+trad(G.fq)+"<br>Tu réponds : "+G.it[1]+".",
+  return {type:"qcm",q:bulle(pick(O,PERSP.p),q)+trad(O,G.fq)+"<br>Tu réponds : "+G.it[1]+".",
     o:[it+"が[一番|いちばん]"+x+"。"].concat(O.shuffle([[it+"は[一番|いちばん]"+x+"。","Réponse à "+INT[G.int].replace(/\[([^|]+)\|[^\]]+\]/,"$1")+"が : が, pas は."],[it+"の[方|ほう]が"+x+"。","のほう : entre deux seulement."],["はい、"+it+"です。","Question ouverte : pas de はい."],[it+"より"+x+"。","« plus … que "+G.it[1]+" » : ça ne répond pas."]]).slice(0,3)),
     e:"À 「…が一番…ですか」, on répond 「"+it+"が一番…」 ou simplement 「"+it+"です」. Le mot interrogatif et sa réponse prennent が."};
 }};
@@ -533,8 +533,8 @@ const G_IC_OR={id:"g-ic-or",t:"ic",cat:"ordre",poids:.7,cells:["ic|ord"],fabriqu
 // toutes les écritures d'une question どちら (poli ou familier)
 const Q2=(a,b,adjP,adjF)=>repDoQ({A:a,B:b,P:{cl:"v",j:adjF,vp:adjP}},adjP?"p":"f");
 
-/* ---------- l'objet LECON ---------- */
-const LECON={
+/* ---------- l'objet de la leçon ---------- */
+export default {
 
 page:{
   id:"comparaison-yori",   // clé de sauvegarde : ne plus la changer

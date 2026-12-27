@@ -1,0 +1,79 @@
+/* SPDX-FileCopyrightText: 2026 FredericCJ
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* Texte, japonais, furigana, tableaux, liens, focus. */
+@layer base{
+  html{
+    scroll-behavior:smooth;
+    scroll-padding-top:calc(var(--h-barre) + var(--e2));
+    scroll-padding-bottom:calc(var(--pied-h) + var(--e2));
+  }
+  body{
+    background:var(--papier);color:var(--encre);
+    font:400 1rem/1.7 var(--police);
+    padding-bottom:var(--pied-h);
+    overflow-wrap:break-word;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  }
+  h1,h2,h3,h4{line-height:1.2;letter-spacing:-.015em;font-weight:600;text-wrap:balance}
+  h1{font-size:2.3rem;line-height:1.08;letter-spacing:-.03em}
+  h2{font-size:1.75rem}
+  h3{font-size:1.2rem}
+  h4{font-size:1rem}
+  b,strong,th{font-weight:600}
+  small{font-size:.85rem}
+  p{text-wrap:pretty}
+  h1,h2,h3{overflow-wrap:break-word} /* texte agrandi : un mot plus large que l'écran se coupe au lieu de déborder */
+
+  /* japonais : coupures entre groupes de mots, jamais n'importe où ; un peu plus grand que le texte latin */
+  :lang(ja){word-break:auto-phrase;line-break:strict}
+  .jp,.ctx{font-size:1.12em}
+  :is(.jp,.ctx) :is(.jp,.ctx){font-size:1em}
+  /* un mot japonais court ne se coupe jamais dans un titre, un bouton, un onglet, un en-tête (classe posée par
+     src/site/japonais.js) */
+  :is(h1,h2,h3,h4,button,nav a,th,summary,label,.barre-titre) .ja-mot{white-space:nowrap}
+
+  /* à 320 px, un mot long d'un titre passe à la ligne plutôt que de déborder */
+  @media (max-width:26rem){
+    h1{font-size:1.8rem}
+    h2{font-size:1.5rem}
+    :is(h1,h2,h3,h4,button,nav a,th,summary,label) .ja-mot{white-space:normal}
+  }
+
+  /* furigana : 0,5em ; affichage choisi par la classe du corps (src/interface/furigana.js) */
+  ruby{ruby-align:center} /* une lecture longue n'écarte pas les kanji (東京, 観光客) */
+  /* mot court : entier dans le texte courant ; coupé seulement s'il déborderait sa ligne */
+  .ja-court{word-break:keep-all;overflow-wrap:break-word}
+  rt{font-size:.5em;letter-spacing:0;line-height:1.3;user-select:none}
+  ruby.suite>rt{padding-left:.3em} /* deux mots voisins (一番忙しい) : leurs lectures ne se touchent pas */
+  .furi-connu ruby.connu rt,.furi-none rt{display:none}
+
+  a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px}
+  a:hover{text-decoration-thickness:2px}
+
+  /* tableaux : filets fins, jamais de cadre ; .tw fait défiler un tableau large au lieu de la page */
+  table{width:100%;font-size:.95rem;line-height:1.6}
+  th,td{text-align:left;vertical-align:baseline;padding:.45rem .9rem .45rem 0}
+  th:last-child,td:last-child{padding-right:0}
+  thead th,table:not(:has(thead)) tr:first-child>th{font-size:.82rem;color:var(--encre-2);border-bottom:1px solid var(--encre);padding-block:.3rem}
+  tbody th{border-bottom:1px solid var(--filet)}
+  td{border-bottom:1px solid var(--filet)}
+  .tw{overflow-x:auto;margin-block:var(--e3)}
+
+  hr{border:0;border-top:1px solid var(--filet);margin-block:var(--e4)}
+  kbd{
+    display:inline-block;min-width:1.5em;padding:0 .35em;
+    border:1px solid var(--contour);border-bottom-width:2px;background:var(--papier);
+    font:600 .8rem/1.5 var(--police);text-align:center;white-space:nowrap;
+  }
+
+  /* focus : trait encre décalé avec liseré blanc */
+  :focus-visible{outline:3px solid var(--encre);outline-offset:3px;box-shadow:0 0 0 3px var(--papier)}
+  /* cible d'un saut au clavier (titre) : visible seulement si le focus vient du clavier */
+  :is(h1,h2,h3)[tabindex="-1"]:focus:not(:focus-visible){outline:none;box-shadow:none}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none;animation:none}
+  }
+}
