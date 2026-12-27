@@ -24,18 +24,20 @@ interface Props {
   debut: string;         // ancre du premier thème, pour « Commencer la leçon »
   script: string;        // entrée de la page avec ses données (import ?lecon=<id>&paquet)
   mur?: number;
+  voisine?: { href: string; texte: string }; // lien de plus dans le haut de page, vers une page voisine
+  ariaCarte?: string;    // nom de la carte de maîtrise pour les lecteurs d'écran
   langue?: string;       // langue du contenu (attribut lang de <html>) : "fr" par défaut, "ja" pour la page de démonstration
   libelles?: Record<string, string>; // libellés propres à la page (haut de page, tableau de bord, mur, pied), français par défaut
   memoire?: Record<string, string>;  // phrases du tableau de bord écrites par memoire.js (window.TEXTES_PAGE)
 }
-const { id, titre, description, h1, chapeau, debut, script, mur = 40, langue, libelles = {}, memoire } = Astro.props;
+const { id, titre, description, h1, chapeau, debut, script, mur = 40, voisine, ariaCarte, langue, libelles = {}, memoire } = Astro.props;
 const f = fiche(id);
 const textesPage = memoire ? "window.TEXTES_PAGE=" + JSON.stringify(memoire).replace(/</g, "\\u003c") + ";" : "";
 ---
 <Base titre={titre} description={description} script={script} classeBody="furi-connu" langue={langue} evitement={libelles.evitement}>
   {textesPage && <script is:inline set:html={textesPage}></script>}
-  <EnTete niveau={f.niveau} cadre={f.cadre} sujet={f.sujet} titre={h1} chapeau={chapeau} debut={debut} l={libelles}>
-    <TableauDeBord id={id} niveau={f.niveau} furigana={!f.demo} l={libelles} />
+  <EnTete niveau={f.niveau} cadre={f.cadre} sujet={f.sujet} titre={h1} chapeau={chapeau} debut={debut} voisine={voisine} l={libelles}>
+    <TableauDeBord id={id} niveau={f.niveau} furigana={!f.demo} ariaCarte={ariaCarte} l={libelles} />
   </EnTete>
 
   <nav class="bar" id="nav" aria-label={libelles.themes ?? "Thèmes"}><div class="wrap"></div></nav>
