@@ -2,7 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-# Construit le site Astro et le publie sur GitHub Pages à chaque push sur main.
+# À chaque push sur main : mêmes contrôles que pour une pull request (verifier.yml), puis publication sur
+# GitHub Pages du site qui vient d'être vérifié. Un contrôle en échec bloque la publication.
 # Réglage nécessaire une fois : Settings → Pages → Source : « GitHub Actions ».
 name: Publier sur GitHub Pages
 
@@ -13,25 +14,24 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Récupérer le dépôt
-        uses: actions/checkout@v7
-      - name: Installer, construire et téléverser le site
-        uses: withastro/action@v6
+  verifier:
+    uses: ./.github/workflows/verifier.yml
+    with:
+      publier: true
 
   deploy:
-    needs: build
+    needs: verifier
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
