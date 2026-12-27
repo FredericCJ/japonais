@@ -203,6 +203,8 @@ let PAGE=null,minuteur=null;
 function sauverPage(){if(PAGE) ecrire(PAGE.id,PAGE.S);}
 const $=id=>document.getElementById(id);
 const ecrireTexte=(id,t)=>{const e=$(id);if(e) e.textContent=t;};
+const pl=(n,un,plusieurs=un+"s")=>n>1?plusieurs:un; // 0 et 1 au singulier
+const chiffre=(id,n,lib)=>{ecrireTexte(id,n);ecrireTexte(id+"-lib",lib);}; // un compteur et son libellé accordé (#<id>-lib, s'il existe)
 
 /* o = {id, S, reviser(compétences) → nombre d'exercices, rafraichir() (tableau de bord après import ou autre onglet),
        reinitialiser() (séries à refaire après un effacement)} */
@@ -293,16 +295,16 @@ function brancher(o){
 function tableau(){
   if(!PAGE) return;
   const S=PAGE.S,st=stats([S]);
-  ecrireTexte("n-today",st.auj[0]);
+  chiffre("n-today",st.auj[0],pl(st.auj[0],"réponse")+" aujourd'hui");
   ecrireTexte("n-today-sub",st.auj[0]||st.auj[2]>=60?tp("justes","{pct} justes · {duree}",{pct:pct(st.auj[1],st.auj[0]),duree:duree(st.auj[2])}):tp("rienAujourdhui","rien encore aujourd'hui"));
   ecrireTexte("n-acc",pct(st.auj[1],st.auj[0]));
-  ecrireTexte("n-serie",st.serie);
+  chiffre("n-serie",st.serie,pl(st.serie,"jour")+" de suite");
   ecrireTexte("n-serie-sub",tp("record","record {record} · {jours} jour{s} en tout",{record:st.record,jours:st.jours,s:st.jours>1?"s":""}));
   ecrireTexte("n-days",st.jours);
-  ecrireTexte("n-total",st.tot[0]);
+  chiffre("n-total",st.tot[0],pl(st.tot[0],"réponse")+" au total");
   ecrireTexte("n-total-sub",st.tot[0]||st.tot[2]>=60?tp("justes","{pct} justes · {duree}",{pct:pct(st.tot[1],st.tot[0]),duree:duree(st.tot[2])}):tp("pasCommence","pas encore commencé"));
   const l=aRevoir(S);
-  ecrireTexte("n-revoir",l.length);
+  chiffre("n-revoir",l.length,pl(l.length,"exercice")+" à revoir");
   const rev=$("btn-reviser");if(rev) rev.disabled=!l.length;
   ecrireTexte("stats-resume",tp("statsResume","{jours} jour{s} d'activité · {duree} · {err} erreur{se} en mémoire",{jours:st.jours,s:st.jours>1?"s":"",duree:duree(st.tot[2]),err:S.err.length,se:S.err.length>1?"s":""}));
   calendrier($("calendrier"),st.J,SEMAINES_PAGE);
@@ -310,7 +312,7 @@ function tableau(){
   if(ch) ch.innerHTML=[
     ["Jours d'activité",st.jours],["Série actuelle",st.serie+" jour"+(st.serie>1?"s":"")],["Record",st.record+" jour"+(st.record>1?"s":"")],
     ["Temps total",duree(st.tot[2])],["Réussite globale",pct(st.tot[1],st.tot[0])],
-    ["Meilleure journée",st.meilleur?st.J[st.meilleur][0]+" réponses, "+dateTexte(st.meilleur):"–"],
+    ["Meilleure journée",st.meilleur?st.J[st.meilleur][0]+" "+pl(st.J[st.meilleur][0],"réponse")+", "+dateTexte(st.meilleur):"–"],
     ["Compétences vues",Object.keys(S.sk).filter(k=>k[0]!=="@").length]
   ].map(x=>"<div><dt>"+x[0]+"</dt><dd>"+esc(x[1])+"</dd></div>").join("");
   const le=$("liste-erreurs");
@@ -327,14 +329,12 @@ function tableau(){
 }
 
 /* ---------- accueil ---------- */
-const pl=(n,un,plusieurs=un+"s")=>n>1?plusieurs:un; // 0 et 1 au singulier
 // remplit l'accueil ; rend {due : exercices à revoir sur tout le site, pire : id de la page qui en a le plus}
 function accueil(){
   const etats=SITE.pages.map(p=>({p,S:charger(p.id)}));
   const st=stats(etats.map(x=>x.S));
   const aFaire=etats.map(x=>({id:x.p.id,n:aRevoir(x.S).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
   const due=aFaire.reduce((a,x)=>a+x.n,0);
-  const chiffre=(id,n,lib)=>{ecrireTexte(id,n);ecrireTexte(id+"-lib",lib);};
   chiffre("g-today",st.auj[0],pl(st.auj[0],"réponse")+" aujourd'hui");
   ecrireTexte("g-today-sub",st.auj[0]||st.auj[2]>=60?pct(st.auj[1],st.auj[0])+" justes · "+duree(st.auj[2]):"rien encore aujourd'hui");
   chiffre("g-serie",st.serie,pl(st.serie,"jour")+" de suite");
