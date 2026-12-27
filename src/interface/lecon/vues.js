@@ -55,10 +55,11 @@ export function creerVues({vues,themes,parDefaut,avant,afficher,titre,foyer}){
       else if(r.cible){instantane(0);r.cible.closest("details:not([open])")?.setAttribute("open","");r.cible.scrollIntoView({block:"start",behavior:"instant"});}
       else instantane(0);
     }
-    if(focus){
-      const f=foyer(r);
-      if(f){if(!f.matches("a,button,input,select,summary,[tabindex]")) f.tabIndex=-1;f.focus({preventScroll:true});}
-    }
+    if(focus) donnerFoyer(r);
+  }
+  function donnerFoyer(r){
+    const f=foyer(r);
+    if(f){if(!f.matches("a,button,input,select,summary,[tabindex]")) f.tabIndex=-1;f.focus({preventScroll:true});}
   }
   /* adresse : "#…" ; remplacer : sans étape de plus dans l'historique */
   function aller(adresse,{remplacer=false,y=null,...options}={}){
@@ -77,6 +78,8 @@ export function creerVues({vues,themes,parDefaut,avant,afficher,titre,foyer}){
     clearTimeout(minuteur);minuteur=0;
     montrer(r,{y:e.state?e.state.y:null}); // state absent : adresse écrite à la main
   });
+  // adresse écrite à la main : le navigateur retire le focus juste après popstate
+  addEventListener("hashchange",()=>{if(D.activeElement===D.body) donnerFoyer(courante);});
   D.addEventListener("click",e=>{
     const a=e.target.closest&&e.target.closest('a[href^="#"]');
     if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
