@@ -9,7 +9,7 @@ export function creerTextes({N}){
     precedent:"Précédent",suivant:"Suivant",themePrecedent:"Thème précédent",themeSuivant:"Thème suivant",
     application:"Application",nuances:"Nuances",exercicePrecedent:"Exercice précédent",exerciceSuivant:"Exercice suivant",
     unParUn:"Un par un",grille:"Grille",affichage:"Affichage des exercices",nouvelle:"Nouvelle série",piste:"Exercices de la série",
-    exercice:"Exercice {n}",compteUn:"{n} sur {total} · {juste} juste{s}",compteGrille:"{fait} sur {total} faits · {juste} juste{s}",
+    exercice:"Exercice {n}",compteUn:"{n} sur {total} · {juste} juste{s}",compteGrille:"{fait} sur {total} fait{sf} · {juste} juste{s}",
     etats:{juste:"juste",aide:"juste avec de l'aide",faux:"faux",afaire:"à faire",courant:"en cours"},
     choisis:"Choisis une réponse.",refaire:"Refaire",libre:"essai libre, non compté",voirBilan:"Voir le bilan",
     donnee:"Ta réponse :",ecart:"À corriger : {x}.",manque:"Il manque quelque chose.",place:"À déplacer : {x}.",taPhrase:"Ta phrase",morceaux:"Morceaux à placer",

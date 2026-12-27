@@ -497,7 +497,9 @@ test("Progression : la liste des dernières erreurs se lit entière au clavier, 
   });
   expect(cadres, "la page défile, pas la liste").toEqual([]);
   await expect(page.locator("#n-total")).toHaveText("36");
+  await expect(page.locator("#n-total-lib")).toHaveText("réponses au total");
   await expect(page.locator("#n-revoir")).toHaveText("24");
+  await expect(page.locator("#n-revoir-lib")).toHaveText("exercices à revoir");
   await expect(page.locator("#btn-reviser")).toBeEnabled();
   await controler(page, "progression importée");
 });
@@ -521,8 +523,14 @@ test("Effacer demande deux clics, vide les compteurs et garde les réglages et l
 test("une erreur est « à revoir », et la barre ouvre sa révision", async ({ page }) => {
   await ouvrir(page, ID, "#yori");
   await expect(page.locator("#n-revoir")).toHaveText("0");
+  await expect(page.locator("#n-revoir-lib")).toHaveText("exercice à revoir");
   await rater(page);
   await expect(page.locator("#n-revoir")).toHaveText("1");
+  await expect(page.locator("#n-serie-lib")).toHaveText("jour de suite");
+  await expect(page.locator("#n-total-lib")).toHaveText("réponse au total");
+  await expect(page.locator("#heat .cell[aria-label$=', 1 réponse']")).toHaveCount(1);
+  const un = await page.locator("#vue-progression").evaluate((v) => v.textContent.match(/(?<!\d)1 (?:jours|réponses|exercices|erreurs)/g));
+  expect(un, "« 1 » suivi d'un pluriel").toBeNull();
   await expect(page.locator("#barre-revoir")).toContainText("1 à revoir");
   await page.locator("#barre-revoir").click();
   await expect(page.locator("#mur")).toContainText("Révision de tes erreurs");

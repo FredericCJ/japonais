@@ -10,14 +10,16 @@ interface Props {
   l?: Record<string, string>; // libellés propres à la page
 }
 const { id, ariaCarte = "Carte de maîtrise", l = {} } = Astro.props;
+// libellé qui s'accorde avec son compteur (memoire.js), sauf s'il est propre à la page
+const accorde = (compteur: string, propre?: string) => (propre ? undefined : `${compteur}-lib`);
 ---
 <div class="vue page" id="vue-progression" hidden>
   <h2 tabindex="-1">{l.progression ?? "Progression"}</h2>
   <div class="nums">
-    <div><b id="n-today">0</b>{l.aujourdhui ?? "réponses aujourd'hui"}<small id="n-today-sub"></small></div>
-    <div><b id="n-serie">0</b>{l.serie ?? "jours de suite"}<small id="n-serie-sub"></small></div>
-    <div><b id="n-total">0</b>{l.total ?? "réponses au total"}<small id="n-total-sub"></small></div>
-    <div class="revoir"><b id="n-revoir">0</b>{l.revoir ?? "exercices à revoir"}<button type="button" class="b reviser" id="btn-reviser" aria-keyshortcuts="r" disabled>{l.reviser ?? "Réviser mes erreurs"}</button></div>
+    <div><b id="n-today">0</b><span id={accorde("n-today", l.aujourdhui)}>{l.aujourdhui ?? "réponse aujourd'hui"}</span><small id="n-today-sub"></small></div>
+    <div><b id="n-serie">0</b><span id={accorde("n-serie", l.serie)}>{l.serie ?? "jour de suite"}</span><small id="n-serie-sub"></small></div>
+    <div><b id="n-total">0</b><span id={accorde("n-total", l.total)}>{l.total ?? "réponse au total"}</span><small id="n-total-sub"></small></div>
+    <div class="revoir"><b id="n-revoir">0</b><span id={accorde("n-revoir", l.revoir)}>{l.revoir ?? "exercice à revoir"}</span><button type="button" class="b reviser" id="btn-reviser" aria-keyshortcuts="r" disabled>{l.reviser ?? "Réviser mes erreurs"}</button></div>
   </div>
 
   <div class="progression-corps">

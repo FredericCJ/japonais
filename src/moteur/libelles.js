@@ -21,7 +21,7 @@ export function creerLibelles(page){
     revision:"Révision de tes erreurs : <b>{n}</b> exercice{s} à revoir. Chacun sort de la liste après deux réussites du premier coup.",
     revenir:"Revenir au mur complet",ciblee:"Série ciblée : ",carteClic:"clique une case pour lancer une série ciblée",
     carteAxes:{fn:"sens",reg:"registres",t:"thèmes",gabarit:"formes",famille:"familles"},carteLignes:"lignes",carteColonnes:"colonnes",
-    niveau:" : niveau {n} sur 5, {r} réponses",pasVu:" : pas encore vu",auDela:"au-delà du {niveau}",
+    niveau:" : niveau {n} sur 5, {r} réponse{s}",pasVu:" : pas encore vu",auDela:"au-delà du {niveau}",
     alerteNuances:"Section « Nuances et cas d'usage » manquante pour ce thème. Elle est obligatoire."
   },page.libelles||{});
   const tx=(k,v)=>String(TX[k]).replace(/\{(\w+)\}/g,(m,x)=>v&&v[x]!=null?v[x]:m);

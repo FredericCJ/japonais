@@ -76,7 +76,7 @@ export function creerVueSerie({serie,titre,annonce="",moteur,textes,reglage,enre
     });
   }
   function compter(){
-    const v={total:total(),juste:serie.justes,s:s(serie.justes),fait:serie.faits,n:Math.min(index+1,total())};
+    const v={total:total(),juste:serie.justes,s:s(serie.justes),fait:serie.faits,sf:s(serie.faits),n:Math.min(index+1,total())};
     compte.textContent=total()?t(grille()||!bilan.hidden?"compteGrille":"compteUn",v):"";
   }
   function rendreNav(){
