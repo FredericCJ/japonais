@@ -40,6 +40,9 @@
   }
 
   /* furigana : 0,5em ; affichage choisi par la classe du corps (src/interface/furigana.js) */
+  ruby{ruby-align:center} /* une lecture longue n'écarte pas les kanji (東京, 観光客) */
+  /* mot court : entier dans le texte courant ; coupé seulement s'il déborderait sa ligne */
+  .ja-court{word-break:keep-all;overflow-wrap:break-word}
   rt{font-size:.5em;letter-spacing:0;line-height:1.3;user-select:none}
   .furi-connu ruby.connu rt,.furi-none rt{display:none}
 

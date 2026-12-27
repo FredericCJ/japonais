@@ -4,7 +4,7 @@
 /* Barre du haut des pages en refonte (HTML : src/components/Barre.astro). demarrerBarre() est appelé par le socle : sans
    barre (page à l'ancien style), il ne fait rien. Les menus sont des popover natifs, sans script.
    La page s'en sert par Barre : revoir(n, {href, action}) pour « N à revoir », courant(href) pour l'onglet courant. */
-import {suivreJaponais} from "./japonais.js";
+import {suivreJaponais,copieOrdinaire} from "./japonais.js";
 
 const $=id=>document.getElementById(id);
 
@@ -35,5 +35,6 @@ function cadresDefilants(){
 export function demarrerBarre(){
   if(!$("barre")) return;
   suivreJaponais(document.body);
+  copieOrdinaire();
   cadresDefilants();
 }

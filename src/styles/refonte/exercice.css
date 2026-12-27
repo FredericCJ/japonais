@@ -13,7 +13,8 @@
   .serie-nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--e2);margin-top:auto;padding-top:var(--e2);border-top:1px solid var(--filet);font-size:.9rem}
   .serie-nav button{min-height:2rem;min-width:2rem;padding:0 .3rem;border:0;background:none}
   .serie-nav button[aria-pressed="true"]{font-weight:600;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px}
-  .serie-nav button:disabled{color:var(--encre-2);text-decoration:line-through}
+  /* désactivé : jamais barré (barré veut dire « faux ») */
+  .serie-nav button:disabled{color:var(--encre-2);border-bottom:2px dashed var(--contour);text-decoration:none}
 
   /* carte */
   .card{display:flex;flex-direction:column;gap:var(--e3);min-width:0;padding:var(--e3) var(--e4) var(--e4);border:1px solid var(--contour);background:var(--papier);container:carte/inline-size}

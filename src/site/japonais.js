@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-/* lang="ja" sur tout passage japonais, posé à l'exécution s'il manque (pages en refonte) : sans lui, le navigateur ne sait
+/* Texte affiché des pages en refonte : espaces insécables du français, mots japonais courts gardés entiers, et
+   lang="ja" sur tout passage japonais, posé à l'exécution s'il manque (pages en refonte) : sans lui, le navigateur ne sait
    ni couper entre les groupes de mots (word-break:auto-phrase) ni choisir les bons glyphes.
    - .jp, .ctx et <ruby> reçoivent l'attribut ;
    - ailleurs, chaque suite de caractères japonais est mise dans <span lang="ja"> (classe ja-mot si elle est courte : elle
@@ -12,6 +13,33 @@ const SUITE=/[\u3005-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff9f]+/g;
 const A_DU_JAPONAIS=/[\u3041-\u30fa\u3400-\u9fff]/;
 const IGNORES="script,style,textarea,input,select,option,svg,rt,rp,ruby,[lang|=ja],.jp,.ctx";
 const COURT=12; // caractères : au-delà, c'est une phrase, qui doit pouvoir passer à la ligne
+const MOT=8;    // jusque-là, un mot reste entier aussi dans le texte courant (classe ja-court)
+const SANS_ESPACES="script,style,textarea,code,pre,kbd,svg";
+
+/* Espaces insécables du français, à l'affichage seulement (les données ne changent pas) : après « et avant » : %,
+   fine insécable avant ; ? !. Le copier-coller rend des espaces ordinaires (voir copieOrdinaire). */
+export function insecables(s){
+  return s.replace(/«[ \t\n]+/g,"«\u00a0").replace(/[ \t\n]+(?=[»:%])/g,"\u00a0").replace(/[ \t\n]+(?=[;?!])/g,"\u202f");
+}
+function espacer(t){
+  if(!t.parentElement||t.parentElement.closest(SANS_ESPACES)) return;
+  const s=insecables(t.nodeValue);
+  if(s!==t.nodeValue) t.nodeValue=s;
+}
+export function copieOrdinaire(){
+  document.addEventListener("copy",e=>{
+    const s=String(getSelection());
+    if(!e.clipboardData||!/[\u00a0\u202f]/.test(s)) return;
+    e.clipboardData.setData("text/plain",s.replace(/[\u00a0\u202f]/g," "));e.preventDefault();
+  });
+}
+// un .jp ou un .ctx réduit à un mot court ne se coupe pas non plus
+function motEntier(e){
+  if(!e.matches(".jp,.ctx")) return;
+  const c=e.cloneNode(true);c.querySelectorAll("rt,rp").forEach(x=>x.remove());
+  const s=c.textContent.trim();
+  if(s&&s.length<=MOT&&!/\s/.test(s)) e.classList.add("ja-court");
+}
 
 function marquerTexte(t){
   const parent=t.parentElement,s=t.nodeValue;
@@ -22,7 +50,7 @@ function marquerTexte(t){
     if(!A_DU_JAPONAIS.test(m[0])) continue;
     morceaux.append(s.slice(fin,m.index));
     const span=document.createElement("span");
-    span.lang="ja";if(m[0].length<=COURT) span.className="ja-mot";
+    span.lang="ja";if(m[0].length<=COURT) span.className=m[0].length<=MOT?"ja-mot ja-court":"ja-mot";
     span.textContent=m[0];morceaux.append(span);
     fin=m.index+m[0].length;
   }
@@ -33,14 +61,14 @@ function marquerTexte(t){
 }
 
 export function marquerJaponais(racine){
-  if(racine.nodeType===3){marquerTexte(racine);return;}
+  if(racine.nodeType===3){espacer(racine);marquerTexte(racine);return;}
   if(racine.nodeType!==1) return;
   const elements=[...racine.querySelectorAll(".jp,.ctx,ruby")];
   if(racine.matches(".jp,.ctx,ruby")) elements.push(racine);
-  elements.forEach(e=>{if(!e.closest("[lang|=ja]")) e.lang="ja";});
+  elements.forEach(e=>{if(!e.closest("[lang|=ja]")) e.lang="ja";motEntier(e);});
   const marche=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT),textes=[];
   while(marche.nextNode()) textes.push(marche.currentNode);
-  textes.forEach(marquerTexte);
+  textes.forEach(t=>{espacer(t);marquerTexte(t);});
 }
 
 // marque la racine, puis tout ce qui y est ajouté ensuite (cartes, verdicts, lignes d'état…)
