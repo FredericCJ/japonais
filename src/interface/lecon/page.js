@@ -59,6 +59,7 @@ export function demarrerLecon(lecon){
 
   /* ---------- zone utile : sous ce qui colle en haut, au-dessus du pied ---------- */
   const colle=el=>{if(!el||!el.checkVisibility()||getComputedStyle(el).position!=="sticky") return 0;return el.offsetHeight;};
+  const tableaux=()=>{if(themes.courante) ajusterTableaux(themes.courante.el);}; // aucun thème tant que la leçon n'a pas été ouverte
   const haut=()=>colle($("barre"))+(vues&&vues.courante&&vues.courante.vue==="lecon"?colle($("sel-theme")):0);
   const bas=()=>innerHeight-PiedEtat.hauteur();
   // pour lecon.css : data-barre-haute (barre sur deux rangées), data-bas (moins de 46 rem de haut), --haut (scroll-padding-top)
@@ -207,7 +208,7 @@ export function demarrerLecon(lecon){
   const segFuri=$("seg-furi");
   $("lab-forme").textContent=N.page.libelleForme;
   segFuri.querySelector('[data-v="connu"]').textContent=tx("auDela",{niveau:N.page.niveau});
-  seg(segFuri,S.set.furi,v=>{S.set.furi=v;afficherFurigana(v);sauver();panneau.verifierPlace();ajusterTableaux(themes.courante.el);});
+  seg(segFuri,S.set.furi,v=>{S.set.furi=v;afficherFurigana(v);sauver();panneau.verifierPlace();tableaux();});
   seg($("seg-hint"),S.set.hint?1:0,v=>{S.set.hint=+v;sauver();panneau.vues().concat(entrainement.vues()).forEach(x=>x.refaireNonCommences());});
 
   /* ---------- premier affichage ---------- */
@@ -215,7 +216,7 @@ export function demarrerLecon(lecon){
   lu=vues.courante.vue==="lecon"&&!precedente; // une première visite compte dès l'ouverture
   main.classList.add("pret");
   addEventListener("resize",publierHaut,{passive:true});
-  if(window.ResizeObserver) new ResizeObserver(()=>{publierHaut();panneau.verifierPlace();ajusterTableaux(themes.courante.el);entrainement.vues().forEach(v=>v.ajuster());}).observe(pageLecon.parentNode);
+  if(window.ResizeObserver) new ResizeObserver(()=>{publierHaut();panneau.verifierPlace();tableaux();entrainement.vues().forEach(v=>v.ajuster());}).observe(pageLecon.parentNode);
   // au clic ou au toucher dans un champ : la carte se place pour que sa correction tienne à l'écran
   D.addEventListener("focusin",e=>{
     const c=e.target.closest&&e.target.closest(".card");
