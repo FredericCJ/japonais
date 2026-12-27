@@ -7,7 +7,7 @@
 import {demarrerPied} from "./pied.js";
 import {demarrerClavier} from "./clavier.js";
 import {demarrerBarre} from "./barre.js";
-import {suivreLecture} from "../interface/themes.js";
+import {suivreLecture} from "../interface/ancien/themes.js";
 
 export function demarrerSocle(page,{lecture=false}={}){
   try{page();}

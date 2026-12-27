@@ -6,9 +6,9 @@
    DOM dont dépendent le clavier (site/clavier.js) et la mémoire des erreurs (site/memoire.js) : .card, .q, .fb, input.ans,
    .opts, .tiles, .tiles.line, .row .ctx, .chip.t, button.b (Vérifier), .b.ghost (Indice), .b.quiet (Voir la réponse),
    [data-reponse], .right, .wrong, et ok ou bad sur une carte finie. */
-import {$,bouton,tcol} from "./dom.js";
-import {creerCorrection} from "../moteur/correction.js";
-import {kanji} from "../moteur/texte.js";
+import {$,bouton,tcol} from "../dom.js";
+import {creerCorrection} from "../../moteur/correction.js";
+import {kanji} from "../../moteur/texte.js";
 
 /* it : exercice ; numero : rang dans la série ; id : identifiant unique du champ ;
    finir(score,carte) : appelé une fois, quand l'exercice est fini ; renvoie vrai si une variante a été ajoutée */

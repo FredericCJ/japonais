@@ -3,7 +3,7 @@
 
 /* Mise en page pleine largeur : un bloc (section, .cours ou .nuances) qui finit par une série
    passe sur deux colonnes, texte à gauche (.col-texte) et exercices à droite (voir style.css). */
-import {$} from "./dom.js";
+import {$} from "../dom.js";
 
 export function colonnes(racine){
   racine.querySelectorAll("section, .cours, .nuances").forEach(b=>{

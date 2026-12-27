@@ -3,9 +3,9 @@
 
 /* Séries d'exercices de la page (.drill) et mur (.drill.wall) : en-tête, cartes, boutons, filtres du mur, bandeau de
    série ciblée ou de révision. Ce qui est tiré et compté : src/moteur/serie.js. */
-import {$,bouton,seg,segHtml} from "./dom.js";
+import {$,bouton,seg,segHtml} from "../dom.js";
 import {creerCarte} from "./carte.js";
-import {creerSerie} from "../moteur/serie.js";
+import {creerSerie} from "../../moteur/serie.js";
 
 let uid=0;
 

@@ -3,16 +3,17 @@
 
 /* Page d'entraînement au moteur commun (layout PageEntrainement) : charge la progression, crée le moteur, prépare le
    texte de la leçon, monte les séries et le mur, puis relie la mémoire, le tableau de bord et les réglages. */
-import {creerMoteur} from "../moteur/moteur.js";
-import {REGLAGES} from "../moteur/progression.js";
-import * as Memoire from "../site/memoire.js";
-import {seg} from "./dom.js";
-import {couleursThemes,preparerSections,fabriquerBarre} from "./themes.js";
-import {convertirFurigana,afficherFurigana} from "./furigana.js";
+import {creerMoteur} from "../../moteur/moteur.js";
+import {REGLAGES} from "../../moteur/progression.js";
+import * as Memoire from "../../site/memoire.js";
+import {seg} from "../dom.js";
+import {couleursThemes,preparerSections} from "../themes.js";
+import {fabriquerBarre} from "./themes.js";
+import {convertirFurigana,afficherFurigana} from "../furigana.js";
 import {colonnes} from "./colonnes.js";
 import {monterSerie} from "./serie.js";
-import {creerMaitrise} from "./maitrise.js";
-import {rendreTableau} from "./tableau.js";
+import {creerMaitrise} from "../maitrise.js";
+import {rendreTableau} from "../tableau.js";
 
 export function demarrerPage(lecon){
   const D=document;

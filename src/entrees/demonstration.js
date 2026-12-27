@@ -3,7 +3,7 @@
 
 /* Page de démonstration en japonais : une page d'entraînement, avec l'écoute des mots français. */
 import lecon from "#lecon";
-import {demarrerPage} from "../interface/page.js";
+import {demarrerPage} from "../interface/ancien/page.js";
 import {demarrerEcoute} from "../site/ecoute.js";
 import {demarrerSocle} from "../site/socle.js";
 
