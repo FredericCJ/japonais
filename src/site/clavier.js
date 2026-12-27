@@ -28,10 +28,12 @@
    on l'active soi-même (opt-in). Choix gardé dans ce navigateur (localStorage « japonais-clavier » = "oui" quand c'est
    activé, suivi par les autres onglets). Coupé : aucun raccourci, pas même « ? » (le bouton d'aide reste cliquable),
    mode DÉSACTIVÉ dans le pied.
-   Pour ajouter un raccourci : une ligne dans AIDE (aide affichée par « ? ») et un cas dans agir() ou SUITES. */
+   Pour ajouter un raccourci : une ligne dans AIDE (aide affichée par « ? ») et un cas dans agir() ou SUITES.
+   Page de leçon en refonte : ses touches sont dans src/interface/lecon/clavier.js, données ici par la page
+   (demarrerClavier({aide, brancher})) ; restent communs la lecture des touches, l'interrupteur, le mode et l'aide. */
 import {PiedEtat as P} from "./pied.js";
 
-export function demarrerClavier(){
+export function demarrerClavier(page=null){
   const D=document,R=D.documentElement;
   // bas de la zone utile : la fenêtre moins le pied d'état collant
   const basUtile=()=>innerHeight-P.hauteur();
@@ -39,16 +41,16 @@ export function demarrerClavier(){
   const CLE_CLAVIER="japonais-clavier";
   const lireChoix=()=>{try{return localStorage.getItem(CLE_CLAVIER)==="oui";}catch(e){return false;}};
   let actifClavier=lireChoix();
-  const entrainement=!!D.querySelector(".drill");
-  const accueil=!entrainement&&!!D.querySelector(".fiches");
-  const liste=!entrainement&&!accueil&&!!D.getElementById("liste"); // page de ressource : liste de vidéos (ecoute-extensive)
+  const entrainement=!page&&!!D.querySelector(".drill");
+  const accueil=!page&&!entrainement&&!!D.querySelector(".fiches");
+  const liste=!page&&!entrainement&&!accueil&&!!D.getElementById("liste"); // page de ressource : liste de vidéos (ecoute-extensive)
   // entraînement de rapidité (conjugaison-n5-rapidite) : ses touches (Entrée, 0, R) sont à la page, actives même
   // raccourcis coupés ; ici seulement le mode du pied, l'interrupteur, l'aide et quelques mouvements hors série
-  const rapidite=!entrainement&&!accueil&&!liste&&!!D.getElementById("vue-course");
-  if(!entrainement&&!accueil&&!liste&&!rapidite) return;
+  const rapidite=!page&&!entrainement&&!accueil&&!liste&&!!D.getElementById("vue-course");
+  if(!page&&!entrainement&&!accueil&&!liste&&!rapidite) return;
 
   /* ---------- aide des raccourcis ---------- */
-  const AIDE=entrainement?[
+  const AIDE=page?page.aide:entrainement?[
     ["D'un exercice à l'autre",[
       [["h j k l"],"exercice à gauche, en dessous, au-dessus, à droite"],
       [["w"],"suivant dans l'ordre de lecture ; <kbd>b</kbd> : précédent"],
@@ -232,6 +234,16 @@ export function demarrerClavier(){
     return rangee[0][0];
   }
   const BORD={h:"Rien à gauche",l:"Rien à droite",j:"Rien en dessous",k:"Rien au-dessus"};
+
+  /* ---------- page qui apporte ses touches (leçon en refonte) ---------- */
+  if(page){
+    let souris=false; // dernier geste : souris ou clavier
+    D.addEventListener("pointerdown",()=>{souris=true;},{capture:true,passive:true});
+    D.addEventListener("keydown",()=>{souris=false;},{capture:true});
+    page.brancher({touche,saisie,echap,verrou,dire,modeClavier,spatial,BORD,attendre,finAttente,attente:()=>attente,
+      basculerAide,defilerAide,aideOuverte:()=>aide.open,actif:()=>actifClavier,souris:()=>souris});
+    return;
+  }
 
   /* ---------- accueil ---------- */
   if(accueil){
