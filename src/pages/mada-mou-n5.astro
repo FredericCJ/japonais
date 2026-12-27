@@ -5,16 +5,17 @@
 /* Page d'entraînement « まだ et もう : encore, pas encore, déjà, ne plus (N5) ».
    Texte de la leçon ci-dessous ; données et exercices : src/lecons/mada-mou-n5/donnees.js. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import script from "../entrees/entrainement.js?lecon=mada-mou-n5&paquet";
+import script from "../entrees/lecon.js?lecon=mada-mou-n5&paquet";
 ---
 <PageEntrainement
   id="mada-mou-n5"
   titre={"まだ et もう : encore, pas encore, déjà, ne plus (N5)"}
-  description={"Page d'entraînement intensif de grammaire japonaise N5 en français : まだ et もう avec un verbe au non-passé affirmatif ou négatif (まだ〜ている, まだ〜ていない, まだ〜ない, もう〜た, もう〜る, もう〜ない, もう〜ていない), réponses まだです, politesse (〜ておりません, すでに), autres emplois (もう一度, もう少し, もうすぐ, まだまだ, もう結構です). Nuances et cas d'usage, exercices corrigés, mur d'exercices, carte de maîtrise."}
+  description={"Page d'entraînement intensif de grammaire japonaise N5 en français : まだ et もう avec un verbe au non-passé affirmatif ou négatif (まだ〜ている, まだ〜ていない, まだ〜ない, もう〜た, もう〜る, もう〜ない, もう〜ていない), réponses まだです, politesse (〜ておりません, すでに), autres emplois (もう一度, もう少し, もうすぐ, まだまだ, もう結構です). Nuances et cas d'usage, exercices corrigés, exercices mélangés, carte de maîtrise."}
   h1={"まだ et もう : encore, pas encore, déjà, ne plus"}
-  chapeau={"Deux petits adverbes, quatre sens selon que le verbe est affirmatif ou négatif. Leçon détaillée, nuances et cas d'usage, politesse, exercices après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux exercices et insiste sur ce que tu rates. Ta progression est gardée d'un jour à l'autre."}
+  chapeau={"Deux petits adverbes, quatre sens selon que le verbe est affirmatif ou négatif. Leçon détaillée, nuances et cas d'usage, politesse, exercices après chaque thème, puis des exercices mélangés. Chaque visite tire de nouveaux exercices et insiste sur ce que tu rates. Ta progression est gardée d'un jour à l'autre."}
   debut="#principe"
   script={script}
+  refonte={{ titreCourt: "まだ et もう" }}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">
@@ -23,7 +24,8 @@ import script from "../entrees/entrainement.js?lecon=mada-mou-n5&paquet";
     <li><b>Jour 1.</b> Lis «&nbsp;Le principe&nbsp;», puis les thèmes 1 et 2 (まだ). Fais chaque série d'application, lis l'encadré «&nbsp;Nuances et cas d'usage&nbsp;» et fais sa série de nuances.</li>
     <li><b>Jour 2.</b> Thèmes 3 et 4 (もう). Le piège principal : <span class="jp">もう〜ない</span> veut dire «&nbsp;ne plus&nbsp;», jamais «&nbsp;pas encore&nbsp;».</li>
     <li><b>Jour 3.</b> Thèmes 5 et 6 : répondre aux questions, être poli au travail et au restaurant, et les autres emplois (<span class="jp">もう[一度|いちど]</span>, <span class="jp">もうすぐ</span>, <span class="jp">まだまだ</span>).</li>
-    <li><b>Jours suivants.</b> Va droit au mur. Fais 40 exercices, puis relance. Les cases rouges ou vides de la carte reviennent plus souvent. Quand c'est facile, passe sur «&nbsp;forme demandée : masquée&nbsp;» : tu n'as plus que le sens et le registre.</li>
+    <li><b>Jours suivants.</b> Va dans «&nbsp;S'entraîner&nbsp;» : 40 exercices, puis relance. Les cases rouges ou vides de la carte de maîtrise («&nbsp;Progression&nbsp;») reviennent plus souvent.</li>
+    <li><b>Quand ça devient facile.</b> Dans «&nbsp;Affichage&nbsp;», passe «&nbsp;Forme demandée&nbsp;» sur «&nbsp;masquée&nbsp;» : tu n'as plus que le sens et le registre.</li>
   </ul>
   <p>Dans les champs, écris en japonais, en kana ou avec les kanji. Le complément (<span class="jp">[水|みず]を</span>, <span class="jp">[家|いえ]に</span>…) est facultatif. Si tu te trompes, tu reçois un rappel ciblé et un deuxième essai avant la réponse. Le bouton «&nbsp;Indice&nbsp;» donne la construction sans donner la réponse.</p>
 </section>

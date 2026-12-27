@@ -27,7 +27,7 @@ async function allerSur(page, genre) {
 }
 
 // pages encore à l'ancien affichage
-for (const id of ["mada-mou-n5", "conjugaison-n5"]) {
+for (const id of ["conjugaison-n5"]) {
   test.describe(id, () => {
     test("raccourcis coupés par défaut, activés par l'interrupteur", async ({ page }) => {
       await ouvrir(page, id);

@@ -33,14 +33,12 @@ for (const p of EXERCICES) {
 }
 
 test("la liste des dernières erreurs se fait défiler au clavier", async ({ page }) => {
-  // DÉFAUT EXISTANT : #liste-erreurs (hauteur limitée, défilement propre) ne contient rien qui prenne le focus
-  // et n'est pas focalisable : au clavier, on ne peut pas la faire défiler (axe : scrollable-region-focusable).
-  test.fail();
-  await ouvrir(page, "mada-mou-n5");
+  // l'ancien affichage la mettait dans un cadre à défiler que le clavier n'atteignait pas (axe : scrollable-region-focusable)
+  await ouvrir(page, "mada-mou-n5", "#progression");
   await page.locator("#donnees-page input[type=file]")
     .setInputFiles(fileURLToPath(new URL("./donnees/progression-site.json", import.meta.url)));
-  await page.locator("#stats-memoire summary").click();
   await expect(page.locator("#liste-erreurs li")).toHaveCount(12);
+  await expect(page.locator("#liste-erreurs li").last()).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).withRules(["scrollable-region-focusable"]).analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
 });
