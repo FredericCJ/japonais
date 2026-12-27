@@ -77,7 +77,7 @@ for (const [affichage, width, height, sw, sh, echelle, base] of affichages.AFFIC
 }
 
 const TEXTE_200 = "texte à 200 %";
-const SEGMENTS_ROGNES = ["conjugaison-n5", "conjugaison-n5-rapidite", "modalites-n5"]; // corrigé dans la nouvelle page de leçon
+const SEGMENTS_ROGNES = ["conjugaison-n5-rapidite", "modalites-n5"]; // corrigé dans la nouvelle page de leçon
 
 async function preparer(page, p, css) {
   await ouvrir(page, p);

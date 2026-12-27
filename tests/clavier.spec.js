@@ -26,8 +26,8 @@ async function allerSur(page, genre) {
   throw new Error(`aucun exercice ${genre}`);
 }
 
-// pages encore à l'ancien affichage
-for (const id of ["conjugaison-n5"]) {
+// la seule page encore à l'ancien affichage, en japonais ; à retirer avec lui
+for (const id of ["demo-combinaisons-lettres"]) {
   test.describe(id, () => {
     test("raccourcis coupés par défaut, activés par l'interrupteur", async ({ page }) => {
       await ouvrir(page, id);

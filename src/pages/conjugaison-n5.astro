@@ -5,23 +5,24 @@
 /* Page d'entraînement « Conjugaison : godan, ない, て, passé (N5) ».
    Texte de la leçon ci-dessous ; données et exercices : src/lecons/conjugaison-n5/donnees.js. Verbes et règles :
    src/lecons/conjugaison-n5/langue.js, partagé avec l'entraînement de rapidité (page conjugaison-n5-rapidite, lien dans
-   le haut de page, le mode d'emploi et avant le mur). */
+   le haut de page, le mode d'emploi et la vue « S'entraîner »). */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import script from "../entrees/entrainement.js?lecon=conjugaison-n5&paquet";
+import script from "../entrees/lecon.js?lecon=conjugaison-n5&paquet";
 const rapidite = new URL(import.meta.env.BASE_URL, Astro.site).href + "conjugaison-n5-rapidite/";
 ---
 <PageEntrainement
   id="conjugaison-n5"
   titre={"Conjugaison : godan, ない, て, passé (N5)"}
-  description={"Page d'entraînement de conjugaison japonaise niveau N5 en français : verbes godan par terminaison, faux ichidan en -iru/-eru (帰る, 入る, 走る, 知る, 切る), négation en ない, forme て et passé (た, なかった, ました, ませんでした). Leçon détaillée, exercices à remplir après chaque thème, grand mur d'exercices mélangés et carte de maîtrise par terminaison et par forme. Drill, quiz et cahier de conjugaison interactif."}
+  description={"Page d'entraînement de conjugaison japonaise niveau N5 en français : verbes godan par terminaison, faux ichidan en -iru/-eru (帰る, 入る, 走る, 知る, 切る), négation en ない, forme て et passé (た, なかった, ました, ませんでした). Leçon détaillée, exercices à remplir après chaque thème, exercices mélangés et carte de maîtrise par terminaison et par forme. Drill, quiz et cahier de conjugaison interactif."}
   h1={"Conjuguer sans hésiter : godan, ない, て, passé"}
-  chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouveaux verbes et revient sur les terminaisons que tu rates. Ta progression est gardée d'un jour à l'autre."}
+  chapeau={"Leçon détaillée, exercices à remplir après chaque thème, puis des exercices mélangés. Chaque visite tire de nouveaux verbes et revient sur les terminaisons que tu rates. Ta progression est gardée d'un jour à l'autre."}
   debut="#godan"
   script={script}
+  refonte={{ titreCourt: "Conjugaison" }}
   voisine={{ href: rapidite, texte: "Entraînement de rapidité" }}
   ariaCarte="Carte de maîtrise par terminaison et par forme"
   libelles={{
-    murIntro: `Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur les cases de la carte que tu rates ou que tu n'as pas encore vues. Chaque erreur ajoute une variante à la fin du mur. Relance autant de fois que tu veux : les verbes, les phrases et les formes changent à chaque tirage. Pour travailler la vitesse plutôt que la règle : l'<a href="${rapidite}">entraînement de rapidité</a>.`,
+    murIntro: `Quarante exercices tirés au hasard parmi tous les thèmes, avec plus de poids sur les cases de la carte que tu rates ou que tu n'as pas encore vues. Chaque erreur ajoute une variante à la fin de la série. Relance autant de fois que tu veux : les verbes, les phrases et les formes changent à chaque tirage. Pour travailler la vitesse plutôt que la règle : l'<a href="${rapidite}">entraînement de rapidité</a>.`,
     piedNote: "Les exercices à écrire acceptent les kana comme les kanji. La ponctuation et un よ ou un ね final ne comptent pas.",
   }}
 >
@@ -30,9 +31,9 @@ const rapidite = new URL(import.meta.env.BASE_URL, Astro.site).href + "conjugais
   <h2>Comment t'en servir sur plusieurs jours</h2>
   <ul>
     <li><b>Dans l'ordre.</b> Les thèmes sont rangés pour se construire l'un sur l'autre : d'abord la mécanique des godan, puis les faux ichidan, puis ない, て et le passé, qui reposent tous sur les deux premiers.</li>
-    <li><b>Jours 1 à 3.</b> Lis un thème, fais sa série juste en dessous, relance la série tant que tu hésites. Garde « terminaison demandée : affichée ».</li>
-    <li><b>Jours suivants.</b> Va droit au mur. Fais 40 exercices, puis relance. Regarde la carte en haut : chaque case est une terminaison croisée avec une forme. Les cases rouges ou vides reviennent plus souvent, et un clic dessus lance une série ciblée.</li>
-    <li><b>Quand ça devient facile.</b> Passe sur « masquée » : tu n'as plus que la description en français (« passé négatif poli »), à toi de retrouver la terminaison.</li>
+    <li><b>Jours 1 à 3.</b> Lis un thème, fais sa série, relance-la tant que tu hésites. Garde « Terminaison demandée » sur « affichée » (menu « Affichage »).</li>
+    <li><b>Jours suivants.</b> Va dans « S'entraîner » : 40 exercices, puis relance. Regarde la carte de maîtrise dans « Progression » : chaque case est une terminaison croisée avec une forme. Les cases rouges ou vides reviennent plus souvent, et un clic dessus lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Dans « Affichage », passe « Terminaison demandée » sur « masquée » : tu n'as plus que la description en français (« passé négatif poli »), à toi de retrouver la terminaison.</li>
   </ul>
   <p>Écris en japonais, en kana ou avec les kanji, les deux sont acceptés. Si tu te trompes, tu reçois un rappel ciblé sur ton erreur et un deuxième essai avant la réponse. Le bouton « Indice » donne la règle sans donner la réponse.</p>
   <p><b>Pour gagner en vitesse</b>, une fois les règles en place : l'<a href={rapidite}>entraînement de rapidité</a>. Un verbe, une forme, Entrée, en hiragana ou en Hepburn, chronométré.</p>

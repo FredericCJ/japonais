@@ -321,6 +321,26 @@ for (const id of LECONS) {
   });
 }
 
+test("vue d'ensemble sans exercices : son tableau prend toute la largeur s'il n'a pas la place à côté du panneau", async ({ page }) => {
+  await ouvrir(page, "conjugaison-n5", "#carte");
+  const tableau = page.locator("#carte .tw"), invitation = page.locator("#exo").getByRole("button", { name: "S'entraîner" });
+  await expect(tableau).not.toHaveAttribute("data-tableau", "fiches");
+  expect(await tableau.evaluate((t) => t.scrollWidth - t.clientWidth)).toBeLessThanOrEqual(1);
+  const [t, i] = [await tableau.boundingBox(), await invitation.boundingBox()];
+  expect(t.width).toBeGreaterThan(1100);
+  expect(i.y, "l'invitation passe sous le tableau").toBeGreaterThan(t.y + t.height);
+  await ecrire(page, "#passe"); // un thème avec exercices retrouve son panneau
+  await expect(page.locator("#exo .card:visible")).toHaveCount(1);
+  expect((await page.locator("#exo").boundingBox()).x).toBeGreaterThan((await page.locator("#passe").boundingBox()).x + 500);
+  await ecrire(page, "#carte");
+  await page.setViewportSize({ width: 943, height: 900 }); // demi-écran : une fiche par verbe, deux formes par ligne
+  await expect(tableau).toHaveAttribute("data-tableau", "fiches");
+  const formes = tableau.getByRole("row").nth(1).getByRole("cell");
+  const [a, b] = [await formes.nth(1).boundingBox(), await formes.nth(2).boundingBox()];
+  expect(b.y).toBe(a.y);
+  expect(b.x).toBeGreaterThan(a.x + 200);
+});
+
 test("le rail numérote les thèmes comme le texte de la leçon", async ({ page }) => {
   for (const id of LECONS) {
     await ouvrir(page, id);
