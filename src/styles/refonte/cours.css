@@ -4,7 +4,6 @@
 /* Le texte d'une leçon : titres, mode d'emploi, notes et pièges, section nuances, paires, situations, échelle.
    Classes des pages existantes (voir GUIDE.md) ; les couleurs de thème (--c) ne sont plus utilisées. */
 @layer composants{
-  @container corps (min-width:60rem){.texte td.jp{min-width:15.5rem}}
   .kicker{font-size:.82rem;font-weight:600;color:var(--accent)}
   .texte h2{font-size:2.1rem;margin-block:.2rem var(--e3)}
   .texte h3{margin-block:var(--e5) var(--e2)}
