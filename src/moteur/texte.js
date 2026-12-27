@@ -43,6 +43,7 @@ export function creerTexte(page){
   const jp=m=>'<span class="jp">'+rb(m)+"</span>";
   function norm(x){const s=clean(String(x).normalize("NFKC")).replace(/(よね|よ|ね)$/,"");return latine?s.toLowerCase().replace(/[’‘`´]/g,"'"):s;}
   // accepte kana ou kanji pour chaque [漢字|かな], contexte avant/après facultatif
-  function matcher(list,pre,post){const R=x=>toRe(clean(latine?String(x).normalize("NFC").toLowerCase():x));return new RegExp("^"+(pre?"(?:"+R(pre)+")?":"")+"(?:"+list.map(R).join("|")+")"+(post?"(?:"+R(post)+")?":"")+"$");}
+  // l'expression garde ses formes justes et leur contexte (formes, avant, apres), pour montrer l'écart (ecart.js)
+  function matcher(list,pre,post){const R=x=>toRe(clean(latine?String(x).normalize("NFC").toLowerCase():x));return Object.assign(new RegExp("^"+(pre?"(?:"+R(pre)+")?":"")+"(?:"+list.map(R).join("|")+")"+(post?"(?:"+R(post)+")?":"")+"$"),{formes:list,avant:pre||"",apres:post||""});}
   return {latine,rb,jp,norm,matcher};
 }

@@ -18,6 +18,12 @@ export function creerSerie(moteur,{theme="all",n=12,mode="all"}={}){
       s.exercices.push(...l);plafond=s.exercices.length+RESERVE;
       return l;
     },
+    // réglage changé (aide affichée ou masquée) : refabrique l'exercice de rang i, pas encore commencé, et le renvoie
+    refaire(i){
+      const a=s.exercices[i],v=a.make&&a.make.make(new Set(),s.cible,s.cible||s.revision||s.theme==="all"?null:s.theme);
+      if(!v) return a;
+      v.make=a.make;return s.exercices[i]=v;
+    },
     recommencer(){s.exercices=[];s.faits=0;s.justes=0;return s.ajouter(s.cible?12:n);},
     // compte un exercice fini ; raté ou aidé, il ajoute une variante à la fin de la série (renvoyée, ou null)
     noter(it,score){
