@@ -16,27 +16,31 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 |---|---|---|
 | `src/catalogue.js` | Liste des pages (accueil, étiquettes du haut de page) | Ajouter la page |
 | `src/pages/<id>.astro` | Texte de la leçon : sections de cours, nuances, séries | Créer |
-| `src/lecons/<id>/donnees.js` | L'objet `LECON` : thèmes, lexique, gabarits, exercices | Créer |
+| `src/lecons/<id>/donnees.js` | L'objet de la leçon (`export default {…}`) : thèmes, lexique, gabarits, exercices | Créer |
 | `src/lecons/conjugaison-n5/langue.js` | Verbes, formes et conjugaison communs à `conjugaison-n5` et à son entraînement de rapidité | Non |
 | `src/layouts/PageEntrainement.astro` | Squelette d'une page au moteur commun : haut de page, tableau de bord, barre de thèmes, mur, pied de page, scripts | Non |
-| `src/layouts/Base.astro` | Socle de toutes les pages : écran cible, polices, style, lien d'évitement, comportement de la barre | Non |
+| `src/layouts/Base.astro` | Socle de toutes les pages : écran cible, polices, style, lien d'évitement, script de la page (un paquet) | Non |
 | `src/components/` | `EnTete`, `TableauDeBord`, `Mur`, `PiedDePage` | Non |
-| `src/moteur/moteur.js` | Exercices, correction, rappels ciblés, indices, mur, carte de maîtrise, révision des erreurs | Non |
-| `src/moteur/memoire.js` | Mémoire du navigateur (toutes les pages) : progression, statistiques, erreurs à revoir, reprise, export et import | Non |
-| `src/moteur/atelier.js` | Thème courant surligné dans la barre, barre de progression de lecture | Non |
+| `src/entrees/` | Une entrée par type de page (`entrainement`, `demonstration`, `accueil`…) : ce que la page démarre. `barriere.js` est à part, dans `<head>` | Non |
+| `src/outils-build/paquet.js` | Réunit une entrée et ses modules en un seul script écrit dans la page (`import script from "../entrees/….js?paquet"`) | Non |
+| `src/moteur/` | Moteur sans affichage, utilisable sous Node (`creerMoteur(lecon,{etat,alea})` dans `moteur.js`) : texte, conjugaison, fabriques d'exercices, tirage, correction, séries, progression | Non |
+| `src/interface/` | Affichage d'une page au moteur commun : cartes, séries et mur, tableau de bord, carte de maîtrise, furigana, colonnes, barre de thèmes (`page.js` relie le tout) | Non |
+| `src/site/memoire.js` | Mémoire du navigateur (toutes les pages) : stockage, statistiques, erreurs à revoir, reprise, export et import | Non |
+| `src/site/socle.js` | Mise en route commune à toutes les pages : pied d'état, thème courant et progression de lecture, clavier | Non |
 | `src/cle.js` | Empreinte SHA-256 de la clé d'accès du site (vide = pas de barrière), écrite par `npm run cle` | Non |
-| `src/moteur/ecoute.js` | Écoute des mots français (synthèse vocale du navigateur) : page de démonstration seulement | Non |
-| `src/moteur/barriere.js`, `src/styles/barriere.css` | Barrière d'accès : fenêtre de la clé, contenu caché tant qu'elle n'a pas été donnée | Non |
-| `src/moteur/clavier.js` | Navigation au clavier façon vim de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
+| `src/site/ecoute.js` | Écoute des mots français (synthèse vocale du navigateur) : page de démonstration seulement | Non |
+| `src/site/barriere.js`, `src/styles/barriere.css` | Barrière d'accès : fenêtre de la clé, contenu caché tant qu'elle n'a pas été donnée | Non |
+| `src/site/clavier.js` | Navigation au clavier façon vim de toutes les pages (accueil compris) et aide des raccourcis (`?`) | Non |
 | `src/styles/style.css` | Style de base : trois écrans cibles, directive visuelle, composants des nuances | Non |
 | `src/styles/atelier.css` | Refonte « atelier », chargée après `style.css` et prioritaire | Non |
 | `src/styles/clavier.css` | Focus visible, exercice actif, numéros des réponses, fenêtre d'aide | Non |
-| `src/moteur/pied.js`, `src/styles/pied.css` | Pied d'état collant façon vim, sur toutes les pages : mode NORMAL ou INSERTION, nom de la page, position, bouton d'aide « ? », zones libres pour de futurs usages | Non |
+| `src/site/pied.js`, `src/styles/pied.css` | Pied d'état collant façon vim, sur toutes les pages : mode NORMAL ou INSERTION, nom de la page, position, bouton d'aide « ? », zones libres pour de futurs usages | Non |
 | `src/styles/memoire.css` | Compteurs, panneau « Statistiques, erreurs et sauvegarde », calendrier d'activité, tableau de bord de l'accueil | Non |
 | `modele/page.astro`, `modele/donnees.js` | Modèle complet commenté (obligation et permission) | Copier |
 | `outils/cle.cjs` | `npm run cle` : définir, changer ou retirer la clé d'accès | Non |
-| `outils/verifier-barriere.cjs` | Contrôle (CI) : chaque page construite porte la barrière d'accès et le pied d'état | Non |
+| `outils/verifier-barriere.cjs` | Contrôle (CI) : chaque page construite porte la barrière d'accès et le pied d'état, et tient en un seul fichier | Non |
 | `outils/verifier.cjs` | Contrôle des données et de la leçon | Non |
+| `tests/unite/` | Tests du moteur, de la progression et des paquets : `node --test "tests/unite/*.test.js"` | Non |
 | `outils/affichages.cjs` | Les dix affichages cibles (largeur, **hauteur utile réelle**, échelle de Windows), partagés par les deux outils suivants ; `node outils/affichages.cjs` les liste en px et en rem | Non |
 | `outils/captures-ecrans.cjs` | Captures aux dix affichages (plein écran et demi-écran, à 100 % et à 150 %), taille de base, débordement, erreurs JavaScript | Non |
 | `outils/controle-ergonomie.cjs` | Contraste, reflow 320 px, texte 200 %, espacements, états ; aux dix affichages, taille de base, débordement, plus haut exercice dans la zone utile et aide clavier sans défilement | Non |
@@ -197,14 +201,14 @@ Elle passe par le même moteur, le même layout et les mêmes composants que les
 | Réglage | Où | Effet |
 |---|---|---|
 | `page.saisie: "latin"` | `donnees.js` | Réponses en lettres latines : minuscules et majuscules confondues, apostrophes typographiques acceptées, accents exigés (un oubli d'accent reçoit le rappel `accents`). Sans ce réglage : kana ou kanji, lettres latines refusées. |
-| `page.libelles` | `donnees.js` | Remplace les textes du moteur (boutons, verdicts, filtres du mur, carte…) : liste complète et valeurs françaises par défaut dans `TX`, en tête de la partie 3 de `moteur.js`. |
+| `page.libelles` | `donnees.js` | Remplace les textes du moteur (boutons, verdicts, filtres du mur, carte…) : liste complète et valeurs françaises par défaut dans `src/moteur/libelles.js`. |
 | `langue`, `libelles`, `memoire` | propriétés de `PageEntrainement` | `langue` = `lang` de `<html>` (la barrière, le pied et l'aide clavier gardent `lang="fr"`). `libelles` = textes du haut de page, du tableau de bord, du mur et du pied de page (clés et défauts dans chaque composant : `l.cle ?? "texte français"`). `memoire` = phrases du tableau de bord écrites par `memoire.js` (`window.TEXTES_PAGE`). |
 | `demo: true`, `cadre` | `src/catalogue.js` | Fiche présentée à part sur l'accueil (« Page de démonstration »), hors du décompte des pages et des niveaux ; `cadre` remplace « JLPT » devant le niveau ; réglage des furigana caché. |
 | `html:lang(ja)` | `atelier.css` | Étiquettes écrites par le CSS (« Tableau de bord », « Nuances et cas d'usage », « Point clé », « Piège ») traduites pour une page en japonais. |
 
 Restent en français, communs au site (choix de Fred) : l'aide des raccourcis, le pied d'état, la fenêtre de la clé et le détail du panneau « Statistiques » (calendrier, chiffres, liste des erreurs).
 
-**Écoute** : `src/moteur/ecoute.js` (inclus par la page seule) lit les mots français avec la synthèse vocale du navigateur (voix française : en ligne dans Chrome et Edge ; Firefox sous Windows seulement si une voix française est installée). Chaque `.mot[lang=fr]` du cours reçoit un bouton ▶ ; dans les exercices, les générateurs écrivent eux-mêmes des `button.ecoute[data-dire]`. Le pied d'état (zone centrale) affiche la voix utilisée ou « 音声なし ». Les transcriptions (`.api`) utilisent « Noto Sans » réduite aux signes utilisés (paramètre `text` de Google Fonts), pour que le tilde des voyelles nasales tienne sur sa lettre.
+**Écoute** : `src/site/ecoute.js` (inclus par l'entrée de cette page seule) lit les mots français avec la synthèse vocale du navigateur (voix française : en ligne dans Chrome et Edge ; Firefox sous Windows seulement si une voix française est installée). Chaque `.mot[lang=fr]` du cours reçoit un bouton ▶ ; dans les exercices, les générateurs écrivent eux-mêmes des `button.ecoute[data-dire]`. Le pied d'état (zone centrale) affiche la voix utilisée ou « 音声なし ». Les transcriptions (`.api`) utilisent « Noto Sans » réduite aux signes utilisés (paramètre `text` de Google Fonts), pour que le tilde des voyelles nasales tienne sur sa lettre.
 
 **Données** : tout est fabriqué par des générateurs à partir de tables (sons, lignes de la carte, mots découpés en graphèmes, paires minimales, exceptions) ; la carte de maîtrise croise les sons (21 lignes) et sept types d'exercices. Le texte du cours est une chaîne convertie dans le frontmatter (`⟦mot|api⟧`, `⟪api⟫`) : voir l'en-tête de `src/pages/demo-combinaisons-lettres.astro`.
 
@@ -212,7 +216,7 @@ Restent en français, communs au site (choix de Fred) : l'aide des raccourcis, l
 
 Demande de Fred (22 déc. 2026) : une liste de vidéos YouTube en japonais pour l'écoute extensive, **rangée uniquement par difficulté** (une seule progression en 8 paliers, jamais par chaîne), avec la chaîne et des **étiquettes de sujet et de format** sur chaque lien, des sujets aussi variés que possible, des **filtres multiples** et des **vues préréglées**. **Aucune vidéo qui n'est qu'une liste** (vocabulaire, TPR, salutations, phrases utiles, kana, grammaire…) : seulement des gens qui parlent de quelque chose.
 
-- Page : `src/pages/ecoute-extensive.astro` ; moteur : `src/moteur/videos.js` ; style : `src/styles/videos.css` (passé à `Base` par `stylePropre`).
+- Page : `src/pages/ecoute-extensive.astro` ; moteur : `src/site/videos.js` ; style : `src/styles/videos.css` (passé à `Base` par `stylePropre`).
 - Données **générées** (ne pas éditer à la main) : `src/ressources/ecoute-extensive/videos.js` (`window.VIDEOS`, une ligne compacte par vidéo) et `infos.js` (chiffres, chaînes écartées). Les scripts de collecte (pages de chaînes et recherches YouTube, score de difficulté, étiquettes, filtre anti-listes, vérification des liens par oEmbed) sont hors du dépôt.
 - Fiche de l'accueil : `ressource: true` dans `src/catalogue.js` → section « Ressources », hors du décompte des pages, des niveaux et de la sauvegarde.
 - Affichage par tranches de 120 vidéos par palier (10 000 lignes d'un coup = 5 s de mise en page) ; bouton « Afficher N vidéos de plus ».
@@ -235,7 +239,7 @@ Demande de Fred (23 déc. 2026) : un entraînement de vitesse **à côté** de l
 
 ## Navigation au clavier (façon vim)
 
-`Base.astro` charge `clavier.js` et `clavier.css` sur **toutes** les pages : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#stats-memoire`, `#seg-furi`, `#reprendre`, `#btn-reviser`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.
+Toutes les entrées démarrent `clavier.js` (par `demarrerSocle`) et `Base.astro` charge `clavier.css` : une nouvelle page en profite sans rien faire. Le script ne dépend d'aucun moteur, il agit sur le DOM commun (`.drill`, `.card`, `.opts`, `.tiles`, `button.b` = Vérifier, `button.b.ghost` = Indice, `button.b.quiet` = Voir la réponse, `.more` = Nouvelle série, `nav.bar`, `#mur`, `#carte-maitrise`, `#stats-memoire`, `#seg-furi`, `#reprendre`, `#btn-reviser`). Un nouveau moteur qui garde ces classes est donc pris en charge tel quel.
 
 **Désactivée par défaut, à activer soi-même** (choix de Fred, 11 déc. 2026) : l'interrupteur « Raccourcis : oui / non » du pied d'état l'active ou la coupe. Le choix est gardé dans ce navigateur (`localStorage` « japonais-clavier » = `oui` quand c'est activé ; sans cette entrée, c'est coupé), vaut pour toutes les pages et suit les autres onglets ouverts. Tant que c'est coupé, aucune touche n'agit (pas même `?`), le pied affiche le mode `DÉSACTIVÉ` (gris), et le bouton `? Aide` reste cliquable. « Effacer tout le site » ne touche pas à ce réglage. `controle-ergonomie.cjs` active les raccourcis avant d'ouvrir l'aide avec `?`.
 
@@ -332,7 +336,7 @@ Empreinte à la main, sans Node : `printf '%s' 'ma clé' | sha256sum` (Linux) ou
 
 ## Mémoire, statistiques et sauvegarde
 
-Tout est gardé **dans le navigateur** (`localStorage`), par `src/moteur/memoire.js`, chargé dans `<head>` de toutes les pages par `Base.astro` (avec `window.SITE`, la liste des pages du catalogue). Rien n'est envoyé nulle part : la progression est propre à chaque navigateur et à chaque appareil (choix de Fred, 10 déc. 2026). L'ancienne synchronisation avec le compte Claude (artifacts) est supprimée : elle ne marchait pas sur GitHub Pages.
+Tout est gardé **dans le navigateur** (`localStorage`), par `src/site/memoire.js`, inclus dans le script de chaque page (`Base.astro` lui donne `window.SITE`, la liste des pages du catalogue). Rien n'est envoyé nulle part : la progression est propre à chaque navigateur et à chaque appareil (choix de Fred, 10 déc. 2026). L'ancienne synchronisation avec le compte Claude (artifacts) est supprimée : elle ne marchait pas sur GitHub Pages.
 
 **Une clé par page** : `gram-<id>-v1` (`n5-conjugaison-v1` et `n5-modalites-v1` pour les deux pages historiques, clés d'origine gardées pour ne rien perdre). Contenu :
 
@@ -362,10 +366,10 @@ Tout est gardé **dans le navigateur** (`localStorage`), par `src/moteur/memoire
 - Boutons dans le HTML : `data-exporter="<id>"` ou `"site"`, `data-effacer="<id>"` ou `"site"`, `input[type=file]`, et une zone `.donnees-msg` (`role="status"`) dans le même bloc ; `brancherDonnees(bloc)` de `memoire.js` les relie.
 - Si le navigateur refuse l'enregistrement (navigation privée stricte, mémoire pleine), le bas du tableau de bord le dit en rouge.
 
-**Brancher un moteur** (déjà fait dans `moteur.js` et les deux `app.js` historiques ; un nouveau moteur doit faire pareil) :
+**Brancher un moteur** (déjà fait dans `src/interface/page.js` et les deux `app.js` historiques ; un nouveau moteur doit faire pareil) :
 
 ```js
-const MEM=typeof Memoire!=="undefined"?Memoire:null;     // absent sous Node (outils/verifier.cjs)
+import * as MEM from "../site/memoire.js";                // importable sous Node (rien n'y est gardé)
 S=MEM.charger(id,{furi:"connu",hint:1});                 // état complet, réglages par défaut
 MEM.noter(S,[compétence,"@"+case],score);                // à chaque réponse : 1, 0.5 ou 0
 if(score<1) MEM.erreur(S,compétence,carte);              // lit la carte corrigée (.q, input.ans, .opts .wrong/.right, « Réponse : » dans .fb)
@@ -436,7 +440,7 @@ Les mesures publiques concordent : la zone d'affichage la plus fréquente sur or
 - chaque exercice tient entier dans la zone utile (le plus haut : ≈ 640 px au 24" pour 781 à 806 px utiles) ;
 - le pied d'état ne prend que 1,75 rem (33 px au 24", moins de 4 % de la hauteur).
 Toute nouvelle règle de mise en page se contrôle à ces hauteurs : un élément qui doit se lire d'un coup d'œil (exercice, fenêtre, aide) doit tenir dans la zone utile.
-- Pleine largeur : haut de page sur deux colonnes (titre et actions, tableau de bord), barre de thèmes collante, puis chaque bloc « cours + série » et « nuances + série » sur deux colonnes (`colonnes()` dans le moteur : la série doit être le **dernier enfant** de `.cours` ou de `.nuances`).
+- Pleine largeur : haut de page sur deux colonnes (titre et actions, tableau de bord), barre de thèmes collante, puis chaque bloc « cours + série » et « nuances + série » sur deux colonnes (`src/interface/colonnes.js` : la série doit être le **dernier enfant** de `.cours` ou de `.nuances`).
 
 ### Windows à 150 % (demande de Fred, 12 déc. 2026)
 
