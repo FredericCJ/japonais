@@ -47,3 +47,33 @@ test("pas d'espace insécable française dans le texte japonais", async ({ page 
   });
   expect(ajoutees).toEqual([]);
 });
+
+test("▶ reste sur la ligne de son mot, et la ponctuation qui suit sur celle de ▶", async ({ page }) => {
+  test.slow();
+  for (const width of [1920, 1440, 703, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await ouvrir(page, PAGE);
+    const { fautes, vus } = await page.evaluate(async () => {
+      const fautes = [], r = document.createRange();
+      let vus = 0;
+      const ligne = (n, i) => { r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect(); };
+      for (const t of [...document.querySelectorAll("#sel-theme option")].map((o) => o.value)) {
+        location.hash = "#" + t;
+        await new Promise((f) => setTimeout(f, 60));
+        for (const b of document.querySelectorAll(`#${t} button.ecoute`)) {
+          if (!b.checkVisibility() || b.closest(".drill, .card")) continue; // le texte de la leçon, pas les exercices
+          vus++;
+          const q = b.getBoundingClientRect(), mot = b.previousElementSibling, texte = document.createTreeWalker(mot, NodeFilter.SHOW_TEXT);
+          let dernier; while (texte.nextNode()) dernier = texte.currentNode;
+          const m = ligne(dernier, dernier.length - 1), ici = (x) => x.bottom > q.top && x.top < q.bottom;
+          if (!ici(m)) fautes.push(`${t} : ▶ seul après « ${mot.textContent} »`);
+          const s = b.nextSibling || b.parentElement.nextSibling;
+          if (s?.nodeType === 3 && /^[、。）」』]/.test(s.nodeValue) && !ici(ligne(s, 0))) fautes.push(`${t} : « ${s.nodeValue[0]} » en début de ligne après « ${mot.textContent} »`);
+        }
+      }
+      return { fautes, vus };
+    });
+    expect(vus, "boutons vus").toBeGreaterThan(100);
+    expect(fautes, `${width} px`).toEqual([]);
+  }
+});
