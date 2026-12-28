@@ -24,7 +24,17 @@ export const LECONS = [
   "demo-combinaisons-lettres",
 ];
 // la démonstration est en japonais : ses libellés, là où une page française a les siens
-const DEMO = { "Grille": "一覧", "Un par un": "1問ずつ" };
+export const DEMO = "demo-combinaisons-lettres";
+const LIBELLES_DEMO = {
+  "Grille": "一覧", "Un par un": "1問ずつ", "Vérifier": "答え合わせ", "Affichage": "表示設定", "Progression": "記録",
+  "affichée": "表示", "masquée": "非表示", "NORMAL": "ノーマル", "INSERTION": "入力", "à revoir": "要復習",
+  "Révision de tes erreurs": "復習", "Revenir à ma série": "元のシリーズに戻る",
+};
+export function libelle(id, texte) {
+  if (id !== DEMO) return texte;
+  if (!LIBELLES_DEMO[texte]) throw new Error(`libellé japonais inconnu : ${texte}`);
+  return LIBELLES_DEMO[texte];
+}
 export const nom = (p) => p || "accueil";
 const POLICES = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 export const estPolice = (url) => POLICES.test(url);
@@ -97,11 +107,11 @@ export const themesAvecSerie = (page) => page.evaluate(() =>
 // Nouvelle page de leçon : exercices tous affichés (grille) ou un par un, dans S'entraîner et dans les thèmes. La page reste
 // sur le premier thème qui a une série.
 export async function choisirAffichage(page, texte) {
-  const libelle = page.url().includes("/demo-") ? DEMO[texte] : texte;
+  const nomBouton = libelle(page.url().includes(`/${DEMO}/`) ? DEMO : "", texte);
   for (const id of ["entrainement", (await themesAvecSerie(page))[0]]) {
     await page.evaluate((a) => { location.hash = a; }, id);
     await deuxImages(page);
-    await page.locator(".serie").getByRole("button", { name: libelle }).first().click();
+    await page.locator(".serie").getByRole("button", { name: nomBouton }).first().click();
   }
 }
 

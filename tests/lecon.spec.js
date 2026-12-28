@@ -8,13 +8,14 @@
 // clavier) l'est sur chaque leçon.
 import { fileURLToPath } from "node:url";
 import affichages from "../outils/affichages.cjs";
-import { LECONS, activerClavier, choisirAffichage, expect, ouvrir, test, themesAvecSerie } from "./donnees/commun.js";
+import { LECONS, activerClavier, DEMO, choisirAffichage, expect, libelle, ouvrir, test, themesAvecSerie } from "./donnees/commun.js";
 import { controler } from "./donnees/controle.js";
 
 const ID = "comparaison-yori", CLE = `gram-${ID}-v1`;
 // tableaux de chaque leçon, écrits en dur : une page qui en perd un doit faire échouer les tests
 const TABLEAUX_ATTENDUS = {
   "conjugaison-n5": 11, "modalites-n5": 7, "mada-mou-n5": 10, "indefinis-n5": 9, "questions-reponses-n5": 14, "comparaison-yori": 15,
+  [DEMO]: 11,
 };
 const SAUVEGARDE = fileURLToPath(new URL("./donnees/progression-site.json", import.meta.url));
 
@@ -89,7 +90,7 @@ const JOUER = async (selecteurSerie) => {
       const reste = c.querySelector(".tiles:not(.line)");
       while (reste.children.length) reste.lastElementChild.click();
       await image(); m.push(mesure(c, "phrase posée")); verifier("premier essai");
-      if (p.textContent === "Vérifier") verifier("faute");
+      if (/^(Vérifier|答え合わせ)$/.test(p.textContent)) verifier("faute");
     }
     const ou = `${selecteurSerie} n° ${i + 1} : ${c.querySelector(".q").textContent.slice(0, 40)}`;
     for (const x of m) if (x.sort > 1) fautes.push(`${ou}, ${x.etat} : sort de ${Math.round(x.sort)} px`);
@@ -169,6 +170,7 @@ const COUPURES = async () => {
 
 // ce que cache le réglage d'aide de chaque leçon (page.libelleForme)
 const REGLAGE = {
+  [DEMO]: "発音記号",
   "conjugaison-n5": "Terminaison demandée", "modalites-n5": "Forme demandée", "mada-mou-n5": "Forme demandée", "indefinis-n5": "Forme du verbe",
   "questions-reponses-n5": "Traduction française", "comparaison-yori": "Aide (amorce, traduction)",
 };
@@ -299,25 +301,25 @@ for (const id of LECONS) {
 
   test(`${id} : le réglage de l'aide, dans « Affichage », dit ce qu'il cache et agit sur les exercices`, async ({ page }) => {
     await ouvrir(page, id, "#entrainement");
-    await page.getByRole("button", { name: "Grille" }).click();
+    await page.getByRole("button", { name: libelle(id, "Grille") }).click();
     const textes = () => page.locator("#mur .card").evaluateAll((l) => l.map((c) => c.innerText).join("\n"));
     const avant = await textes();
-    await page.getByRole("button", { name: /^Affichage/ }).focus();
+    await page.getByRole("button", { name: libelle(id, "Affichage") }).focus();
     await page.keyboard.press("Enter");
     const menu = page.locator("[popover]").filter({ has: page.locator("#seg-hint") });
     await expect(menu).toBeVisible();
     await expect(menu.locator("#lab-forme")).toHaveText(REGLAGE[id]);
-    await expect(menu.locator('#seg-hint [aria-pressed="true"]')).toContainText("affichée");
-    await menu.getByRole("button", { name: /masquée/ }).focus();
+    await expect(menu.locator('#seg-hint [aria-pressed="true"]')).toHaveText(new RegExp(`^${libelle(id, "affichée")}`));
+    await menu.getByRole("button", { name: libelle(id, "masquée") }).focus();
     await page.keyboard.press("Enter");
-    await expect(menu.locator('#seg-hint [aria-pressed="true"]')).toContainText("masquée");
+    await expect(menu.locator('#seg-hint [aria-pressed="true"]')).toContainText(libelle(id, "masquée"));
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
     expect(await textes(), "les exercices pas commencés sont refaits").not.toBe(avant);
     await page.reload(); // le choix est gardé, et le mode d'emploi le nomme comme le menu
-    await expect(page.locator('#seg-hint [aria-pressed="true"]')).toContainText("masquée");
+    await expect(page.locator('#seg-hint [aria-pressed="true"]')).toContainText(libelle(id, "masquée"));
     const mode = await page.locator("#mode-emploi").textContent();
-    expect(mode.replace(/\s/g, " ")).toContain(`« ${REGLAGE[id]} »`);
+    expect(mode.replace(/\s/g, " ")).toContain(id === DEMO ? `「${REGLAGE[id]}：` : `« ${REGLAGE[id]} »`);
   });
 }
 
@@ -817,7 +819,7 @@ for (const id of LECONS.filter((p) => p !== ID)) {
     await page.keyboard.type("]s");
     await expect.poll(() => theme(page)).toEqual([second]);
     expect(await carte(page).evaluate((c) => c.contains(document.activeElement))).toBe(true);
-    await expect(mode(page)).toHaveText("NORMAL");
+    await expect(mode(page)).toHaveText(libelle(id, "NORMAL"));
     const avancer = async (genre) => {
       for (let i = 0; i < 60; i++) {
         if (await carte(page).locator(genre).count() && !await carte(page).evaluate((c) => c.matches(".ok, .bad"))) return;
@@ -836,12 +838,12 @@ for (const id of LECONS.filter((p) => p !== ID)) {
     await avancer("input.ans");
     await page.keyboard.type("gi");
     await expect(champ(page)).toBeFocused();
-    await expect(mode(page)).toHaveText("INSERTION");
+    await expect(mode(page)).toHaveText(libelle(id, "INSERTION"));
     await page.keyboard.type("jw1G?");
     await expect(champ(page)).toHaveValue("jw1G?");
     await expect(aide(page)).toBeHidden();
     await page.keyboard.press("Escape");
-    await expect(mode(page)).toHaveText("NORMAL");
+    await expect(mode(page)).toHaveText(libelle(id, "NORMAL"));
     await page.keyboard.press("Shift+Slash");
     await expect(aide(page)).toBeVisible();
   });

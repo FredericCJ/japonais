@@ -4,7 +4,7 @@
 // Progression : une sauvegarde faite avant la refonte doit redonner exactement les mêmes chiffres.
 // tests/donnees/progression-site.json a été exportée par le site le 27 décembre 2026.
 import { fileURLToPath } from "node:url";
-import { EXERCICES, LECONS, expect, ouvrir, repondre, test } from "./donnees/commun.js";
+import { EXERCICES, LECONS, expect, libelle, ouvrir, repondre, test } from "./donnees/commun.js";
 
 const SAUVEGARDE = fileURLToPath(new URL("./donnees/progression-site.json", import.meta.url));
 const MAINTENANT = new Date("2026-12-27T13:00:00Z"); // le jour de la sauvegarde, une heure après
@@ -105,13 +105,13 @@ for (const id of LECONS) {
     await repondre(page);
     await expect(compteur).not.toHaveText("0");
     await expect(reviser).toBeEnabled();
-    await page.locator("#barre").getByRole("link", { name: "Progression" }).click();
-    await expect(page.locator("#liste-erreurs li").first()).toContainText("à revoir");
+    await page.locator("#barre").getByRole("link", { name: libelle(id, "Progression") }).click();
+    await expect(page.locator("#liste-erreurs li").first()).toContainText(libelle(id, "à revoir"));
     await reviser.click();
     await expect(page).toHaveURL(/#reviser$/);
     const mur = page.locator("#mur");
-    await expect(mur).toContainText("Révision de tes erreurs");
-    await expect(mur.getByRole("button", { name: "Revenir à ma série" })).toBeVisible();
+    await expect(mur).toContainText(libelle(id, "Révision de tes erreurs"));
+    await expect(mur.getByRole("button", { name: libelle(id, "Revenir à ma série") })).toBeVisible();
     await expect(mur.locator(".card").first()).toBeVisible();
     await expect(mur.locator(".card.ok, .card.bad")).toHaveCount(0);
   });
