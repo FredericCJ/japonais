@@ -6,8 +6,6 @@
 import affichages from "../outils/affichages.cjs";
 import { EXERCICES, LECONS, PAGES, activerClavier, expect, nom, ouvrir, pourChaqueVue, test } from "./donnees/commun.js";
 
-const AIDE_QUI_DEFILE = "14d@150";
-
 // l'aide « ? » s'ouvre et tient sans défiler
 async function verifierAide(page) {
   await page.evaluate(() => document.activeElement?.blur());
@@ -55,29 +53,11 @@ for (const [affichage, width, height, sw, sh, echelle, base] of affichages.AFFIC
           expect(cartes, "tous les exercices de la page mesurés").toBeGreaterThanOrEqual(annonces + 40);
         }
 
-        // défaut connu à 14d@150 sur les pages d'exercices à l'ancien affichage : vérifié à part, plus bas
-        if (!(affichage === AIDE_QUI_DEFILE && EXERCICES.includes(p))) await verifierAide(page);
+        await verifierAide(page);
       });
-    }
-
-    if (affichage === AIDE_QUI_DEFILE) {
-      for (const p of EXERCICES) {
-        test(`${nom(p)} : l'aide « ? » tient sans défiler`, async ({ page }) => {
-          // DÉFAUT EXISTANT : à 703 × 780 px (14" en demi-écran, Windows à 150 %), l'aide des raccourcis
-          // des pages d'exercices dépasse de 17 px (767 px de contenu pour 750 px). Signalé aussi par
-          // l'ancien outils/controle-ergonomie.cjs.
-          test.fail(!LECONS.includes(p)); // corrigé dans la nouvelle page de leçon
-          await activerClavier(page);
-          await ouvrir(page, p);
-          await verifierAide(page);
-        });
-      }
     }
   });
 }
-
-const TEXTE_200 = "texte à 200 %";
-const SEGMENTS_ROGNES = ["conjugaison-n5-rapidite"]; // corrigé dans la nouvelle page de leçon
 
 async function preparer(page, p, css) {
   await ouvrir(page, p);
@@ -87,7 +67,7 @@ async function preparer(page, p, css) {
 
 const EPREUVES = [
   { titre: "320 px de large", width: 320 },
-  { titre: TEXTE_200, width: 1920, css: "html{font-size:237.5% !important}" }, // 38 px, le double de 19 px
+  { titre: "texte à 200 %", width: 1920, css: "html{font-size:237.5% !important}" }, // 38 px, le double de 19 px
   {
     titre: "espacements WCAG 1.4.12",
     width: 1920,
@@ -125,9 +105,6 @@ for (const { titre, width, css } of EPREUVES) {
       });
 
       test(`${nom(p)} : aucune commande rognée`, async ({ page }) => {
-        // DÉFAUT EXISTANT : texte à 200 %, les réglages en segments du tableau de bord (.seg : furigana et
-        // forme demandée) coupent leurs libellés (« masquée », « au-delà du N5 »).
-        test.fail(titre === TEXTE_200 && SEGMENTS_ROGNES.includes(p));
         await preparer(page, p, css);
         await pourChaqueVue(page, p, async (vue) =>
           expect(await page.evaluate(() => [...document.querySelectorAll("button,.chip,.seg,nav a,.cell")]

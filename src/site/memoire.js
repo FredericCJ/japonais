@@ -25,24 +25,27 @@ const FORMAT="japonais-progression";
 const pad=n=>String(n).padStart(2,"0");
 const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
-const dateTexte=s=>{const d=dateDe(s);return JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()];};
+const liste=(k,def,sep=" ")=>{const t=TP(k);return t==null?def:t.split(sep);};
+const dateTexte=s=>{const d=dateDe(s),semaine=liste("jours",JOURS)[d.getDay()],mois=liste("mois",MOIS)[d.getMonth()];
+  return tp("date","{semaine} {jour} {mois}",{semaine,jour:d.getDate(),mois});};
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 // texte gardé avec ses furigana [漢字|かな] (|c = kanji du niveau, furigana masqués selon le réglage)
 const ruby=s=>esc(s).replace(/\[([^|\]]+)\|([^|\]]*)(\|c)?\]/g,(m,b,r,c)=>"<ruby"+(c?' class="connu"':"")+">"+b+"<rt>"+r+"</rt></ruby>");
-const pct=(a,b)=>b?Math.round(100*a/b)+" %":"–";
+const pct=(a,b)=>b?tp("pct","{n} %",{n:Math.round(100*a/b)}):"–";
 /* Textes du tableau de bord d'une page : window.TEXTES_PAGE (posé par PageEntrainement quand la page a des libellés
-   propres, page de démonstration en japonais) remplace ces quelques phrases, pour cette page seulement. */
-const TP=k=>globalThis.TEXTES_PAGE&&globalThis.TEXTES_PAGE[k]!=null?globalThis.TEXTES_PAGE[k]:null;
+   propres, page de démonstration en japonais) remplace ces quelques phrases, pour cette page seulement ; window.TEXTES_SITE
+   (textes-ja.js) traduit le reste de la progression sur cette page. */
+const TP=k=>{const P=globalThis.TEXTES_PAGE,T=globalThis.TEXTES_SITE;return P&&P[k]!=null?P[k]:T&&T[k]!=null?T[k]:null;};
 const tp=(k,def,v)=>{const m=TP(k);return String(m==null?def:m).replace(/\{(\w+)\}/g,(x,y)=>v&&v[y]!=null?v[y]:x);}; // {record}, {jours}… remplacés aussi dans le texte français par défaut
 function duree(sec){
   const m=Math.round((sec||0)/60);
-  if(m<60) return m+" min";
-  return Math.floor(m/60)+" h "+pad(m%60);
+  if(m<60) return tp("duree","{m} min",{m});
+  return tp("dureeH","{h} h {m}",{h:Math.floor(m/60),m:pad(m%60)});
 }
 function ilya(ts){
   if(!ts) return "";
   const j=Math.round((dateDe(jour()).getTime()-dateDe(jour(new Date(ts))).getTime())/864e5);
-  return j<=0?"aujourd'hui":j===1?"hier":"il y a "+j+" jours";
+  return j<=0?tp("aujourdhui","aujourd'hui"):j===1?tp("hier","hier"):tp("ilYa","il y a {j} jours",{j});
 }
 
 /* ---------- stockage ---------- */
@@ -84,7 +87,7 @@ function erreur(S,k,carte){ // lit la carte d'exercice corrigée (DOM commun à 
   let s=juste?texte(juste):"";
   if(!s&&fb){const r2=fb.querySelector("[data-reponse] .jp");if(r2) s=texte(r2);} // moteur commun, libellé « Réponse : » traduit ou non
   if(!s&&fb){const d=[...fb.querySelectorAll("div")].find(x=>/^\s*Réponse\s*:/.test(x.textContent));if(d) s=texte(d).replace(/^Réponse\s*:\s*/,"");}
-  if(!r) r="(réponse affichée)";
+  if(!r) r=tp("repAffichee","(réponse affichée)");
   const ctx=[...carte.querySelectorAll(".row .ctx")].map(texte);
   const chip=carte.querySelector(".chip.t"),m=/--t-([\w-]+)/.exec(carte.getAttribute("style")||"");
   ajouterErreur(S,{k,t:m?m[1]:"",tn:chip?chip.textContent.trim():"",q:texte(q)+(ctx.length&&inp?" — "+ctx.join(" … "):""),r,s});
@@ -100,19 +103,20 @@ function calendrier(el,J,semaines){
   let h="",actifs=0;
   for(let w=0;w<semaines;w++){
     const lun=decale(debut,7*w);
-    if(lun.getDate()<=7) h+='<span class="cal-mois" style="grid-column:'+(w+2)+'">'+MOIS[lun.getMonth()]+"</span>";
+    if(lun.getDate()<=7) h+='<span class="cal-mois" style="grid-column:'+(w+2)+'">'+liste("mois",MOIS)[lun.getMonth()]+"</span>";
     for(let i=0;i<7;i++){
       const d=decale(debut,7*w+i),k=jour(d);
       if(d>fin) continue;
       const x=J[k],n=niveau(x);if(n) actifs++;
-      const lab=dateTexte(k)+" : "+(x&&x[0]?x[0]+" réponse"+(x[0]>1?"s":"")+", "+pct(x[1],x[0])+" justes":"aucune réponse")+(x&&x[2]>=60?", "+duree(x[2]):"");
+      const rep=x&&x[0]?tp("jourReponses","{n} réponse{s}, {pct} justes",{n:x[0],s:x[0]>1?"s":"",pct:pct(x[1],x[0])}):tp("aucuneReponse","aucune réponse");
+      const lab=tp("jourCalendrier","{date} : {rep}",{date:dateTexte(k),rep})+(x&&x[2]>=60?", "+duree(x[2]):"");
       h+='<i class="cal-j" data-n="'+n+'" style="grid-column:'+(w+2)+";grid-row:"+(i+2)+'" title="'+esc(lab)+'"'+(k===jour()?' data-auj="1"':"")+"></i>";
     }
   }
-  ["lun.","","mer.","","ven.","",""].forEach((j,i)=>{if(j) h+='<span class="cal-jour" style="grid-row:'+(i+2)+'">'+j+"</span>";});
+  liste("joursCourts",["lun.","","mer.","","ven.","",""],",").forEach((j,i)=>{if(j) h+='<span class="cal-jour" style="grid-row:'+(i+2)+'">'+j+"</span>";});
   el.innerHTML=h;
   el.style.setProperty("--semaines",semaines);
-  el.setAttribute("aria-label","Calendrier d'activité des "+semaines+" dernières semaines : "+actifs+" jour"+(actifs>1?"s":"")+" d'entraînement. Survole une case pour le détail du jour.");
+  el.setAttribute("aria-label",tp("calendrier","Calendrier d'activité des {semaines} dernières semaines : {actifs} jour{s} d'entraînement. Survole une case pour le détail du jour.",{semaines,actifs,s:actifs>1?"s":""}));
 }
 
 /* ---------- sauvegarde : export, import ---------- */
@@ -135,13 +139,13 @@ function exporter(ids){ // ids : pages à exporter (par défaut : tout le site, 
 }
 async function importer(fichier){ // fusionne : rien n'est perdu de part et d'autre
   const brut=JSON.parse(await fichier.text());
-  if(!brut||brut.format!==FORMAT||!brut.pages||typeof brut.pages!=="object") throw new Error("Ce fichier n'est pas une sauvegarde de progression de ce site.");
+  if(!brut||brut.format!==FORMAT||!brut.pages||typeof brut.pages!=="object") throw new Error(tp("pasSauvegarde","Ce fichier n'est pas une sauvegarde de progression de ce site."));
   const faits=[];
   for(const id in brut.pages){
     if(!/^[a-z0-9-]{1,60}$/.test(id)) continue;
     const R=propre(brut.pages[id]);
     if(PAGE&&PAGE.id===id){fusionner(PAGE.S,R);sauverPage();PAGE.rafraichir&&PAGE.rafraichir();}
-    else{const S=fusionner(charger(id),R);if(!ecrire(id,S)) throw new Error("Le navigateur a refusé l'enregistrement (mémoire pleine ou bloquée).");}
+    else{const S=fusionner(charger(id),R);if(!ecrire(id,S)) throw new Error(tp("refusEcriture","Le navigateur a refusé l'enregistrement (mémoire pleine ou bloquée)."));}
     faits.push(id);
   }
   return faits;
@@ -159,24 +163,24 @@ function brancherDonnees(racine,apres){
   if(!racine) return;
   const msg=racine.querySelector(".donnees-msg"),dire=t=>{if(msg) msg.textContent=t;};
   const fi=racine.querySelector("input[type=file]");
-  if(!dispo){racine.querySelectorAll("button,input").forEach(b=>b.disabled=true);dire("Ce navigateur refuse l'enregistrement local : rien à exporter, importer ni effacer.");return;}
+  if(!dispo){racine.querySelectorAll("button,input").forEach(b=>b.disabled=true);dire(tp("stockageRefuse","Ce navigateur refuse l'enregistrement local : rien à exporter, importer ni effacer."));return;}
   racine.querySelectorAll("[data-exporter]").forEach(b=>b.addEventListener("click",()=>{
     const v=b.dataset.exporter,n=exporter(v==="site"?null:[v]);
-    dire(!n?"Rien à exporter pour l'instant.":v==="site"?"Fichier exporté : "+n+" page"+(n>1?"s":"")+". Importe-le dans l'autre navigateur pour tout retrouver."
-      :"Fichier exporté : la page « "+titreDe(v)+" » seule. Importe-le dans l'autre navigateur pour la retrouver.");
+    dire(!n?tp("exportRien","Rien à exporter pour l'instant."):v==="site"?tp("exportSite","Fichier exporté : {n} page{s}. Importe-le dans l'autre navigateur pour tout retrouver.",{n,s:n>1?"s":""})
+      :tp("exportPage","Fichier exporté : la page « {titre} » seule. Importe-le dans l'autre navigateur pour la retrouver.",{titre:titreDe(v)}));
   }));
   racine.querySelectorAll("[data-effacer]").forEach(b=>{
     const v=b.dataset.effacer;
     confirmer(b,b.textContent,()=>{
       if(v==="site") effacerTout();else effacerPage(v);
-      dire(v==="site"?"Toute la progression de ce navigateur est effacée (réglages gardés).":"Progression de la page « "+titreDe(v)+" » effacée (réglages gardés).");
+      dire(v==="site"?tp("effaceSite","Toute la progression de ce navigateur est effacée (réglages gardés)."):tp("effacePage","Progression de la page « {titre} » effacée (réglages gardés).",{titre:titreDe(v)}));
       if(apres) apres();
     },msg);
   });
   if(fi) fi.addEventListener("change",async()=>{
     const f=fi.files&&fi.files[0];if(!f) return;
-    try{const ids=await importer(f);dire(ids.length?"Progression importée et fusionnée : "+ids.map(titreDe).join(", ")+".":"Le fichier ne contient aucune page.");if(apres) apres();}
-    catch(e){dire("Import impossible : "+(e instanceof SyntaxError?"le fichier n'est pas du JSON valide.":e.message));}
+    try{const ids=await importer(f);dire(ids.length?tp("importe","Progression importée et fusionnée : {pages}.",{n:ids.length,pages:ids.map(titreDe).join(", ")}):tp("importeVide","Le fichier ne contient aucune page."));if(apres) apres();}
+    catch(e){dire(tp("importImpossible","Import impossible : {erreur}",{erreur:e instanceof SyntaxError?tp("jsonInvalide","le fichier n'est pas du JSON valide."):e.message}));}
     fi.value="";
   });
 }
@@ -192,8 +196,8 @@ function confirmer(bouton,libelle,action,msg){ // deux clics, sans fenêtre de c
 function etatSauvegarde(){
   const el=document.getElementById("sync");if(!el) return;
   el.classList.toggle("alerte-sauvegarde",!dispo||ecritureRatee);
-  el.textContent=!dispo?"Ce navigateur refuse l'enregistrement local (navigation privée ou fichier bloqué) : ta progression sera perdue en fermant la page."
-    :ecritureRatee?"Enregistrement impossible pour l'instant (mémoire du navigateur pleine). Exporte ta progression pour ne rien perdre."
+  el.textContent=!dispo?tp("syncRefus","Ce navigateur refuse l'enregistrement local (navigation privée ou fichier bloqué) : ta progression sera perdue en fermant la page.")
+    :ecritureRatee?tp("syncRate","Enregistrement impossible pour l'instant (mémoire du navigateur pleine). Exporte ta progression pour ne rien perdre.")
     :PAGE?tp("sync","Progression enregistrée dans ce navigateur, sur cet appareil. Pour la retrouver ailleurs : Statistiques, erreurs et sauvegarde → Exporter, puis Importer de l'autre côté.")
     :"Progression enregistrée dans ce navigateur, sur cet appareil.";
 }
@@ -309,22 +313,23 @@ function tableau(){
   ecrireTexte("stats-resume",tp("statsResume","{jours} jour{s} d'activité · {duree} · {err} erreur{se} en mémoire",{jours:st.jours,s:st.jours>1?"s":"",duree:duree(st.tot[2]),err:S.err.length,se:S.err.length>1?"s":""}));
   calendrier($("calendrier"),st.J,SEMAINES_PAGE);
   const ch=$("chiffres");
+  const jours=n=>tp("nbJours","{n} jour{s}",{n,s:n>1?"s":""});
   if(ch) ch.innerHTML=[
-    ["Jours d'activité",st.jours],["Série actuelle",st.serie+" jour"+(st.serie>1?"s":"")],["Record",st.record+" jour"+(st.record>1?"s":"")],
-    ["Temps total",duree(st.tot[2])],["Réussite globale",pct(st.tot[1],st.tot[0])],
-    ["Meilleure journée",st.meilleur?st.J[st.meilleur][0]+" "+pl(st.J[st.meilleur][0],"réponse")+", "+dateTexte(st.meilleur):"–"],
-    ["Compétences vues",Object.keys(S.sk).filter(k=>k[0]!=="@").length]
+    [tp("chJours","Jours d'activité"),st.jours],[tp("chSerie","Série actuelle"),jours(st.serie)],[tp("chRecord","Record"),jours(st.record)],
+    [tp("chTemps","Temps total"),duree(st.tot[2])],[tp("chReussite","Réussite globale"),pct(st.tot[1],st.tot[0])],
+    [tp("chMeilleur","Meilleure journée"),st.meilleur?tp("meilleur","{n} réponse{s}, {date}",{n:st.J[st.meilleur][0],s:st.J[st.meilleur][0]>1?"s":"",date:dateTexte(st.meilleur)}):"–"],
+    [tp("chCompetences","Compétences vues"),Object.keys(S.sk).filter(k=>k[0]!=="@").length]
   ].map(x=>"<div><dt>"+x[0]+"</dt><dd>"+esc(x[1])+"</dd></div>").join("");
   const le=$("liste-erreurs");
   if(le){
     const der=S.err.slice(-12).reverse();
     le.innerHTML=der.length?der.map(e=>'<li class="'+(du(S,e.k)?"due":"vue")+'">'+
       '<div class="err-meta">'+(e.tn?'<span class="chip t" style="--c:'+(/^[\w-]+$/.test(e.t)?"var(--t-"+e.t+",var(--ink))":"var(--ink)")+'">'+esc(e.tn)+"</span>":"")+"<span>"+esc(ilya(e.d))+"</span>"+
-      (du(S,e.k)?'<span class="etat">à revoir</span>':'<span class="etat ok">✓ revu</span>')+"</div>"+
+      '<span class="etat'+(du(S,e.k)?'">'+tp("aRevoirEtat","à revoir"):' ok">'+tp("revu","✓ revu"))+"</span></div>"+
       '<div class="err-q">'+ruby(e.q)+"</div>"+
-      '<div class="err-r"><span>Ta réponse</span> <span class="jp">'+ruby(e.r)+"</span></div>"+
-      '<div class="err-s"><span>Réponse</span> <span class="jp">'+ruby(e.s)+"</span></div></li>").join("")
-      :'<li class="aucune">Aucune erreur en mémoire pour l\'instant. Chaque exercice raté s\'ajoute ici et revient dans « Réviser mes erreurs » jusqu\'à deux réussites du premier coup.</li>';
+      '<div class="err-r"><span>'+tp("taReponse","Ta réponse")+'</span> <span class="jp">'+ruby(e.r)+"</span></div>"+
+      '<div class="err-s"><span>'+tp("reponse","Réponse")+'</span> <span class="jp">'+ruby(e.s)+"</span></div></li>").join("")
+      :'<li class="aucune">'+tp("aucuneErreur","Aucune erreur en mémoire pour l'instant. Chaque exercice raté s'ajoute ici et revient dans « Réviser mes erreurs » jusqu'à deux réussites du premier coup.")+'</li>';
   }
 }
 

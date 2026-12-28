@@ -6,7 +6,8 @@
    (les combinaisons de lettres et leur prononciation). Elle sert à faire essayer les fonctionnalités du site
    à des collègues japonais et à recueillir leur avis sur le design. Ce n'est pas une traduction du site :
    seule cette page est en japonais (contenu, libellés du moteur et des composants, html lang="ja").
-   Restent en français, communs au site : aide des raccourcis, pied d'état, fenêtre de la clé, détail des statistiques.
+   Ce qui est commun au site (barre, pied d'état, aide des raccourcis, fenêtre de la clé, progression) est en japonais aussi :
+   src/site/textes-ja.js.
 
    Écriture du texte : le cours est une chaîne (LECON_HTML) convertie ici :
      ⟦mot⟧ = mot français (.mot lang="fr", reçoit un bouton ▶ d'écoute, src/site/ecoute.js)
@@ -14,6 +15,7 @@
      ⟪api⟫ = transcription seule. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
 import script from "../entrees/demonstration.js?lecon=demo-combinaisons-lettres&paquet";
+import style from "../styles/demonstration.css?raw";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const mot = (w: string) => '<span class="mot" lang="fr">' + esc(w).replace(/\*([^*]+)\*/g, "<b>$1</b>") + "</span>";
@@ -21,21 +23,24 @@ const api = (a: string) => '<span class="api">[' + esc(a) + "]</span>";
 const convertir = (s: string) =>
   s.replace(/⟦([^⟧|]+)(?:\|([^⟧]+))?⟧/g, (m, w, a) => mot(w) + (a ? " " + api(a) : "")).replace(/⟪([^⟫]+)⟫/g, (m, a) => api(a));
 
+// libellés des composants de la page de leçon ; ceux des séries sont dans donnees.js (page.libelles), ceux de ce qui est
+// commun au site dans src/site/textes-ja.js
 const libelles = {
-  niveauSujet: "レベルとテーマ", accueil: "サイトのトップ（すべてのページ）", actions: "主な操作",
-  entrainer: "すぐに練習する", commencer: "解説から始める", reprendre: "続きから",
+  evitement: "本文へ移動",
+  vueLecon: "解説", vueEntrainement: "練習", vueProgression: "記録",
+  themes: "テーマ", theme: "テーマ", themePrecedent: "前のテーマ", themeSuivant: "次のテーマ", themeSuite: "前後のテーマ", exercices: "練習問題",
+  murTitre: "練習", murSerie: "ミックス練習", rienARevoir: "復習する間違いは今のところありません。代わりにミックス問題を出します。",
+  murIntro: "全テーマの問題がランダムに出ます。間違えた種類の問題ほど多く出題され、間違えるたびにシリーズの最後に類題が追加されます。単語や文は毎回変わります。「使い分け」を選ぶと、聞き分けと例外の問題だけになります。",
+  filtres: "絞り込み", filtreTheme: "テーマ", filtreType: "種類", filtreNombre: "問題数",
+  progression: "記録", maitriseThemes: "テーマ別の習熟度",
   aujourdhui: "今日の解答数", serie: "連続学習日数", total: "これまでの解答数", revoir: "復習が必要な問題", reviser: "復習する",
-  carte: "習熟度マップ（詳細）", nonVu: "未出題", rate: "最近間違えた", enCours: "練習中", acquis: "習得済み",
-  stats: "統計・間違い・保存", statsResume: "学習日数、時間、最近の間違い", activite: "学習の記録（過去18週間）", moins: "少", plus: "多",
-  erreurs: "最近の間違い", sauvegarde: "記録の保存",
+  carte: "習熟度マップ", nonVu: "未出題", rate: "最近間違えた", enCours: "練習中", acquis: "習得済み",
+  activite: "学習の記録（過去18週間）", moins: "少", plus: "多", erreurs: "最近の間違い", sauvegarde: "記録の保存",
   sauvegardeTexte: "学習の記録は、このブラウザ（この端末）の中だけに保存されます。別のブラウザやダウンロードしたページで続けるには、ファイルに書き出してから、そちらで読み込んでください。読み込むと記録が統合されるので、何も失われません。消去は2回のクリックで確定します。",
   cettePage: "このページ", exporterPage: "このページを書き出す", effacerPage: "このページの記録を消す",
   toutSite: "サイト全体（このブラウザ）", exporterSite: "サイト全体を書き出す", effacerSite: "サイト全体の記録を消す",
   importer: "読み込み", importerBouton: "保存ファイルを読み込む", importerNote: "1ページ分でもサイト全体でも、ファイル内の各ページが今の記録に統合されます。",
-  affichee: "表示", masquee: "非表示（難しい）", sync: "学習の記録はこのブラウザに保存されます。",
-  themes: "テーマ", evitement: "解説へ移動",
-  murNav: "練習の壁", murKicker: "総まとめ", murTitre: "練習問題の壁", murSerie: "今日の練習",
-  murIntro: "全テーマの問題がランダムに出ます。間違えた種類の問題ほど多く出題され、間違えるたびにシリーズの最後に類題が追加されます。何度でも引き直せます。「使い分け」を選ぶと、聞き分けと例外の問題だけになります。",
+  sync: "学習の記録はこのブラウザに保存されます。",
   piedNote: "書く問題では大文字と小文字を区別しませんが、アクセント記号（é、è、ç など）は区別します。▶ の音声はブラウザの音声合成です（Chrome か Edge がおすすめ）。",
   piedAccueil: "サイトのトップへ（フランス語で書かれた日本語学習サイト）", piedTelecharger: "このページをダウンロード（HTML ファイル1つ）", piedEffacer: "このページの記録を消す",
 };
@@ -58,13 +63,14 @@ const LECON_HTML = convertir(`
   <p>このサイトは、フランス人の Fred が自分の日本語学習のために作った練習サイトで、ふだんはすべてフランス語で書かれています。このページだけは特別なデモページです。立場を逆にして、<b>日本語でフランス語を学べる</b>ようにしました。サイトの機能を、実際に使って試していただけます。</p>
   <ul>
     <li><b>解説を読む。</b> テーマごとに、つづりと音の対応を表にまとめています。▶ を押すと、ブラウザの音声合成でフランス語の発音を聞けます（Chrome か Edge がおすすめです）。</li>
-    <li><b>すぐに解く。</b> 解説のすぐ後に練習問題があります。書く問題は2回まで挑戦でき、間違えるとポイントが表示されます。「ヒント」を使った正解は半分の点になります。</li>
+    <li><b>すぐに解く。</b> 広い画面では解説の横に、狭い画面では解説の後に練習問題があります。書く問題は2回まで挑戦でき、間違えるとポイントが表示されます。「ヒント」を使った正解は半分の点になります。</li>
     <li><b>使い分けを確かめる。</b> 各テーマの「使い分けと注意点」で、似た音の聞き分けと例外を整理し、専用の問題で確かめます。</li>
-    <li><b>壁で総仕上げ。</b> ページの最後の「練習問題の壁」には全テーマの問題がまざっていて、間違えた問題ほど多く出ます。上の習熟度マップのマスをクリックすると、その組み合わせだけを練習できます。</li>
-    <li><b>慣れてきたら。</b> 上のダッシュボードで「発音記号：非表示」にすると、音声と意味だけを手がかりに書く、少し難しい問題になります。</li>
+    <li><b>「練習」で総仕上げ。</b> 画面上の「練習」には全テーマの問題がまざっていて、間違えた問題ほど多く出ます。</li>
+    <li><b>「記録」を見る。</b> 習熟度マップのマスをクリックすると、その組み合わせだけを練習できます。</li>
+    <li><b>慣れてきたら。</b> 右上の「表示設定」で「発音記号：非表示」にすると、音声と意味だけを手がかりに書く、少し難しい問題になります。</li>
   </ul>
   <div class="note"><p><b>同僚のみなさんへ：ご感想をお聞かせください。</b> デザインと使い心地について、率直なご意見をお待ちしています。たとえば、文字の大きさや行間は読みやすいか。色やレイアウトは見やすいか。ボタンの意味はすぐにわかるか。ブラウザを画面の半分の幅にしても使いやすいか。迷ったところや、うまく動かなかったところはないか。気づいたことは、Fred に直接、またはチャットで伝えてください。</p>
-  <p>キーボードだけでも操作できます。画面下のバーの「Raccourcis」を「oui」にして、<kbd>?</kbd> キーでヘルプを開いてください。なお、キーボード操作のヘルプ、画面下のバー、最初の「鍵」の入力画面は、サイト共通のフランス語のままです。</p></div>
+  <p>キーボードだけでも操作できます。画面下のバーの「ショートカット」をオンにして、<kbd>?</kbd> キーでヘルプを開いてください。</p></div>
 </section>
 
 <section id="ou" data-t="ou">
@@ -385,11 +391,14 @@ const LECON_HTML = convertir(`
   h1={"フランス語のつづりの組み合わせをマスターする"}
   chapeau={"ou、eau、ai、oi、an、on、in、ch、gn、ill……フランス語では、2〜3文字のかたまりで1つの音を表します。かたまりごとの読み方、例外、聞き分けを、解説と練習問題でまとめて身につけましょう。▶ を押すと発音を聞けます。"}
   debut="#ou"
+  ariaCarte="習熟度マップ"
   script={script}
   langue="ja"
   libelles={libelles}
   memoire={memoire}
+  refonte={{ titreCourt: "デモ：つづりと発音" }}
 >
+<style is:inline set:html={style}></style>
 <link rel="stylesheet" href={policeApi}>
 <Fragment set:html={LECON_HTML} />
 </PageEntrainement>

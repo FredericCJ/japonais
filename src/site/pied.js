@@ -14,6 +14,7 @@
    d'accès est fermée : barriere.css cache tout le corps, pied compris. */
 let pied=null,mode=null,cmd=null;
 const noms={};
+const T=(k,def)=>globalThis.TEXTES_SITE?.[k]??def; // page en japonais : textes-ja.js
 const zone=z=>pied.querySelector('[data-zone="'+z+'"]')||pied.querySelector('[data-zone="droite"]');
 
 export function demarrerPied(){
@@ -33,7 +34,7 @@ export function demarrerPied(){
   function position(){
     prevu=false;
     const max=R.scrollHeight-innerHeight;
-    pos.textContent=max<=2?"Tout":scrollY<=2?"Haut":scrollY>=max-2?"Bas":Math.round(scrollY/max*100)+" %";
+    pos.textContent=max<=2?T("tout","Tout"):scrollY<=2?T("haut","Haut"):scrollY>=max-2?T("bas","Bas"):T("pct","{n} %").replace("{n}",Math.round(scrollY/max*100));
   }
   const plus=()=>{if(!prevu){prevu=true;requestAnimationFrame(position);}};
   addEventListener("scroll",plus,{passive:true});
@@ -49,8 +50,8 @@ export const PiedEtat={
     m=m==="insertion"||m==="desactive"?m:"normal";
     if(!pied||pied.dataset.mode===m) return;
     pied.dataset.mode=m;
-    mode.textContent={normal:"NORMAL",insertion:"INSERTION",desactive:"DÉSACTIVÉ"}[m];
-    mode.title=m==="desactive"?"Navigation au clavier désactivée (interrupteur « Raccourcis » à droite)":"";
+    mode.textContent=T(m,{normal:"NORMAL",insertion:"INSERTION",desactive:"DÉSACTIVÉ"}[m]);
+    mode.title=m==="desactive"?T("desactiveTitre","Navigation au clavier désactivée (interrupteur « Raccourcis » à droite)"):"";
   },
   // commande en attente (préfixe g ou z), vide pour l'effacer
   commande(t){if(!pied) return;cmd.textContent=t||"";cmd.hidden=!t;},

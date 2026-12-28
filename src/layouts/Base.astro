@@ -24,6 +24,7 @@ import pied from "../styles/pied.css?raw";
 import barriere from "../styles/barriere.css?raw";
 import pileRefonte from "../styles/refonte/index.css?inline";
 import Barre, { type OptionsRefonte } from "../components/Barre.astro";
+import { TEXTES_JA } from "../site/textes-ja.js";
 import barriereJs from "../entrees/barriere.js?paquet";
 import { PAGES } from "../catalogue.js";
 import { EMPREINTE_CLE } from "../cle.js";
@@ -46,6 +47,13 @@ const site = "window.SITE=" + JSON.stringify({
 // nom de la page dans le pied d'état, comme le nom du fichier dans vim : l'id de la page, ou « accueil »
 const chemin = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/?$/, "/"), "/").replace(/^\/+|\/+$/g, "").replace(/\.html$/, "");
 const nomPage = chemin && chemin !== "index" ? chemin : "accueil";
+// page en japonais : ce qui est commun au site (pied, aide, fenêtre de la clé, progression) l'est aussi
+const ja = langue === "ja";
+const T: Record<string, string> = { barreEtat: "Barre d'état", position: "Position dans la page", normal: "NORMAL", cleMention: "Accès réservé", cleTitre: "Entraînement au japonais",
+  cleTexte: "Ce site est réservé aux personnes qui ont la clé. Entre-la une seule fois : ce navigateur s'en souviendra pour toutes les pages.",
+  cleLabel: "Clé d'accès", cleEntrer: "Entrer", cleNote: "La clé est vérifiée dans ce navigateur : rien n'est envoyé nulle part.",
+  cleNoscript: "Active JavaScript pour entrer la clé.", ...(ja ? TEXTES_JA : {}) };
+const textesSite = ja ? "window.TEXTES_SITE=" + JSON.stringify(TEXTES_JA).replace(/</g, "\\u003c") + ";" : "";
 const empreinte = (EMPREINTE_CLE || "").trim().toLowerCase();
 if (empreinte && !/^[0-9a-f]{64}$/.test(empreinte))
   throw new Error("src/cle.js : EMPREINTE_CLE doit être un SHA-256 en hexadécimal (64 caractères), ou vide. Utiliser npm run cle.");
@@ -66,6 +74,7 @@ if(e){r.setAttribute("data-ecran",e);if(e!=="24"&&Math.abs(d-1.5)<.01)r.setAttri
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Écran cible (définition physique, sans mise à l'échelle) → taille de base, voir style.css -->
 <script is:inline set:html={ecran}></script>
+{textesSite && <script is:inline set:html={textesSite}></script>}
 {empreinte && <script is:inline set:html={configBarriere + barriereJs}></script>}
 <title>{titre}</title>
 <meta name="description" content={description}>
@@ -90,28 +99,28 @@ if(e){r.setAttribute("data-ecran",e);if(e!=="24"&&Math.abs(d-1.5)<.01)r.setAttri
 </head>
 <body class={classeBody || undefined}>
 {empreinte && (
-<div class="barriere" id="barriere" lang={langue !== "fr" ? "fr" : undefined} role="dialog" aria-modal="true" aria-labelledby="barriere-titre" aria-describedby="barriere-texte">
+<div class="barriere" id="barriere" role="dialog" aria-modal="true" aria-labelledby="barriere-titre" aria-describedby="barriere-texte">
   <div class="barriere-boite">
-    <div class="course-eyebrow"><span lang="ja">日本語</span><span>Accès réservé</span></div>
-    <h1 id="barriere-titre">Entraînement au japonais</h1>
-    <p class="barriere-lead" id="barriere-texte">Ce site est réservé aux personnes qui ont la clé. Entre-la une seule fois : ce navigateur s'en souviendra pour toutes les pages.</p>
+    <div class="course-eyebrow"><span lang="ja">日本語</span><span>{T.cleMention}</span></div>
+    <h1 id="barriere-titre">{T.cleTitre}</h1>
+    <p class="barriere-lead" id="barriere-texte">{T.cleTexte}</p>
     <form autocomplete="on">
       <input class="barriere-id" type="text" name="username" autocomplete="username" value="japonais" tabindex="-1" aria-hidden="true">
-      <label for="barriere-cle">Clé d'accès</label>
-      <div class="barriere-ligne"><input id="barriere-cle" name="password" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off"><button class="b" type="submit">Entrer</button></div>
+      <label for="barriere-cle">{T.cleLabel}</label>
+      <div class="barriere-ligne"><input id="barriere-cle" name="password" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off"><button class="b" type="submit">{T.cleEntrer}</button></div>
     </form>
     <p class="barriere-msg" role="alert"></p>
-    <p class="barriere-note">La clé est vérifiée dans ce navigateur : rien n'est envoyé nulle part.</p>
-    <noscript><p class="barriere-msg">Active JavaScript pour entrer la clé.</p></noscript>
+    <p class="barriere-note">{T.cleNote}</p>
+    <noscript><p class="barriere-msg">{T.cleNoscript}</p></noscript>
   </div>
 </div>
 )}
 <a class="skip-link" href="#lesson">{evitement}</a>
-{refonte ? <Fragment><Barre {...refonte} /><div class="corps"><slot /></div></Fragment> : <slot />}
-<div class="pied-etat" id="pied-etat" lang={langue !== "fr" ? "fr" : undefined} data-mode="normal" role="region" aria-label="Barre d'état">
-  <div class="pied-zone" data-zone="gauche"><span class="pied-mode">NORMAL</span><span class="pied-page" title={titre}>{nomPage}</span></div>
+{refonte ? <Fragment><Barre {...refonte} langue={langue} /><div class="corps"><slot /></div></Fragment> : <slot />}
+<div class="pied-etat" id="pied-etat" lang={langue !== "fr" && !ja ? "fr" : undefined} data-mode="normal" role="region" aria-label={T.barreEtat}>
+  <div class="pied-zone" data-zone="gauche"><span class="pied-mode">{T.normal}</span><span class="pied-page" title={titre}>{nomPage}</span></div>
   <div class="pied-zone" data-zone="centre"></div>
-  <div class="pied-zone" data-zone="droite"><span class="pied-cmd" hidden></span><span class="pied-pos" title="Position dans la page"></span></div>
+  <div class="pied-zone" data-zone="droite"><span class="pied-cmd" hidden></span><span class="pied-pos" title={T.position}></span></div>
 </div>
 <script is:inline set:html={script}></script>
 </body>

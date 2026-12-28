@@ -40,13 +40,13 @@ export function demarrerVideos(){
   const cle=D.v.map(v=>(v[1]+" "+D.ch[v[2]]+" "+v[7].map(x=>tagsNom[x]).join(" ")+" "+(v[8]>=0?fmts[v[8]]:"")).toLowerCase());
   let retenues={}, limite={};
   const ligne=k=>{const [id,t,c,d,s,p,l,tg,f]=D.v[k],n=D.ch[c],fm=f>=0?fmts[f]:"",e=E.has(id);
-    return `<li data-i="${k}"${e?' class="ecoutee"':""}><span class="rang" aria-hidden="true">${k+1}</span><input type="checkbox"${e?" checked":""} aria-label="Écoutée : ${esc(t)}"><span class="titre"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${esc(t)}</a><span class="sous"><span class="meta"><b>${esc(n)}</b>${p?" · "+esc(p):""}</span>${tg.map(x=>`<span class="tg">${esc(tagsNom[x])}</span>`).join("")}${fm?`<span class="tg fmt">${esc(fm)}</span>`:""}</span></span><span class="duree">${d}</span></li>`;};
+    return `<li data-i="${k}"${e?' class="ecoutee"':""}><span class="rang" aria-hidden="true">${k+1}</span><input type="checkbox"${e?" checked":""} aria-label="Écoutée : ${esc(t)}"><span class="titre"><a lang="ja" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${esc(t)}</a><span class="sous"><span class="meta"><b lang="ja">${esc(n)}</b>${p?" · "+esc(p):""}</span>${tg.map(x=>`<span class="tg">${esc(tagsNom[x])}</span>`).join("")}${fm?`<span class="tg fmt">${esc(fm)}</span>`:""}</span></span><span class="duree">${d}</span></li>`;};
   function rendre(){
     let h="",vis=0;
     D.paliers.forEach(([k,lab,desc])=>{
       const r=retenues[k]||[];if(!r.length) return;vis+=r.length;
       const lim=Math.min(r.length,limite[k]||PAS),s=r.reduce((a,i)=>a+D.v[i][4],0);
-      h+=`<section class="palier" data-pal="${k}" style="--lc:var(--l-${k})" aria-labelledby="t-${k}"><header><h2 id="t-${k}">${esc(lab)}</h2><p>${nb(r.length)} vidéo${r.length>1?"s":""}, ${heures(s)} · ${esc(desc)}</p></header><ol class="videos">`;
+      h+=`<section class="palier" data-pal="${k}" style="--lc:var(--l-${k})" aria-labelledby="t-${k}"><header><h2 id="t-${k}">${esc(lab)}</h2><p>${nb(r.length)} vidéo${r.length>1?"s":""}, ${heures(s)} · ${esc(desc)}</p></header><ol class="videos" data-brut>`;
       for(let j=0;j<lim;j++) h+=ligne(r[j]);
       h+="</ol>";
       if(lim<r.length) h+=`<p class="plus"><button type="button" class="b ghost" data-plus="${k}">Afficher ${nb(Math.min(PAS,r.length-lim))} vidéos de plus</button> <span>${nb(lim)} sur ${nb(r.length)} affichées dans ce palier</span></p>`;

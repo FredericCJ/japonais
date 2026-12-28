@@ -21,7 +21,10 @@ export const EXERCICES = [
 // Ce qui supposait toutes les cartes à l'écran les ouvre d'abord : voir pourChaqueVue().
 export const LECONS = [
   "conjugaison-n5", "modalites-n5", "mada-mou-n5", "indefinis-n5", "questions-reponses-n5", "comparaison-yori",
+  "demo-combinaisons-lettres",
 ];
+// la démonstration est en japonais : ses libellés, là où une page française a les siens
+const DEMO = { "Grille": "一覧", "Un par un": "1問ずつ" };
 export const nom = (p) => p || "accueil";
 const POLICES = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 export const estPolice = (url) => POLICES.test(url);
@@ -94,10 +97,11 @@ export const themesAvecSerie = (page) => page.evaluate(() =>
 // Nouvelle page de leçon : exercices tous affichés (grille) ou un par un, dans S'entraîner et dans les thèmes. La page reste
 // sur le premier thème qui a une série.
 export async function choisirAffichage(page, texte) {
+  const libelle = page.url().includes("/demo-") ? DEMO[texte] : texte;
   for (const id of ["entrainement", (await themesAvecSerie(page))[0]]) {
     await page.evaluate((a) => { location.hash = a; }, id);
     await deuxImages(page);
-    await page.locator(".serie").getByRole("button", { name: texte }).first().click();
+    await page.locator(".serie").getByRole("button", { name: libelle }).first().click();
   }
 }
 
