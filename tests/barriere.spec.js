@@ -25,7 +25,7 @@ test.describe("sans la clé", () => {
 
       await page.locator("#barriere-cle").fill("ce n'est pas la clé");
       await page.locator("#barriere button[type=submit]").click();
-      await expect(page.locator("#barriere [role=alert]").first()).toContainText(p.startsWith("demo-") ? "鍵が違います" : "Clé incorrecte");
+      await expect(page.locator("#barriere [role=alert]").first()).toContainText(p.startsWith("demo-") ? "アクセスキーが違います" : "Clé incorrecte");
       await expect(racine).toHaveClass(/\bverrou\b/);
       await expect(contenu).toBeHidden();
       expect(await page.evaluate(() => localStorage.getItem("japonais-cle"))).toBeNull();
