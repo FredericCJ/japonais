@@ -5,6 +5,7 @@
    transcription phonétique (.api), bouton d'écoute (.ecoute, src/site/ecoute.js). */
 @layer composants{
   .mot{font-weight:600}
+  .avec-son{white-space:nowrap} /* un mot, ▶ et la ponctuation qui suit : voir ecoute.js */
   .mot b{font-weight:700;text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.2em}
   .api{font-family:"Noto Sans","Segoe UI","DejaVu Sans","Lucida Sans Unicode",var(--police);font-weight:400;white-space:nowrap}
   button.ecoute{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;margin:0 .2em;padding:0;

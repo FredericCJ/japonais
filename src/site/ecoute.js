@@ -66,7 +66,18 @@ export function demarrerEcoute() {
       b.type = "button"; b.className = "ecoute";
       b.dataset.dire = m.dataset.dire || m.textContent.trim();
       b.setAttribute("aria-label", b.dataset.dire + T.ecouter);
-      m.after(b);
+      // ▶ reste sur la ligne de la fin de son mot, et 、 ou 。 sur celle de ▶ : le navigateur permet sinon une coupure de
+      // chaque côté du bouton. Le groupe ne se coupe pas (.avec-son, demonstration.css), sauf après les espaces d'une phrase.
+      const groupe = D.createElement("span"), suite = m.nextSibling;
+      groupe.className = "avec-son";
+      m.before(groupe); groupe.append(m, b);
+      const ponct = suite && suite.nodeType === 3 && /^[、。，．！？）」』]+/.exec(suite.nodeValue);
+      const marche = D.createTreeWalker(m, NodeFilter.SHOW_TEXT), morceaux = [];
+      while (marche.nextNode()) morceaux.push(marche.currentNode);
+      morceaux.forEach((t) => {
+        for (let k; (k = t.nodeValue.indexOf(" ")) >= 0;) { t = t.splitText(k + 1); t.before(D.createElement("wbr")); }
+      });
+      if (ponct) { suite.splitText(ponct[0].length); groupe.append(suite); }
     });
   }
   const pret = () => { equiper(); choisir(); if (!synth) etat(); };
