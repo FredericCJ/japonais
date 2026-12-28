@@ -12,7 +12,7 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 
 ## Refonte en cours (depuis le 27 déc. 2026)
 
-Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` (l'accueil, et les six leçons par `PageEntrainement.astro`, voir « Page de leçon en refonte ») ; les autres gardent le style « atelier » en attendant leur passage. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
+Les dix pages du site ont le nouveau design : elles passent l'option `refonte` (les six leçons et la démonstration par `PageEntrainement.astro`, voir « Page de leçon en refonte »). Sans elle, une page garde le style « atelier », qui sera supprimé. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
 
 ## Page de leçon en refonte
 
