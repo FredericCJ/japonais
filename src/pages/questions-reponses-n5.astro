@@ -5,16 +5,17 @@
 /* Page d'entraînement « Questions et réponses : quelle question, quelle réponse (N5) ».
    Texte de la leçon ci-dessous ; données et exercices : src/lecons/questions-reponses-n5/donnees.js. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import script from "../entrees/entrainement.js?lecon=questions-reponses-n5&paquet";
+import script from "../entrees/lecon.js?lecon=questions-reponses-n5&paquet";
 ---
 <PageEntrainement
   id="questions-reponses-n5"
   titre={"Questions et réponses : quelle question, quelle réponse (N5)"}
   description={"Page d'entraînement intensif de grammaire japonaise N5 en français, consacrée aux paires question-réponse : はい, いいえ, うん, ううん, reprendre le verbe (〜ますか, 〜ましたか), そうです pour les noms, permission (〜てもいいですか, どうぞ, ちょっと…), obligation (〜なければなりませんか, 〜なくてもいいです), interdiction (〜てはいけませんか), demande (〜てください, わかりました, かしこまりました), offre (〜ましょうか, お願いします, 大丈夫です), invitation (〜ませんか, 〜ましょう), conseil (〜たほうがいいですか), 何か / 何も / 何でも, questions ouvertes, まだ / もう (まだです), questions négatives (〜ないんですか, はい、〜ません). Exercices dans les deux sens : question → réponse et réponse → question. Nuances et cas d'usage, konbini, restaurant, travail."}
   h1={"Questions et réponses&nbsp;: quelle question appelle quelle réponse"}
-  chapeau={"Tous les points vus jusqu'ici (conjugaison, permission, obligation, demande, 何か / 何も, まだ / もう), mais sous forme d'échanges. Pour chaque question : quelles réponses sont justes, lesquelles sont fausses et pourquoi. Et dans l'autre sens : à partir d'une réponse, retrouver la question. Exercices après chaque thème, puis un grand mur mélangé. Ta progression est gardée d'un jour à l'autre."}
+  chapeau={"Tous les points vus jusqu'ici (conjugaison, permission, obligation, demande, 何か / 何も, まだ / もう), mais sous forme d'échanges. Pour chaque question : quelles réponses sont justes, lesquelles sont fausses et pourquoi. Et dans l'autre sens : à partir d'une réponse, retrouver la question. Exercices après chaque thème, puis des exercices mélangés. Ta progression est gardée d'un jour à l'autre."}
   debut="#principe"
   script={script}
+  refonte={{ titreCourt: "Questions et réponses" }}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">
@@ -23,8 +24,8 @@ import script from "../entrees/entrainement.js?lecon=questions-reponses-n5&paque
     <li><b>Jour 1.</b> Lis « Le principe » : cinq règles qui valent pour toutes les questions. Puis le thème 1 (oui, non) et le thème 2 (permission, obligation). Après chaque cours, fais la série d'application, puis lis l'encadré « Nuances et cas d'usage » et fais sa série.</li>
     <li><b>Jour 2.</b> Thème 3 (demande, offre, invitation, conseil) et thème 4 (何か, 何を, 何でも).</li>
     <li><b>Jour 3.</b> Thème 5 (まだ et もう) et thème 6 (questions négatives), le plus contre-intuitif pour un francophone. Relis la vue d'ensemble.</li>
-    <li><b>Jours suivants.</b> Va droit au mur. 40 exercices, puis relance. La carte de maîtrise a une ligne par type de question et trois colonnes : <b>question → réponse</b>, <b>réponse → question</b>, <b>selon la personne</b>. Un clic sur une case lance une série ciblée.</li>
-    <li><b>Quand ça devient facile.</b> Passe « Traduction française » sur « masquée » : tu n'as plus que la question japonaise.</li>
+    <li><b>Jours suivants.</b> Va dans « S'entraîner » : 40 exercices, puis relance. La carte de maîtrise (« Progression ») a une ligne par type de question et trois colonnes : <b>question → réponse</b>, <b>réponse → question</b>, <b>selon la personne</b>. Un clic sur une case lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Dans « Affichage », passe « Traduction française » sur « masquée » : tu n'as plus que la question japonaise.</li>
   </ul>
   <p>Dans les champs, écris en japonais, en kana ou avec les kanji. Quand la réponse commence déjà devant le champ (<span class="jp">いいえ、</span>), écris seulement la suite. Le complément (<span class="jp">コーヒーを</span>, <span class="jp">[家|いえ]に</span>…) est facultatif, comme à l'oral. Si tu te trompes, tu reçois un rappel ciblé et un deuxième essai.</p>
 </section>

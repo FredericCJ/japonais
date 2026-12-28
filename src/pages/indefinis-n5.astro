@@ -5,16 +5,17 @@
 /* Page d'entraînement « Quelqu'un, personne, n'importe qui : 誰か, 誰も, 何か, 何も, 誰でも (N5) ».
    Texte de la leçon ci-dessous ; données et exercices : src/lecons/indefinis-n5/donnees.js. */
 import PageEntrainement from "../layouts/PageEntrainement.astro";
-import script from "../entrees/entrainement.js?lecon=indefinis-n5&paquet";
+import script from "../entrees/lecon.js?lecon=indefinis-n5&paquet";
 ---
 <PageEntrainement
   id="indefinis-n5"
   titre={"Quelqu'un, personne, n'importe qui : 誰か, 誰も, 何か, 何も, 誰でも (N5)"}
-  description={"Page d'entraînement de grammaire japonaise niveau N5 en français : mots interrogatifs + か (誰か, 何か, どこか, いつか, どれか, どちらか), + も avec négation (誰も, 何も, どこにも, どれも, どちらも), + でも (誰でも, 何でも, どこでも, いつでも), place des particules, réponses, politesse (どなたか, どちらか, ございます, 特に). Nuances et cas d'usage, exercices corrigés, grand mur d'exercices, carte de maîtrise."}
+  description={"Page d'entraînement de grammaire japonaise niveau N5 en français : mots interrogatifs + か (誰か, 何か, どこか, いつか, どれか, どちらか), + も avec négation (誰も, 何も, どこにも, どれも, どちらも), + でも (誰でも, 何でも, どこでも, いつでも), place des particules, réponses, politesse (どなたか, どちらか, ございます, 特に). Nuances et cas d'usage, exercices corrigés, exercices mélangés, carte de maîtrise."}
   h1={"Quelqu'un, personne, n'importe qui"}
-  chapeau={"Un mot interrogatif (<span class=\"jp\">[誰|だれ]</span>, <span class=\"jp\">[何|なに]</span>, <span class=\"jp\">どこ</span>, <span class=\"jp\">いつ</span>, <span class=\"jp\">どれ</span>…) suivi de か, de も ou de でも change complètement de sens. Leçon détaillée, nuances et politesse, exercices après chaque thème, puis un grand mur d'exercices mélangés. Chaque visite tire de nouvelles phrases et insiste sur ce que tu rates."}
+  chapeau={"Un mot interrogatif (<span class=\"jp\">[誰|だれ]</span>, <span class=\"jp\">[何|なに]</span>, <span class=\"jp\">どこ</span>, <span class=\"jp\">いつ</span>, <span class=\"jp\">どれ</span>…) suivi de か, de も ou de でも change complètement de sens. Leçon détaillée, nuances et politesse, exercices après chaque thème, puis des exercices mélangés. Chaque visite tire de nouvelles phrases et insiste sur ce que tu rates."}
   debut="#ka"
   script={script}
+  refonte={{ titreCourt: "Indéfinis" }}
 >
 
 <section id="mode-emploi" style="border-top:0;margin-top:0">
@@ -22,8 +23,8 @@ import script from "../entrees/entrainement.js?lecon=indefinis-n5&paquet";
   <ul>
     <li><b>Jour 1.</b> Lis le thème 1 (か) et fais sa série, puis l'encadré « Nuances et cas d'usage ». Fais de même pour le thème 2 (も + négation). C'est le cœur de la page.</li>
     <li><b>Jour 2.</b> Thème 3 (でも) et thème 4 (particules, réponses et politesse). Relis le grand tableau de la vue d'ensemble.</li>
-    <li><b>Jours suivants.</b> Va droit au mur. Fais 40 exercices, puis relance. Les cases rouges ou vides de la carte reviennent plus souvent, et un clic sur une case lance une série ciblée.</li>
-    <li><b>Quand ça devient facile.</b> Passe sur « forme du verbe : masquée ». Tu n'as plus que le sens français et le registre.</li>
+    <li><b>Jours suivants.</b> Va dans « S'entraîner » : 40 exercices, puis relance. Les cases rouges ou vides de la carte de maîtrise (« Progression ») reviennent plus souvent, et un clic sur une case lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Dans « Affichage », passe « Forme du verbe » sur « masquée ». Tu n'as plus que le sens français et le registre.</li>
   </ul>
   <p>Dans les champs, écris en japonais, en kana ou avec les kanji : <span class="jp">なにか</span> et <span class="jp">[何|なに]か</span> sont acceptés tous les deux. Quand la phrase est déjà commencée devant le champ, n'écris que la suite. Si tu te trompes, tu reçois un rappel ciblé et un deuxième essai.</p>
 </section>

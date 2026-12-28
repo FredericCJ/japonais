@@ -62,7 +62,7 @@ async function saisir(page, cle) {
 async function attendreOuverte(page) {
   await expect(page.locator("#barriere")).toBeHidden();
   await expect(page.locator("html")).not.toHaveClass(/\bverrou\b/);
-  await expect(page.locator("header.top h1")).toBeVisible();
+  await expect(page.locator("h1:not(#barriere h1)")).toBeVisible();
   await expect(page.locator("#pied-etat")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("japonais-cle"))).toBe(JETABLE);
 }

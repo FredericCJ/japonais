@@ -22,15 +22,16 @@ test("après import, la carte garde ses 120 cases et leurs niveaux", async ({ pa
 });
 
 test("une case de la carte lance sa série, et la réponse change son niveau", async ({ page }) => {
-  await ouvrir(page, "conjugaison-n5");
-  await page.locator("#carte-maitrise summary").click();
+  await ouvrir(page, "conjugaison-n5", "#progression");
   const cellule = page.locator("#heat .cell").nth(cases.indexOf("te:ku"));
   await expect(cellule).toHaveAttribute("data-l", "n");
   await cellule.click();
+  await expect(page.locator("#mur .piste > *")).toHaveCount(12);
+  await page.locator("#mur").getByRole("button", { name: "Grille" }).click();
   const cartes = page.locator("#mur .card");
   await expect(cartes).toHaveCount(12);
   const champ = cartes.filter({ has: page.locator("input.ans") }).first();
-  await champ.locator("button.b.quiet").click(); // voir la réponse : une erreur, niveau 0
+  await champ.getByRole("button", { name: "Voir la réponse" }).click(); // une erreur, niveau 0
   await expect(cellule).toHaveAttribute("data-l", "0");
   const competences = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("n5-conjugaison-v1")).sk));
   expect(competences).toEqual(["te:ku"]);

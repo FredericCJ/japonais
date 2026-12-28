@@ -19,9 +19,22 @@ export const EXERCICES = [
 ];
 // Pages déjà passées à la nouvelle page de leçon (src/layouts/PageLecon.astro) : un thème et un exercice à la fois.
 // Ce qui supposait toutes les cartes à l'écran les ouvre d'abord : voir pourChaqueVue().
-export const LECONS = ["comparaison-yori", "demo-combinaisons-lettres"];
-// la démonstration est en japonais : ses libellés et son premier thème, là où une page française a les siens
-const DEMO = { ancre: "#ou", "Grille": "一覧", "Un par un": "1問ずつ" };
+export const LECONS = [
+  "conjugaison-n5", "modalites-n5", "mada-mou-n5", "indefinis-n5", "questions-reponses-n5", "comparaison-yori",
+  "demo-combinaisons-lettres",
+];
+// la démonstration est en japonais : ses libellés, là où une page française a les siens
+export const DEMO = "demo-combinaisons-lettres";
+const LIBELLES_DEMO = {
+  "Grille": "一覧", "Un par un": "1問ずつ", "Vérifier": "答え合わせ", "Affichage": "表示設定", "Progression": "記録",
+  "affichée": "表示", "masquée": "非表示", "NORMAL": "ノーマル", "INSERTION": "入力", "à revoir": "要復習",
+  "Révision de tes erreurs": "復習", "Revenir à ma série": "元のシリーズに戻る",
+};
+export function libelle(id, texte) {
+  if (id !== DEMO) return texte;
+  if (!LIBELLES_DEMO[texte]) throw new Error(`libellé japonais inconnu : ${texte}`);
+  return LIBELLES_DEMO[texte];
+}
 export const nom = (p) => p || "accueil";
 const POLICES = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 export const estPolice = (url) => POLICES.test(url);
@@ -87,13 +100,18 @@ export const activerClavier = (page) =>
 
 const deuxImages = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-// Nouvelle page de leçon : exercices tous affichés (grille) ou un par un, dans les thèmes et dans S'entraîner.
+// Nouvelle page de leçon : identifiants des thèmes qui ont au moins une série, dans l'ordre de la page.
+export const themesAvecSerie = (page) => page.evaluate(() =>
+  [...document.querySelectorAll("#sel-theme option")].map((o) => o.value).filter((id) => document.querySelector(`#${id} .drill`)));
+
+// Nouvelle page de leçon : exercices tous affichés (grille) ou un par un, dans S'entraîner et dans les thèmes. La page reste
+// sur le premier thème qui a une série.
 export async function choisirAffichage(page, texte) {
-  const demo = page.url().includes("/demo-"), libelle = demo ? DEMO[texte] : texte;
-  for (const ancre of ["#entrainement", demo ? DEMO.ancre : "#yori"]) {
-    await page.evaluate((a) => { location.hash = a; }, ancre);
+  const nomBouton = libelle(page.url().includes(`/${DEMO}/`) ? DEMO : "", texte);
+  for (const id of ["entrainement", (await themesAvecSerie(page))[0]]) {
+    await page.evaluate((a) => { location.hash = a; }, id);
     await deuxImages(page);
-    await page.locator(".serie").getByRole("button", { name: libelle }).first().click();
+    await page.locator(".serie").getByRole("button", { name: nomBouton }).first().click();
   }
 }
 
@@ -114,11 +132,11 @@ export async function pourChaqueVue(page, p, controle) {
 }
 
 // Répond jusqu'à avoir au moins un QCM juste et un faux, puis rate deux champs (deux essais chacun).
-// Nouvelle page de leçon : dans la grille de son premier thème.
+// Nouvelle page de leçon : dans la grille de son premier thème, puis, pour les genres qui y manquent, dans celle de S'entraîner.
 export async function repondre(page) {
   if (await page.locator("#sel-theme").count()) await choisirAffichage(page, "Grille");
   const bilan = await page.evaluate(() => {
-    const cartes = [...document.querySelectorAll(".drill .card")];
+    const cartes = [...document.querySelectorAll(".drill .card, #mur .card")];
     let i = 0;
     for (const c of cartes.filter((x) => x.querySelector(".opts"))) {
       if (document.querySelector(".card.ok .opts") && document.querySelector(".card.bad .opts")) break;

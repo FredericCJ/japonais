@@ -15,12 +15,14 @@ export const cache=el=>el.hasAttribute("hidden");
    Renvoie {entrees, courante, montrer(entree), entreeDe(element), rendreMaitrise(), voisine(dir)}. */
 export function creerThemes({moteur,textes,texte,rail,selecteur,suite,ouvrir}){
   const {N}=moteur,{T}=textes,etat=moteur.etat;
-  let numero=0;
+  // nom : data-nav de la section, sinon celui du thème dans donnees.js ; numéro : celui du surtitre (« Thème 3 »), pour que
+  // le rail et le texte disent la même chose
+  const numeroDe=el=>{const k=el.querySelector(".kicker"),m=k&&/\d+/.exec(k.textContent);return m?m[0]:"";};
   const entrees=[...texte.querySelectorAll(":scope>section[id]")].map(el=>{
-    const th=el.dataset.t?N.THEME[el.dataset.t]:null,h=el.querySelector("h2");
+    const t=el.dataset.t,th=t&&el.querySelector(".drill")?N.THEME[t]:null,h=el.querySelector("h2");
     if(h) h.tabIndex=-1;
-    return {el,id:el.id,t:el.dataset.t||null,titre:h,
-      numero:th?String(++numero):"",nom:th?th.nom:el.dataset.nav||(el.id==="mode-emploi"?T.modeEmploi:h?h.textContent.trim():el.id)};
+    return {el,id:el.id,t:th?t:null,titre:h, // une vue d'ensemble sans exercices n'est pas un thème
+      numero:th?numeroDe(el):"",nom:el.dataset.nav||(th?th.nom:el.id==="mode-emploi"?T.modeEmploi:h?h.textContent.trim():el.id)};
   });
   let courante=null;
   entrees.forEach(e=>e.el.addEventListener("beforematch",()=>ouvrir(e)));

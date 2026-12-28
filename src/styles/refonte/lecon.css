@@ -29,6 +29,17 @@
   @container corps (min-width:96rem){
     .lecon-page[data-place="texte"]{grid-template-columns:14.5rem minmax(0,1fr)}
   }
+  /* vue d'ensemble dont le tableau demande toute la largeur (page.js) : l'invitation à s'entraîner passe sous le texte */
+  @container corps (min-width:60rem){
+    .lecon-page[data-large]{grid-template-columns:minmax(0,1fr)}
+    .lecon-page[data-large]>.exo{position:static;height:auto;overflow:visible;padding:0 0 var(--e5)}
+    .lecon-page[data-large]>.texte{padding-bottom:var(--e4)}
+  }
+  @container corps (min-width:96rem){
+    .lecon-page[data-large]{grid-template-columns:14.5rem minmax(0,1fr)}
+    .lecon-page[data-large]>.rail{grid-row:1/3}
+    .lecon-page[data-large]>.exo{grid-column:2}
+  }
   .texte{padding-top:0}
   .texte>.sel-theme{margin-bottom:var(--e3);padding-block:0} /* barre, sélecteur et pied : moins de 7 rem collants en tout */
   .sel-theme>button:disabled{color:var(--contour);border-bottom:2px dashed var(--contour)}
@@ -48,7 +59,7 @@
   /* ---------- tableaux de la leçon ----------
      Contenu noté par tableaux.js : ce qui est court ne se coupe pas, une colonne de texte ou de phrases garde au moins 9 rem
      (7 rem « serré »), le reste de la largeur se partage. Trop étroit : une fiche par ligne, sans défilement. */
-  .entrees .tw th{min-width:min(var(--mini,0rem),var(--texte-mini,9rem));padding-right:.9rem}
+  .entrees .tw th{min-width:max(min(var(--mini,0rem),var(--texte-mini,9rem)),var(--long,0rem));padding-right:.9rem}
   .entrees .tw .entier,.entrees .tw[data-tableau="aise"] .phrase{white-space:nowrap}
   .entrees .tw .formes,.entrees .tw .formes :lang(ja){word-break:keep-all;overflow-wrap:normal}
   .entrees .tw[data-tableau="serre"]{--texte-mini:7rem}
@@ -58,6 +69,12 @@
   [data-tableau="fiches"] tr:not(:first-child){padding-block:var(--e2);border-bottom:1px solid var(--filet)}
   [data-tableau="fiches"] tr:nth-child(2){border-top:1px solid var(--encre)}
   .entrees .tw[data-tableau="fiches"] td{padding:0;border:0;white-space:normal}
+  [data-tableau="fiches"] td.vide{display:none}
+  /* la suite d'une valeur sur plusieurs lignes est en retrait sous son nom */
+  .entrees .tw[data-tableau="fiches"] td[data-colonne]{padding-left:1rem;text-indent:-1rem}
+  [data-tableau="fiches"] td[data-colonne]>*{text-indent:0}
+  [data-tableau="fiches"].courtes tr:not(:first-child){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));column-gap:var(--e3)}
+  [data-tableau="fiches"].courtes td:first-child{grid-column:1/-1}
   [data-tableau="fiches"] td:first-child{font-weight:600}
   [data-tableau="fiches"] td[data-colonne]::before{content:attr(data-colonne) " : ";content:attr(data-colonne) " : " / "";font-size:.82rem;color:var(--encre-2)}
 
@@ -75,9 +92,9 @@
   .exo{gap:.6rem;padding-block:var(--e3) 0;padding-inline:6px} /* 6px : le trait de focus n'est pas rogné */
   .exo[hidden]{display:none}
   .exo-choix{flex-wrap:nowrap;font-size:.9rem}
-  .exo .serie-tete{flex-wrap:wrap;align-items:center;gap:var(--e1) var(--e3)}
+  .exo .serie-tete{flex-wrap:wrap;align-items:center;gap:.6rem var(--e3)} /* .6rem : comme entre les autres parties de la série */
   .exo .serie-tete:has(.exo-choix:not([hidden])) h3{order:3;flex:1 0 100%} /* le titre passe sous le choix et le compte */
-  .exo .prefixe{display:none} /* le choix Application / Nuances le dit déjà */
+  .exo .serie-tete:has(.exo-choix:not([hidden])) .prefixe{display:none} /* le choix Application / Nuances le dit déjà */
   .exo>.serie{flex:1}
   .exo-accueil{display:grid;justify-items:start;gap:var(--e3);padding-top:var(--e4);border-top:1px solid var(--encre)}
 
@@ -212,8 +229,12 @@
   .progression-corps{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e5) var(--e6);margin-top:var(--e5)}
   .progression-corps>*{min-width:0}
   .progression-corps h3{margin-bottom:var(--e2);padding-bottom:var(--e1);border-bottom:1px solid var(--encre)}
+  /* carte de maîtrise : sur un écran étroit, les longs noms passent à la ligne avant que la carte ne défile */
+  .progression-corps table.heat :is(th,td:first-child){white-space:normal}
+  .progression-corps table.heat td:first-child{min-width:5.5rem}
   .progression-corps ol.liste-erreurs{max-height:none;border-top:0}
   .progression-corps .donnees p{max-width:65ch}
+  .progression-corps .donnees>p:not([class]){margin-bottom:var(--e3)} /* le texte ne touche pas le filet des groupes */
   @container corps (min-width:60rem){
     .progression-corps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     .progression-corps .donnees{grid-column:1/-1}

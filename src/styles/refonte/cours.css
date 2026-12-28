@@ -31,12 +31,24 @@
   .fr{color:var(--encre-2);font-size:.92rem}
   .diff{margin-block:var(--e2) var(--e4)}
 
-  /* situations : quand → ce qu'on dit → pourquoi, une ligne par situation */
+  /* suite d'exemples : une phrase, sa traduction juste dessous, un espace avant la suivante */
+  .ex{display:grid;grid-template-columns:minmax(0,1fr);margin-block:var(--e2) var(--e3)}
+  .ex>.fr:not(:last-child){margin-bottom:var(--e2)}
+  /* cases à remarquer dans un tableau de kana : le fond est décalé d'une demi-gouttière, pour entourer le texte */
+  .tw .hl{background:linear-gradient(var(--accent-fond) 0 0) no-repeat 0/calc(100% - .45rem);box-shadow:-.45rem 0 0 var(--accent-fond);font-weight:600}
+  @media (forced-colors:active){.tw .hl{text-decoration:underline}}
+
+  /* situations : à gauche quand, à droite ce qu'on dit et, dessous, pourquoi. La colonne de droite tient les phrases
+     entières ou presque : à trois colonnes, elles se coupaient au milieu d'un mot */
   .situations{display:grid;margin-block:var(--e3);border-top:1px solid var(--encre);container:situations/inline-size}
   .sit{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e1) var(--e3);padding-block:var(--e2);border-bottom:1px solid var(--filet)}
   .sit .quand{font-size:.9rem;font-weight:600}
   .sit .pourquoi{font-size:.9rem;color:var(--encre-2)}
-  @container situations (min-width:36rem){.sit{grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);align-items:baseline}}
+  @container situations (min-width:28rem){
+    .sit{grid-template:auto 1fr / minmax(0,12.5rem) minmax(0,1fr);align-items:baseline}
+    .sit .quand{grid-row:1/3}
+    .sit>:not(.quand){grid-column:2}
+  }
 
   /* échelle de registre : du plus familier au plus poli */
   ol.echelle{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--e3);margin-block:var(--e3);counter-reset:echelle}

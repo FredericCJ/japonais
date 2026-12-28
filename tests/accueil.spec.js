@@ -73,7 +73,7 @@ for (const id of EXERCICES) {
 test("toute la ligne ouvre la leçon", async ({ page }) => {
   await ouvrir(page, "");
   await page.locator('.fiche[data-id="mada-mou-n5"] .f-sujet').click({ force: true });
-  await expect(page).toHaveURL(/\/mada-mou-n5\/$/);
+  await expect(page).toHaveURL(/\/mada-mou-n5\/(#.*)?$/);
 });
 
 test("clavier : j k w b parcourent les leçons, un chiffre ouvre la page, p reprend", async ({ page }) => {
@@ -86,7 +86,7 @@ test("clavier : j k w b parcourent les leçons, un chiffre ouvre la page, p repr
     expect(await titre(), touche).toBe(id);
   }
   await page.keyboard.press("3");
-  await expect(page).toHaveURL(/\/modalites-n5\/$/);
+  await expect(page).toHaveURL(/\/modalites-n5\/(#.*)?$/); // la leçon écrit dans l'adresse le thème qu'elle ouvre
   await ouvrir(page, "");
   await page.keyboard.press("p");
   await expect(page).toHaveURL(/\/modalites-n5\/(#.*)?$/);

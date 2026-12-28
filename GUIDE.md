@@ -12,11 +12,11 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 
 ## Refonte en cours (depuis le 27 déc. 2026)
 
-Le nouveau design ne s'applique qu'aux pages qui passent l'option `refonte` (aujourd'hui : l'accueil, et la leçon `comparaison-yori` par `PageEntrainement.astro`, voir « Page de leçon en refonte ») ; les autres gardent le style « atelier » en attendant leur passage. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
+Les dix pages du site ont le nouveau design : elles passent l'option `refonte` (les six leçons et la démonstration par `PageEntrainement.astro`, voir « Page de leçon en refonte »). Sans elle, une page garde le style « atelier », qui sera supprimé. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
 
 ## Page de leçon en refonte
 
-En service sur `comparaison-yori` (design accepté le 28 décembre 2026) ; les autres leçons suivent. Une page à trois vues, un thème et un exercice à la fois :
+En service sur les six leçons (design accepté le 28 décembre 2026). Une page à trois vues, un thème et un exercice à la fois :
 
 - **Leçon** (`#<thème>`) : un thème visible, les autres en `hidden="until-found"` (Ctrl+F les trouve et les ouvre ; sans cette fonction du navigateur, ils sont cachés pour de bon et la recherche ne voit que le thème ouvert). Rail des thèmes à 96 rem et plus, sélecteur en dessous, avec la maîtrise. Exercices dans un panneau à côté du texte dès 60 rem, sinon à leur place dans le texte.
 - **S'entraîner** (`#entrainement`, ancienne adresse `#mur`) : l'ancien mur, avec ses filtres, la série ciblée et la révision des erreurs (`#reviser`).
@@ -31,13 +31,21 @@ En service sur `comparaison-yori` (design accepté le 28 décembre 2026) ; les a
 | `src/moteur/ecart.js` | Écart entre la réponse donnée et la bonne |
 | `tests/lecon.spec.js` | Tenue à l'écran mesurée en jouant toutes les séries aux dix affichages, adresses, clavier, progression |
 
-Règles à garder : aucune règle de correction ou de tirage dans `src/interface/lecon/` (elles sont dans `src/moteur/`) ; la correction s'ajoute **sous** les boutons, pour que « Vérifier » devienne « Suivant » sans bouger ; la barre, le sélecteur et le pied ne prennent pas plus de 7 rem collants ; ne jamais comparer une réponse au texte affiché, qui porte des espaces insécables ; une piste qui dépasserait deux lignes devient une barre de progression ; une réponse sans rapport avec la bonne se montre entière, sans écart ; le cadre de focus d'un titre suit son texte. Réglages mémorisés avec la progression : `set.vueThemes` et `set.vueTout` (« un » ou « grille »), `set.nombre`. Une série commencée survit au changement de thème ou de vue, pas au rechargement.
+Règles à garder : aucune règle de correction ou de tirage dans `src/interface/lecon/` (elles sont dans `src/moteur/`) ; la correction s'ajoute **sous** les boutons, pour que « Vérifier » devienne « Suivant » sans bouger ; la barre, le sélecteur et le pied ne prennent pas plus de 7 rem collants ; ne jamais comparer une réponse au texte affiché, qui porte des espaces insécables ; une piste qui dépasserait deux lignes devient une barre de progression ; une réponse sans rapport avec la bonne se montre entière, sans écart ; le cadre de focus d'un titre suit son texte ; le choix « Application / Nuances » n'apparaît que s'il y a deux séries, et le titre garde sous lui le même écart qu'au-dessus de la piste. Réglages mémorisés avec la progression : `set.vueThemes` et `set.vueTout` (« un » ou « grille »), `set.nombre`. Une série commencée survit au changement de thème ou de vue, pas au rechargement.
 
-**Passer une leçon au nouveau design** (essayé sans commit le 27 déc. 2026 sur `mada-mou-n5`, `indefinis-n5`, `questions-reponses-n5`, `conjugaison-n5` et `modalites-n5`) :
+Ce que la page tire du texte de la leçon :
 
-1. Dans `src/pages/<id>.astro`, remplacer l'entrée `../entrees/entrainement.js` par `../entrees/lecon.js` (garder `?lecon=<id>&paquet`) et ajouter la propriété `refonte={{ titreCourt: "…" }}`, un ou deux mots pour la barre du haut. Rien d'autre à changer dans le texte ni dans les données.
-2. Ajouter l'identifiant à `LECONS` dans `tests/donnees/commun.js`, et le retirer de `SEGMENTS_ROGNES` dans `tests/affichages.spec.js` (défaut corrigé). `tests/clavier.spec.js` et la fin de `tests/progression.spec.js` visent l'ancien affichage : y remplacer la page par une autre, ou retirer le cas.
-3. Lancer `npm test`, puis regarder les captures, comme pour toute page.
+- **Noms et numéros des thèmes** : le nom vient de `data-nav`, sinon du nom du thème dans `donnees.js` ; le numéro est celui du surtitre (`<div class="kicker">Thème 3</div>`). Une section sans série n'a ni numéro ni pourcentage.
+- **Tableaux** (`tableaux.js`) : rien à régler dans la page. Un tableau d'au moins cinq colonnes à valeurs courtes (conjugaisons) devient, quand la place manque, des fiches à deux valeurs par ligne. Une section sans série dont le tableau ne tient pas à côté du panneau prend toute la largeur (`data-large`), et l'invitation à s'entraîner passe dessous.
+- **Situations** : deux colonnes, quand à gauche, phrase et raison l'une sous l'autre à droite.
+- **Coupures du japonais** (`src/site/japonais.js`) : « 〜 » reste avec le mot qui suit, はい avec sa virgule. Écrire 〜 (U+301C), pas ～.
+- **Réglage de l'aide** : nommé par `page.libelleForme` dans le menu « Affichage » ; le mode d'emploi doit le citer mot pour mot (vérifié par `tests/lecon.spec.js`).
+
+**Donner ce design à une leçon** (toute nouvelle leçon le prend) :
+
+1. Dans `src/pages/<id>.astro`, l'entrée est `../entrees/lecon.js?lecon=<id>&paquet`, et la propriété `refonte={{ titreCourt: "…" }}` donne un ou deux mots pour la barre du haut. Le mode d'emploi parle de « S'entraîner », « Progression » et « Affichage », pas du mur ni du tableau de bord. Le modèle `modele/page.astro` est encore à l'ancien affichage : changer ces points dans la copie.
+2. Ajouter l'identifiant à `LECONS` dans `tests/donnees/commun.js`, et à `TABLEAUX_ATTENDUS` et `REGLAGE` dans `tests/lecon.spec.js` : cartes, tableaux, coupures, réglage et clavier sont alors éprouvés sur la page.
+3. Lancer `npm test`, puis regarder chaque thème aux dix affichages, à 320 px et avec un texte à 200 %.
 
 La démonstration est passée : voir sa section. L'entraînement de rapidité n'utilise pas `PageEntrainement`.
 
