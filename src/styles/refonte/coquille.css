@@ -47,6 +47,7 @@
     .barre-contenu{flex-wrap:wrap;column-gap:var(--e2)}
     .barre-contenu>*{min-height:2.4rem}
     .onglets{order:1;flex:1 0 100%;margin:0;justify-content:space-between;border-top:1px solid var(--filet);white-space:normal;flex-wrap:wrap}
+    .barre-outils{flex-wrap:wrap;justify-content:flex-end;max-width:100%} /* texte très agrandi : « à revoir » et « Affichage » l'un sous l'autre */
     .onglets+.barre-outils{margin-left:auto}
   }
   @media (max-width:36rem){.barre{position:static}}

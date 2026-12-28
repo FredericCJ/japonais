@@ -8,40 +8,47 @@
    Entrée sur un champ vide = erreur de saisie (secousse), deux fois de suite = « je ne sais pas » ; 0 termine.
    Verbes et conjugaison : src/lecons/conjugaison-n5/langue.js (communs avec la page de la leçon).
    Moteur : src/lecons/conjugaison-n5/rapidite.js. Style propre : src/styles/rapidite.css (passé à Base).
+   Nouveau design (pile refonte/) avec deux onglets : S'entraîner (réglages, série, bilan) et Progression (séries et
+   records, puis la vue Progression des pages de leçon, src/components/lecon/Progression.astro, et ses styles).
    La vue affichée (réglages, série, bilan) est posée sur <html data-rapidite="…"> par le moteur. */
 import Base from "../layouts/Base.astro";
-import TableauDeBord from "../components/TableauDeBord.astro";
+import Progression from "../components/lecon/Progression.astro";
 import PiedDePage from "../components/PiedDePage.astro";
 import script from "../entrees/conjugaison-n5-rapidite.js?paquet";
+import styleLecon from "../styles/refonte/lecon.css?inline";
 import style from "../styles/rapidite.css?raw";
 import { fiche } from "../catalogue.js";
 const f = fiche("conjugaison-n5-rapidite");
-const accueil = new URL(import.meta.env.BASE_URL, Astro.site).href;
-const lecon = `${accueil}conjugaison-n5/`;
+const lecon = `${new URL(import.meta.env.BASE_URL, Astro.site).href}conjugaison-n5/`;
 const titre = "Conjugaison N5 : entraînement de rapidité";
 const description = "Entraînement de rapidité en conjugaison japonaise (N5), à côté de la page « Conjuguer sans hésiter » : un verbe à la forme du dictionnaire, une forme à produire (て, た, ない, なかった, ます, ません, ました, ませんでした), réponse en hiragana ou en Hepburn, Entrée pour valider, temps de réponse, records et carte de vitesse par famille de verbes.";
-// --t-rp : couleur des erreurs de cette page dans le tableau de bord ; furigana au-delà du N5 (comme la leçon)
-const stylePropre = `:root{--t-rp:var(--c1)}
-body.furi-n4 ruby.connu rt{display:none}
-` + style;
+// furigana au-delà du N5 (comme la leçon) : règle hors couche, propre à la page
+const stylePropre = `body.furi-n4 ruby.connu rt{display:none}
+` + styleLecon + style;
+const textesPage = "window.TEXTES_PAGE=" + JSON.stringify({ sync: "Progression enregistrée dans ce navigateur, sur cet appareil. Pour la retrouver ailleurs : Exporter, puis Importer de l'autre côté." }).replace(/</g, "\\u003c") + ";";
+const refonte = {
+  titreCourt: "Rapidité",
+  onglets: [
+    { href: "#entrainement", texte: "S'entraîner", courant: true },
+    { href: "#progression", texte: "Progression" },
+  ],
+  revoir: "#reviser",
+  affichage: { furigana: { niveau: f.niveau, valeur: "n4" }, aide: "Terminaison demandée" },
+};
 ---
-<Base titre={titre} description={description} script={script} stylePropre={stylePropre} classeBody="furi-n4" evitement="Aller directement à l'entraînement">
-<div class="wrap">
-<header class="top">
-  <div class="course-eyebrow" aria-label="Niveau et sujet"><a href={accueil} class="retour" lang="ja" title="Toutes les pages d'entraînement">日本語</a><span>JLPT {f.niveau}</span><span>Conjugaison</span><span>Rapidité</span></div>
-  <h1>Conjuguer vite, sans réfléchir</h1>
-  <p class="lead">Un verbe à la forme du dictionnaire, une forme à produire, <b>Entrée</b>. Le but n'est plus de savoir, c'est de répondre tout de suite : chaque réponse est chronométrée, et les familles où tu hésites reviennent plus souvent. Les règles sont dans la <a href={lecon}>leçon de conjugaison</a>.</p>
-  <div class="hero-actions" aria-label="Actions principales"><button type="button" class="hero-action primary" id="commencer-haut">Commencer <kbd>Entrée</kbd></button><a class="hero-action secondary" href="#piste">Réglages de la série</a><a class="hero-action secondary" href={lecon}>Revoir la leçon</a></div>
-  <TableauDeBord id="conjugaison-n5-rapidite" furi="n4" niveau={f.niveau} libelleForme="Terminaison demandée"
-    resumeCarte="temps moyen en secondes · clic : série ciblée" l={{ carte: "Carte de vitesse" }}
-    ariaCarte="Carte de vitesse par famille de verbes et par forme" />
-</header>
-</div>
-
-<main class="wrap" id="lesson">
-<section id="piste" aria-label="Entraînement de rapidité">
+<Base titre={titre} description={description} script={script} stylePropre={stylePropre} classeBody="furi-n4" evitement="Aller directement à l'entraînement" refonte={refonte}>
+<script is:inline set:html={textesPage}></script>
+<main class="rapidite" id="lesson">
+<h1 class="page">Conjuguer vite, sans réfléchir</h1>
+<section id="piste" class="page" aria-label="Entraînement de rapidité">
 
   <div id="vue-reglages" class="reglages">
+    <p class="lead">Un verbe à la forme du dictionnaire, une forme à produire, <b>Entrée</b>. Le but n'est plus de savoir, c'est de répondre tout de suite : chaque réponse est chronométrée, et les familles où tu hésites reviennent plus souvent. Les règles sont dans la <a href={lecon}>leçon de conjugaison</a>.</p>
+    <div class="reglages-depart">
+      <p class="resume" id="reglages-resume"></p>
+      <button type="button" class="b depart" id="commencer">Commencer <kbd>Entrée</kbd></button>
+      <p class="reglages-msg" id="reglages-msg" role="alert"></p>
+    </div>
     <div class="reglages-choix">
       <h2>Prépare ta série</h2>
       <div class="groupe-choix">
@@ -58,23 +65,18 @@ body.furi-n4 ruby.connu rt{display:none}
         <div class="seg" id="choix-duree" role="group" aria-labelledby="lab-duree"></div>
       </div>
     </div>
-    <div class="reglages-depart">
-      <p class="resume" id="reglages-resume"></p>
-      <button type="button" class="b depart" id="commencer">Commencer <kbd>Entrée</kbd></button>
-      <p class="reglages-msg" id="reglages-msg" role="alert"></p>
-      <ul class="touches-liste" aria-label="Les touches">
-        <li><kbd>Entrée</kbd> valide ta réponse.</li>
-        <li>Écris en <b>hiragana</b> ou en <b>Hepburn</b> : <i>tabemasen</i> devient <span lang="ja">たべません</span>.</li>
-        <li>Faux : le texte passe en rouge et le champ tremble. Tu restes sur le verbe, et ta prochaine frappe efface la réponse.</li>
-        <li><kbd>Entrée</kbd> <kbd>Entrée</kbd> sur un champ vide : je ne sais pas, verbe suivant (la réponse s'affiche). Une seule <kbd>Entrée</kbd> sur un champ vide ne compte pas.</li>
-        <li><kbd>0</kbd> termine la série et affiche le bilan.</li>
-      </ul>
-    </div>
+    <ul class="touches-liste" aria-label="Les touches">
+      <li><kbd>Entrée</kbd> valide ta réponse.</li>
+      <li>Écris en <b>hiragana</b> ou en <b>Hepburn</b> : <i>tabemasen</i> devient <span lang="ja">たべません</span>.</li>
+      <li>Faux : le texte passe en rouge et le champ tremble. Tu restes sur le verbe, et ta prochaine frappe efface la réponse.</li>
+      <li><kbd>Entrée</kbd> <kbd>Entrée</kbd> sur un champ vide : je ne sais pas, verbe suivant (la réponse s'affiche). Une seule <kbd>Entrée</kbd> sur un champ vide ne compte pas.</li>
+      <li><kbd>0</kbd> termine la série et affiche le bilan.</li>
+    </ul>
   </div>
 
   <div id="vue-course" class="course" hidden>
     <div class="hud" aria-label="Série en cours">
-      <div><b id="hud-n">0</b><span>verbes</span></div>
+      <div><b id="hud-n">0</b><span id="hud-n-nom">verbe</span></div>
       <div><b id="hud-j">–</b><span>du premier coup</span></div>
       <div><b id="hud-moy">–</b><span>temps moyen</span></div>
       <div><b id="hud-serie">0</b><span>suite sans faute</span></div>
@@ -92,14 +94,14 @@ body.furi-n4 ruby.connu rt{display:none}
         <label for="reponse" class="sr-only">Ta réponse, en hiragana ou en Hepburn</label>
         <input id="reponse" class="champ-rapide" type="text" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="hiragana ou Hepburn">
       </div>
-      <p class="apercu" id="apercu" hidden></p>
+      <div class="apercu-place"><p class="apercu" id="apercu" hidden></p></div>
       <p class="message" id="message" role="status" aria-live="polite"></p>
+      <div class="precedent" id="precedent" hidden aria-live="polite"></div>
     </div>
-    <div class="precedent" id="precedent" hidden aria-live="polite"></div>
     <p class="touches"><span><kbd>Entrée</kbd> valider</span><span><kbd>Entrée</kbd> <kbd>Entrée</kbd> sur un champ vide : je ne sais pas</span><span><kbd>0</kbd> terminer</span></p>
   </div>
 
-  <div id="vue-bilan" class="bilan" hidden>
+  <div id="vue-bilan" class="bilan-serie" hidden>
     <h2>Bilan de la série</h2>
     <div id="bilan-contenu"></div>
     <p class="bilan-actions">
@@ -110,13 +112,15 @@ body.furi-n4 ruby.connu rt{display:none}
   </div>
 </section>
 
-<section id="series" class="series">
+<Progression id="conjugaison-n5-rapidite" ariaCarte="Carte de vitesse par famille de verbes et par forme" l={{ carte: "Carte de vitesse", maitriseThemes: "Maîtrise par famille" }} />
+
+<div id="series" class="page series" hidden>
   <h2>Tes séries et tes records</h2>
   <dl class="records" id="records"></dl>
   <div class="tw"><table class="historique" id="historique"></table></div>
-  <p>Chaque réponse compte aussi dans le tableau de bord en haut de page : jours de suite, réponses du jour, erreurs à revoir. La carte de vitesse donne, pour chaque famille et chaque forme, ton temps moyen sur les dernières réponses justes du premier coup. «&nbsp;Réviser mes erreurs&nbsp;» lance une série sur les cases ratées.</p>
-</section>
+  <p>Chaque réponse compte aussi dans les compteurs ci-dessus : jours de suite, réponses du jour, erreurs à revoir. La carte de vitesse donne, pour chaque famille et chaque forme, ton temps moyen en secondes sur les dernières réponses justes du premier coup ; une case lance une série ciblée. «&nbsp;Réviser mes erreurs&nbsp;» lance une série sur les cases ratées.</p>
+</div>
 
-<PiedDePage id="conjugaison-n5-rapidite">Réponses en hiragana, en kanji ou en Hepburn (<i>shi</i> ou <i>si</i>, <i>tsu</i> ou <i>tu</i>, <i>n</i> ou <i>nn</i>, consonne doublée pour っ). Les autres formes justes de même sens (<span lang="ja">ないです</span> pour <span lang="ja">ません</span>) ne sont acceptées que quand la terminaison est masquée.</PiedDePage>
+<div class="page pied-lecon"><PiedDePage id="conjugaison-n5-rapidite">Réponses en hiragana, en kanji ou en Hepburn (<i>shi</i> ou <i>si</i>, <i>tsu</i> ou <i>tu</i>, <i>n</i> ou <i>nn</i>, consonne doublée pour っ). Les autres formes justes de même sens (<span lang="ja">ないです</span> pour <span lang="ja">ません</span>) ne sont acceptées que quand la terminaison est masquée.</PiedDePage></div>
 </main>
 </Base>

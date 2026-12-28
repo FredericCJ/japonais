@@ -18,6 +18,7 @@
 import {VERBS,FORMS,FORM,HEADS,CLS,CL,CW,conjV,alts,matcher,diagConj,howTo,rb} from "./langue.js";
 import * as MEM from "../../site/memoire.js";
 import {PiedEtat} from "../../site/pied.js";
+import {Barre} from "../../site/barre.js";
 
 /* ---------- Hepburn (et Kunrei) → hiragana ---------- */
 const SYL={a:"あ",i:"い",u:"う",e:"え",o:"お","-":"ー"};
@@ -148,6 +149,15 @@ const vue=v=>{
   ["reglages","course","bilan"].forEach(x=>{const e=$("vue-"+x);if(e) e.hidden=x!==v;});
 };
 
+/* ---------- onglets : S'entraîner (réglages, série, bilan) et Progression (séries, records, tableau de bord) ---------- */
+const surProgression=()=>location.hash==="#progression";
+function onglet(){
+  const p=surProgression()&&!(ses&&!ses.fini); // pendant une série, elle seule est à l'écran
+  $("piste").hidden=p;$("series").hidden=!p;$("vue-progression").hidden=!p;
+  Barre.courant(p?"#progression":"#entrainement");
+}
+addEventListener("hashchange",()=>{onglet();scrollTo({top:0,behavior:"instant"});});
+
 /* ---------- réglages ---------- */
 function puces(id,liste,cle,lab){
   const box=$(id);if(!box) return;
@@ -210,6 +220,8 @@ function commencer(cible){
   ses={cases,cible:!!cible,duree,limiteT:/^t\d+$/.test(duree)?+duree.slice(1)*1000:0,limiteN:/^n\d+$/.test(duree)?+duree.slice(1):0,
     debut:maintenant(),faits:[],rappels:[],recents:[],cur:null,serie:0,meilleure:0,fini:false};
   derniereVide=0;
+  if(surProgression()) history.replaceState(null,"","#entrainement"); // série lancée depuis la carte ou les erreurs
+  onglet();
   vue("course");
   scrollTo({top:0,behavior:"instant"}); // seule la série est affichée : elle remplit la fenêtre
   suivant();
@@ -249,6 +261,7 @@ function afficher(it){
   const e=inp();e.value="";e.classList.remove("faux","juste");faux=false;dernierFaux="";
   message("");apercu();
   e.focus({preventScroll:true});
+  e.scrollIntoView({block:"nearest",behavior:"instant"}); // sans effet s'il est visible ; texte très agrandi : on l'amène à l'écran
   majHud();
 }
 function acceptees(it){return [conjV(it.V,it.f)].concat(S.set.hint?[]:alts(it.V,it.f));}
@@ -348,6 +361,7 @@ function majHud(){
   const f=ses.faits,j1=f.filter(x=>x.score===1),t=maintenant()-ses.debut;
   const moy=j1.length?j1.reduce((a,x)=>a+x.temps,0)/j1.length:0;
   $("hud-n").textContent=f.length+(ses.limiteN?" / "+ses.limiteN:"");
+  $("hud-n-nom").textContent=(ses.limiteN||f.length)>1?"verbes":"verbe";
   $("hud-j").textContent=pct(j1.length,f.length);
   $("hud-moy").textContent=moy?sec(moy)+" s":"–";
   $("hud-serie").textContent=ses.serie;
@@ -411,7 +425,7 @@ function bilan(r,avant){
     const l=f.filter(x=>x.f===F.id),j=l.filter(x=>x.score===1),t=j.map(x=>x.temps);
     return "<tr><td><span class=\"jp\">"+HEADS[F.id]+"</span> "+F.fr+"</td><td>"+l.length+"</td><td>"+pct(j.length,l.length)+"</td><td>"+(t.length?sec(t.reduce((a,b)=>a+b,0)/t.length)+" s":"–")+"</td></tr>";
   });
-  h+='<div class="bilan-colonnes"><div><h3>Par forme</h3><div class="tw"><table><thead><tr><th>Forme</th><th>Verbes</th><th>Du premier coup</th><th>Temps moyen</th></tr></thead><tbody>'+lignes.join("")+"</tbody></table></div></div>";
+  h+='<div class="bilan-colonnes"><div><h3>Par forme</h3><div class="tw" tabindex="0" role="region" aria-label="Résultats par forme"><table><thead><tr><th>Forme</th><th>Verbes</th><th>Du premier coup</th><th>Temps moyen</th></tr></thead><tbody>'+lignes.join("")+"</tbody></table></div></div>";
   // erreurs
   const rates=f.filter(x=>x.score<1);
   h+="<div><h3>"+(rates.length?"À retravailler ("+rates.length+")":"Aucune erreur")+"</h3>";
@@ -448,6 +462,7 @@ function renderHistorique(){
 function renderDash(){
   const toutes=CLS.flatMap(c=>FORMS.map(F=>cellId(F.id,c.id)));
   MEM.maitrise(S,toutes.reduce((a,id)=>a+niveau(id),0)/(toutes.length*5));MEM.tableau();
+  Barre.revoir(MEM.aRevoir(S).length,{href:"#reviser",action:()=>$("btn-reviser").click()});
   const bars=$("bars");
   if(bars){
     bars.innerHTML="";
@@ -555,8 +570,10 @@ function demarrer(){
     rafraichir:()=>{relireReglages();renderDash();renderHistorique();if(majFormes) majFormes();if(majFamilles) majFamilles();},
     reinitialiser:()=>{relireReglages();sauver();if(ses&&!ses.fini){ses.fini=true;clearInterval(tic);PiedEtat.retirer("rapidite");textePied="";}vue("reglages");renderDash();renderHistorique();}});
   vue("reglages");
+  onglet();
   verifierReglages();
   renderDash();renderHistorique();
+  $("carte-resume").textContent="temps moyen en secondes · clic : série ciblée";
 }
 demarrer();
 }

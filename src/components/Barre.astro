@@ -6,7 +6,9 @@
    « N à revoir » (rempli par Barre.revoir() de src/site/barre.js) et menu « Affichage » (furigana, aide devant les champs).
    Base.astro l'écrit quand la page passe l'option `refonte`. Les réglages du menu portent les identifiants qu'attendent
    le moteur commun (src/interface/page.js) et le clavier : seg-furi, lab-forme, seg-hint. Une page qui les met dans son
-   menu ne doit pas les écrire une seconde fois ailleurs. */
+   menu ne doit pas les écrire une seconde fois ailleurs. Sans furigana (page de démonstration), le réglage est écrit caché :
+   la page de leçon l'attend. */
+import { TEXTES_JA } from "../site/textes-ja.js";
 export interface OptionsRefonte {
   titreCourt?: string;    // après le logo : « Comparer » (absent sur l'accueil)
   onglets?: { href: string; texte: string; courant?: boolean }[];
@@ -16,29 +18,34 @@ export interface OptionsRefonte {
     aide?: string;        // libellé du réglage d'aide : « Amorce devant les champs », « Forme demandée »
   };
 }
-const { titreCourt, onglets = [], revoir, affichage } = Astro.props as OptionsRefonte;
+const { titreCourt, onglets = [], revoir, affichage, langue } = Astro.props as OptionsRefonte & { langue?: string };
+// page de démonstration en japonais : libellés de textes-ja.js
+const T: Record<string, string> = { logo: "Toutes les pages d'entraînement", parties: "Parties de la page", aRevoir: " à revoir", affichage: "Affichage",
+  furigana: "Furigana", auDela: "au-delà du {niveau}", partout: "partout", aucun: "aucun", affichee: "affichée", masquee: "masquée (plus dur)",
+  ...(langue === "ja" ? TEXTES_JA : {}) };
 const accueil = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <header class="barre" id="barre">
 <div class="barre-contenu">
-<a class="barre-logo retour" href={accueil} title="Toutes les pages d'entraînement"><span lang="ja">日本語</span></a>
+<a class="barre-logo retour" href={accueil} title={T.logo}><span lang="ja">日本語</span></a>
 {titreCourt && <span class="barre-titre">{titreCourt}</span>}
-{onglets.length > 0 && <nav class="onglets" aria-label="Parties de la page">{onglets.map((o) => <a href={o.href} aria-current={o.courant ? "page" : undefined}>{o.texte}</a>)}</nav>}
+{onglets.length > 0 && <nav class="onglets" aria-label={T.parties}>{onglets.map((o) => <a href={o.href} aria-current={o.courant ? "page" : undefined}>{o.texte}</a>)}</nav>}
 <div class="barre-outils">
-{revoir && <a class="barre-revoir" id="barre-revoir" href={revoir} hidden><b>0</b> à revoir</a>}
-{affichage && <button type="button" class="barre-menu-bouton" popovertarget="menu-affichage">Affichage</button>}
+{revoir && <a class="barre-revoir" id="barre-revoir" href={revoir} hidden><b>0</b>{T.aRevoir}</a>}
+{affichage && <button type="button" class="barre-menu-bouton" popovertarget="menu-affichage">{T.affichage}</button>}
 </div>
 </div>
 </header>
 {affichage && (
-<div class="menu" id="menu-affichage" popover role="group" aria-label="Affichage">
+<div class="menu" id="menu-affichage" popover role="group" aria-label={T.affichage}>
+{!affichage.furigana && <span hidden id="seg-furi"><button type="button" data-v="connu"></button><button type="button" data-v="all"></button><button type="button" data-v="none"></button></span>}
 {affichage.furigana && (
-<div class="menu-groupe"><span class="menu-titre">Furigana</span>
-<span class="seg" id="seg-furi"><button type="button" data-v={affichage.furigana.valeur ?? "connu"} aria-pressed="true">au-delà du {affichage.furigana.niveau}</button><button type="button" data-v="all" aria-pressed="false">partout</button><button type="button" data-v="none" aria-pressed="false">aucun</button></span></div>
+<div class="menu-groupe"><span class="menu-titre">{T.furigana}</span>
+<span class="seg" id="seg-furi"><button type="button" data-v={affichage.furigana.valeur ?? "connu"} aria-pressed="true">{T.auDela.replace("{niveau}", affichage.furigana.niveau)}</button><button type="button" data-v="all" aria-pressed="false">{T.partout}</button><button type="button" data-v="none" aria-pressed="false">{T.aucun}</button></span></div>
 )}
 {affichage.aide && (
 <div class="menu-groupe"><span class="menu-titre" id="lab-forme">{affichage.aide}</span>
-<span class="seg" id="seg-hint"><button type="button" data-v="1" aria-pressed="true">affichée</button><button type="button" data-v="0" aria-pressed="false">masquée (plus dur)</button></span></div>
+<span class="seg" id="seg-hint"><button type="button" data-v="1" aria-pressed="true">{T.affichee}</button><button type="button" data-v="0" aria-pressed="false">{T.masquee}</button></span></div>
 )}
 </div>
 )}

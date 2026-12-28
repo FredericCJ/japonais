@@ -8,6 +8,7 @@
      la classe suite, qui écarte un peu les deux lectures (base.css) ;
    - ailleurs, chaque suite de caractères japonais est mise dans <span lang="ja"> (classe ja-mot si elle est courte : elle
      ne se coupe alors pas dans un titre, un bouton ou un onglet, voir base.css).
+   Un élément [data-brut] et son contenu sont laissés tels quels (longues listes de données : titres de vidéos).
    Le texte lui-même ne change pas (textContent identique). Un parent en flex ou en grille reçoit le texte entier dans un
    seul <span>, pour que ses morceaux ne deviennent pas des éléments séparés. */
 const SUITE=/[\u3005-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff9f]+/g;
@@ -18,12 +19,14 @@ const MOT=8;    // jusque-là, un mot reste entier aussi dans le texte courant (
 const SANS_ESPACES="script,style,textarea,code,pre,kbd,svg";
 
 /* Espaces insécables du français, à l'affichage seulement (les données ne changent pas) : après « et avant » : %,
-   fine insécable avant ; ? !. Le copier-coller rend des espaces ordinaires (voir copieOrdinaire). */
+   fine insécable avant ; ? !. Sur une page en japonais, seulement dans le français étudié (lang="fr"). Le copier-coller rend des espaces ordinaires (voir copieOrdinaire). */
 export function insecables(s){
   return s.replace(/«[ \t\n]+/g,"«\u00a0").replace(/[ \t\n]+(?=[»:%])/g,"\u00a0").replace(/[ \t\n]+(?=[;?!])/g,"\u202f");
 }
 function espacer(t){
   if(!t.parentElement||t.parentElement.closest(SANS_ESPACES)) return;
+  // page en japonais : les règles françaises ne s'appliquent qu'au français étudié, marqué lang="fr"
+  if(document.documentElement.lang.startsWith("ja")&&!t.parentElement.closest("[lang]").lang.startsWith("fr")) return;
   const s=insecables(t.nodeValue);
   if(s!==t.nodeValue) t.nodeValue=s;
 }
@@ -71,12 +74,13 @@ function marquerTexte(t){
 }
 
 export function marquerJaponais(racine){
-  if(racine.nodeType===3){espacer(racine);marquerTexte(racine);return;}
-  if(racine.nodeType!==1) return;
+  if(racine.nodeType===3){if(racine.parentElement?.closest("[data-brut]")) return;espacer(racine);marquerTexte(racine);return;}
+  if(racine.nodeType!==1||racine.closest("[data-brut]")) return;
   const elements=[...racine.querySelectorAll(".jp,.ctx,ruby")];
   if(racine.matches(".jp,.ctx,ruby")) elements.push(racine);
   elements.forEach(e=>{if(!e.closest("[lang|=ja]")) e.lang="ja";motEntier(e);if(e.tagName==="RUBY"&&suitUnRuby(e)) e.classList.add("suite");});
-  const marche=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT),textes=[];
+  const marche=document.createTreeWalker(racine,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>
+    n.nodeType===3?NodeFilter.FILTER_ACCEPT:n.hasAttribute("data-brut")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP}),textes=[];
   while(marche.nextNode()) textes.push(marche.currentNode);
   textes.forEach(t=>{espacer(t);marquerTexte(t);});
 }

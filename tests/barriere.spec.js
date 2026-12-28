@@ -25,7 +25,7 @@ test.describe("sans la clé", () => {
 
       await page.locator("#barriere-cle").fill("ce n'est pas la clé");
       await page.locator("#barriere button[type=submit]").click();
-      await expect(page.locator("#barriere [role=alert]").first()).toContainText("Clé incorrecte");
+      await expect(page.locator("#barriere [role=alert]").first()).toContainText(p.startsWith("demo-") ? "アクセスキーが違います" : "Clé incorrecte");
       await expect(racine).toHaveClass(/\bverrou\b/);
       await expect(contenu).toBeHidden();
       expect(await page.evaluate(() => localStorage.getItem("japonais-cle"))).toBeNull();
@@ -128,7 +128,7 @@ for (const p of EXERCICES) {
   test(`${nom(p)} : marche ouverte comme fichier`, async ({ page }) => {
     await page.goto(fichier(p));
     // la nouvelle page de leçon s'ouvre sur son mode d'emploi : le premier exercice est derrière « Commencer »
-    if (LECONS.includes(p)) await page.getByRole("button", { name: /^Commencer/ }).click();
+    if (LECONS.includes(p)) await page.getByRole("button", { name: /^(Commencer|始める)/ }).click();
     await expect(page.locator(LECONS.includes(p) ? "#exo .card" : ".drill .card").first()).toBeVisible();
     // l'alerte « section nuances manquante » s'adresse à l'auteur, en local : ni sur le site publié, ni dans un fichier
     await expect(page.locator(".alerte")).toHaveCount(0);

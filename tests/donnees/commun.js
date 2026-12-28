@@ -19,7 +19,9 @@ export const EXERCICES = [
 ];
 // Pages déjà passées à la nouvelle page de leçon (src/layouts/PageLecon.astro) : un thème et un exercice à la fois.
 // Ce qui supposait toutes les cartes à l'écran les ouvre d'abord : voir pourChaqueVue().
-export const LECONS = ["comparaison-yori"];
+export const LECONS = ["comparaison-yori", "demo-combinaisons-lettres"];
+// la démonstration est en japonais : ses libellés et son premier thème, là où une page française a les siens
+const DEMO = { ancre: "#ou", "Grille": "一覧", "Un par un": "1問ずつ" };
 export const nom = (p) => p || "accueil";
 const POLICES = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 export const estPolice = (url) => POLICES.test(url);
@@ -87,10 +89,11 @@ const deuxImages = (page) => page.evaluate(() => new Promise((r) => requestAnima
 
 // Nouvelle page de leçon : exercices tous affichés (grille) ou un par un, dans les thèmes et dans S'entraîner.
 export async function choisirAffichage(page, texte) {
-  for (const ancre of ["#entrainement", "#yori"]) {
+  const demo = page.url().includes("/demo-"), libelle = demo ? DEMO[texte] : texte;
+  for (const ancre of ["#entrainement", demo ? DEMO.ancre : "#yori"]) {
     await page.evaluate((a) => { location.hash = a; }, ancre);
     await deuxImages(page);
-    await page.locator(".serie").getByRole("button", { name: texte }).first().click();
+    await page.locator(".serie").getByRole("button", { name: libelle }).first().click();
   }
 }
 
