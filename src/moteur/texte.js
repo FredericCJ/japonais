@@ -7,6 +7,9 @@
 
 const KANJI_N5="一二三四五六七八九十百千万円日月火水木金土年時分半間今先午前後毎何週上下左右中外東西南北人男女子父母友名大小高安新古長多少白行来食見聞読書話買出入立休会学校生本語電車駅道店社国山川天気雨飲";
 const KANJI_N4="同事自発者地業方場員開手力問代明動京目通言理体田主題意不作用度強公持野以思家世正院心界教文元重近考画海売知集別物使品計死特私始朝運終台広住真有口町料工建空急止送切転研足究楽起着病質待試族銀早映親験英医仕去味写字答夜音注帰歌悪図室歩風紙黒花春赤青館屋色走秋夏習洋旅服夕借曜肉貸堂鳥飯勉冬昼茶弟牛魚兄犬妹姉漢";
+// lectures qu'un kanji connu ne laisse pas deviner : [行|おこな]う n'est pas [行|い]く. Elles gardent leurs furigana.
+const LECTURES_A_PART=new Set(["行|おこな","行|おこ","外|はず","間|ま","生|い","後|のち","出来|でき","本日|ほんじつ","先日|せんじつ",
+  "一行|いちぎょう","今日中|きょうじゅう","一日中|いちにちじゅう","年中|ねんじゅう"]);
 
 /* ---------- furigana ---------- */
 export function kana(s){return String(s).replace(/\[([^|\]]+)\|([^\]]+)\]/g,"$2");}
@@ -38,8 +41,8 @@ export function frTpl(tpl,W){
 export function creerTexte(page){
   const latine=page.saisie==="latin";
   const connus=(page.niveau==="N5"?KANJI_N5:KANJI_N5+KANJI_N4)+(page.kanjiConnus||"");
-  // furigana en HTML ; class="connu" quand tous les kanji sont du niveau de la page
-  function rb(s){return String(s).replace(/\[([^|\]]+)\|([^\]]+)\]/g,(m,b,r)=>{const ok=[...b].every(c=>connus.includes(c)||!/[一-鿿々]/.test(c));return "<ruby"+(ok?' class="connu"':"")+">"+b+"<rt>"+r+"</rt></ruby>";});}
+  // furigana en HTML ; class="connu" quand tous les kanji sont du niveau de la page, et la lecture ordinaire
+  function rb(s){return String(s).replace(/\[([^|\]]+)\|([^\]]+)\]/g,(m,b,r)=>{const ok=!LECTURES_A_PART.has(b+"|"+r)&&[...b].every(c=>connus.includes(c)||!/[一-鿿々]/.test(c));return "<ruby"+(ok?' class="connu"':"")+">"+b+"<rt>"+r+"</rt></ruby>";});}
   const jp=m=>'<span class="jp">'+rb(m)+"</span>";
   function norm(x){const s=clean(String(x).normalize("NFKC")).replace(/(よね|よ|ね)$/,"");return latine?s.toLowerCase().replace(/[’‘`´]/g,"'"):s;}
   // accepte kana ou kanji pour chaque [漢字|かな], contexte avant/après facultatif

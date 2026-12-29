@@ -43,6 +43,8 @@ test("furigana : « connu » selon le niveau de la page",()=>{
   assert.doesNotMatch(N5.rb("[漢|かん]"),/connu/);
   assert.match(creerTexte({niveau:"N4"}).rb("[漢|かん]"),/connu/);
   assert.match(creerTexte({niveau:"N5",kanjiConnus:"漢"}).rb("[漢|かん]"),/connu/);
+  // un kanji connu, mais une lecture à part : les furigana restent
+  assert.match(N5.rb("[行|い]く"),/connu/);assert.doesNotMatch(N5.rb("[行|おこな]う"),/connu/);assert.doesNotMatch(N5.rb("[外|はず]す"),/connu/);
 });
 test("sens français : élision et verbe pronominal",()=>{
   assert.equal(frTpl("avoir le droit {de_fr}",{fr:"aller"}),"avoir le droit d'aller");
