@@ -36,11 +36,15 @@ export const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 export const reJ=s=>String(s).replace(/\[([^|\]]+)\|([^\]]+)\]|([.*+?^${}()|\\[\]])/g,(m,b,r,x)=>x?"\\"+x:"(?:"+b+"|"+r+")");
 const sansFin=s=>s.replace(/[。！？!?\s]+$/,"").replace(/(よね|よ|ね)$/,""); // la correction ignore よ et ね en fin de réponse
 
+// graphies qu'un clavier japonais propose aussi : 下さい, 3時
+const CHIFFRES={一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,十一:11,十二:12};
+export const graphies=s=>[s,s.replace(/ください/g,"[下|くだ]さい")].flatMap(x=>[x,x.replace(/\[(十[一二]?|[一二三四五六七八九])([時年月日分度回人番位])\|[^\]]+\]/g,(m,n,c)=>CHIFFRES[n]+c)]);
+
 /* ---------- champ à trou ----------
    debut + [réponse] + fin. Réglage « Aide » masqué : ni début ni fin, la phrase entière est à écrire. */
 export function trou(O,{q,debut="",rep,fin="",e,indice,pieges,chips}){
   const libre=O.masque();
-  return {type:"champ",q,avant:libre?"":debut,apres:libre?"":fin,rep:libre?rep.map(r=>sansFin(debut+r+fin)):rep,e,indice,pieges,chips};
+  return {type:"champ",q,avant:libre?"":debut,apres:libre?"":fin,rep:libre?[...new Set(rep.flatMap(r=>graphies(sansFin(debut+r+fin))))]:rep,e,indice,pieges,chips};
 }
 
 /* ---------- patrons : la même action dans dix phrases ----------
@@ -71,5 +75,5 @@ export function champVerbe(O,L,{chips}={}){
 // choisir la phrase dont le verbe convient
 export function choixVerbe(O,L){
   const P=patron(O,L),s=v=>L.o+met(v,P.j)+P.fin;
-  return {type:"qcm",q:"Quelle phrase dit : "+frS(P.fr(L.fr)),o:choix(O,s(L.v),(L.faux||[]).map(([v,msg])=>[s(v),msg])),e:L.e};
+  return {type:"qcm",q:"Quelle phrase dit : "+frS(P.fr(L.fr))+" ?",o:choix(O,s(L.v),(L.faux||[]).map(([v,msg])=>[s(v),msg])),e:L.e};
 }

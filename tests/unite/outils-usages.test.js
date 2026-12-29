@@ -44,6 +44,13 @@ test("trou : aide affichée, le début et la fin sont donnés ; masquée, la phr
   for(const r of ["宿題をやった","しゅくだいをやったよ"]) assert.ok(sans.acc.test(m.norm(r)),r);
   assert.ok(!sans.acc.test(m.norm("やった")),"sans l'aide, le verbe seul ne suffit pas");
 });
+test("trou : aide masquée, 下さい et 3時 valent ください et 三時",()=>{
+  const it=exercice(O=>trou(O,{q:"?",debut:"[三時|さんじ]に[窓|まど]を",rep:["[開|あ]けて"],fin:"ください。",e:"règle"}),0);
+  const m=creerMoteur({page:{id:"essai"},themes:[["a","A",1]]});
+  for(const r of ["三時に窓を開けてください","3時に窓を開けて下さい","さんじにまどをあけてください"]) assert.ok(it.acc.test(m.norm(r)),r);
+  for(const r of ["4時に窓を開けてください","3時に窓を開けた"]) assert.ok(!it.acc.test(m.norm(r)),r);
+  assert.equal(it.answer,"[三時|さんじ]に[窓|まど]を[開|あ]けてください");
+});
 test("patrons : pour chaque phrase, le bon verbe est accepté, les mauvais reçoivent leur rappel",()=>{
   const m=creerMoteur({page:{id:"essai"},themes:[["a","A",1]]});
   for(const [pat,P] of Object.entries(PATRONS)){
