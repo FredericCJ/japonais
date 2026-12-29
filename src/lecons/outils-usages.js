@@ -59,11 +59,14 @@ export const PATRONS={
 };
 /* une ligne de table : {o:"[窓|まど]を", v:[mot,classe], fr:"ouvrir la fenêtre", e:"…", faux:[[verbe,"pourquoi"]…], pat:"te tai…"} */
 export function patron(O,L){const l=(L.pat||Object.keys(PATRONS).join(" ")).split(" ");return PATRONS[pick(O,l)];}
+// un verbe faux se cherche juste après la particule, ou en tête si la réponse ne reprend pas le début affiché :
+// sans cela, « し » se trouverait dans しゃしん
+const bord=(O,o)=>{const p=/[をがにでと]$/.test(o)?o.slice(-1):"";return O.masque()?p:"(?:^"+(p&&"(?!"+reJ(o.slice(0,-1))+")|"+p)+")";};
 // écrire le verbe juste, à la bonne forme
 export function champVerbe(O,L,{chips}={}){
   const P=patron(O,L),aussi=(L.aussi||[]).map(v=>met(v,P.j));
   return trou(O,{q:"Traduis : "+frS(P.fr(L.fr)),debut:L.o,rep:[met(L.v,P.j)].concat(aussi),fin:P.fin,e:L.e,
-    indice:L.e+" Il faut la "+P.aide+".",pieges:(L.faux||[]).map(([v,msg])=>[reJ(met(v,P.j)),msg]),chips});
+    indice:L.e+" Il faut la "+P.aide+".",pieges:(L.faux||[]).map(([v,msg])=>[bord(O,L.o)+reJ(met(v,P.j)),msg]),chips});
 }
 // choisir la phrase dont le verbe convient
 export function choixVerbe(O,L){

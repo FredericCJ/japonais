@@ -54,3 +54,13 @@ test("patrons : pour chaque phrase, le bon verbe est accepté, les mauvais reço
     assert.equal(q.opts.filter(o=>o.ok).length,1,pat);assert.equal(q.opts.length,3,pat);
   }
 });
+test("champVerbe : un verbe faux d'une seule syllabe ne se trouve pas dans un autre mot",()=>{
+  const m=creerMoteur({page:{id:"essai"},themes:[["a","A",1]]});
+  const f=O=>champVerbe(O,{o:"[写真|しゃしん]を",v:["[撮|と]る","g"],fr:"faire une photo",e:"Une photo se « prend ».",faux:[[SURU,"する sonne faux."]],pat:"tai"});
+  for(const hint of [1,0]){
+    const it=exercice(f,hint);
+    assert.equal(it.diag(m.norm("しゃしんをしたいです")),"する sonne faux.","aide "+hint);
+    assert.notEqual(it.diag(m.norm("しゃしんをみたいです")),"する sonne faux.","aide "+hint);
+  }
+  assert.equal(exercice(f,1).diag(m.norm("し")),"する sonne faux.");
+});

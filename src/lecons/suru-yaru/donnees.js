@@ -45,8 +45,8 @@ const NOMS=[
   ["ピアノ","du piano","y","Avec un instrument, やる est de loin le plus naturel."],
   ["ドラム","de la batterie","y","Avec un instrument, やる est de loin le plus naturel."]
 ].map(([j,fr,k,e])=>({j,fr,k,e:e||DEUX}));
-// phrases qu'on ne peut pas dire impossibles : [指輪|ゆびわ]をやる (« offrir une bague ») se dit, ギターをする s'entend
-const NUANCES=["マスク","ネクタイ","[指輪|ゆびわ]","[返事|へんじ]","ギター","ピアノ","ドラム"];
+// phrases qu'on ne peut pas dire impossibles : [指輪|ゆびわ]をやる (« offrir une bague ») se dit, [連絡|れんらく]をやる se lit, ギターをする s'entend
+const NUANCES=["マスク","ネクタイ","[指輪|ゆびわ]","[返事|へんじ]","[連絡|れんらく]","[電話|でんわ]","[寝坊|ねぼう]","ギター","ピアノ","ドラム"];
 const PAR={"2":NOMS.filter(n=>n.k==="2"),s:NOMS.filter(n=>n.k==="s"),y:NOMS.filter(n=>n.k==="y")};
 const NETS={s:PAR.s.filter(n=>!NUANCES.includes(n.j)),y:PAR.y.filter(n=>!NUANCES.includes(n.j))};
 const VERBES=["する","やる","les deux"],RANG={s:0,y:1,"2":2};
