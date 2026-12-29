@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-// Mise en page : les 10 pages aux 10 affichages cibles, puis à 320 px de large, avec le texte à 200 %
+// Mise en page : toutes les pages aux 10 affichages cibles, puis à 320 px de large, avec le texte à 200 %
 // et avec les espacements WCAG 1.4.12.
 import affichages from "../outils/affichages.cjs";
 import { EXERCICES, LECONS, PAGES, activerClavier, expect, nom, ouvrir, pourChaqueVue, test } from "./donnees/commun.js";

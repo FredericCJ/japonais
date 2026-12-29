@@ -12,11 +12,11 @@ Le site est publié sur GitHub Pages : **https://fredericcj.github.io/japonais/*
 
 ## Refonte en cours (depuis le 27 déc. 2026)
 
-Les dix pages du site ont le nouveau design : elles passent l'option `refonte` (les six leçons et la démonstration par `PageEntrainement.astro`, voir « Page de leçon en refonte »). Sans elle, une page garde le style « atelier », qui sera supprimé. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
+Toutes les pages du site ont le nouveau design : elles passent l'option `refonte` (les leçons et la démonstration par `PageEntrainement.astro`, voir « Page de leçon en refonte »). Sans elle, une page garde le style « atelier », qui sera supprimé. Une page en refonte reçoit la pile `src/styles/refonte/` (couches `@layer`, ordre déclaré dans `index.css`, sans `!important`), les polices IBM Plex Sans et Plex Sans JP, la barre du haut (`src/components/Barre.astro`, `src/site/barre.js`) et `lang="ja"` posé à l'exécution (`src/site/japonais.js`). Les règles ci-dessous sur `style.css`, `atelier.css`, `clavier.css`, `memoire.css` et `pied.css` ne la concernent pas.
 
 ## Page de leçon en refonte
 
-En service sur les six leçons (design accepté le 28 décembre 2026). Une page à trois vues, un thème et un exercice à la fois :
+En service sur toutes les leçons (design accepté le 28 décembre 2026). Une page à trois vues, un thème et un exercice à la fois :
 
 - **Leçon** (`#<thème>`) : un thème visible, les autres en `hidden="until-found"` (Ctrl+F les trouve et les ouvre ; sans cette fonction du navigateur, ils sont cachés pour de bon et la recherche ne voit que le thème ouvert). Rail des thèmes à 96 rem et plus, sélecteur en dessous, avec la maîtrise. Exercices dans un panneau à côté du texte dès 60 rem, sinon à leur place dans le texte.
 - **S'entraîner** (`#entrainement`, ancienne adresse `#mur`) : l'ancien mur, avec ses filtres, la série ciblée et la révision des erreurs (`#reviser`).
@@ -38,7 +38,7 @@ Ce que la page tire du texte de la leçon :
 - **Noms et numéros des thèmes** : le nom vient de `data-nav`, sinon du nom du thème dans `donnees.js` ; le numéro est celui du surtitre (`<div class="kicker">Thème 3</div>`). Une section sans série n'a ni numéro ni pourcentage.
 - **Tableaux** (`tableaux.js`) : rien à régler dans la page. Un tableau d'au moins cinq colonnes à valeurs courtes (conjugaisons) devient, quand la place manque, des fiches à deux valeurs par ligne. Une section sans série dont le tableau ne tient pas à côté du panneau prend toute la largeur (`data-large`), et l'invitation à s'entraîner passe dessous.
 - **Situations** : deux colonnes, quand à gauche, phrase et raison l'une sous l'autre à droite.
-- **Coupures du japonais** (`src/site/japonais.js`) : « 〜 » reste avec le mot qui suit, はい avec sa virgule. Écrire 〜 (U+301C), pas ～.
+- **Coupures du japonais** (`src/site/japonais.js`) : « 〜 » et « × » (devant une phrase fautive) restent avec le mot qui suit, はい avec sa virgule. Écrire 〜 (U+301C), pas ～.
 - **Réglage de l'aide** : nommé par `page.libelleForme` dans le menu « Affichage » ; le mode d'emploi doit le citer mot pour mot (vérifié par `tests/lecon.spec.js`).
 
 **Donner ce design à une leçon** (toute nouvelle leçon le prend) :
@@ -235,6 +235,8 @@ Options d'un générateur : `cells:["ligne|colonne"]` déclare la case de la car
 Un générateur peut servir **plusieurs thèmes** : `series:{all:1,na:1,gd:2}` donne son poids dans la série de chaque thème et dans le mur (`all`) ; absent ou 0, il n'y sort jamais. L'exercice porte alors le thème de la série qui l'a tiré, et `t` dans le mur. Exemple : `src/lecons/conjugaison-n5/donnees.js` (un générateur par case « famille de verbes × forme » ; 帰る au négatif sert les séries « Négation » et « Faux ichidan »).
 
 `fabrique` renvoie un objet au format d'un champ (`type:"champ"`), d'un QCM (`type:"qcm"`, `o`, `e`) ou d'un ordre (`type:"ordre"`, `fr`, `ch`). Un champ accepte aussi `chips` (étiquettes au-dessus de l'énoncé) et `diag(réponse)` (rappel ciblé calculé par la leçon ; `null` : rappel habituel). Un QCM à ordre fixe (`ordreFixe:true`) peut donner le rang de la bonne réponse avec `juste` (0 par défaut). Outils : `O.formes(W)`, `O.fill(gabarit, formes)`, `O.pioche(filtre, deja)`, `O.mots(filtre)`, `O.rnd`, `O.shuffle`, `O.regle(W, jeton)`, `O.kana`, `O.kanji`.
+
+**Leçons d'usage d'un verbe ou d'un mot** (`suru-yaru`, `usages-suru`, `usages-yaru`, `ouvrir-aku-hiraku`, `usages-kekkou`) : leurs générateurs partent de tables « nom + verbe + français » et partagent `src/lecons/outils-usages.js` : conjuguer un verbe de table (`met`), tirer une ligne pas encore vue (`tire`), composer les options d'un QCM (`choix`), un champ dont le début et la fin disparaissent quand l'aide est masquée (`trou`), avec les graphies qu'un clavier propose (`graphies` : 下さい, 3時), la même action dans dix phrases (`PATRONS`, `champVerbe`, `choixVerbe`).
 
 ## La page de démonstration (`demo-combinaisons-lettres`)
 
@@ -436,7 +438,7 @@ Contrôle après modification : répondre faux à quelques exercices, recharger 
 
 ## Furigana
 
-`niveau: "N5"` : furigana sur les kanji hors liste N5. `niveau: "N4"` (ou N3, N2) : hors listes N5 et N4. Pour N3 et N2, ajouter les kanji supposés connus dans `kanjiConnus`, sinon ils gardent leurs furigana. Fred peut toujours choisir « partout » ou « aucun ».
+`niveau: "N5"` : furigana sur les kanji hors liste N5. `niveau: "N4"` (ou N3, N2) : hors listes N5 et N4. Pour N3 et N2, ajouter les kanji supposés connus dans `kanjiConnus`, sinon ils gardent leurs furigana. Quelques lectures inattendues d'un kanji connu (行う, 外す, 間に合う…) gardent aussi les leurs : liste `LECTURES_A_PART` de `src/moteur/texte.js`. Fred peut toujours choisir « partout » ou « aucun ».
 
 ## Écrans et design (règles permanentes de Fred)
 

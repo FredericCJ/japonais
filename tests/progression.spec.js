@@ -21,6 +21,12 @@ const SUIVI = {
   "indefinis-n5": [ligne(0, 11, 29), 29],
   "questions-reponses-n5": [ligne(1, 28, 22), 22],
   "comparaison-yori": [ligne(1, 19, 24), 24],
+  // leçons parues après la sauvegarde
+  "suru-yaru": ["Pas encore commencée", 0],
+  "usages-suru": ["Pas encore commencée", 0],
+  "usages-yaru": ["Pas encore commencée", 0],
+  "ouvrir-aku-hiraku": ["Pas encore commencée", 0],
+  "usages-kekkou": ["Pas encore commencée", 0],
   "demo-combinaisons-lettres": [ligne(1, 14, 25), 25],
 };
 const ATTENDU = {
@@ -49,7 +55,7 @@ test("l'import redonne les totaux et les lignes de suivi", async ({ page }) => {
   expect(await releve(page)).toEqual(ATTENDU);
 });
 
-for (const id of EXERCICES) {
+for (const id of EXERCICES.filter((p) => SUIVI[p][1])) { // celles de la sauvegarde
   test(`après import, les compteurs de ${id}`, async ({ page }) => {
     await importer(page, SAUVEGARDE);
     await ouvrir(page, id);
