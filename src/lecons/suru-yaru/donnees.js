@@ -117,7 +117,7 @@ const G_ANT={id:"g-antenne",t:"ya",cat:"ecrire",poids:1.1,cells:["pr|ecr"],fabri
   const x=tire(O,EMISSIONS,deja),q=O.rnd(3)===0;
   return trou(O,{q:"Traduis (poli, avec やる) : "+frS(q?"Est-ce qu'il y a "+x.fr+" "+x.lfr+" en ce moment ?":"En ce moment, il y a "+x.fr+" "+x.lfr+"."),debut:"[今|いま]、"+x.lieu+x.j+"を",
     rep:["やっています","やってます"],fin:q?"か。":"。",e:"Ce qui passe à l'écran ou à l'antenne : 〜をやっている.",indice:"« Passer, être à l'affiche » : やる, à la forme ています.",
-    pieges:[["(^|を)して","Pour un programme : やる, pas する."],["あり","Juste, mais on demande やる : やっています."]]});
+    pieges:[["(^|を)して","Pour un programme : やる, pas する."],["あり","On demande やる : 〜をやっています."]]});
 }};
 // se proposer, demander : à qui tu parles
 const SERVICES=[["コピー","des copies"],["[予約|よやく]","de la réservation"],["[準備|じゅんび]","des préparatifs"],["[掃除|そうじ]","du ménage"],["[説明|せつめい]","des explications"],["[片付|かたづ]け","du rangement"]];

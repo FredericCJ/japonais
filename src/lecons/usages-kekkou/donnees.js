@@ -13,7 +13,7 @@
    Carte de maîtrise : une ligne par notion, une colonne par type d'exercice.
    Outils communs : ../outils-usages.js. Format : GUIDE.md.
    ===================================================================== */
-import {met,pick,tire,jpS,frS,trou,de} from "../outils-usages.js";
+import {met,pick,tire,jpS,frS,trou,de,reJ} from "../outils-usages.js";
 
 const K="[結構|けっこう]",KD=K+"です"; // accepte けっこう et 結構
 
@@ -93,7 +93,7 @@ const DEGRES=[
 ];
 const G_DOSE={id:"g-dose",t:"ad",cat:"nuance",poids:1.3,cells:["nu|ch"],fabrique:(O,deja)=>{
   const [d,a,s,fa]=tire(O,DOSES,deja),k=O.rnd(2)?0:1+O.rnd(3),dit=x=>d+x[0]+x[1](a)+"です。",b=DEGRES[k];
-  return {type:"qcm",q:"Quelle phrase dit : "+frS(s+" "+b[2]+" "+fa+(k?"":", plus que prévu")+"."),o:[dit(b)].concat(DEGRES.filter(x=>x!==b).map(x=>[dit(x),x[3]])),e:b[3]};
+  return {type:"qcm",q:"Quelle phrase dit : "+frS(s+" "+b[2]+" "+fa+(k?"":", plus que prévu")+".")+" ?",o:[dit(b)].concat(DEGRES.filter(x=>x!==b).map(x=>[dit(x),x[3]])),e:b[3]};
 }};
 const G_ORD_ADJ={id:"g-ord-adj",t:"ad",cat:"ordre",poids:1,cells:["ad|ord"],fabrique:(O,deja)=>{
   const [d,fr,a]=tire(O,ADJ,deja);return {type:"ordre",fr,ch:[d,"けっこう",a,"です"],intrus:["けっこうな"],e:"けっこう, sans な, juste avant l'adjectif."};
@@ -114,7 +114,7 @@ const G_CHOSE={id:"g-chose",t:"re",cat:"ecrire",poids:1.6,cells:["re|ecr"],serie
   const x=tire(O,OFFRES,deja),q=x[1];
   return souple(O,trou(O,{q:"On te demande : "+jpS("「"+q+"」")+"<br>Refuse en nommant la chose, avec けっこう.",debut:"いえ、",rep:noms(x).flatMap(n=>[n+"は"+KD,n+"はもう"+KD,"もう"+n+"は"+KD,n+"なしで"+KD]),fin:"。",
     e:"Chose + は + けっこうです : je m'en passe.",indice:"Reprends le mot, ajoute は, puis けっこうです.",
-    pieges:[[SUFFIT_ICI,"で : « cela me suffit ». Pour refuser : は."],["[がを](けっこう|結構)","On écarte une chose avec は."],["^(いえ|いいえ)?(もう)?(けっこう|結構)","Poli, mais nomme la chose : …は."],["いりません|大丈夫|いいです","Correct, mais on demande けっこう."],[SANS_PARTICULE,"À l'oral, は tombe parfois. Ici, écris-le."]]}),[[/^いえ、/,"","いいえ、","あ、"]]);
+    pieges:[[SUFFIT_ICI,"で : « cela me suffit ». Pour refuser : は."],["[がを](けっこう|結構)","On écarte une chose avec は."],["^(いえ|いいえ)?(もう)?(けっこう|結構)","Poli, mais nomme la chose : …は."],["は(いりません|大丈夫|いいです)|^(いえ|いいえ|あ)?(いりません|大丈夫です|いいです)$","Correct, mais on demande : chose + は + けっこうです."],[SANS_PARTICULE,"À l'oral, は tombe parfois. Ici, écris-le."]]}),[[/^いえ、/,"","いいえ、","あ、"]]);
 }};
 const G_POLI={id:"g-poli",t:"re",cat:"ecrire",poids:1,cells:["re|tr"],fabrique:(O,deja)=>{
   const x=tire(O,OFFRES,deja),n=x[0];
@@ -142,7 +142,7 @@ const SUFFIT=[
 const G_SUFFIT={id:"g-suffit",t:"ac",cat:"ecrire",poids:1.2,cells:["ac|ecr"],fabrique:(O,deja)=>{
   const [n,fr]=tire(O,SUFFIT,deja);
   return souple(O,trou(O,{q:"Traduis (poli), avec けっこう : "+frS(fr),debut:n,rep:["で"+KD,"でも"+KD].concat(/つ$/.test(n)?["だけで"+KD]:[]),fin:"。",e:"Nom + で + けっこうです : cela me suffit, cela me va.",indice:"La particule de « avec ça, c'est bon », puis けっこうです.",
-    pieges:[["は(けっこう|結構)","は écarte : « je m'en passe »."],["[がを](けっこう|結構)","Ce qui suffit prend で."],["^(けっこう|結構)|[^はでがをも](けっこう|結構)","Il manque la particule."],["いい|大丈夫|かまい","Correct aussi, mais on demande けっこう."]]}),[[/^お(?=\[水)/,""],[/^\[一\|ひと\]つ/,"[一|ひと]つだけ","[一|いっ][個|こ]","[一|いっ][個|こ]だけ"],[/^カード/,"クレジットカード"],[/^この/,"その","こちらの"]]);
+    pieges:[["は(けっこう|結構)","は écarte : « je m'en passe »."],["[がを](けっこう|結構)","Ce qui suffit prend で."],["^(けっこう|結構)|[^はでがをも](けっこう|結構)","Il manque la particule."],["がいい","が : « c'est mon choix ». Ici, cela te suffit : で."],["(^|"+reJ(n)+")でも?(いい|大丈夫|かまい)","Correct aussi, mais on demande けっこう."]]}),[[/^お(?=\[水)/,""],[/^\[一\|ひと\]つ/,"[一|ひと]つだけ","[一|いっ][個|こ]","[一|いっ][個|こ]だけ"],[/^カード/,"クレジットカード"],[/^この/,"その","こちらの"]]);
 }};
 const ACTES=[
   ["[先|さき]に",["[帰|かえ]る","g"],"partir avant les autres"],["ここで",["[待|ま]つ","g"],"attendre ici"],["[写真|しゃしん]を",["[撮|と]る","g"],"prendre des photos"],
@@ -158,7 +158,7 @@ const G_PERMET={id:"g-permet",t:"ac",cat:"ecrire",poids:1.7,cells:["pe|ecr"],ser
   const [o,v,fr]=tire(O,ACTES,deja),non=O.rnd(2),B=[met(v,non?"{A}なくて":"{TE}")].concat(poli(v,non));
   return souple(O,trou(O,{q:"Traduis (poli), avec けっこう : "+frS(non?"Inutile "+de(fr)+".":"Vous pouvez "+fr+"."),debut:o,rep:B.flatMap(b=>[b+"も"+KD,b+KD]),fin:"。",
     e:non?"Forme en なくて(も) + けっこうです : inutile de…":"Forme て(も) + けっこうです : vous pouvez…",indice:non?"Forme ない → なくて(も), puis けっこうです.":"Forme て (+ も), puis けっこうです.",
-    pieges:[non?["^(?!.*なく)","« Inutile de » : passe par la forme ない → なくて(も)."]:["なくて","« Vous pouvez » : la forme て, sans ない."],["いいです|かまいません|大丈夫","Correct aussi, mais on demande けっこう."]]}),[[/を/,"は",""]].concat(non?[[/^(\[明日\|あした\]|\[今\|いま\]|\[全部\|ぜんぶ\])/,"$1は"]]:[]));
+    pieges:[non?["^(?!.*なく)","« Inutile de » : passe par la forme ない → なくて(も)."]:["なくて","« Vous pouvez » : la forme て, sans ない."],["("+B.map(reJ).join("|")+")も?(いいです|かまいません|大丈夫)","Correct aussi, mais on demande けっこう."]]}),[[/を/,"は",""]].concat(non?[[/^(\[明日\|あした\]|\[今\|いま\]|\[全部\|ぜんぶ\])/,"$1は"]]:[]));
 }};
 // で : ça suffit ; が : c'est mon choix ; は : je m'en passe
 const BOISSONS=[["お[水|みず]","de l'eau","d'eau"],["お[茶|ちゃ]","du thé","de thé"],["コーヒー","du café","de café"],["パン","du pain","de pain"],["ビール","de la bière","de bière"],["スープ","de la soupe","de soupe"]];
@@ -166,7 +166,7 @@ const G_TROIS={id:"g-trois",t:"ac",cat:"nuance",poids:1.5,cells:["ac|ch"],series
   const [n,du,p]=tire(O,BOISSONS,deja),k=O.rnd(3);
   const D=[[n+"でけっこうです。","で : « ça me suffira »."],[n+"がいいです。","が : « c'est ce que je voudrais »."],[n+"はけっこうです。","は : « je m'en passe »."],["けっこうな"+n+"です。","けっこうな + nom : un compliment."]];
   const fr=["On me propose mieux, mais "+du+" me suffira.","C'est "+du+" que je voudrais.","Pas "+p+", merci."][k];
-  return {type:"qcm",q:"Quelle phrase dit : "+frS(fr),o:[D[k][0]].concat(D.filter((x,i)=>i!==k)),e:"で : ça suffit ; が : je choisis ; は : je m'en passe."};
+  return {type:"qcm",q:"Quelle phrase dit : "+frS(fr)+" ?",o:[D[k][0]].concat(D.filter((x,i)=>i!==k)),e:"で : ça suffit ; が : je choisis ; は : je m'en passe."};
 }};
 const G_ORD_PERM={id:"g-ord-perm",t:"ac",cat:"ordre",poids:1,cells:["pe|ord"],fabrique:(O,deja)=>{
   const [o,v,fr]=tire(O,ACTES,deja),non=O.rnd(2);
@@ -407,7 +407,7 @@ champs:[
   /* ----- Thème 4 ----- */
   ["c-am1","am","Change une particule pour <b>accepter</b> :<br>"+jpS("コピーはけっこうです。"),"","。",["コピーで"+KD,"コピーでも"+KD,"はい、コピーで"+KD],"は → で : « une copie, c'est parfait ».",{cell:"am|tr",pieges:[["コピーは","は écarte encore la copie."],["コピー[がも]","La particule qui accepte : で."]]}],
   ["c-am2","am","Change une particule pour <b>refuser</b> :<br>"+jpS("ジュースでけっこうです。"),"","。",["ジュースは"+KD],"で → は : « pas de jus, merci ».",{cell:"am|tr",pieges:[["ジュースで","で : « un jus, ça me suffit »."],["ジュース[がも]","La particule qui écarte : は."]]}],
-  ["c-am3","am",jpS("「カードでもいいですか。」")+"<br>« Oui, très bien. » (avec けっこう)","はい、","。",[KD,"カードで"+KD,"カードでも"+KD,"それで"+KD,"もちろん"+KD,"もちろん、カードでも"+KD,"カードで[払|はら]っても"+KD,"クレジットカードで"+KD],"Après une demande d'accord, けっこうです = oui.",{cell:"am|ecr",pieges:[["は(けっこう|結構)","は : « pas de carte, merci »."],["いいです|大丈夫","Correct aussi, mais on demande けっこう."]]}],
+  ["c-am3","am",jpS("「カードでもいいですか。」")+"<br>« Oui, très bien. » (avec けっこう)","はい、","。",[KD,"カードで"+KD,"カードでも"+KD,"それで"+KD,"もちろん"+KD,"もちろん、カードでも"+KD,"カードで[払|はら]っても"+KD,"クレジットカードで"+KD],"Après une demande d'accord, けっこうです = oui.",{cell:"am|ecr",pieges:[["は(けっこう|結構)","は : « pas de carte, merci »."],["^(はい|もちろん)?(カードでも?)?(いいです|大丈夫)","Correct aussi, mais on demande けっこう."]]}],
   ["c-am4","am",jpS("「お[手伝|てつだ]いしましょうか。」")+"<br>« Non merci. » (avec けっこう)","いえ、","。",[KD,"もう"+KD,"お[手伝|てつだ]いは"+KD,"[手伝|てつだ]いは"+KD,"[一人|ひとり]でできますので、"+KD,"[一人|ひとり]でできますから、"+KD,KD+"。[一人|ひとり]でできます",KD+"。[一人|ひとり]でできますから","[一人|ひとり]で"+KD,"このままで"+KD,"[一人|ひとり]でできるので、"+KD,"[自分|じぶん]でできますので、"+KD,"[一人|ひとり]で[大丈夫|だいじょうぶ]ですので、"+KD,"ありがとうございます。"+KD,KD+"。ありがとうございます","[手伝|てつだ]っていただかなくても"+KD],"Après une offre, けっこうです = non.",{cell:"am|ecr",pieges:[["(手伝い|てつだい)で(けっこう|結構)","で : « un coup de main me suffit ». Pour refuser : は."],["^(?!.*(けっこう|結構)).*(いり|大丈夫|いいです)","Correct aussi, mais on demande けっこう."]]}],
   ["c-am5","am","On te harcèle de questions. « Ça suffit ! » (もう, けっこう, sans です)","","！",["もう"+K,"もう"+K+"だ"],"もうけっこう！ : ton sec, l'agacement.",{nuance:1,cell:"am|ecr",pieges:[["です","Le ton sec : sans です."],["^(けっこう|結構)","Ajoute もう : « désormais, assez »."]]}],
   ["c-am6","am","Le vendeur n'a pas compris ton けっこうです. Dis « Je n'en ai pas besoin. »","すみませんが、","。",["いりません","[必要|ひつよう]ありません","[必要|ひつよう]ないです","いらないです","いらないんです","[必要|ひつよう]ではありません","[必要|ひつよう]じゃありません","[必要|ひつよう]じゃないです","いらないという[意味|いみ]です","[必要|ひつよう]ないんです","[必要|ひつよう]はありません","いりませんので","[必要|ひつよう]ありませんので"],"いりません : aucun doute possible.",{nuance:1,cell:"am|ecr",indice:"いる (avoir besoin), au négatif poli.",pieges:[["けっこう|結構","Justement, il n'a pas compris : sois plus clair."],["いません$","Avoir besoin : いる → いりません."]]}],
