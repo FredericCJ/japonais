@@ -44,7 +44,7 @@
   ruby{ruby-align:center} /* une lecture longue n'écarte pas les kanji (東京, 観光客) */
   /* mot court : entier dans le texte courant ; coupé seulement s'il déborderait sa ligne */
   .ja-court{word-break:keep-all;overflow-wrap:break-word}
-  .ja-lie{white-space:nowrap} /* « 〜 » et son mot, はい devant une virgule */
+  .ja-lie{white-space:nowrap} /* « 〜 » ou « × » et son mot, はい devant une virgule */
   rt{font-size:.5em;letter-spacing:0;line-height:1.3;user-select:none}
   ruby.suite>rt{padding-left:.3em} /* deux mots voisins (一番忙しい) : leurs lectures ne se touchent pas */
   .furi-connu ruby.connu rt,.furi-none rt{display:none}

@@ -160,7 +160,7 @@ const COUPURES = async () => {
         const a = lettres[i - 1], b = lettres[i];
         if (!a.y || !b.y || b.y.top < a.y.bottom - 2) continue; // même ligne, ou coupure à une espace
         const suite = lettres.slice(i, i + 2).map((x) => x.c).join("");
-        if (a.c === "〜" || /[」』）。、？！ょゃゅっー]/.test(b.c) || (a.c === "は" && suite === "い、"))
+        if (/[〜×]/.test(a.c) || /[」』）。、？！ょゃゅっー]/.test(b.c) || (a.c === "は" && suite === "い、"))
           fautes.push(`${t} : ${lettres.slice(Math.max(0, i - 8), i).map((x) => x.c).join("")} | ${lettres.slice(i, i + 8).map((x) => x.c).join("")}`);
       }
     }
@@ -270,7 +270,7 @@ for (const id of LECONS) {
     await tableauxTenus(page, id);
   });
 
-  // le navigateur couperait après « 〜 », au milieu de はい, ou devant une ponctuation quand un mot dépasse sa colonne
+  // le navigateur couperait après « 〜 », après le « × » d'une phrase fautive, au milieu de はい, ou devant une ponctuation quand un mot dépasse sa colonne
   test(`${id} : le japonais de la leçon ne se coupe pas n'importe où`, async ({ page }) => {
     test.slow();
     for (const [width, screen] of [[1920, "24"], [1440, "14 à 150 %"], [703, "demi-écran"]]) {
