@@ -83,9 +83,9 @@
   .theme-suite a:hover span{text-decoration:underline;text-underline-offset:.2em}
   .theme-suite a span{color:var(--accent)}
   .theme-suite small{font-size:.82rem;font-weight:400;color:var(--encre-2)}
-  .theme-suite .avant span::before{content:"◂ "}
+  .theme-suite .avant>span::before{content:"◂ "}
   .theme-suite .apres{margin-left:auto;text-align:right}
-  .theme-suite .apres span::after{content:" ▸"}
+  .theme-suite .apres>span::after{content:" ▸"}
   .theme-suite a[hidden]{display:none}
 
   /* ---------- panneau ---------- */
