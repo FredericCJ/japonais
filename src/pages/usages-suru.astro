@@ -12,7 +12,7 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
 <PageEntrainement
   id="usages-suru"
   titre={"Tous les usages de する : faire, porter, coûter, choisir, sentir"}
-  description={"Page d'entraînement en français sur tous les usages de する : activités et « faire » français sans する (写真を撮る, 並ぶ), accidents et mots d'état (けがをする, びっくりする), perceptions (音がする, 気がする), apparence et accessoires (青い目をしている, マスクをする), changer et choisir (短くする, コーヒーにする), décider et essayer (ことにする, ようとする), prix et grammaire (三万円する, お〜する). Exercices corrigés, nuances, carte de maîtrise."}
+  description={"Page d'entraînement en français sur tous les usages de する : activités et « faire » français sans する (写真を撮る, 並ぶ), accidents et mots d'état (けがをする, びっくりする), perceptions (音がする, 気がする), apparence et accessoires (青い目をしている, マスクをする), changer et choisir (短くする, コーヒーにする), demander, décider et essayer (どうする, ことにする, ようとする), prix et grammaire (三万円する, お〜する). Exercices corrigés, nuances, carte de maîtrise."}
   h1={"Tous les usages de する&nbsp;: faire, porter, coûter, choisir, sentir"}
   chapeau={"する veut dire « faire », mais aussi mettre une bague (<span class=\"jp\">[指輪|ゆびわ]をする</span>), coûter 50 000 yens (<span class=\"jp\">[五万円|ごまんえん]する</span>), choisir un plat (<span class=\"jp\">カレーにする</span>) ou sentir bon (<span class=\"jp\">いいにおいがする</span>). Cette page range tous ces emplois en sept thèmes. Elle te montre aussi les « faire » français qui se disent sans する : une photo, la queue, un rêve."}
   debut="#principe"
@@ -27,7 +27,7 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
     <li><b>Jour 1.</b> Lis «&nbsp;Le principe&nbsp;», puis le thème 1&nbsp;: les activités, et les «&nbsp;faire&nbsp;» français qui se disent sans する.</li>
     <li><b>Jour 2.</b> Thème 2 (ce qui t'arrive, les mots d'état) et thème 3 (〜がする, les expressions avec [気|き]).</li>
     <li><b>Jour 3.</b> Thème 4 (décrire, porter) et thème 5 (changer, choisir).</li>
-    <li><b>Jour 4.</b> Thème 6 (décider, essayer) et thème 7 (prix, durée, grammaire).</li>
+    <li><b>Jour 4.</b> Thème 6 (que faire, décider, essayer) et thème 7 (prix, durée, grammaire).</li>
     <li><b>Jours suivants.</b> Va dans «&nbsp;S'entraîner&nbsp;»&nbsp;: tout y est mélangé, comme dans une vraie conversation. «&nbsp;Progression&nbsp;» montre tes points faibles&nbsp;; un clic sur une case de la carte lance une série ciblée.</li>
     <li><b>Quand ça devient facile.</b> Dans «&nbsp;Affichage&nbsp;», passe «&nbsp;Aide (début et fin de phrase)&nbsp;» sur «&nbsp;masquée&nbsp;»&nbsp;: tu écris alors la phrase entière.</li>
   </ul>
@@ -45,6 +45,7 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
     <tr><td>〜く, 〜に</td><td>changer, choisir, traiter d'une certaine façon</td><td class="jp">[短|みじか]くする</td></tr>
     <tr><td>ことに, ように</td><td>décider, veiller à</td><td class="jp">[行|い]くことにする</td></tr>
     <tr><td>volitif + と</td><td>tenter, être sur le point de</td><td class="jp">[開|あ]けようとする</td></tr>
+    <tr><td>どう, そう, こう</td><td>quoi faire, faire ainsi, faire comme ceci</td><td class="jp">どうする？</td></tr>
     <tr><td>un prix, une durée, sans を ni が</td><td>coûter&nbsp;; le temps passe</td><td class="jp">[五万円|ごまんえん]する</td></tr>
   </table></div>
   <ul>
@@ -89,6 +90,15 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <tr><td>il fait froid, ça fait mal</td><td class="jp">[寒|さむ]い、[痛|いた]い</td><td>un adjectif suffit</td></tr>
       <tr><td>ça fait mille yens</td><td class="jp">[千円|せんえん]です</td><td>です suffit</td></tr>
     </table></div>
+    <h3>3. Avec quelqu'un&nbsp;: に, と ou を&nbsp;?</h3>
+    <p>«&nbsp;Appeler un ami&nbsp;», «&nbsp;épouser quelqu'un&nbsp;»&nbsp;: le français ne met rien devant la personne, le japonais choisit une particule.</p>
+    <div class="tw"><table>
+      <tr><th>La personne…</th><th>Particule</th><th>Exemples</th></tr>
+      <tr><td>reçoit ce que tu fais</td><td class="jp">に</td><td class="jp">[友達|ともだち]に[電話|でんわ]する、[先生|せんせい]に[質問|しつもん]する</td></tr>
+      <tr><td>le fait avec toi, à deux</td><td class="jp">と</td><td class="jp">[彼女|かのじょ]と[結婚|けっこん]する、[弟|おとうと]とけんかする</td></tr>
+      <tr><td>est l'objet de ton geste</td><td class="jp">を</td><td class="jp">[友達|ともだち]を[招待|しょうたい]する、お[客|きゃく]さんを[案内|あんない]する</td></tr>
+    </table></div>
+    <p><span class="jp">[友達|ともだち]と[電話|でんわ]する</span> se dit aussi&nbsp;: vous parlez au téléphone, peu importe qui a appelé.</p>
     <div class="drill" data-topic="fa" data-n="14" data-title="Application : する, ou un autre verbe ?"></div>
   </div>
 
@@ -108,7 +118,7 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <div class="sit"><div class="quand">Au bureau, il te faut une copie</div><div class="dit">これ、コピーしてもらえますか。</div><div class="pourquoi">Mot anglais + する.</div></div>
     </div>
 
-    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[写真|しゃしん]をする</span>, <span class="jp">×[夢|ゆめ]をする</span>, <span class="jp">×[列|れつ]をする</span>&nbsp;: calques du français. <span class="jp">×[漢字|かんじ]を[練習|れんしゅう]をする</span>&nbsp;: deux を pour un seul verbe. <span class="jp">×[寒|さむ]いをする</span>&nbsp;: le temps qu'il fait est un adjectif.</p></div>
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[写真|しゃしん]をする</span>, <span class="jp">×[夢|ゆめ]をする</span>, <span class="jp">×[列|れつ]をする</span>&nbsp;: calques du français. <span class="jp">×[漢字|かんじ]を[練習|れんしゅう]をする</span>&nbsp;: deux を pour un seul verbe. <span class="jp">×[寒|さむ]いをする</span>&nbsp;: le temps qu'il fait est un adjectif. <span class="jp">×[友達|ともだち]を[電話|でんわ]する</span>&nbsp;: 〜に[電話|でんわ]する.</p></div>
 
     <div class="drill" data-topic="fa" data-mode="nuance" data-n="8" data-title="Nuances : faire, mais avec quel mot ?"></div>
   </div>
@@ -124,8 +134,10 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <tr><td>Santé</td><td class="jp">けがをする、やけどをする</td><td class="jp">[風邪|かぜ]をひく、[熱|ねつ]が[出|で]る</td></tr>
       <tr><td>Le corps</td><td class="jp">くしゃみをする、せきをする、あくびをする</td><td class="jp">[汗|あせ]をかく、いびきをかく</td></tr>
       <tr><td>Ratés</td><td class="jp">[寝坊|ねぼう]する、[忘|わす]れ[物|もの]をする、[損|そん]をする</td><td class="jp">[乗|の]り[遅|おく]れる、[恥|はじ]をかく</td></tr>
+      <tr><td>Un moment vécu</td><td class="jp">[怖|こわ]い[思|おも]いをする、いやな[思|おも]いをする</td><td class="jp">ひどい[目|め]にあう</td></tr>
     </table></div>
     <p>くしゃみ et せき «&nbsp;sortent&nbsp;» aussi tout seuls&nbsp;: <span class="jp">くしゃみが[出|で]る</span>, <span class="jp">せきが[出|で]る</span>. C'est ce qu'on dit d'un symptôme.</p>
+    <p><span class="jp">[怖|こわ]い[思|おも]いをする</span>&nbsp;: vivre un moment effrayant. <span class="jp">いやな[思|おも]いをする</span>&nbsp;: un moment désagréable. <span class="jp">ひどい[目|め]にあう</span>&nbsp;: passer un sale quart d'heure.</p>
     <h3>Les mots d'état + する, sans を</h3>
     <div class="tw"><table>
       <tr><th>Mot</th><th>Sens</th><th>Quand le dire</th></tr>
@@ -145,6 +157,14 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <li>Un état qui <b>dure</b> se dit au présent&nbsp;: <span class="jp">ドキドキする</span>, <span class="jp">いらいらする</span>.</li>
       <li>Devant un nom, した&nbsp;: <span class="jp">しっかりした[人|ひと]</span>, une personne sérieuse.</li>
     </ul>
+    <h3>À dire à quelqu'un</h3>
+    <div class="tw"><table>
+      <tr><th>Tu dis</th><th>En français</th><th>Quand</th></tr>
+      <tr><td class="jp">しっかりして！</td><td>Tiens bon&nbsp;! Ressaisis-toi&nbsp;!</td><td>quelqu'un panique ou se trouve mal</td></tr>
+      <tr><td class="jp">じっとしていて。</td><td>Ne bouge pas.</td><td>tu retires une écharde</td></tr>
+      <tr><td class="jp">ちゃんとしなさい。</td><td>Tiens-toi bien.</td><td>un enfant fait le fou à table</td></tr>
+      <tr><td class="jp">そっとしておいて。</td><td>Laisse-moi tranquille.</td><td>tu as besoin d'être seul</td></tr>
+    </table></div>
     <div class="drill" data-topic="ev" data-n="12" data-title="Application : accidents, ratés, émotions"></div>
   </div>
 
@@ -258,6 +278,7 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <tr><td>cravate, ceinture de sécurité</td><td class="jp"><b>する</b>、[締|し]める</td><td class="jp">[外|はず]す、[取|と]る</td></tr>
       <tr><td>masque, gants, bague, montre</td><td class="jp"><b>する</b>、つける</td><td class="jp">[外|はず]す、[取|と]る</td></tr>
       <tr><td>écharpe</td><td class="jp"><b>する</b>、[巻|ま]く</td><td class="jp">[取|と]る、[外|はず]す</td></tr>
+      <tr><td>couvercle</td><td class="jp"><b>する</b>、[閉|し]める</td><td class="jp">[取|と]る、[開|あ]ける</td></tr>
     </table></div>
     <p><b>Mettre</b>, c'est する. <b>Porter</b>, en ce moment, c'est している&nbsp;: <span class="jp">[指輪|ゆびわ]をしている</span>, <span class="jp">コートを[着|き]ている</span>. Ne pas porter&nbsp;: <span class="jp">ネクタイをしていない</span>.</p>
     <div class="drill" data-topic="ap" data-n="14" data-title="Application : faire un portrait, s'habiller"></div>
@@ -300,6 +321,7 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <tr><td>adjectif en い → 〜く</td><td class="jp">[部屋|へや]を[明|あか]るくする</td><td>éclairer la pièce</td></tr>
       <tr><td>adjectif en な → 〜に</td><td class="jp">[説明|せつめい]を[簡単|かんたん]にする</td><td>simplifier l'explication</td></tr>
       <tr><td>nom → 〜に</td><td class="jp">ピザを[半分|はんぶん]にする</td><td>couper la pizza en deux</td></tr>
+      <tr><td>A を B に, faire de A un B</td><td class="jp">[漫画|まんが]を[映画|えいが]にする</td><td>tirer un film d'un manga</td></tr>
       <tr><td>ton choix → 〜に</td><td class="jp">カレーにする</td><td>prendre le curry</td></tr>
     </table></div>
     <p>いい fait <span class="jp">よくする</span>. きれい et [嫌|きら]い finissent en い, mais ce sont des adjectifs en な&nbsp;: <span class="jp">きれいにする</span>.</p>
@@ -318,6 +340,17 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <tr><td class="jp">ばかにする</td><td>se moquer de, mépriser</td><td class="jp">ばかにしないで。</td></tr>
       <tr><td class="jp">[静|しず]かにする</td><td>faire silence</td><td class="jp">[静|しず]かにしてください。</td></tr>
       <tr><td class="jp">[自由|じゆう]にする</td><td>faire comme on veut</td><td class="jp">ご[自由|じゆう]にどうぞ。</td></tr>
+    </table></div>
+    <h3>Formules en 〜にする</h3>
+    <div class="tw"><table>
+      <tr><th>Formule</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">いい[加減|かげん]にする</td><td>arrêter d'exagérer</td><td class="jp">いい[加減|かげん]にしなさい！</td></tr>
+      <tr><td class="jp">[好|す]きにする</td><td>faire à son idée</td><td class="jp">[好|す]きにしていいよ。</td></tr>
+      <tr><td class="jp">あとにする</td><td>remettre à plus tard</td><td class="jp">その[話|はなし]はあとにしよう。</td></tr>
+      <tr><td class="jp">[一人|ひとり]にする</td><td>laisser seul</td><td class="jp">[一人|ひとり]にしないで。</td></tr>
+      <tr><td class="jp">[本気|ほんき]にする</td><td>prendre au sérieux</td><td class="jp">[冗談|じょうだん]だよ。[本気|ほんき]にしないで。</td></tr>
+      <tr><td class="jp">[耳|みみ]にする、[目|め]にする</td><td>entendre, entendre parler de&nbsp;; voir</td><td class="jp">よく[耳|みみ]にする[名前|なまえ]だ。</td></tr>
+      <tr><td class="jp">[口|くち]にする</td><td>dire&nbsp;; manger</td><td class="jp">その[言葉|ことば]は[口|くち]にしないで。</td></tr>
     </table></div>
     <div class="drill" data-topic="ch" data-n="14" data-title="Application : rendre, devenir, choisir"></div>
   </div>
@@ -351,7 +384,7 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
 
 <section id="decider" data-t="de">
   <div class="kicker">Thème 6</div>
-  <h2>Décider, veiller à, essayer</h2>
+  <h2>Que faire, décider, essayer</h2>
   <div class="cours">
     <p>Après un verbe, <b>こと</b>, <b>よう</b> ou le volitif, する parle de tes projets. La logique du thème 5 tient toujours&nbsp;: <b>する</b>, c'est toi qui décides&nbsp;; <b>なる</b>, ça se décide, ça devient.</p>
     <div class="tw"><table>
@@ -369,6 +402,18 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <li>Devant ことに et ように&nbsp;: la forme du dictionnaire ou la forme ない. Devant とする&nbsp;: le volitif, <span class="jp">[開|あ]けよう</span>, <span class="jp">[飲|の]もう</span>.</li>
       <li>〜ようとしない, à propos de quelqu'un d'autre, veut dire «&nbsp;refuser de, ne même pas essayer&nbsp;»&nbsp;: <span class="jp">[猫|ねこ]が[薬|くすり]を[飲|の]もうとしない</span>.</li>
     </ul>
+    <h3>どう, そう, こう + する</h3>
+    <div class="tw"><table>
+      <tr><th>Tu dis</th><th>Idée</th><th>Exemple</th></tr>
+      <tr><td class="jp">どうする？</td><td>on fait quoi&nbsp;? un choix à faire</td><td class="jp">[雨|あめ]だね。どうする？</td></tr>
+      <tr><td class="jp">どうした？、どうしたの？</td><td>qu'est-ce qui t'arrive&nbsp;?</td><td class="jp">[顔色|かおいろ]が[悪|わる]いよ。どうしたの？</td></tr>
+      <tr><td class="jp">どうしよう</td><td>que faire&nbsp;? pris au dépourvu</td><td class="jp">どうしよう、[鍵|かぎ]がない。</td></tr>
+      <tr><td class="jp">どうすればいい？</td><td>comment faire&nbsp;?</td><td class="jp">[切符|きっぷ]を[買|か]うには、どうすればいいですか。</td></tr>
+      <tr><td class="jp">どうしてる？</td><td>comment vas-tu, que deviens-tu&nbsp;?</td><td class="jp">[久|ひさ]しぶり。[最近|さいきん]、どうしてる？</td></tr>
+      <tr><td class="jp">そうする</td><td>faire ce qu'on vient de dire</td><td class="jp">いいね。そうしよう。</td></tr>
+      <tr><td class="jp">こうする</td><td>faire comme ceci, en montrant</td><td class="jp">こうすると、[簡単|かんたん]に[開|あ]くよ。</td></tr>
+    </table></div>
+    <p><b>どうする</b> regarde devant&nbsp;: un choix. <b>どうした</b> regarde derrière&nbsp;: il s'est passé quelque chose. Dans un récit, <span class="jp">それで、どうしたの？</span> demande aussi «&nbsp;et alors, qu'as-tu fait&nbsp;?&nbsp;» <b>どうして</b>, seul ou devant une phrase, veut dire «&nbsp;pourquoi&nbsp;»&nbsp;: <span class="jp">どうして[来|き]たの？</span></p>
     <div class="drill" data-topic="de" data-n="14" data-title="Application : décisions, efforts, tentatives"></div>
   </div>
 
@@ -395,6 +440,7 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <div class="sit"><div class="quand">Ton entreprise t'envoie ailleurs</div><div class="dit">[来月|らいげつ]から[札幌|さっぽろ]の[支店|してん]に[移|うつ]ることになりました。</div><div class="pourquoi">La décision vient de l'entreprise&nbsp;: ことになる.</div></div>
       <div class="sit"><div class="quand">Le médecin te demande de dormir plus</div><div class="dit">はい、[早|はや]く[寝|ね]るようにします。</div><div class="pourquoi">Une promesse d'effort&nbsp;: ようにします.</div></div>
       <div class="sit"><div class="quand">Bonne résolution du Nouvel An</div><div class="dit">[今年|ことし]は[日記|にっき]を[書|か]くことにした。</div><div class="pourquoi">Ta décision&nbsp;: ことにする.</div></div>
+      <div class="sit"><div class="quand">Le médecin te reçoit</div><div class="dit">[今日|きょう]はどうしましたか。</div><div class="pourquoi">«&nbsp;Qu'est-ce qui vous amène&nbsp;?&nbsp;»&nbsp;: どうした, poli.</div></div>
       <div class="sit"><div class="quand">Tu racontes ta journée</div><div class="dit">[出|で]かけようとしたら、[雨|あめ]が[降|ふ]ってきた。</div><div class="pourquoi">Sur le point de sortir&nbsp;: ようとした.</div></div>
     </div>
 
@@ -417,6 +463,18 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
       <tr><td>Humble&nbsp;: お〜する, ご〜する</td><td class="jp">かばんをお[持|も]ちします。</td><td>Je vous porte votre sac.</td></tr>
       <tr><td>Hypothèse&nbsp;: 〜とする, 〜としたら</td><td class="jp">それが[本当|ほんとう]だとしたら…</td><td>Supposons que ce soit vrai…</td></tr>
       <tr><td>Faire semblant&nbsp;: 〜ふりをする</td><td class="jp">[寝|ね]たふりをする。</td><td>Faire semblant de dormir.</td></tr>
+      <tr><td>En tant que&nbsp;: 〜として</td><td class="jp">[通訳|つうやく]として[働|はたら]く。</td><td>Travailler comme interprète.</td></tr>
+      <tr><td>On n'y peut rien&nbsp;: しょうがない</td><td class="jp">[雨|あめ]だから、しょうがない。</td><td>Il pleut, on n'y peut rien.</td></tr>
+    </table></div>
+    <p><span class="jp">しょうがない</span> vient de <span class="jp">しようがない</span>&nbsp;: «&nbsp;il n'y a pas moyen de faire&nbsp;». On dit aussi <span class="jp">[仕方|しかた]がない</span>.</p>
+    <h3>À reconnaître</h3>
+    <div class="tw"><table>
+      <tr><th>Tournure</th><th>Exemple</th><th>Français</th></tr>
+      <tr><td>radical + もしない&nbsp;: ne même pas</td><td class="jp">[読|よ]みもしないで[捨|す]てた。</td><td>Il l'a jeté sans même le lire.</td></tr>
+      <tr><td>radical + さえすれば&nbsp;: il suffit de</td><td class="jp">[急|いそ]ぎさえすれば、[間|ま]に[合|あ]う。</td><td>Il suffit de se dépêcher pour être à l'heure.</td></tr>
+      <tr><td>nom + にしては&nbsp;: compte tenu de</td><td class="jp">[冬|ふゆ]にしては[暖|あたた]かい。</td><td>Il fait doux, pour l'hiver.</td></tr>
+      <tr><td>〜としても&nbsp;: même si</td><td class="jp">[行|い]くとしても、[来月|らいげつ]だ。</td><td>Même si j'y vais, ce sera le mois prochain.</td></tr>
+      <tr><td>〜としている, dans la presse&nbsp;: affirmer</td><td class="jp">[会社|かいしゃ]は「[問題|もんだい]ない」としている。</td><td>L'entreprise affirme qu'il n'y a pas de problème.</td></tr>
     </table></div>
     <h3>Trois formes à part</h3>
     <ul>
@@ -475,6 +533,7 @@ const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse comp
     <tr><td>avoir les yeux bleus, porter une bague</td><td class="jp">〜をしている</td><td class="jp">[指輪|ゆびわ]をしている。</td></tr>
     <tr><td>rendre, transformer</td><td class="jp">〜く／〜にする</td><td class="jp">[短|みじか]くする。</td></tr>
     <tr><td>choisir</td><td class="jp">〜にする</td><td class="jp">これにします。</td></tr>
+    <tr><td>demander que faire, ou ce qui arrive</td><td class="jp">どうする、どうした</td><td class="jp">どうしたの？</td></tr>
     <tr><td>décider&nbsp;; faire un effort</td><td class="jp">〜ことにする、〜ようにする</td><td class="jp">やめることにした。</td></tr>
     <tr><td>tenter</td><td class="jp">〜ようとする</td><td class="jp">[開|あ]けようとした。</td></tr>
     <tr><td>coûter</td><td class="jp">prix + する</td><td class="jp">[三万円|さんまんえん]もする。</td></tr>

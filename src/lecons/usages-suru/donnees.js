@@ -3,8 +3,8 @@
 
 /* =====================================================================
    Données de la page « Tous les usages de する ».
-   - tables des générateurs : FAIRE (le « faire » français), ACTIVITES, ACCIDENTS, ETATS, SENS, IMPRESSIONS, PORTER,
-     TRAITS, CHANGER, FORMULES, DECIDER, PRIX, SERVICES ;
+   - tables des générateurs : FAIRE (le « faire » français), ACTIVITES, QUI (に, と ou を devant la personne), ACCIDENTS, ETATS, SENS, IMPRESSIONS, PORTER,
+     TRAITS, CHANGER, FORMULES, DOU (どう, そう, こう), DECIDER, PRIX, SERVICES ;
    - exercices rédigés : qcm, champs, ordre, par thème.
    Carte de maîtrise : une ligne par notion, une colonne par type d'exercice.
    Réglage « Aide » masqué : la phrase entière est à écrire dans les champs fabriqués, avec les mots de la consigne ; ses
@@ -26,7 +26,7 @@ const EGAL=[
   [/もいいですか$/,"もいい","もよろしいですか","も[大丈夫|だいじょうぶ]ですか","いいですか"],[/ほうがいいです$/,"ほうがいい","ほうがいいと[思|おも]います"],
   [/ことがあります$/,"ことがある"],[/れました$/,"れた","れてしまいました","れちゃいました"],[/^\[夜\|よる\]、/,"[夜|よる]は"],[/を(?=[^を]+ないように)/,"は"],
   [/の\[掃除\|そうじ\]を(?=[しす])/,"を[掃除|そうじ]"],[/に(けが|やけど)を/,"を$1"],[/を(?=[しす])/,""],[/^((?:この|あの|\[弟|\[妹|\[娘|\[今日)[^は]*)は/,"$1"],
-  [/^(?=\[(写真|席|時間))/,"お"],[/ください/,"[下|くだ]さい"],[/こと(?=[がに])/,"[事|こと]"],[/ほうが/,"[方|ほう]が"]
+  [/^(?=\[(写真|席|時間))/,"お"],[/^ふた(?=を)/,"[蓋|ふた]"],[/ください/,"[下|くだ]さい"],[/こと(?=[がに])/,"[事|こと]"],[/ほうが/,"[方|ほう]が"]
 ];
 const libre=(O,e,m)=>{
   if(O.masque()){if(m) e.q+="<br>"+jpS(m);e.rep=uniq(EGAL.reduce((l,[a,...b])=>l.concat(l.filter(x=>a.test(x)).flatMap(x=>b.map(y=>x.replace(a,y)))),e.rep));}
@@ -64,6 +64,27 @@ const G_DOUBLE={id:"g-double",t:"fa",cat:"nuance",poids:1.2,cells:["fa|ch"],fabr
     e:"XをNする ou XのNをする, jamais deux を."};
 }};
 
+// [personne, particule, verbe, français, fausses particules et pourquoi] ; une particule juste dans un autre sens n'est donnée pour fausse
+// que si le français l'écarte, et jamais と avec [電話|でんわ]する, メールする, [相談|そうだん]する (à deux : juste aussi)
+const RECOIT="La personne reçoit ce que tu fais : に.",ADEUX="On le fait à deux : と.",OBJET="La personne est l'objet du geste : を.",CALQUE="Calque du français. ",LIEU="で : le lieu, ou le moyen.";
+const QUI=[
+  ["[友達|ともだち]","に","[電話|でんわ]します","J'appelle un ami.",[["を",CALQUE+RECOIT],["が","« Un ami appelle. »"],["で",LIEU]]],
+  ["[先生|せんせい]","に","[質問|しつもん]します","Je pose une question au professeur.",[["を","を irait avec la question : [質問|しつもん]をする."],["が","« Le professeur pose une question. »"],["で",LIEU]]],
+  ["[母|はは]","に","メールします","J'écris un mail à ma mère.",[["を",RECOIT],["が","« Ma mère écrit un mail. »"],["で",LIEU]]],
+  ["[隣|となり]の[人|ひと]","に","[挨拶|あいさつ]します","Je salue mon voisin.",[["を",CALQUE+RECOIT],["が","« Mon voisin salue. »"],["で",LIEU]]],
+  ["[先輩|せんぱい]","に","[相談|そうだん]します","Au travail, je demande conseil à quelqu'un de plus ancien que moi.",[["を",RECOIT],["が","« C'est cette personne qui demande conseil. »"],["で",LIEU]]],
+  ["[彼女|かのじょ]","と","[結婚|けっこん]します","Je vais l'épouser.",[["を",CALQUE+ADEUX],["に","に : vers la personne. "+ADEUX],["が","« Elle va se marier. »"]]],
+  ["[弟|おとうと]","と","けんかします","Je me dispute avec mon petit frère.",[["を",ADEUX],["に","に : vers la personne. "+ADEUX],["が","« Mon petit frère se dispute. »"]]],
+  ["[社長|しゃちょう]","と","[握手|あくしゅ]します","Je serre la main du directeur.",[["を",ADEUX],["が","« Le directeur serre une main. »"],["で",LIEU]]],
+  ["[友達|ともだち]","を","[招待|しょうたい]します","J'invite un ami.",[["に","に : la fête où tu l'invites, パーティーに."],["と","« J'invite quelqu'un, avec un ami. »"],["で",LIEU]]],
+  ["[友達|ともだち]","を","[紹介|しょうかい]します","Je vous présente un ami.",[["に","« Je présente quelqu'un à un ami. »"],["と","« Je présente quelqu'un, avec un ami. »"],["で",LIEU]]],
+  ["お[客|きゃく]さん","を","[案内|あんない]します","Je guide les clients.",[["と","« Je guide, avec les clients. »"],["が","« Les clients guident. »"],["で",LIEU]]]
+];
+const G_QUI={id:"g-qui",t:"fa",cat:"qcm",poids:1.4,cells:["qu|ch"],fabrique:(O,deja)=>{
+  const [p,part,v,fr,faux]=tire(O,QUI,deja);
+  return {type:"qcm",q:"Quelle particule ? "+frS(fr)+"<br>"+jpS(p+"＿＿"+v+"。"),o:[part].concat(faux),e:part==="に"?RECOIT:part==="と"?ADEUX:OBJET};
+}};
+
 /* ---------- thème 2 : ce qui arrive, mots d'état ---------- */
 const KAKU=g("かく"),ACCIDENTS=[["[足|あし]にけがを",SURU,"Je me suis fait mal au pied."],["[手|て]にやけどを",SURU,"Je me suis brûlé la main."],["[先週|せんしゅう]、[風邪|かぜ]を",g("[引|ひ]く"),"J'ai attrapé un rhume la semaine dernière."],["[走|はし]って[汗|あせ]を",KAKU,"J'ai transpiré en courant."],
   ["[電車|でんしゃ]に[忘|わす]れ[物|もの]を",SURU,"J'ai oublié quelque chose dans le train."],["[三回|さんかい][続|つづ]けてくしゃみを",SURU,"J'ai éternué trois fois de suite."],["[今朝|けさ]、[寝坊|ねぼう]を",SURU,"Ce matin, j'ai eu une panne de réveil."],
@@ -76,10 +97,11 @@ const G_ACCIDENT={id:"g-accident",t:"ev",cat:"ecrire",poids:1.8,cells:["ev|ecr"]
 // [mot, sens, scène, mots trop proches pour servir de fausse réponse]
 const ETATS=[
   ["びっくりする","sursauter, être surpris","Un chat te saute dessus dans le noir.","ドキドキする"],["がっかりする","être déçu","Le concert que tu attendais est annulé.","うんざりする いらいらする びっくりする"],
-  ["ほっとする","être soulagé","Tu retrouves enfin ton portefeuille.","すっきりする"],["いらいらする","s'énerver","Vingt minutes que tu attends, et la file n'avance pas.","うんざりする がっかりする ぼうっとする"],
-  ["わくわくする","avoir hâte, être tout excité","Demain, premier voyage au Japon : tu ne tiens plus en place.","ドキドキする"],["のんびりする","ne rien faire, tranquille","Un dimanche sans projet, au soleil dans l'herbe.","ほっとする すっきりする ぼうっとする"],
+  ["ほっとする","être soulagé","Tu retrouves enfin ton portefeuille.","すっきりする"],["いらいらする","s'énerver","Vingt minutes que tu attends, et la file n'avance pas.","うんざりする がっかりする ぼうっとする じっとする"],
+  ["わくわくする","avoir hâte, être tout excité","Demain, premier voyage au Japon : tu ne tiens plus en place.","ドキドキする"],["のんびりする","ne rien faire, tranquille","Un dimanche sans projet, au soleil dans l'herbe.","ほっとする すっきりする ぼうっとする じっとする"],
   ["すっきりする","se sentir mieux, l'esprit clair","Tu as enfin vidé ta boîte de réception.","ほっとする のんびりする"],["うんざりする","en avoir assez","On te raconte la même histoire pour la dixième fois.","いらいらする がっかりする ぼうっとする"],
-  ["ぼうっとする","être dans la lune","Tu fixes la fenêtre sans penser à rien.","のんびりする"],["ドキドキする","avoir le cœur qui bat","Dans une minute, tu parles devant cent personnes.","わくわくする びっくりする"]
+  ["ぼうっとする","être dans la lune","Tu fixes la fenêtre sans penser à rien.","のんびりする じっとする"],["ドキドキする","avoir le cœur qui bat","Dans une minute, tu parles devant cent personnes.","わくわくする びっくりする"],
+  ["じっとする","ne pas bouger","On te retire une écharde : surtout, reste immobile.","ぼうっとする のんびりする"]
 ];
 const G_ETAT={id:"g-etat",t:"ev",cat:"nuance",poids:1.6,cells:["et|ch"],fabrique:(O,deja)=>{
   const x=tire(O,ETATS,deja);
@@ -125,6 +147,7 @@ const PORTER=[
   ["マフラーを",SURU,[g("[巻|ま]く"),...METTRE,KAKERU],"mettre une écharpe","Accessoire : する (ou [巻|ま]く, enrouler).","ki ha kb"],["シートベルトを",SURU,[...SHIME,KAKERU],"attacher sa ceinture (en voiture)","シートベルトをする, [締|し]める ou つける.","ki ha kb"],
   ["コートを",KIRU,[g("[羽織|はお]る")],"mettre un manteau","Un manteau : [着|き]る.","su ha ka"],["[指輪|ゆびわ]を",SURU,[...METTRE,i("はめる")],"mettre une bague","Accessoire : する (ou はめる).","ki ha kb"],["[靴下|くつした]を",HAKU,HAKU2,"mettre des chaussettes","Chaussettes, chaussures, pantalon : はく.","su ki kb"],
   ["ズボンを",HAKU,HAKU2,"mettre un pantalon","Pantalon, jupe, chaussures : はく.","su ki kb"],["[帽子|ぼうし]を",KABURU,[g("[被|かぶ]る")],"mettre un chapeau","Sur la tête : かぶる.","su ki ha"],["[眼鏡|めがね]を",KAKERU,[i("[掛|か]ける"),SURU,...METTRE],"mettre ses lunettes","Lunettes : かける.","ki ha kb"],
+  ["ふたを",SURU,[i("[閉|し]める"),i("[締|し]める"),i("[閉|と]じる"),i("[被|かぶ]せる"),...METTRE],"mettre le couvercle","Un couvercle : する (ou [閉|し]める).","ki ha kb"],
   ["[靴|くつ]を",NUGU,[],"enlever ses chaussures","Vêtements, chaussures : [脱|ぬ]ぐ.","",[[HAZUSU,"[外|はず]す : ce qui est fixé (cravate, montre)."],[HAKU,"はく : mettre, le contraire."],KESU]],
   ["ネクタイを",HAZUSU,[TORU,g("[解|ほど]く")],"enlever sa cravate","Ce qui est fixé : [外|はず]す (ou [取|と]る).","",[[NUGU,"[脱|ぬ]ぐ : ce qu'on a enfilé (vêtements, chaussures, chapeau)."],[SURU,"する : mettre, le contraire."],KESU]]
 ].map(([o,v,aussi,fr,e,f,x])=>({o,v,aussi,fr,e,faux:x||f.split(" ").map(k=>PW[k]).concat(f==="ki ha"||f==="ki kb"?[[f==="ki kb"?NUGU:TORU,"Ce serait enlever."]]:[]),pat:"te tai obl hou oub tsu"}));
@@ -165,11 +188,17 @@ const FORMULES=[
   ["On rit de ton accent et ça te blesse :","ばかにしないで。",[["[楽|たの]しみにしないで。","« Ne t'en réjouis pas d'avance. »"],["[静|しず]かにしないで。","« Ne fais pas silence. »"],["[大切|たいせつ]にしないで。","« N'en prends pas soin. »"]],"ばかにする : se moquer, mépriser."],
   ["Chez toi, on te demande : « Je peux lire ces livres ? »","ご[自由|じゆう]にどうぞ。",[["お[大事|だいじ]にどうぞ。","お[大事|だいじ]に : à un malade."],["お[静|しず]かにどうぞ。","« En silence ! »"],["お[楽|たの]しみにどうぞ。","[楽|たの]しみに : attendre avec plaisir."]],"[自由|じゆう]にする : faire comme on veut. ご[自由|じゆう]にどうぞ : allez-y, servez-vous."],
   ["Tu quittes quelqu'un qui a la grippe :","お[大事|だいじ]に。",[["お[静|しず]かに。","« Silence, s'il vous plaît. »"],["ご[自由|じゆう]に。","« Faites comme vous voulez. »"],["お[楽|たの]しみに。","« À bientôt pour la suite ! »"]],"[大事|だいじ]にする : prendre soin de. À un malade : お[大事|だいじ]に."],
-  ["Tu offres la vieille montre de ta famille :","[大切|たいせつ]にしてね。",[["[静|しず]かにしてね。","« Ne fais pas de bruit. »"],["[気|き]にしてね。","« Fais-toi du souci. »"],["[自由|じゆう]にしてね。","« Fais comme tu veux. »"]],"[大切|たいせつ]にする : prendre soin de, chérir."]
+  ["Tu offres la vieille montre de ta famille :","[大切|たいせつ]にしてね。",[["[静|しず]かにしてね。","« Ne fais pas de bruit. »"],["[気|き]にしてね。","« Fais-toi du souci. »"],["[自由|じゆう]にしてね。","« Fais comme tu veux. »"]],"[大切|たいせつ]にする : prendre soin de, chérir."],
+  ["Ton frère te taquine depuis une heure. « Ça suffit ! »","いい[加減|かげん]にして！",[["[大事|だいじ]にして！","« Prends-en soin ! »"],["あとにして！","« Plus tard ! »"],["[好|す]きにして！","« Fais comme tu veux ! »"]],"いい[加減|かげん]にする : arrêter d'exagérer."],
+  ["Tu es au téléphone, quelqu'un veut te parler. « Plus tard, s'il te plaît. »","あとにして。",[["いい[加減|かげん]にして。","« Ça suffit. »"],["[静|しず]かにして。","« Fais moins de bruit. »"],["[一人|ひとり]にして。","« Laisse-moi seul. »"]],"あとにする : remettre à plus tard."],
+  ["On te demande où mettre le canapé, et ça t'est égal. « Fais comme tu veux. »","[好|す]きにしていいよ。",[["[静|しず]かにしていいよ。","« Tu peux faire silence. »"],["[半分|はんぶん]にしていいよ。","« Tu peux le couper en deux. »"],["あとにしていいよ。","« Tu peux le faire plus tard. »"]],"[好|す]きにする : faire à son idée."],
+  ["Tu plaisantais, mais ton ami te croit. « Ne le prends pas au sérieux ! »","[本気|ほんき]にしないで！",[["ばかにしないで！","« Ne te moque pas ! »"],["[一人|ひとり]にしないで！","« Ne me laisse pas seul ! »"],["[楽|たの]しみにしないで！","« Ne t'en réjouis pas d'avance ! »"]],"[本気|ほんき]にする : prendre au sérieux."],
+  ["Panne de courant, il fait noir, tu as peur. « Reste, ne me laisse pas ! »","[一人|ひとり]にしないで！",[["[本気|ほんき]にしないで！","« Ne le prends pas au sérieux ! »"],["[気|き]にしないで！","« Ne t'en fais pas ! »"],["[静|しず]かにしないで！","« Ne fais pas silence ! »"]],"[一人|ひとり]にする : laisser seul."],
+  ["Un nom que tu entends partout en ce moment :","[最近|さいきん]、よく[耳|みみ]にする。",[["[最近|さいきん]、よく[口|くち]にする。","« Je le dis souvent. »"],["[最近|さいきん]、よく[気|き]にする。","« Je m'en soucie souvent. »"],["[最近|さいきん]、よく[手|て]にする。","« Je l'ai souvent en main. »"]],"[耳|みみ]にする : entendre, entendre parler de."]
 ];
 const G_FORMULE={id:"g-formule",t:"ch",cat:"nuance",poids:1.2,cells:["cx|ch"],fabrique:(O,deja)=>{const [q,bon,faux,e]=tire(O,FORMULES,deja);return {type:"qcm",q,o:[bon].concat(faux),e};}};
 
-/* ---------- thème 6 : décider, veiller à, essayer ---------- */
+/* ---------- thème 6 : que faire, décider, essayer ---------- */
 // constructions : d décision, r règle, e effort, n effort négatif, t tentative, c capacité nouvelle ; u : ことになりました se dit
 const DEC={
   d:{l:"de",j:["{DIC}ことにしました","{DIC}ことにしたんです","{DIC}ことに[決|き]めました","{DIC}と[決|き]めました","{DIC}ことを[決|き]めました"],fr:f=>"J'ai décidé "+de(f)+".",e:"Décider de : verbe + ことにする.",p:["ことにします$","« J'ai décidé » : c'est fait, au passé."]},
@@ -192,6 +221,21 @@ const LU=[["{DIC}ことにしました",f=>"J'ai décidé "+de(f)+".","ことに
 const G_DECIDER_Q={id:"g-decider-q",t:"de",cat:"nuance",poids:1.5,cells:["de|comp","es|comp"],fabrique:(O,deja,cible)=>{
   const n=(cible==="es|comp"?2:cible?0:2*O.rnd(2))+O.rnd(2),[o,v,fr]=tire(O,DECIDER.filter(x=>[/d/,/u/,/e/,/[dt]/][n].test(x[3])&&!(n===3&&/毎日|日記/.test(x[0]))),deja),[j,f,e]=LU[n];
   return {type:"qcm",q:"Que veut dire "+jpS(o+met(v,j)+"。")+" ?",o:choix(O,f(fr),LU.filter((x,k)=>k!==n).map(x=>[x[1](fr),x[2]])),e,cell:n<2?"de|comp":"es|comp"};
+}};
+
+// どう, そう, こう + する : [scène, formule juste, rappel, formules possibles aussi dans cette scène, jamais données pour fausses]
+const DOU=[
+  ["Ton ami boite et grimace de douleur. Tu lui demandes ce qui lui arrive :","どうしたの？","どうした : il s'est passé quelque chose.",""],
+  ["Le dernier train est parti, te voilà seul sur le quai :","どうしよう。","どうしよう : pris au dépourvu, on se demande que faire.","どうする？ どうすればいいですか。"],
+  ["Il pleut, adieu le pique-nique. Tu demandes à tes amis ce qu'on fait :","どうする？","どうする : un choix à faire.","どうしよう。 どうすればいいですか。"],
+  ["On te propose de commander des pizzas. Bonne idée :","そうしよう。","そうする : faire ce qui vient d'être dit.",""],
+  ["Tu montres à un enfant comment tenir ses baguettes :","こうするんだよ。","こうする : faire comme ceci, en montrant.",""],
+  ["Devant la machine à tickets, tu demandes de l'aide à un employé :","どうすればいいですか。","どうすればいい : on demande comment faire.",""],
+  ["Tu écris à quelqu'un que tu n'as pas vu depuis un an :","[最近|さいきん]、どうしてる？","どうしてる : comment vas-tu, que deviens-tu ?","どうしたの？"]
+];
+const G_DOU={id:"g-dou",t:"de",cat:"nuance",poids:1.3,cells:["do|ch"],fabrique:(O,deja)=>{
+  const x=tire(O,DOU,deja);
+  return {type:"qcm",q:x[0],o:choix(O,x[1],DOU.filter(y=>y!==x&&!x[3].includes(y[1])).map(y=>[y[1],y[2]])),e:x[2]};
 }};
 
 /* ---------- thème 7 : prix, durée, grammaire ---------- */
@@ -235,13 +279,14 @@ themes:[
   ["se","Sentir, entendre : 〜がする",3],
   ["ap","Apparence et accessoires",4],
   ["ch","Changer et choisir",5],
-  ["de","Décider, veiller à, essayer",6],
+  ["de","Que faire, décider, essayer",6],
   ["pt","Prix, durée, grammaire",7]
 ],
 
 fonctions:{
   fa:["Activités","[勉強|べんきょう]する, [予約|よやく]をする, [医者|いしゃ]をしている",null],
   fr:["« Faire » sans する","[写真|しゃしん]を[撮|と]る, [並|なら]ぶ, [夢|ゆめ]を[見|み]る, [寒|さむ]い",null],
+  qu:["Avec quelqu'un","[友達|ともだち]に[電話|でんわ]する, [彼女|かのじょ]と[結婚|けっこん]する, [友達|ともだち]を[招待|しょうたい]する",null],
   ev:["Ce qui arrive","けがをする, [忘|わす]れ[物|もの]をする, [汗|あせ]をかく",null],
   et:["Mots d'état","びっくりする, ゆっくりする, しっかりする",null],
   se:["〜がする","[音|おと]がする, においがする, [寒気|さむけ]がする",null],
@@ -252,6 +297,7 @@ fonctions:{
   cx:["Choisir, traiter","コーヒーにする, [大切|たいせつ]にする",null],
   de:["Décider","ことにする, ことになる",null],
   es:["Veiller, essayer","ようにする, ようになる, ようとする",null],
+  do:["どう, そう, こう + する","どうする？, どうした？, どうしよう, そうしよう",null],
   pt:["Prix, grammaire","[一万円|いちまんえん]する, たりする, お〜する, ふりをする",null]
 },
 registres:{comp:"comprendre",ecr:"écrire",tr:"transformer",ch:"choisir",ord:"ordre"},
@@ -263,6 +309,7 @@ qcm:[
   ["q-fa1","fa",jpS("これ、コピーしてもらえますか。"),["Vous pouvez me photocopier ça ?",["Je vous photocopie ça ?","コピーしましょうか."],["C'est une photocopie ?","コピーですか."],["Je peux garder la copie ?","もらってもいいですか."]],"Mot anglais + する : コピーする, チェックする, キャンセルする.",{cell:"fa|comp"}],
   ["q-fa2","fa","Tu sors de chez toi. « Il fait froid ! »",["[寒|さむ]い！",["[寒|さむ]いをする！","Le temps qu'il fait : un simple adjectif."],["[寒|さむ]くする！","[寒|さむ]くする : refroidir quelque chose."],["[寒|さむ]いがする！","がする veut un nom : [寒気|さむけ]がする."]],"Il fait froid, chaud, beau : [寒|さむ]い, [暑|あつ]い, いい[天気|てんき]だ.",{cell:"fr|ch"}],
   ["q-fa3","fa","À la caisse : « Ça fait 1 000 yens. »",["[千円|せんえん]です。",["[千円|せんえん]をします。","Prix + する, sans を, veut dire « coûter »."],["[千円|せんえん]を[作|つく]ります。","[作|つく]る : fabriquer."],["[千円|せんえん]がします。","がする : un bruit, une odeur."]],"À la caisse : 〜[円|えん]です, ou 〜[円|えん]になります (dit par le vendeur).",{nuance:1,cell:"fr|ch"}],
+  ["q-fa4","fa","« Mon frère a épousé une collègue. »",["[兄|あに]は[同僚|どうりょう]と[結婚|けっこん]した。",["[兄|あに]は[同僚|どうりょう]を[結婚|けっこん]した。","Calque du français. On se marie à deux : と."],["[兄|あに]は[同僚|どうりょう]に[結婚|けっこん]した。","に : vers la personne. On se marie à deux : と."],["[兄|あに]は[同僚|どうりょう]で[結婚|けっこん]した。","で : le lieu, ou le moyen."]],"Se marier avec : 〜と[結婚|けっこん]する.",{cell:"qu|ch"}],
   ["n-fa1","fa","« Faire une cuisine simple. » Laquelle est correcte à l'écrit ?",["[簡単|かんたん]な[料理|りょうり]をする。",["[簡単|かんたん]な[料理|りょうり]する。","Un nom décrit garde son を."],["[簡単|かんたん]の[料理|りょうり]をする。","Adjectif en な : [簡単|かんたん]な."],["[簡単|かんたん]な[料理|りょうり]がする。","がする : un bruit, une odeur."]],"[料理|りょうり]する devient 〜な[料理|りょうり]をする dès qu'on décrit [料理|りょうり].",{nuance:1,cell:"fa|ch"}],
   ["n-fa2","fa","Tu demandes à quelqu'un ce qu'il fait dans la vie :",["お[仕事|しごと]は[何|なに]をしていますか。",["お[仕事|しごと]は[何|なに]をしますか。","Un métier dure : しています."],["お[仕事|しごと]は[何|なに]がありますか。","« Quels emplois y a-t-il ? »"],["お[仕事|しごと]は[何|なに]にしますか。","にする : choisir."]],"Le métier est une activité qui dure : 〜をしている.",{nuance:1,cell:"fa|ch"}],
   ["n-fa3","fa",jpS("[教師|きょうし]です")+" / "+jpS("[教師|きょうし]をしています")+" : la 2ᵉ…",["parle du métier qu'on exerce.",["est moins polie.","Les deux ont le même niveau de politesse."],["veut dire « je voudrais enseigner ».","Ce serait [教師|きょうし]になりたいです."],["est une faute.","Les deux se disent."]],"です dit ce qu'on est, をしている ce qu'on fait chaque jour.",{nuance:1,cell:"fa|comp"}],
@@ -278,6 +325,9 @@ qcm:[
   ["n-ev4","ev","Tu arrives en retard au travail. La vraie raison :",["すみません、[寝坊|ねぼう]しました。",["すみません、[寝坊|ねぼう]になりました。","[寝坊|ねぼう]する, pas [寝坊|ねぼう]になる."],["すみません、よく[寝|ね]ました。","« J'ai bien dormi. »"],["すみません、[寝坊|ねぼう]をかきました。","かく : sueur, ronflement, honte."]],"[寝坊|ねぼう](を)する : ne pas se réveiller à l'heure.",{nuance:1,cell:"ev|ch"}],
   ["n-ev5","ev","Tu tousses. Au médecin, le plus naturel :",["せきが[出|で]るんです。",["せきをするんです。","をする décrit l'acte. Un symptôme « sort » : [出|で]る."],["せきになるんです。","なる : devenir."],["せきをひくんです。","ひく : le rhume."]],"せき, くしゃみ, [熱|ねつ] + が[出|で]る : ça vient malgré toi.",{nuance:1,cell:"ev|ch"}],
   ["n-ev6","ev",jpS("ゆっくりする")+" / "+jpS("ゆっくり[歩|ある]く")+" : la 1ʳᵉ veut dire…",["se détendre.",["parler lentement.","ゆっくり[話|はな]す."],["marcher lentement.","C'est la 2ᵉ."],["ralentir la voiture.","スピードを[落|お]とす."]],"ゆっくり + verbe : lentement, ou à son aise. ゆっくりする : prendre du repos.",{nuance:1,cell:"et|comp"}],
+  ["n-ev7","ev","Ton ami a du chagrin et ne veut voir personne. Tu dis aux autres :",["そっとしておこう。",["じっとしていよう。","« Restons immobiles. »"],["びっくりさせよう。","« Faisons-lui une surprise. »"],["ゆっくりしていこう。","« Restons encore un peu. »"]],"そっとしておく : laisser tranquille.",{nuance:1,cell:"et|ch"}],
+  ["n-ev8","ev",jpS("しっかりして！")+", à quelqu'un qui panique :",["Ressaisis-toi !",["Dépêche-toi !","[急|いそ]いで！"],["Tais-toi !","[静|しず]かにして！"],["Repose-toi !","ゆっくり[休|やす]んで！"]],"しっかりする : tenir bon. しっかりしている : être sérieux, fiable.",{nuance:1,cell:"et|comp"}],
+  ["n-ev9","ev",jpS("[旅行|りょこう]で[怖|こわ]い[思|おも]いをした。"),["J'ai vécu un moment effrayant en voyage.",["J'ai peur de voyager.","[旅行|りょこう]が[怖|こわ]い."],["J'ai fait peur à quelqu'un en voyage.","[人|ひと]を[怖|こわ]がらせた."],["Je trouve que voyager est effrayant.","[怖|こわ]いと[思|おも]う."]],"〜[思|おも]いをする : vivre un moment, avec ce qu'on y ressent.",{nuance:1,cell:"ev|comp"}],
 
   /* ----- thème 3 ----- */
   ["q-se1","se",jpS("[隣|となり]の[部屋|へや]で[人|ひと]の[声|こえ]がする。"),["On entend des voix à côté.",["Quelqu'un te parle.","[話|はな]しかけられた."],["Il faut parler à côté.","[話|はな]さなければならない."],["Il n'y a personne à côté.","[誰|だれ]もいない."]],"[声|こえ]がする : une voix se fait entendre.",{cell:"se|comp"}],
@@ -303,32 +353,45 @@ qcm:[
   ["q-ch1","ch","Chez le coiffeur : « Plus court, s'il vous plaît. »",["もっと[短|みじか]くしてください。",["もっと[短|みじか]いにしてください。","Adjectif en い : い → く."],["もっと[短|みじか]くなってください。","« Devenez plus court ! »"],["もっと[短|みじか]いをしてください。","Adjectif en い : い → く."]],"Rendre court : [短|みじか]い → [短|みじか]くする.",{cell:"ch|ch"}],
   ["q-ch2","ch","« La chambre est devenue propre. »",["[部屋|へや]がきれいになった。",["[部屋|へや]がきれくなった。","きれい est un adjectif en な."],["[部屋|へや]をきれいにした。","« J'ai rendu la chambre propre. »"],["[部屋|へや]をきれいになった。","なる ne prend pas を."]],"きれい, [嫌|きら]い finissent en い, mais ce sont des adjectifs en な.",{cell:"ch|ch"}],
   ["q-ch3","ch",jpS("[音|おと]をもう[少|すこ]し[小|ちい]さくしてもらえますか。"),["Vous pourriez baisser un peu le son ?",["Vous entendez ce petit bruit ?","[小|ちい]さい[音|おと]が[聞|き]こえますか."],["Le son a baissé, non ?","[小|ちい]さくなりましたね."],["Vous pourriez parler plus fort ?","もっと[大|おお]きい[声|こえ]で."]],"[小|ちい]さい → [小|ちい]さくする : rendre plus petit, baisser.",{cell:"ch|comp"}],
+  ["q-ch4","ch",jpS("この[漫画|まんが]を[映画|えいが]にするそうだ。"),["Il paraît qu'on va tirer un film de ce manga.",["Il paraît que ce manga parle de cinéma.","[映画|えいが]の[話|はなし]だ."],["Il paraît que le film est mieux que le manga.","[映画|えいが]のほうがいい."],["Il paraît que ce manga ressemble à un film.","[映画|えいが]みたいだ."]],"A を B にする : faire de A un B.",{cell:"ch|comp"}],
   ["n-ch1","ch",jpS("[何|なに]にする？")+" / "+jpS("[何|なに]をする？")+" : la 2ᵉ demande…",["quelle activité on va faire.",["quel plat on choisit.","C'est [何|なに]にする？"],["pourquoi on le fait.","どうして？"],["ce qui s'est passé.","どうした？"]],"に : on choisit. を : on fait.",{nuance:1,cell:"cx|comp"}],
   ["n-ch2","ch","Ton amie commande un plat qui te tente. Tu l'imites :",["じゃ、[私|わたし]もそれにする。",["じゃ、[私|わたし]もそれをする。","« Je le ferai aussi. »"],["じゃ、[私|わたし]もそれになる。","« Je deviendrai cela. »"],["じゃ、[私|わたし]もそれがする。","がする : un bruit, une odeur."]],"Se décider pour un plat : 〜にする.",{nuance:1,cell:"cx|ch"}],
   ["n-ch3","ch","Un ami t'écrit "+jpS("お[茶|ちゃ]しない？")+" Il te propose…",["d'aller dans un café.",["d'apprendre la cérémonie du thé.","[茶道|さどう]をする."],["de lui offrir du thé.","お[茶|ちゃ]をくれる？"],["de ne plus boire de thé.","お[茶|ちゃ]をやめる."]],"お[茶|ちゃ]する, familier : se poser dans un café.",{nuance:1,cell:"cx|comp"}],
   ["n-ch4","ch","Le quartier s'est animé ces dernières années. Tu constates :",["この[町|まち]、にぎやかになったね。",["この[町|まち]、にぎやかにしたね。","Qui a agi ? Ici, ça a changé tout seul."],["この[町|まち]、にぎやかくなったね。","Adjectif en な : に."],["この[町|まち]、にぎやかがしたね。","がする : un bruit, une odeur."]],"On constate un changement : なる.",{nuance:1,cell:"ch|ch"}],
   ["n-ch5","ch","Au magasin, ton choix est fait. Tu dis au vendeur :",["これにします。",["これをします。","をする : faire une activité."],["これになります。","になる : devenir, ou formule de vendeur."],["これがします。","がする : un bruit, une odeur."]],"これにします : mon choix est fait. これがいいです : je le préfère.",{nuance:1,cell:"cx|ch"}],
+  ["n-ch6","ch",jpS("その[話|はなし]は[初|はじ]めて[耳|みみ]にした。"),["Je n'en avais jamais entendu parler.",["Je l'ai dit à voix basse.","[小|ちい]さい[声|こえ]で[言|い]った."],["J'ai fait semblant de ne pas entendre.","[聞|き]こえないふりをした."],["J'en ai eu mal aux oreilles.","[耳|みみ]が[痛|いた]くなった."]],"[耳|みみ]にする : entendre, entendre parler de. [口|くち]にする : dire, ou manger.",{nuance:1,cell:"cx|comp"}],
 
   /* ----- thème 6 ----- */
   ["q-de1","de","« J'ai décidé d'arrêter le café. »",["コーヒーをやめることにしました。",["コーヒーをやめるにしました。","Verbe + こと + にする."],["コーヒーをやめることをしました。","Décider : ことに + する."],["コーヒーをやめたことにしました。","« J'ai fait comme si j'avais arrêté. »"]],"Décider de faire : forme du dictionnaire + ことにする.",{cell:"de|ch"}],
   ["q-de2","de","« J'ai tiré sur la porte, elle est restée fermée. »",["ドアを[開|あ]けようとした。",["ドアを[開|あ]けるとした。","Volitif + とする : [開|あ]けよう."],["ドアを[開|あ]けてみた。","« J'ai ouvert, pour voir » : elle s'est ouverte."],["ドアを[開|あ]けることにした。","« J'ai décidé d'ouvrir. »"]],"Tenter, sans réussir : volitif + とする.",{cell:"es|ch"}],
   ["q-de3","de",jpS("[猫|ねこ]が[薬|くすり]を[飲|の]もうとしない。"),["Le chat refuse son médicament.",["Le chat a failli boire le médicament.","[飲|の]むところだった."],["Le chat n'a plus de médicament.","[薬|くすり]がない."],["Le chat veut son médicament.","[飲|の]みたがっている."]],"〜ようとしない : refuser, ne pas vouloir.",{cell:"es|comp"}],
+  ["q-de4","de","Ton amie est toute pâle. Tu lui demandes :",["どうしたの？",["どうするの？","« Tu vas faire quoi ? » : un choix à venir."],["どうして？","« Pourquoi ? »"],["どうなるの？","« Que va-t-il se passer ? »"]],"Il s'est passé quelque chose : どうした, au passé.",{cell:"do|ch"}],
+  ["q-de5","de",jpS("この[荷物|にもつ]、どうする？"),["On fait quoi de ce bagage ?",["Pourquoi ce bagage ?","どうして？"],["Qu'est-il arrivé à ce bagage ?","どうしたの？"],["Il est à qui, ce bagage ?","[誰|だれ]の？"]],"どうする : que faire de…, un choix à faire.",{cell:"do|comp"}],
   ["n-de1","de","Ton entreprise t'envoie à Osaka. Tu l'annonces à tes voisins :",["[転勤|てんきん]することになりました。",["[転勤|てんきん]することにしました。","ことにした : tu l'as choisi toi-même."],["[転勤|てんきん]しようとしました。","« J'ai essayé d'être muté. »"],["[転勤|てんきん]するようにしました。","ようにする : faire en sorte."]],"Décidé par d'autres, ou par les circonstances : ことになる.",{nuance:1,cell:"de|ch"}],
   ["n-de2","de","On annonce son mariage avec "+jpS("〜ことになりました")+". Pourquoi ?",["C'est plus modeste.",["On y a été forcé.","Aucune contrainte : une formule d'annonce."],["Ce n'est pas encore sûr.","Au contraire, c'est décidé."],["C'est plus familier.","C'est plus soigné."]],"なる efface celui qui décide : un ton discret, pour annoncer.",{nuance:1,cell:"de|comp"}],
   ["n-de3","de",jpS("[食|た]べないことにしている")+" / "+jpS("[食|た]べないようにしている")+" : la 2ᵉ…",["est un effort, pas toujours tenu.",["est une interdiction.","[食|た]べてはいけない."],["parle d'une seule fois.","ている : une habitude, dans les deux."],["est plus polie.","Même niveau de politesse."]],"ことに : une règle, tenue. ように : on fait de son mieux.",{nuance:1,cell:"es|comp"}],
   ["n-de4","de","Le médecin te conseille de dormir plus. Tu promets :",["[早|はや]く[寝|ね]るようにします。",["[早|はや]く[寝|ね]ようとします。","« Je vais tenter » : bizarre comme promesse."],["[早|はや]く[寝|ね]ることになります。","« Il sera décidé que je me coucherai tôt. »"],["[早|はや]く[寝|ね]たようにします。","« Comme si j'avais dormi. »"]],"Promettre de faire un effort : 〜ようにします.",{nuance:1,cell:"es|ch"}],
   ["n-de5","de","Règlement d'un dortoir : "+jpS("[十時|じゅうじ]に[閉|し]めることになっています。"),["C'est la règle de la maison.",["C'est une habitude à moi.","Ce serait ことにしています."],["C'est un souhait.","[閉|し]めてほしいです."],["C'est arrivé une fois.","[一度|いちど][閉|し]めました."]],"〜ことになっている : une règle, ou un projet déjà fixé.",{nuance:1,cell:"de|comp"}],
+  ["n-de6","de",jpS("どうしよう、[財布|さいふ]がない！")+" Qui parle…",["ne sait pas quoi faire.",["demande ce que tu as.","どうしたの？"],["demande pourquoi.","どうして？"],["accepte ton idée.","そうしよう."]],"どうしよう : pris au dépourvu, on se demande que faire.",{nuance:1,cell:"do|comp"}],
+  ["n-de7","de","« On rentre en taxi ? » te propose un ami. Bonne idée :",["うん、そうしよう。",["うん、どうしよう。","« Que faire ? » : tu hésites encore."],["うん、そうだろう。","« C'est sans doute vrai. »"],["うん、そうなった。","« Ça s'est passé comme ça. »"]],"Dire oui à une idée : そうしよう, そうしましょう.",{nuance:1,cell:"do|ch"}],
+  ["n-de8","de",jpS("[久|ひさ]しぶり。[最近|さいきん]、どうしてる？"),["Comment vas-tu, ces temps-ci ?",["Pourquoi es-tu là ?","どうしてここにいるの？"],["Que vas-tu faire ?","どうするの？"],["Qu'est-ce qui ne va pas ?","どうしたの？"]],"どうしてる, de どうしている : ce que tu deviens. どうして, seul ou devant une phrase : pourquoi.",{nuance:1,cell:"do|comp"}],
 
   /* ----- thème 7 ----- */
   ["q-pt1","pt","« Au bout d'un moment, la pluie a cessé. »",["しばらくすると、[雨|あめ]がやんだ。",["しばらくやると、[雨|あめ]がやんだ。","Le temps n'agit pas : する."],["しばらくがすると、[雨|あめ]がやんだ。","Durée + する, sans が."],["しばらくにすると、[雨|あめ]がやんだ。","Durée + する, sans に."]],"Durée + する : le temps passe.",{cell:"pt|ch"}],
   ["q-pt2","pt","« Je peux le faire. » : le potentiel de する",["できます。",["しられます。","Cette forme n'existe pas pour する."],["されます。","される : passif, ou respect."],["させます。","させる : faire faire."]],"する n'a pas de potentiel à lui : できる.",{cell:"pt|ch"}],
   ["q-pt3","pt",jpS("[明日|あした][晴|は]れたとしたら、どこへ[行|い]く？"),["Disons qu'il fait beau demain : on va où ?",["Il a fait beau hier, tu as fait quoi ?","[昨日|きのう]は[晴|は]れたね。[何|なに]をした？"],["Quand il fait beau, où vas-tu ?","[晴|は]れたら、いつもどこへ[行|い]く？"],["Il fera beau demain, c'est sûr.","[明日|あした]は[晴|は]れるよ."]],"〜としたら : on pose une hypothèse.",{cell:"pt|comp"}],
+  ["q-pt4","pt",jpS("[謝|あやま]りさえすれば、[許|ゆる]してくれるよ。"),["Il suffit de t'excuser, on te pardonnera.",["Même si tu t'excuses, c'est trop tard.","[謝|あやま]っても、もう[遅|おそ]い."],["Tu ne t'es même pas excusé !","[謝|あやま]りもしなかった."],["Tu n'as pas à t'excuser.","[謝|あやま]らなくてもいい."]],"Radical + さえすれば : il suffit de.",{cell:"pt|comp"}],
+  ["q-pt5","pt",jpS("[行|い]くとしても、[来月|らいげつ]だ。"),["Même si j'y vais, ce sera le mois prochain.",["J'ai décidé d'y aller le mois prochain.","[来月|らいげつ][行|い]くことにした."],["Je suis obligé d'y aller le mois prochain.","[来月|らいげつ][行|い]かなければならない."],["J'essaierai d'y aller le mois prochain.","[来月|らいげつ][行|い]くようにする."]],"〜としても : même en supposant que.",{cell:"pt|comp"}],
   ["n-pt1","pt",jpS("このかばん、[三万円|さんまんえん]もするの？")+" Le ton ?",["Étonné : c'est cher.",["Content : c'est bon marché.","[三万円|さんまんえん]しかしないの？"],["Neutre : on lit l'étiquette.","[三万円|さんまんえん]ですね."],["Pressé : il faut payer.","[早|はや]く[払|はら]って."]],"Prix + もする : autant que ça ! Prix + です : neutre.",{nuance:1,cell:"pt|comp"}],
   ["n-pt2","pt","Une amie te montre son nouveau vélo. Combien ça lui a coûté ?",["それ、いくらした？",["それ、いくらをした？","Prix + する, sans を."],["それ、いくらがした？","Prix + する, sans が."],["それ、いくらで[売|う]る？","« Tu le vends combien ? »"]],"いくらした？ : entre proches. À d'autres, la question est indiscrète.",{nuance:1,cell:"pt|ch"}],
   ["n-pt3","pt","« Je fais faire le ménage aux enfants. »",["[子供|こども]に[掃除|そうじ]をさせる。",["[子供|こども]に[掃除|そうじ]をする。","Tu ne fais pas faire : tu fais."],["[子供|こども]に[掃除|そうじ]をされる。","Passif : tu le subis."],["[子供|こども]に[掃除|そうじ]をできる。","できる : pouvoir."]],"Faire faire : させる. Il y a déjà un を : celui qui agit prend に.",{nuance:1,cell:"pt|ch"}],
   ["n-pt4","pt",jpS("お[持|も]ちします")+" / "+jpS("お[持|も]ちになります")+" : qui porte ?",["Moi, puis l'autre.",["L'autre, puis moi.","お〜する : c'est moi. お〜になる : c'est l'autre."],["Moi, les deux fois.","お〜になる honore l'autre."],["L'autre, les deux fois.","お〜する abaisse celui qui parle."]],"お〜する : humble, c'est moi qui agis. お〜になる : respect, c'est l'autre qui agit.",{nuance:1,cell:"pt|comp"}],
   ["n-pt5","pt","Tu as vu un collègue pénible, tu as fait comme si de rien n'était :",["[気|き]がつかないふりをした。",["[気|き]がつかないようにした。","« J'ai fait en sorte de ne pas remarquer. »"],["[気|き]がつかなくなった。","« Je ne remarque plus rien. »"],["[気|き]がつかなくてもいい。","« Pas besoin de remarquer. »"]],"Faire semblant : 〜ふりをする.",{nuance:1,cell:"pt|ch"}],
-  ["n-pt6","pt","« Il faut trente minutes pour aller à la gare. »",["[駅|えき]まで[三十分|さんじゅっぷん]かかる。",["[駅|えき]まで[三十分|さんじゅっぷん]する。","する : le temps passe. Un trajet : かかる."],["[駅|えき]まで[三十分|さんじゅっぷん]になる。","になる : devenir."],["[駅|えき]まで[三十分|さんじゅっぷん]がする。","がする : un bruit, une odeur."]],"かかる : le temps, l'argent qu'il faut. 〜すると : au bout de…",{nuance:1,cell:"pt|ch"}]
+  ["n-pt6","pt","« Il faut trente minutes pour aller à la gare. »",["[駅|えき]まで[三十分|さんじゅっぷん]かかる。",["[駅|えき]まで[三十分|さんじゅっぷん]する。","する : le temps passe. Un trajet : かかる."],["[駅|えき]まで[三十分|さんじゅっぷん]になる。","になる : devenir."],["[駅|えき]まで[三十分|さんじゅっぷん]がする。","がする : un bruit, une odeur."]],"かかる : le temps, l'argent qu'il faut. 〜すると : au bout de…",{nuance:1,cell:"pt|ch"}],
+  ["n-pt7","pt",jpS("[友達|ともだち]として[言|い]うけど、やめたほうがいいよ。"),["Je te le dis en ami : laisse tomber.",["Je vais dire à un ami de laisser tomber.","[友達|ともだち]に[言|い]う."],["C'est un ami qui te dit de laisser tomber.","[友達|ともだち]がそう[言|い]っている."],["Si tu étais mon ami, tu laisserais tomber.","[友達|ともだち]だったら…"]],"Nom + として : en tant que.",{nuance:1,cell:"pt|comp"}],
+  ["n-pt8","pt","Quelqu'un a jeté ta lettre sans même la lire. Tu t'en plains :",["[読|よ]みもしないで[捨|す]てたんだよ。",["[読|よ]んだりして[捨|す]てたんだよ。","« Lue, entre autres, puis jetée. »"],["[読|よ]んだふりをして[捨|す]てたんだよ。","« En faisant semblant de l'avoir lue. »"],["[読|よ]むことにして[捨|す]てたんだよ。","« Après avoir décidé de la lire. »"]],"Radical + もしない : ne même pas…",{nuance:1,cell:"pt|ch"}],
+  ["n-pt9","pt","On est en janvier et il fait doux. Tu t'en étonnes :",["[冬|ふゆ]にしては[暖|あたた]かいね。",["[冬|ふゆ]として[暖|あたた]かいね。","として : en tant que."],["[冬|ふゆ]だから[暖|あたた]かいね。","« C'est l'hiver, donc il fait doux » : illogique."],["[冬|ふゆ]にすると[暖|あたた]かいね。","にする : choisir. « Pour l'hiver » : にしては."]],"Nom + にしては : compte tenu de, contre toute attente.",{nuance:1,cell:"pt|ch"}],
+  ["n-pt10","pt","Dans le journal : "+jpS("[会社|かいしゃ]は「[問題|もんだい]ない」としている。"),["L'entreprise affirme qu'il n'y a pas de problème.",["L'entreprise a réglé son problème.","[問題|もんだい]がなくなった."],["L'entreprise cherche s'il y a un problème.","[問題|もんだい]がないか[調|しら]べている."],["L'entreprise voudrait n'avoir aucun problème.","[問題|もんだい]がなければいい."]],"Dans la presse, 〜としている : telle est la position officielle de quelqu'un.",{nuance:1,cell:"pt|comp"}]
 ],
 
 champs:[
@@ -338,12 +401,14 @@ champs:[
   ["c-fa3","fa","« Vous pouvez me prendre en photo ? »","[写真|しゃしん]を","もらえますか。",["[撮|と]って","[一枚|いちまい][撮|と]って"],"Une photo se « prend » : [撮|と]る.",{cell:"fr|ecr",indice:"[撮|と]る (godan), à la forme て.",pieges:[["^して$","Une photo se « prend » : [撮|と]る."],["とて|撮て","[撮|と]る → [撮|と]って."]]}],
   ["c-fa4","fa","« On fait la queue ici ? » (poli)","ここに","か。",["[並|なら]ぶんです","[並|なら]びます","[並|なら]べばいいです","[並|なら]んだらいいです","[並|なら]べばいいんです","[並|なら]んだらいいんです","[並|なら]ぶのです","[並|なら]んでもいいです","[並|なら]んでいます","[並|なら]んでいるんです","[並|なら]んだほうがいいです","[並|なら]ばないといけません","[並|なら]ばなければいけません","[並|なら]ばないといけないんです"],"Faire la queue : [並|なら]ぶ.",{cell:"fr|ecr",indice:"« Se mettre en rang » : [並|なら]ぶ.",pieges:[["^し(ます|て)|^するん","Faire la queue : [並|なら]ぶ, sans する."],["(並|なら)べ(ます|る|て)","[並|なら]べます : « je range », ou « on peut faire la queue ». Ici, [並|なら]ぶ."]]}],
   ["c-fa5","fa","Tu te cognes. « Aïe, ça fait mal ! » (un seul mot)","","！",["[痛|いた]い","[痛|いた]っ","[痛|いた]いっ","いてっ","いてて","いててて","いたた","いたたた","いってー","いってえ","いったー","いったい","いてえ","いてー","いたーい","あいたっ","あいたた","イタッ","イテッ"],"« Ça fait mal » : l'adjectif [痛|いた]い, tout seul.",{nuance:1,cell:"fr|ecr",indice:"Un simple adjectif en い.",pieges:[["する|して|した","« Ça fait mal » : un adjectif, sans する."]]}],
+  ["c-fa6","fa","« Hier, j'ai appelé ma mère. » ([電話|でんわ], poli)","[昨日|きのう]、[母|はは]","。",["に[電話|でんわ]しました","に[電話|でんわ]をしました","に[電話|でんわ]をかけました","に[電話|でんわ]かけました","に[電話|でんわ]したんです","に[電話|でんわ]をしたんです","へ[電話|でんわ]しました","へ[電話|でんわ]をしました","へ[電話|でんわ]をかけました","に[電話|でんわ]をかけたんです","に[電話|でんわ]いたしました","に[電話|でんわ]をいたしました"],"Appeler quelqu'un : 〜に[電話|でんわ]する.",{cell:"qu|ecr",indice:"Ta mère reçoit l'appel : quelle particule ? Puis [電話|でんわ]する, au passé poli.",pieges:[["^を","Calque du français. Elle reçoit l'appel : に."],["^が","« Ma mère a appelé. »"],["^と","« Au téléphone avec ma mère. » L'appeler : に."],["^(に|へ).*((?<!ま)した|かけた)$","Juste, mais familier. Poli : [電話|でんわ]しました."]]}],
   /* ----- thème 2 ----- */
   ["c-ev1","ev","On surgit derrière toi. « Tu m'as fait peur ! » (avec する)","ああ、","！",["びっくりした","びっくりしちゃった","びっくりしました","びっくりしたな","びっくりしたなあ","びっくりさせないで","どきっとした","ドキッとした","ドキッとしました","ビックリした","ビックリしました","びっくりしたじゃない","びっくりしたじゃないか","びっくりするじゃない","びっくりするじゃないか","びっくりするなあ","びっくりさせるな"],"Sur le moment, au passé : びっくりした.",{cell:"et|ecr",indice:"Le mot de la surprise : びっ…",pieges:[["びっくりする$","Le sursaut vient d'avoir lieu : au passé."],["びっくりを","Mot d'état + する, sans を."],["(驚|おどろ)","[驚|おどろ]く se dit aussi ; ici, avec する."]]}],
   ["c-ev2","ev","« J'ai éternué toute la journée. » (poli)","[一日中|いちにちじゅう]くしゃみを","。",["していました","しました","していたんです","したんです","し[続|つづ]けました","し[続|つづ]けていました","しっぱなしでした"],"くしゃみをする. On dit aussi くしゃみが[出|で]る.",{cell:"ev|ecr",indice:"Éternuer va avec する, comme bâiller.",pieges:[["かい|かき","かく : sueur, ronflement."],["ひい|ひき","ひく : le rhume."]]}],
   ["c-ev3","ev","« Mon père ronfle. » (poli)","[父|ちち]はいびきを","。",["かきます","かいています","かくんです","かいているんです"],"Ronfler : いびきをかく.",{nuance:1,cell:"ev|ecr",indice:"Le même verbe que pour la sueur ([汗|あせ]).",pieges:[["^し(ます|て)","Ronfler ne va pas avec する : かく."]]}],
   ["c-ev4","ev","« J'étais à l'heure, quel soulagement ! » (avec する)","[間|ま]に[合|あ]って","。",["ほっとした","ほっとしました","ほっとしている","ほっとしています","[安心|あんしん]した","[安心|あんしん]しました","ホッとした","ホッとしました","[一安心|ひとあんしん]しました","[一安心|ひとあんしん]した"],"ほっとする : être soulagé.",{cell:"et|ecr",indice:"ほっと + する, au passé.",pieges:[["ほっとを","Mot d'état + する, sans を."],["びっくり","びっくりする : être surpris."],["よかった|(助|たす)か","Très naturel aussi, mais ici avec する : ほっと…"]]}],
   ["c-ev5","ev","À un collègue fatigué : « Reposez-vous bien ce week-end. »","[週末|しゅうまつ]はゆっくり","。",["してください","[休|やす]んでください","お[休|やす]みください","なさってください","[過|す]ごしてください","お[過|す]ごしください","お[休|やす]みになってください","したほうがいいです","[休|やす]んだほうがいいです","[体|からだ]を[休|やす]めてください","[休|やす]まれてください"],"ゆっくりする : prendre du repos.",{nuance:1,cell:"et|ecr",pieges:[["^を","ゆっくり + する, sans を."],["^に?なって","ゆっくりする, pas なる."]]}],
+  ["c-ev6","ev","À quelqu'un que tu soignes : « Ne bouge pas ! » (じっと…, familier)","","！",["じっとしていて","じっとしてて","じっとして","じっとしていなさい","じっとしてなさい","じっとしていろ","じっとしてろ","じっとしろ","じっとしなさい","じっとしてください","じっとしていてください","じっとしててください","じっとしててくれ","じっとしていてくれ","じっとしててくれる","じっとしていてくれる","じっとしててちょうだい","じっとしていてちょうだい","じっとしていよう","じっとしてよう","じっとしよう"],"じっとする : ne pas bouger.",{cell:"et|ecr",indice:"じっと + する, à la forme ている, puis て : « reste immobile ».",pieges:[["じっとを","Mot d'état + する, sans を."],["(動|うご)","Se dit aussi ; ici, avec じっと."],["じっとしない(で|$)","じっとする veut déjà dire « ne pas bouger » : じっとしていて."]]}],
   /* ----- thème 3 ----- */
   ["c-se1","se","« Tu n'entends pas un drôle de bruit ? » (familier, する)","ねえ、[変|へん]な[音|おと]","？",["しない","がしない","していない","がしていない","しなかった","がしなかった","がする","がしている","する","している"],"[音|おと]がする ; entre amis, が tombe souvent.",{cell:"se|ecr",indice:"[音|おと]がする, à la forme ない.",pieges:[["^を","Un bruit se perçoit : が."],["(聞|き)こえない","Possible aussi, mais ici avec する."]]}],
   ["c-se2","se","« J'ai la nausée depuis ce matin. » (poli)","[今朝|けさ]から[吐|は]き[気|け]","。",["がします","がするんです","がしています","があります","があるんです","がしているんです","が[続|つづ]いています","が[続|つづ]いているんです","がひどいんです"],"Un malaise : 〜がする.",{cell:"se|ecr",pieges:[["^を","On ne le fait pas exprès : が."],["^です","Nom + がする : [吐|は]き[気|け]がします."]]}],
@@ -362,23 +427,30 @@ champs:[
   ["c-ch3","ch","« J'attends le concert avec impatience. » ([楽|たの]しみ, poli)","コンサートを","。",["[楽|たの]しみにしています","[楽|たの]しみにしております","とても[楽|たの]しみにしています","すごく[楽|たの]しみにしています","[楽|たの]しみにしているんです","[楽|たの]しみに[待|ま]っています"],"〜を[楽|たの]しみにする : attendre avec plaisir.",{cell:"cx|ecr",indice:"[楽|たの]しみに + する, à la forme ています.",pieges:[["(楽|たの)しみです","Avec が : 〜が[楽|たの]しみです. Avec を : [楽|たの]しみにしています."],["(楽|たの)しんで","[楽|たの]しむ : s'amuser, sur le moment."]]}],
   ["c-ch4","ch","« Il s'est mis à faire froid d'un coup. » : する ou なる ? (poli)","[急|きゅう]に[寒|さむ]く","。",["なりました","なってきました","なったんです","なってしまいました","なってきたんです"],"Personne n'agit : なる.",{nuance:1,cell:"ch|ecr",pieges:[["しました","Personne n'a refroidi le temps : なる."]]}],
   ["c-ch5","ch","Au théâtre : « Silence, s'il vous plaît. » ([静|しず]か)","","。",["[静|しず]かにしてください","お[静|しず]かに","お[静|しず]かにお[願|ねが]いします","[静|しず]かにお[願|ねが]いします","お[静|しず]かにしてください","[静|しず]かにして","[静|しず]かにしてもらえますか","[静|しず]かにしていただけますか","お[静|しず]かに[願|ねが]います","[静|しず]かにしていてください","[静|しず]かにしていただけませんか","[静|しず]かにしてもらえませんか","[静|しず]かにしてくれませんか","[静|しず]かにお[願|ねが]いいたします","お[静|しず]かにお[願|ねが]いいたします"],"[静|しず]かにする : faire silence.",{cell:"ch|ecr",indice:"[静|しず]か + に + する, avec ください.",pieges:[["(静|しず)かく","Adjectif en な : [静|しず]かに."],["(静|しず)かに?なって","« Devenez calmes » : sonne faux ; [静|しず]かにして."]]}],
+  ["c-ch6","ch","À un enfant qui exagère : « Ça suffit, maintenant ! » (いい[加減|かげん])","もう、","！",["いい[加減|かげん]にしなさい","いい[加減|かげん]にして","いい[加減|かげん]にしろ","いい[加減|かげん]にしてください","いい[加減|かげん]にしな","いい[加減|かげん]にしてくれ","いい[加減|かげん]にしてちょうだい","いい[加減|かげん]にしないか","いい[加減|かげん]になさい","いい[加減|かげん]にやめなさい","いい[加減|かげん]やめなさい","いい[加減|かげん]にやめて","いい[加減|かげん]やめて"],"いい[加減|かげん]にする : arrêter d'exagérer.",{cell:"cx|ecr",indice:"Même construction que [静|しず]かにする, à l'impératif.",pieges:[["(加減|かげん)(を|が|で)","いい[加減|かげん]<b>に</b> + する."],["^(?!.*(加減|かげん)).*やめ","Se dit aussi ; ici, avec いい[加減|かげん]."],["にな(?!さ)","なる : ça change tout seul. Ici : する."]]}],
   /* ----- thème 6 ----- */
   ["c-de1","de","« J'ai décidé d'apprendre la guitare. » (poli)","ギターを[習|なら]う","。",["ことにしました","ことにしたんです","ことに[決|き]めました","と[決|き]めました","ことを[決|き]めました","ことに[決|き]めたんです","と[決|き]めたんです"],"Décider de : 〜ことにする.",{cell:"de|ecr",pieges:[["^にし","Entre le verbe et に : こと."],["ことになり","ことになる : c'est décidé, pas forcément par toi."],["ことをし","Décider : ことに + する."],["ことにします","« J'ai décidé » : c'est fait, au passé."]]}],
   ["c-de2","de","Annonce : « Il est décidé que je travaillerai à Kyoto. » (poli)","[京都|きょうと]で[働|はたら]く","。",["ことになりました","ことになったんです","ことに[決|き]まりました","ことが[決|き]まりました","ことになっています","こととなりました","ことが[決|き]まったんです","ことが[決|き]まっています"],"C'est décidé : 〜ことになる.",{nuance:1,cell:"de|ecr",pieges:[["ことにし","ことにする : ta propre décision."],["^にな","Entre le verbe et に : こと."],["ようにな","ようになる : en venir à, y arriver."]]}],
   ["c-de3","de","« Je fais attention à ne pas être en retard. » (する, poli)","[遅刻|ちこく]しない","。",["ようにしています","ようにします","ようにしているんです","ようにしております","ように[注意|ちゅうい]しています","ように[注意|ちゅうい]します"],"Veiller à : 〜ようにする.",{cell:"es|ecr",pieges:[["ことにし","ことにしている : une règle. L'effort : ように…"],["ように(気|き)","Possible, mais ici avec する."]]}],
   ["c-de4","de","« J'allais sortir quand il s'est mis à pleuvoir. »","[出|で]かけ","したら、[雨|あめ]が[降|ふ]ってきた。",["ようと"],"Volitif + とする : être sur le point de.",{cell:"es|ecr",indice:"Le volitif de [出|で]かける, puis と.",pieges:[["ると$","Volitif : [出|で]かけよう + と."],["よう$","Il manque と : 〜ようとする."]]}],
   ["c-de5","de","« Le bébé refuse de dormir. » ([寝|ね]る, familier)","[赤|あか]ちゃんが","。",["[寝|ね]ようとしない","[寝|ね]ようとしません","[寝|ね]てくれない","[寝|ね]たがらない","なかなか[寝|ね]ようとしない","なかなか[寝|ね]てくれない","[寝|ね]ようとしてくれない","[寝|ね]るのを[嫌|いや]がる","[寝|ね]るのを[嫌|いや]がっている","[寝|ね]ようとしないの","[寝|ね]ようとしないんだ","[全然|ぜんぜん][寝|ね]ようとしない","[寝|ね]てくれないの","[寝|ね]てくれないんだ","[寝|ね]てくれません","[全然|ぜんぜん][寝|ね]てくれない"],"〜ようとしない : refuser de.",{nuance:1,cell:"es|ecr",indice:"Volitif de [寝|ね]る + と + しない.",pieges:[["(寝|ね)るとしない","Volitif : [寝|ね]よう."],["^(寝|ね)ない$","« Il ne dort pas ». Refuser : [寝|ね]ようとしない."]]}],
+  ["c-de6","de","Un enfant pleure : « Qu'est-ce qui t'arrive ? » (どう…, familier)","","？",["どうしたの","どうした","どうかしたの","どうかした","どうしちゃったの","どうしたんだ","どうしたんだい","どうしたん","どうしたのかな","どうしちゃった","どうしちゃったのかな","どうしてしまったの","どしたの"],"Il s'est passé quelque chose : どうした.",{cell:"do|ecr",indice:"どう + する, au passé.",pieges:[["しました|(ん|の)ですか|(され|なさ)","Juste, mais poli. À un enfant : どうしたの？"],["どうしてい?る","« Comment vas-tu ? » Ici : どうしたの？"],["どうして(?!しま)","どうして : pourquoi."],["どうする|どうなる","Il s'est passé quelque chose : au passé."],["(何|なに|なん)[がか]?あった","Se dit aussi ; ici, avec どう."]]}],
+  ["c-de7","de","Tu as perdu ton passeport. « Que faire ? » (どう…)","パスポートがない。","！",["どうしよう","どうしましょう","どうしようか","どうしようかな","どうする","どうしたらいい","どうすればいい","どうしたらいいの","どうすればいいの","どうしたらいいんだ","どうすればいいんだ","どうしたらいいんだろう","どうすればいいんだろう","どうしたらいいでしょう","どうすればいいでしょう","どうしたらいいですか","どうすればいいですか","どうしたらいいんですか","どうすればいいんですか","どうしようかなあ","どうしましょうか","どうしたらいいかな","どうすればいいかな","どうしたらいいのかな","どうすればいいのかな","どうしたらいいでしょうか","どうすればいいでしょうか","どうしたらいいんでしょう","どうすればいいんでしょう","どうしたらいいんでしょうか","どうすればいいんでしょうか","どうしたらいいのだろう","どうすればいいのだろう","どうしたらいいんだろうか","どうすればいいんだろうか","どうしたものか"],"Pris au dépourvu : どうしよう.",{nuance:1,cell:"do|ecr",indice:"どう + する, au volitif.",pieges:[["どうした$|どうしたの","« Qu'est-ce qui t'arrive ? » Que faire : どうしよう."],["どうして$","どうして : pourquoi."]]}],
+  ["c-de8","de","Au restaurant, une collègue propose la table près de la fenêtre. « Oui, faisons ça. » (そう…, poli)","はい、","。",["そうしましょう","そうします","そうしてください","そうさせてください","そうさせていただきます","そうしましょうか","そうしたいです","そうお[願|ねが]いします","そうですね、そうしましょう","そうですね、そうします","ぜひそうしましょう","そう[致|いた]しましょう","そう[致|いた]します","そうしたいと[思|おも]います","そうしようと[思|おも]います","そうしようと[思|おも]っています"],"Dire oui à une idée : そうしましょう.",{cell:"do|ecr",indice:"そう + する, au volitif poli.",pieges:[["^(はい)?そうです$","« C'est exact. » Dire oui à une idée : そうしましょう."],["なり","そうなる : ça se passe ainsi, sans toi. Ici : する."],["そうしよう(?!と(思|おも))","Entre amis. Poli : そうしましょう."],["^お?(願|ねが)い","Au serveur, oui. À ta collègue : そうしましょう."]]}],
   /* ----- thème 7 ----- */
   ["c-pt1","pt","« Dans trois jours, c'est les vacances ! » (avec する)","あと[三日|みっか]","、[夏休|なつやす]みだ！",["したら","すれば","すると","もしたら","もすれば","もすると"],"Durée + する : une fois ce temps passé.",{cell:"pt|ecr",indice:"« Quand trois jours auront passé » : する + たら.",pieges:[["^がし|^をし|^にし","Durée + する, sans が, を ni に."],["やったら|やれば","Le temps n'agit pas : する."],["^で$|^(経|た)(ったら|てば|つと)$","Se dit aussi ; ici, avec する."]]}],
   ["c-pt2","pt","« Je vous aide ? » (humble, [手伝|てつだ]う)","","。",["お[手伝|てつだ]いしましょうか","お[手伝|てつだ]いします","お[手伝|てつだ]い[致|いた]しましょうか","お[手伝|てつだ]い[致|いた]します","お[手伝|てつだ]いしますか","お[手伝|てつだ]いしましょう","お[手伝|てつだ]いさせてください","[何|なに]かお[手伝|てつだ]いしましょうか","[何|なに]かお[手伝|てつだ]いできることはありますか","お[手伝|てつだ]いできることはありますか","[何|なに]かお[手伝|てつだ]いすることはありますか","[何|なに]かお[手伝|てつだ]いできますか","お[手伝|てつだ]いさせていただけますか","[何|なに]かお[手伝|てつだ]いいたしましょうか"],"Humble : お + radical + する.",{cell:"pt|ecr",indice:"お + [手伝|てつだ]い + する (しましょうか).",pieges:[["になり","お〜になる honore l'autre."],["^(手伝|てつだ)い?ま","Poli, mais pas humble : お〜する."],["あげ|やり","Proposer son aide de haut en bas : évite."]]}],
   ["c-pt3","pt","« Supposons qu'il pleuve demain. On fait quoi ? »","[明日|あした][雨|あめ]だ","、どうする？",["としたら","とすると","とすれば","ったら","った[場合|ばあい]","として","ったとしたら","ったとすると"],"〜としたら : on pose une hypothèse.",{nuance:1,cell:"pt|ecr",indice:"と + する, à la forme たら.",pieges:[["^したら","Il manque と : 〜としたら."],["^から","から : parce que."]]}],
   ["c-pt4","pt","« Le week-end, je lis, je fais des courses… » (poli)","[週末|しゅうまつ]は[本|ほん]を[読|よ]んだり、","。",["[買|か]い[物|もの]をしたりします","[買|か]い[物|もの]したりします","[買|か]い[物|もの]をしたりしています","[買|か]い[物|もの]したりしています","[買|か]い[物|もの]に[行|い]ったりします","[買|か]い[物|もの]に[行|い]ったりしています","[買|か]い[物|もの]に[出|で]かけたりします","[買|か]い[物|もの]に[出|で]かけたりしています","お[買|か]い[物|もの]をしたりします","お[買|か]い[物|もの]に[行|い]ったりします","[買|か]い[物|もの]をしたりして[過|す]ごします","[買|か]い[物|もの]に[行|い]ったりして[過|す]ごします"],"〜たり〜たりする : des exemples, sans ordre.",{cell:"pt|ecr",indice:"[買|か]い[物|もの]をする à la forme た + り, puis する.",pieges:[["ったり$|したり$","Il manque する à la fin."],["をします$|物します$","Deuxième たり : [買|か]い[物|もの]をしたり…"],["(を|物|もの)して","て met les actions dans l'ordre. Des exemples : たり."]]}],
-  ["c-pt5","pt","« Je fais manger des légumes à mon enfant. »","[子供|こども]に[野菜|やさい]を","。",["[食|た]べさせる","[食|た]べさせます","[食|た]べさせている","[食|た]べさせています"],"Faire faire : 〜させる.",{nuance:1,cell:"pt|ecr",indice:"[食|た]べる + させる.",pieges:[["^(食|た)べ(る|ます)$","C'est toi qui mangerais."],["^する|^させる","Le verbe entier : [食|た]べ + させる."],["(食|た)べられ","Passif ou potentiel. Faire faire : させる."]]}]
+  ["c-pt5","pt","« Je fais manger des légumes à mon enfant. »","[子供|こども]に[野菜|やさい]を","。",["[食|た]べさせる","[食|た]べさせます","[食|た]べさせている","[食|た]べさせています"],"Faire faire : 〜させる.",{nuance:1,cell:"pt|ecr",indice:"[食|た]べる + させる.",pieges:[["^(食|た)べ(る|ます)$","C'est toi qui mangerais."],["^する|^させる","Le verbe entier : [食|た]べ + させる."],["(食|た)べられ","Passif ou potentiel. Faire faire : させる."]]}],
+  ["c-pt6","pt","« Il pleut, on n'y peut rien. » (しょう…)","[雨|あめ]だから、","。",["しょうがない","しようがない","しょうがないな","しょうがないです","しようがないです","しょうがありません","しようがありません","[仕方|しかた]がありません","[仕方|しかた]ありません","[仕方|しかた]がない","[仕方|しかた]ない","[仕方|しかた]がないです","どうしようもない","どうしようもないです","しょうがないなあ","しょうがないんです","しょうがないんだ","しょうがないでしょう","しょうがないさ","しょうがないや","[仕様|しよう]がない","[仕様|しよう]がありません","[仕方|しかた]ないです","[仕方|しかた]がないな","[仕方|しかた]ないな","[仕方|しかた]がないなあ","[仕方|しかた]がないんです","どうしようもありません","どうにもならない","どうにもできない"],"しょうがない, de しようがない : il n'y a pas moyen de faire.",{cell:"pt|ecr",indice:"しよう (« moyen de faire ») + が + ない, en plus court.",pieges:[["しょうもない","しょうもない : nul, sans intérêt."]]}],
+  ["c-pt7","pt","« Ma sœur travaille comme guide. » (として, poli)","[姉|あね]はガイド","。",["として[働|はたら]いています","として[働|はたら]いているんです","として[働|はたら]いております","として[仕事|しごと]をしています","として[仕事|しごと]しています","として[勤|つと]めています","として[働|はたら]いているのです","として[勤務|きんむ]しています","として[仕事|しごと]をしております","として[仕事|しごと]をしているんです","として[活動|かつどう]しています"],"Nom + として : en tant que.",{nuance:1,cell:"pt|ecr",indice:"として + [働|はたら]く, à la forme ています.",pieges:[["^を(し|や)|^の(仕事|しごと)","ガイドをしています, ガイドの[仕事|しごと]をしています : juste aussi ; ici, avec として."],["^です","« Elle est guide. » Ici : として, puis [働|はたら]く."],["^で","で : le lieu. « Comme » : として."],["^として(働|はたら)きます","Un métier dure : 〜ています."]]}]
 ].map(c=>(c[5]=oral(c[5]),c)),
 
 ordre:[
   ["o-fa1","fa","Ma mère travaille à mi-temps dans une librairie.",["[母|はは]は","[本屋|ほんや]で","パートを","して","います"],{consigne:"« Ma mère travaille à mi-temps dans une librairie. » Dans l'ordre : qui, où, quoi, verbe.",e:"Travail + をしている.",cell:"fa|ord"}],
   ["o-fa2","fa","On fait la queue devant le restaurant.",["レストランの","[前|まえ]に","[並|なら]んで","います"],{intrus:["[列|れつ]を","して"],e:"Faire la queue : [並|なら]ぶ, sans する.",cell:"fr|ord"}],
+  ["o-fa3","fa","Posez vos questions au professeur.",["[質問|しつもん]は","[先生|せんせい]に","して","ください"],{consigne:"« Posez vos questions au professeur. » Commence par les questions.",intrus:["[先生|せんせい]を"],e:"À qui : に.",cell:"qu|ord"}],
   ["o-ev1","ev","J'étais dans la lune et j'ai raté ma station.",["ぼうっと","して","いて","[駅|えき]を","[乗|の]り[過|す]ごした"],{e:"ぼうっとする : être dans la lune.",cell:"et|ord"}],
   ["o-ev2","ev","J'ai attrapé un rhume et je tousse.",["[風邪|かぜ]を","ひいて","せきが","[出|で]ます"],{intrus:["して","します"],e:"[風邪|かぜ]をひく ; せきが[出|で]る.",cell:"ev|ord"}],
   ["o-se1","se","Une bonne odeur vient de la cuisine.",["[台所|だいどころ]から","いい","においが","します"],{consigne:"« Une bonne odeur vient de la cuisine. » Commence par l'endroit.",intrus:["においを"],e:"D'où : から. L'odeur : が.",cell:"se|ord"}],
@@ -389,6 +461,7 @@ ordre:[
   ["o-ch2","ch","Je prends le même plat qu'elle.",["[彼女|かのじょ]と","[同|おな]じ","ものに","します"],{intrus:["ものを"],e:"Choisir : 〜にする.",cell:"cx|ord"}],
   ["o-de1","de","J'ai décidé d'acheter un vélo.",["[自転車|じてんしゃ]を","[買|か]う","ことに","しました"],{intrus:["ことを"],e:"Verbe + ことにする.",cell:"de|ord"}],
   ["o-de2","de","J'ai essayé de dormir, mais je n'ai pas pu.",["[寝|ね]よう","と","した","けど、","[寝|ね]られなかった"],{intrus:["[寝|ね]る"],e:"Volitif + とする : tenter.",cell:"es|ord"}],
+  ["o-de3","de","Que faut-il faire pour aller à la gare ?",["[駅|えき]へ","[行|い]くには、","どう","すれば","いいですか"],{intrus:["する"],e:"どうすればいい : comment faire ?",cell:"do|ord"}],
   ["o-pt1","pt","Le dimanche, je fais la lessive, la cuisine…",["[日曜日|にちようび]は","[洗濯|せんたく]したり、","[料理|りょうり]したり","します"],{consigne:"« Le dimanche, je fais la lessive, la cuisine… » Garde cet ordre.",intrus:["[料理|りょうり]して"],e:"〜たり、〜たりする : des exemples.",cell:"pt|ord"}],
   ["o-pt2","pt","J'ai fait semblant de ne pas le savoir.",["それを","[知|し]らない","ふり","を","しました"],{intrus:["ように"],e:"〜ふりをする : faire semblant.",cell:"pt|ord"}]
 ],
@@ -402,6 +475,6 @@ carte:{lignes:"fn",colonnes:"reg"},
 genres:{remplir:0,forme:0,retour:0,sens:0,prod:0,registre:0,situation:0,transformation:0,famille:0,qcm:1,champ:1,ordre:1},
 dosage:{all:{ecrire:.42,qcm:.28,nuance:.2,ordre:.1}},
 
-generateurs:[G_FAIRE,G_FAIRE_Q,G_DOUBLE,G_ACCIDENT,G_ETAT,G_SENS,G_SENS_Q,G_KI,G_KI_E,G_PORTER,G_PORTER_Q,G_TRAIT,G_TRAIT_Q,G_CHANGER,G_CHANGER_Q,G_FORMULE,G_DECIDER,G_DECIDER_Q,G_PRIX,G_SERVICE,G_SERVICE_Q]
+generateurs:[G_FAIRE,G_FAIRE_Q,G_DOUBLE,G_QUI,G_ACCIDENT,G_ETAT,G_SENS,G_SENS_Q,G_KI,G_KI_E,G_PORTER,G_PORTER_Q,G_TRAIT,G_TRAIT_Q,G_CHANGER,G_CHANGER_Q,G_FORMULE,G_DECIDER,G_DECIDER_Q,G_DOU,G_PRIX,G_SERVICE,G_SERVICE_Q]
 
 };

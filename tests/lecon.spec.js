@@ -15,7 +15,7 @@ const ID = "comparaison-yori", CLE = `gram-${ID}-v1`;
 // tableaux de chaque leçon, écrits en dur : une page qui en perd un doit faire échouer les tests
 const TABLEAUX_ATTENDUS = {
   "conjugaison-n5": 11, "modalites-n5": 7, "mada-mou-n5": 10, "indefinis-n5": 9, "questions-reponses-n5": 14, "comparaison-yori": 15,
-  "suru-yaru": 10, "usages-suru": 18, "usages-yaru": 16, "ouvrir-aku-hiraku": 14, "usages-kekkou": 12, [DEMO]: 11,
+  "suru-yaru": 10, "usages-suru": 23, "usages-yaru": 16, "ouvrir-aku-hiraku": 14, "usages-kekkou": 12, [DEMO]: 11,
 };
 const SAUVEGARDE = fileURLToPath(new URL("./donnees/progression-site.json", import.meta.url));
 
