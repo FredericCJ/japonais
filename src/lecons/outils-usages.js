@@ -53,7 +53,7 @@ export const PATRONS={
   int:{j:"{A}",fin:"ないでください。",fr:f=>"Merci de ne pas "+f+".",aide:"forme ない sans ない"},
   oub:{j:"{DIC}",fin:"のを[忘|わす]れました。",fr:f=>"J'ai oublié "+de(f)+".",aide:"forme du dictionnaire"},
   tsu:{j:"{DIC}",fin:"つもりです。",fr:f=>"J'ai l'intention "+de(f)+".",aide:"forme du dictionnaire"},
-  hou:{j:"{TA}",fin:"ほうがいいですよ。",fr:f=>"Tu ferais mieux "+de(f)+".",aide:"forme た"},
+  hou:{j:"{TA}",fin:"ほうがいいです。",fr:f=>"Tu ferais mieux "+de(f)+".",aide:"forme た"},
   koto:{j:"{TA}",fin:"ことがあります。",fr:f=>"Il m'est déjà arrivé "+de(f)+".",aide:"forme た"},
   dek:{j:"{DIC}",fin:"ことができます。",fr:f=>"On peut "+f+".",aide:"forme du dictionnaire"}
 };
