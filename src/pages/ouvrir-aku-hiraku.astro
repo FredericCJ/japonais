@@ -1,0 +1,430 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Page d'entraînement « Ouvrir : 開く (あく), 開く (ひらく), 開ける ».
+   Texte de la leçon ci-dessous ; données et générateurs d'exercices : src/lecons/ouvrir-aku-hiraku/donnees.js. */
+import PageEntrainement from "../layouts/PageEntrainement.astro";
+import script from "../entrees/lecon.js?lecon=ouvrir-aku-hiraku&paquet";
+---
+<PageEntrainement
+  id="ouvrir-aku-hiraku"
+  titre={"Ouvrir : 開く (あく), 開く (ひらく), 開ける"}
+  description={"Page d'entraînement en français sur les verbes japonais qui veulent dire « ouvrir » : 開く (あく) et 開ける (あける), 開いている, 開けてある, 開けておく ; 開く (ひらく), déployer, organiser, créer (傘, 本, 会議, 口座) ; lire 開く sans se tromper ; les contraires 閉まる, 閉める, 閉じる ; magasins et horaires ; 空く, 空ける, 明ける ; les « ouvrir » du français qui prennent un autre verbe (傘をさす, 水を出す). Exercices corrigés, nuances, carte de maîtrise."}
+  h1={"Ouvrir&nbsp;: 開く (あく), 開く (ひらく), 開ける (あける)"}
+  chapeau={"On ouvre une porte, un parapluie, un compte&nbsp;: un seul verbe en français, trois en japonais, dont deux qui s'écrivent pareil. Voici l'image derrière chacun (<span class=\"jp\">あける</span> dégage, <span class=\"jp\">ひらく</span> déploie, <span class=\"jp\">あく</span> se passe d'auteur), les horaires des magasins, les mots voisins comme <span class=\"jp\">[席|せき]が[空|あ]く</span> ou <span class=\"jp\">[夜|よ]が[明|あ]ける</span>, et les «&nbsp;ouvrir&nbsp;» qui se disent autrement."}
+  debut="#principe"
+  script={script}
+  refonte={{ titreCourt: "Ouvrir" }}
+>
+
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>Comment t'en servir sur plusieurs jours</h2>
+  <ul>
+    <li><b>Jour 1.</b> Lis «&nbsp;Le principe&nbsp;», puis le thème 1&nbsp;: あく et あける, la paire de tous les jours.</li>
+    <li><b>Jour 2.</b> Thème 2, ひらく. Puis le thème 3, qui met les trois verbes face à face et t'apprend à lire <span class="jp">[開|あ]く</span> et <span class="jp">[開|ひら]く</span> sans furigana.</li>
+    <li><b>Jour 3.</b> Thème 4 (magasins et horaires), puis thème 5 (place libre, faim, lever du jour&nbsp;: les mêmes sons, d'autres kanji).</li>
+    <li><b>Jour 4.</b> Thème 6&nbsp;: les cas où le français dit «&nbsp;ouvrir&nbsp;», et le japonais tout autre chose.</li>
+    <li><b>Jours suivants.</b> Va dans «&nbsp;S'entraîner&nbsp;»&nbsp;: tout y est mélangé, comme dans une vraie conversation. «&nbsp;Progression&nbsp;» montre tes points faibles&nbsp;; un clic sur une case de la carte lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Dans «&nbsp;Affichage&nbsp;», passe «&nbsp;Aide (début et fin de phrase)&nbsp;» sur «&nbsp;masquée&nbsp;»&nbsp;: tu écris alors la phrase entière.</li>
+  </ul>
+  <p>Réponds en kana ou en kanji. あく et ひらく s'écrivent tous deux 開く&nbsp;: en kanji, ta réponse vaut pour les deux. Les exercices de lecture, eux, demandent des kana. Quand le début de la phrase est déjà écrit, écris seulement la suite.</p>
+</section>
+
+<section id="principe" data-nav="Le principe" style="--c:var(--c8)">
+  <div class="kicker">Avant de commencer</div>
+  <h2>Le principe&nbsp;: dégager ou déployer</h2>
+  <p>Le français dit «&nbsp;ouvrir&nbsp;» pour une porte, un parapluie, un compte ou une bouteille. Le japonais regarde <b>ce qui se passe</b>.</p>
+  <ul>
+    <li><b>あける</b>&nbsp;: on <b>dégage</b> ce qui bouche, une porte, un couvercle, une serrure. Derrière, on peut passer, voir, prendre.</li>
+    <li><b>ひらく</b>&nbsp;: on <b>déploie</b> ce qui était plié ou fermé sur soi, un parapluie, un livre, une fleur. Par image, on crée&nbsp;: un compte, une réunion, un commerce.</li>
+    <li><b>あく</b>&nbsp;: le résultat de あける, vu du côté de la chose. Elle s'ouvre, elle est ouverte, <b>sans qu'on dise par qui</b>.</li>
+  </ul>
+  <div class="tw"><table>
+    <tr><th>Verbe</th><th>L'image</th><th>Particule</th><th>Exemple</th></tr>
+    <tr><td class="jp">[開|あ]ける</td><td>dégager ce qui bouche</td><td class="jp">〜を</td><td class="jp">ふたを[開|あ]ける</td></tr>
+    <tr><td class="jp">[開|あ]く</td><td>la même chose, sans auteur</td><td class="jp">〜が</td><td class="jp">ふたが[開|あ]く</td></tr>
+    <tr><td class="jp">[開|ひら]く</td><td>déployer, écarter, créer</td><td class="jp">〜を</td><td class="jp">[傘|かさ]を[開|ひら]く</td></tr>
+    <tr><td class="jp">[開|ひら]く</td><td>se déployer, s'écarter</td><td class="jp">〜が</td><td class="jp">[花|はな]が[開|ひら]く</td></tr>
+  </table></div>
+  <h3>Trois questions, dans cet ordre</h3>
+  <ol>
+    <li><b>Est-ce que ça se déploie, est-ce que ça s'écarte&nbsp;? Est-ce qu'on réunit des gens, est-ce qu'on crée un compte ou un commerce&nbsp;?</b> Alors ひらく&nbsp;: <span class="jp">[本|ほん]を[開|ひら]く</span>, <span class="jp">[会議|かいぎ]を[開|ひら]く</span>, <span class="jp">[口座|こうざ]を[開|ひら]く</span>.</li>
+    <li><b>Sinon, est-ce que quelque chose s'ouvre vraiment&nbsp;?</b> Ouvrir l'eau, une enquête, l'appétit&nbsp;: non, le japonais prend un autre verbe (thème 6).</li>
+    <li><b>Si oui, qui agit&nbsp;?</b> Quelqu'un, avec を&nbsp;: <span class="jp">[窓|まど]を[開|あ]ける</span>. La chose toute seule, avec が&nbsp;: <span class="jp">[窓|まど]が[開|あ]く</span>.</li>
+  </ol>
+  <div class="note"><p><b>Dans le doute.</b> Porte, fenêtre, boîte, couvercle, serrure&nbsp;: あける est toujours sûr. Et pour lire&nbsp;: quand 開く a un objet en を, lis ひらく.</p></div>
+</section>
+
+<section id="aku-akeru" data-t="ak">
+  <div class="kicker">Thème 1</div>
+  <h2>あく et あける&nbsp;: s'ouvrir, ouvrir</h2>
+  <div class="cours">
+    <p>Le même événement, vu de deux côtés. Avec <b>あける</b>, quelqu'un agit sur un objet, marqué par を. Avec <b>あく</b>, il n'y a que la chose, marquée par が.</p>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>あく (godan)</th><th>あける (ichidan)</th><th>Sens</th></tr>
+      <tr><td>négatif</td><td class="jp">[開|あ]かない</td><td class="jp">[開|あ]けない</td><td>ne pas s'ouvrir&nbsp;; ne pas ouvrir</td></tr>
+      <tr><td>poli</td><td class="jp">[開|あ]きます</td><td class="jp">[開|あ]けます</td><td>ça s'ouvre&nbsp;; j'ouvre</td></tr>
+      <tr><td>て, た</td><td class="jp">[開|あ]いて、[開|あ]いた</td><td class="jp">[開|あ]けて、[開|あ]けた</td><td>ça s'est ouvert&nbsp;; j'ai ouvert</td></tr>
+      <tr><td>condition</td><td class="jp">[開|あ]けば</td><td class="jp">[開|あ]ければ</td><td>si ça s'ouvre&nbsp;; si on ouvre</td></tr>
+    </table></div>
+    <p>あく se conjugue comme <span class="jp">[書|か]く</span>, あける comme <span class="jp">[食|た]べる</span>. Écoute bien la voyelle&nbsp;: あ<b>い</b>た, ça s'est ouvert&nbsp;; あ<b>け</b>た, j'ai ouvert.</p>
+    <h3>1. Ce qu'on ouvre avec あける</h3>
+    <ul>
+      <li><b>Un passage</b>&nbsp;: <span class="jp">ドア、[窓|まど]、[門|もん]、カーテン、[鍵|かぎ]</span>.</li>
+      <li><b>Ce qui contient</b>&nbsp;: <span class="jp">[箱|はこ]、かばん、[引|ひ]き[出|だ]し、[冷蔵庫|れいぞうこ]、[缶|かん]、[瓶|びん]のふた</span>.</li>
+      <li><b>Un trou</b>&nbsp;: <span class="jp">[穴|あな]を[開|あ]ける</span>, percer. On écrit aussi <span class="jp">[空|あ]ける</span>.</li>
+    </ul>
+    <h3>2. Autour de «&nbsp;c'est ouvert&nbsp;»&nbsp;: cinq formes</h3>
+    <div class="tw"><table>
+      <tr><th>Ce que tu veux dire</th><th>Japonais</th><th>Français</th></tr>
+      <tr><td>un simple constat</td><td class="jp">[窓|まど]が[開|あ]いている。</td><td>La fenêtre est ouverte.</td></tr>
+      <tr><td>fait exprès, dans un but</td><td class="jp">[窓|まど]が[開|あ]けてある。</td><td>On a ouvert la fenêtre, pour aérer.</td></tr>
+      <tr><td>à l'avance, ou pour laisser ainsi</td><td class="jp">[窓|まど]を[開|あ]けておく。</td><td>J'ouvre la fenêtre d'avance, ou je la laisse ouverte.</td></tr>
+      <tr><td>laissé ainsi, souvent par négligence</td><td class="jp">[窓|まど]が[開|あ]けっぱなしだ。</td><td>La fenêtre est restée ouverte&nbsp;!</td></tr>
+      <tr><td>ce que fait quelqu'un</td><td class="jp">[窓|まど]を[開|あ]けている。</td><td>Quelqu'un ouvre la fenêtre, ou la garde ouverte.</td></tr>
+    </table></div>
+    <p>Compare la première et la dernière ligne. Après あく, ている décrit <b>la fenêtre</b>, déjà ouverte. Après あける, il décrit <b>quelqu'un</b>, qui l'ouvre ou qui la garde ouverte.</p>
+    <div class="drill" data-topic="ak" data-n="14" data-title="Application : あく, あける, が et を"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">[門|もん]が[開|あ]いています。</span><span class="fr">Le portail est ouvert.</span></div>
+      <div><span class="jp">[門|もん]が[開|あ]けてあります。</span><span class="fr">Le portail est ouvert, on l'a voulu ainsi.</span></div>
+    </div>
+    <p class="diff"><b>[開|あ]いている</b>&nbsp;: je vois un portail ouvert, rien de plus. <b>[開|あ]けてある</b>&nbsp;: quelqu'un l'a ouvert dans un but, pour une livraison par exemple. Ne le referme pas.</p>
+    <div class="paire">
+      <div><span class="jp">このドアは[開|あ]かない。</span><span class="fr">Cette porte ne s'ouvre pas.</span></div>
+      <div><span class="jp">このドアは[開|あ]けない。</span><span class="fr">Cette porte, je ne l'ouvre pas.</span></div>
+    </div>
+    <p class="diff">Devant une porte coincée, dis <b>[開|あ]かない</b>. <b>[開|あ]けない</b> annonce un refus ou une habitude. «&nbsp;Je n'arrive pas à l'ouvrir&nbsp;»&nbsp;: <b>[開|あ]けられない</b>.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Dans la rue, le sac de la personne devant toi est ouvert</div><div class="dit">すみません、かばんが[開|あ]いていますよ。</div><div class="pourquoi">Un constat, pour rendre service&nbsp;: あいている.</div></div>
+      <div class="sit"><div class="quand">Il fait très chaud dans le bus</div><div class="dit">ちょっと[窓|まど]を[開|あ]けてもいいですか。</div><div class="pourquoi">On demande aux voisins avant d'agir.</div></div>
+      <div class="sit"><div class="quand">Quelqu'un va rentrer tard, sans ses clés</div><div class="dit">[玄関|げんかん]の[鍵|かぎ]、[開|あ]けておくね。</div><div class="pourquoi">À l'avance, pour l'autre&nbsp;: 〜ておく.</div></div>
+      <div class="sit"><div class="quand">Encore une fois, le frigo est resté ouvert</div><div class="dit">[冷蔵庫|れいぞうこ]、[開|あ]けっぱなしだよ！</div><div class="pourquoi">Un reproche&nbsp;: 〜っぱなし.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×ドアをあきました</span>&nbsp;: あく n'a pas d'objet. <span class="jp">×ドアがあけました</span>&nbsp;: ici, あける veut を. Avec 〜てある et 〜っぱなし, on décrit la chose&nbsp;: <span class="jp">[窓|まど]が</span>, même après <span class="jp">[開|あ]ける</span>. <span class="jp">×[開|あ]いてあります</span>&nbsp;: てある suit le verbe d'action, <span class="jp">[開|あ]けてあります</span>.</p></div>
+
+    <div class="drill" data-topic="ak" data-mode="nuance" data-n="8" data-title="Nuances : constat, intention, négligence"></div>
+  </div>
+</section>
+
+<section id="hiraku" data-t="hi">
+  <div class="kicker">Thème 2</div>
+  <h2>ひらく&nbsp;: déployer, écarter, créer</h2>
+  <div class="cours">
+    <p>ひらく a une particularité&nbsp;: il marche <b>avec が comme avec を</b>. <span class="jp">[傘|かさ]が[開|ひら]く</span>, le parapluie s'ouvre&nbsp;; <span class="jp">[傘|かさ]を[開|ひら]く</span>, j'ouvre le parapluie. Un seul verbe pour les deux, godan comme <span class="jp">[書|か]く</span>&nbsp;: ひらかない, ひらいて, ひらいた.</p>
+    <div class="tw"><table>
+      <tr><th>Famille</th><th>Exemples</th><th>Ce qui se passe</th></tr>
+      <tr><td>Ce qui est plié</td><td class="jp">[傘|かさ]、[地図|ちず]、[本|ほん]、[扇子|せんす]を[開|ひら]く</td><td>on le déploie, l'intérieur apparaît</td></tr>
+      <tr><td>Ce qui s'épanouit</td><td class="jp">[花|はな]が[開|ひら]く、[手|て]を[開|ひら]く、[足|あし]を[開|ひら]く</td><td>les pétales, les doigts, les jambes s'écartent</td></tr>
+      <tr><td>À l'écran</td><td class="jp">ファイル、アプリ、ページを[開|ひら]く</td><td>le contenu s'affiche</td></tr>
+      <tr><td>Un événement</td><td class="jp">[会議|かいぎ]、パーティー、[展覧会|てんらんかい]を[開|ひら]く</td><td>on l'organise, il a lieu</td></tr>
+      <tr><td>Une création</td><td class="jp">[口座|こうざ]、[店|みせ]、[教室|きょうしつ]を[開|ひら]く</td><td>quelque chose de nouveau commence</td></tr>
+      <tr><td>Un écart</td><td class="jp">[差|さ]が[開|ひら]く</td><td>l'écart grandit&nbsp;: distance, score</td></tr>
+      <tr><td>Une personne</td><td class="jp">[心|こころ]を[開|ひら]く、[口|くち]を[開|ひら]く</td><td>elle se confie, elle se met à parler</td></tr>
+    </table></div>
+    <h3>1. Dans les annonces&nbsp;: [開|ひら]かれる</h3>
+    <p>Affiches et journaux présentent l'événement sans dire qui l'organise, au passif&nbsp;: <span class="jp">[来週|らいしゅう]、[大会|たいかい]が[開|ひら]かれます</span>. Encore plus officiel&nbsp;: <span class="jp">[開催|かいさい]する</span>.</p>
+    <h3>2. Un livre, un fichier&nbsp;: ひらく ou あける&nbsp;?</h3>
+    <p>On entend les deux. ひらく est l'usage soigné, celui d'un professeur ou d'un mode d'emploi&nbsp;; あける passe très bien en conversation. En revanche, avec <span class="jp">[傘|かさ]</span>, <span class="jp">[花|はな]</span>, <span class="jp">[会議|かいぎ]</span> ou <span class="jp">[口座|こうざ]</span>, あける sonne faux.</p>
+    <div class="drill" data-topic="hi" data-n="12" data-title="Application : déployer, organiser, créer"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>La même idée, trois registres</h3>
+    <div class="tw"><table>
+      <tr><th>On parle de</th><th>En parlant</th><th>Plus soigné</th><th>Officiel, écrit</th></tr>
+      <tr><td>une fête</td><td class="jp">パーティーをする</td><td class="jp">パーティーを[開|ひら]く</td><td class="jp">パーティーを[開催|かいさい]する</td></tr>
+      <tr><td>un compte</td><td class="jp">[口座|こうざ]を[作|つく]る</td><td class="jp">[口座|こうざ]を[開|ひら]く</td><td class="jp">[口座|こうざ]を[開設|かいせつ]する</td></tr>
+      <tr><td>un café</td><td class="jp">カフェを[出|だ]す</td><td class="jp">カフェを[開|ひら]く</td><td class="jp">カフェを[開業|かいぎょう]する</td></tr>
+    </table></div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">[手|て]を[開|ひら]いてください。</span><span class="fr">Ouvrez la main.</span></div>
+      <div><span class="jp">[手|て]が[空|あ]いたら、[来|き]てください。</span><span class="fr">Venez dès que vous aurez un moment.</span></div>
+    </div>
+    <p class="diff">ひらく parle des doigts. あく, écrit <b>[空|あ]く</b>, parle du temps libre&nbsp;: c'est le thème 5.</p>
+    <div class="paire">
+      <div><span class="jp">バラが[咲|さ]いた。</span><span class="fr">Les roses ont fleuri.</span></div>
+      <div><span class="jp">つぼみが[開|ひら]いた。</span><span class="fr">Le bouton s'est ouvert.</span></div>
+    </div>
+    <p class="diff"><b>[咲|さ]く</b>&nbsp;: fleurir, c'est le mot de tous les jours. <b>[開|ひら]く</b> montre le mouvement&nbsp;: ce qui était serré se déploie.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">À la banque</div><div class="dit">[口座|こうざ]を[開|ひら]くには、[何|なに]が[必要|ひつよう]ですか。</div><div class="pourquoi">Un compte se crée&nbsp;: ひらく. <span class="jp">[作|つく]る</span> se dit aussi.</div></div>
+      <div class="sit"><div class="quand">Au cours de yoga</div><div class="dit">[足|あし]を[肩幅|かたはば]に[開|ひら]いてください。</div><div class="pourquoi">Écarter les pieds, à la largeur des épaules.</div></div>
+      <div class="sit"><div class="quand">Une pièce jointe refuse de s'afficher</div><div class="dit">すみません、ファイルが[開|ひら]かないんですが。</div><div class="pourquoi">À l'écran&nbsp;: ひらく. 〜んですが appelle à l'aide sans l'exiger.</div></div>
+      <div class="sit"><div class="quand">Un mail à toute l'équipe</div><div class="dit">[金曜日|きんようび]に[会議|かいぎ]を[開|ひら]きます。</div><div class="pourquoi">Convoquer une réunion&nbsp;: ひらく. En parlant, <span class="jp">[会議|かいぎ]をします</span> suffit.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[傘|かさ]をあける</span>, <span class="jp">×[会議|かいぎ]をあける</span> sonnent faux. Et 開ける se lit parfois <b>ひらける</b>, «&nbsp;pouvoir ouvrir&nbsp;»&nbsp;: <span class="jp">ファイルが[開|ひら]けない</span>, je n'arrive pas à ouvrir le fichier.</p></div>
+
+    <div class="drill" data-topic="hi" data-mode="nuance" data-n="8" data-title="Nuances : tout ce que ひらく déploie"></div>
+  </div>
+</section>
+
+<section id="lequel" data-t="vs">
+  <div class="kicker">Thème 3</div>
+  <h2>Lequel choisir, et comment lire</h2>
+  <div class="cours">
+    <p>Deux problèmes en un&nbsp;: trouver le bon verbe quand tu parles, et la bonne lecture quand tu lis, puisque あく et ひらく s'écrivent tous deux 開く.</p>
+    <h3>1. Lire 開&nbsp;: les indices</h3>
+    <div class="tw"><table>
+      <tr><th>Ce que tu vois</th><th>Tu lis</th><th>Exemples</th></tr>
+      <tr><td>un け après le kanji, presque toujours (sauf <span class="jp">[開|あ]けば</span>)</td><td class="jp">あける</td><td class="jp">[窓|まど]を[開|あ]けて、[箱|はこ]を[開|あ]けた</td></tr>
+      <tr><td>un objet en を, sans け</td><td class="jp">ひらく</td><td class="jp">[会議|かいぎ]を[開|ひら]く、[本|ほん]を[開|ひら]いた</td></tr>
+      <tr><td>が, et la chose se débouche</td><td class="jp">あく</td><td class="jp">[鍵|かぎ]が[開|あ]いた、ふたが[開|あ]かない</td></tr>
+      <tr><td>が, et la chose se déploie</td><td class="jp">ひらく</td><td class="jp">[花|はな]が[開|ひら]いた、[傘|かさ]が[開|ひら]かない</td></tr>
+      <tr><td>が, avec une porte ou une fenêtre</td><td class="jp">あく、ひらく</td><td class="jp">ドアが[開|あ]きます、ドアが[開|ひら]きます</td></tr>
+    </table></div>
+    <p>Pour une porte, les deux lectures s'entendent&nbsp;: dans un train ou un ascenseur, reconnais l'une et l'autre. Quand c'est toi qui parles, あく suffit. Avec を, une exception&nbsp;: <span class="jp">[口|くち]を[開|あ]く</span>, chez le dentiste ou avec un enfant. Ailleurs, lis ひらく.</p>
+    <h3>2. Les contraires</h3>
+    <div class="tw"><table>
+      <tr><th>Ouvrir</th><th>Fermer</th><th>Pour quoi</th></tr>
+      <tr><td class="jp">[開|あ]く</td><td class="jp">[閉|し]まる</td><td>porte, fenêtre, magasin, avec が</td></tr>
+      <tr><td class="jp">[開|あ]ける</td><td class="jp">[閉|し]める</td><td>porte, fenêtre, couvercle, tiroir, avec を</td></tr>
+      <tr><td class="jp">[鍵|かぎ]を[開|あ]ける</td><td class="jp">[鍵|かぎ]をかける、[鍵|かぎ]を[閉|し]める</td><td>la serrure</td></tr>
+      <tr><td class="jp">[開|ひら]く</td><td class="jp">[閉|と]じる</td><td>livre, parapluie, fichier&nbsp;: on replie</td></tr>
+      <tr><td class="jp">[目|め]、[口|くち]を[開|あ]ける</td><td class="jp">[目|め]、[口|くち]を[閉|と]じる</td><td>les paupières, les lèvres se rejoignent</td></tr>
+    </table></div>
+    <p>La dernière ligne surprend&nbsp;: on ouvre les yeux avec あける, mais on les ferme avec <b>とじる</b> (ou <span class="jp">つぶる</span>).</p>
+    <div class="drill" data-topic="vs" data-n="14" data-title="Application : lire, choisir, fermer"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Le même objet, deux verbes</h3>
+    <div class="tw"><table>
+      <tr><th>Objet</th><th>Avec あける</th><th>Avec ひらく</th></tr>
+      <tr><td class="jp">[窓|まど]、ドア</td><td>l'usage courant, de loin</td><td>le même geste, plutôt à l'écrit</td></tr>
+      <tr><td class="jp">[口|くち]</td><td>écarter les lèvres, pour manger ou chez le dentiste</td><td>se mettre à parler, rompre le silence</td></tr>
+      <tr><td class="jp">[目|め]</td><td>ouvrir les yeux, le matin par exemple</td><td>le même geste, plus écrit&nbsp;; aussi&nbsp;: découvrir une réalité</td></tr>
+      <tr><td class="jp">[包|つつ]み</td><td>on veut ce qu'il y a dedans</td><td>on déplie le papier</td></tr>
+      <tr><td class="jp">[道|みち]</td><td>dégager le passage, laisser passer</td><td>créer une voie, une possibilité</td></tr>
+      <tr><td class="jp">[店|みせ]</td><td>lever le rideau, le matin</td><td>créer un commerce</td></tr>
+    </table></div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">[口|くち]を[開|あ]けて[寝|ね]ている。</span><span class="fr">Quelqu'un dort la bouche ouverte.</span></div>
+      <div><span class="jp">やっと[口|くち]を[開|ひら]いてくれた。</span><span class="fr">J'ai enfin eu droit à quelques mots.</span></div>
+    </div>
+    <p class="diff">あける&nbsp;: d'abord le geste, les lèvres s'écartent. ひらく&nbsp;: le plus souvent, se mettre à parler.</p>
+    <div class="paire">
+      <div><span class="jp">[救急車|きゅうきゅうしゃ]に[道|みち]をあける。</span><span class="fr">Laisser passer une ambulance.</span></div>
+      <div><span class="jp">[若者|わかもの]に[道|みち]を[開|ひら]く。</span><span class="fr">Ouvrir la voie aux jeunes.</span></div>
+    </div>
+    <p class="diff">あける&nbsp;: la route existe, on enlève l'obstacle. ひらく&nbsp;: la route n'existait pas, on la trace.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Chez le dentiste</div><div class="dit">はい、もっと[大|おお]きく[開|あ]けてください。</div><div class="pourquoi">La bouche, au sens propre&nbsp;: あける.</div></div>
+      <div class="sit"><div class="quand">On porte un brancard à travers la foule</div><div class="dit">すみません、[道|みち]をあけてください！</div><div class="pourquoi">Dégager le passage&nbsp;: あける.</div></div>
+      <div class="sit"><div class="quand">On t'offre un paquet</div><div class="dit">うれしい！ [開|あ]けてみてもいいですか。</div><div class="pourquoi">On demande souvent avant d'ouvrir un cadeau devant la personne.</div></div>
+      <div class="sit"><div class="quand">Tu prépares une surprise à quelqu'un</div><div class="dit">ちょっと[目|め]を[閉|と]じてて。</div><div class="pourquoi">Garder les yeux fermés&nbsp;: とじている.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[目|め]をしめる</span>, <span class="jp">×[本|ほん]をしめる</span>&nbsp;: dis とじる. Le kanji 閉 se lit <b>し</b> dans <span class="jp">[閉|し]まる</span> et <span class="jp">[閉|し]める</span>, mais <b>と</b> dans <span class="jp">[閉|と]じる</span>. Et <span class="jp">[開|あ]いた[口|くち]がふさがらない</span>, «&nbsp;la bouche ouverte ne se referme pas&nbsp;», dit la consternation.</p></div>
+
+    <div class="drill" data-topic="vs" data-mode="nuance" data-n="8" data-title="Nuances : un objet, deux verbes"></div>
+  </div>
+</section>
+
+<section id="magasins" data-t="ma">
+  <div class="kicker">Thème 4</div>
+  <h2>Magasins et horaires</h2>
+  <div class="cours">
+    <p>En japonais, un magasin, une banque, un musée «&nbsp;s'ouvrent&nbsp;»&nbsp;: le lieu est le sujet, et le verbe est あく. L'heure prend に&nbsp;; la limite, まで.</p>
+    <div class="tw"><table>
+      <tr><th>Situation</th><th>Japonais</th><th>Français</th></tr>
+      <tr><td>l'heure d'ouverture</td><td class="jp">[銀行|ぎんこう]は[九時|くじ]に[開|あ]きます。</td><td>La banque ouvre à neuf heures.</td></tr>
+      <tr><td>l'heure de fermeture</td><td class="jp">[銀行|ぎんこう]は[三時|さんじ]に[閉|し]まります。</td><td>La banque ferme à trois heures.</td></tr>
+      <tr><td>l'état, maintenant</td><td class="jp">[薬局|やっきょく]はまだ[開|あ]いています。</td><td>La pharmacie est encore ouverte.</td></tr>
+      <tr><td>la limite</td><td class="jp">[夜|よる]は[何時|なんじ]まで[開|あ]いていますか。</td><td>Le soir, c'est ouvert jusqu'à quelle heure&nbsp;?</td></tr>
+      <tr><td>trop tard</td><td class="jp">もう[閉|し]まっています。</td><td>C'est déjà fermé.</td></tr>
+      <tr><td>le geste du matin</td><td class="jp">[毎朝|まいあさ]、[店|みせ]を[開|あ]ける。</td><td>J'ouvre la boutique tous les matins.</td></tr>
+      <tr><td>la création</td><td class="jp">[来年|らいねん]、[店|みせ]を[開|ひら]く。</td><td>J'ouvre un commerce l'an prochain.</td></tr>
+    </table></div>
+    <h3>1. やっている, le mot de tous les jours</h3>
+    <p>Pour un café, un restaurant, une boutique, on demande aussi bien <span class="jp">やっていますか</span> que <span class="jp">[開|あ]いていますか</span>&nbsp;: «&nbsp;vous servez des clients&nbsp;?&nbsp;». Plus officiel&nbsp;: <span class="jp">[営業|えいぎょう]しています</span>.</p>
+    <h3>2. Sur les portes et les affiches</h3>
+    <div class="tw"><table>
+      <tr><th>Tu lis</th><th>Où</th><th>Ce que ça veut dire</th></tr>
+      <tr><td class="jp">[営業中|えいぎょうちゅう]</td><td>sur la porte</td><td>c'est ouvert, tu peux entrer</td></tr>
+      <tr><td class="jp">[準備中|じゅんびちゅう]</td><td>sur la porte d'un restaurant</td><td>fermé pour l'instant&nbsp;: avant l'ouverture, entre deux services, ou après la fermeture</td></tr>
+      <tr><td class="jp">[本日休業|ほんじつきゅうぎょう]</td><td>sur la porte</td><td>fermé aujourd'hui</td></tr>
+      <tr><td class="jp">[定休日|ていきゅうび]</td><td>en vitrine, avec un jour</td><td>fermé ce jour-là, le plus souvent toutes les semaines</td></tr>
+      <tr><td class="jp">[年中無休|ねんじゅうむきゅう]</td><td>en vitrine</td><td>ouvert tous les jours de l'année</td></tr>
+      <tr><td class="jp">[開場|かいじょう]、[開演|かいえん]</td><td>sur un billet</td><td>l'ouverture des portes, puis le début du spectacle</td></tr>
+      <tr><td class="jp">[近日|きんじつ]オープン</td><td>sur une affiche</td><td>ouverture prochaine</td></tr>
+    </table></div>
+    <div class="drill" data-topic="ma" data-n="12" data-title="Application : horaires et panneaux"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Ce matin, ou pour la première fois&nbsp;?</h3>
+    <div class="paire">
+      <div><span class="jp">[八時|はちじ]に[店|みせ]を[開|あ]けます。</span><span class="fr">J'ouvre la boutique à huit heures.</span></div>
+      <div><span class="jp">[春|はる]に[店|みせ]を[開|ひら]きます。</span><span class="fr">J'ouvre une boutique au printemps.</span></div>
+    </div>
+    <p class="diff">あける&nbsp;: on lève le rideau, et le soir on le baisse, <b>[閉|し]める</b>. ひらく&nbsp;: on crée le commerce. On dit aussi <b>[店|みせ]を[出|だ]す</b> ou <b>オープンする</b>.</p>
+    <div class="paire">
+      <div><span class="jp">[閉店|へいてん]は[八時|はちじ]です。</span><span class="fr">On ferme à huit heures.</span></div>
+      <div><span class="jp">[今月|こんげつ]で[閉店|へいてん]します。</span><span class="fr">Nous fermons définitivement ce mois-ci.</span></div>
+    </div>
+    <p class="diff"><b>[閉店|へいてん]</b> a les deux sens. Avec une heure, c'est pour ce soir. Avec un mois ou une année, c'est pour toujours.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Tu appelles un musée</div><div class="dit">[月曜日|げつようび]も[開|あ]いていますか。</div><div class="pourquoi">Beaucoup de musées ferment le lundi. L'habitude&nbsp;: あいている.</div></div>
+      <div class="sit"><div class="quand">17 h, la porte du restaurant annonce [準備中|じゅんびちゅう]</div><div class="dit">[夜|よる]は[何時|なんじ]からですか。</div><div class="pourquoi">Le service du soir n'a pas commencé. Pas besoin de verbe.</div></div>
+      <div class="sit"><div class="quand">Tard le soir, tu passes la tête à la porte d'un café</div><div class="dit">すみません、まだやっていますか。</div><div class="pourquoi">«&nbsp;Vous servez encore&nbsp;?&nbsp;»&nbsp;: やっている.</div></div>
+      <div class="sit"><div class="quand">Quelqu'un quitte le bureau pour ouvrir son café</div><div class="dit">え、カフェを[開|ひら]くんですか。いいですね！</div><div class="pourquoi">Créer un commerce&nbsp;: ひらく.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[店|みせ]があけます</span>&nbsp;: le lieu s'ouvre, <span class="jp">[店|みせ]が[開|あ]きます</span>. <span class="jp">×[店|みせ]を[閉|し]まります</span>&nbsp;: avec を, <span class="jp">[閉|し]めます</span>. Et <span class="jp">[店|みせ]が[空|す]いている</span> ne dit pas que c'est ouvert, mais qu'il y a peu de monde.</p></div>
+
+    <div class="drill" data-topic="ma" data-mode="nuance" data-n="8" data-title="Nuances : les mots de la porte"></div>
+  </div>
+</section>
+
+<section id="voisins" data-t="vo">
+  <div class="kicker">Thème 5</div>
+  <h2>Libre, vide, terminé&nbsp;: d'autres kanji</h2>
+  <div class="cours">
+    <p>あく et あける s'écrivent autrement quand on n'ouvre rien. <b>空</b>, c'est le vide&nbsp;: une place, une chambre, un moment libres. <b>明</b>, c'est la clarté&nbsp;: une période s'achève, et on voit le jour.</p>
+    <div class="tw"><table>
+      <tr><th>Écrit</th><th>Lu</th><th>Idée</th><th>Exemples</th></tr>
+      <tr><td class="jp">開く、開ける</td><td class="jp">あく、あける</td><td>ouvrir</td><td class="jp">ドアが[開|あ]く、[窓|まど]を[開|あ]ける</td></tr>
+      <tr><td class="jp">空く、空ける</td><td class="jp">あく、あける</td><td>se libérer&nbsp;; vider, libérer</td><td class="jp">[席|せき]が[空|あ]く、[時間|じかん]を[空|あ]ける</td></tr>
+      <tr><td class="jp">空く</td><td class="jp">すく</td><td>peu de monde&nbsp;; la faim</td><td class="jp">[電車|でんしゃ]が[空|す]いている、お[腹|なか]が[空|す]く</td></tr>
+      <tr><td class="jp">明ける</td><td class="jp">あける</td><td>une période s'achève</td><td class="jp">[夜|よ]が[明|あ]ける、[梅雨|つゆ]が[明|あ]ける</td></tr>
+      <tr><td class="jp">開ける</td><td class="jp">ひらける</td><td>la vue, l'avenir se dégagent</td><td class="jp">[視界|しかい]が[開|ひら]ける、[道|みち]が[開|ひら]ける</td></tr>
+    </table></div>
+    <h3>1. [空|あ]ける&nbsp;: faire de la place</h3>
+    <ul>
+      <li><b>Du temps</b>&nbsp;: <span class="jp">[土曜日|どようび]を[空|あ]けておく</span>, garder son samedi libre.</li>
+      <li><b>De l'espace</b>&nbsp;: <span class="jp">[間|あいだ]を[空|あ]ける</span>, laisser de la distance&nbsp;; <span class="jp">[一行|いちぎょう][空|あ]ける</span>, sauter une ligne.</li>
+      <li><b>Un lieu</b>&nbsp;: <span class="jp">[部屋|へや]を[空|あ]ける</span>, libérer la chambre&nbsp;; <span class="jp">[家|いえ]を[空|あ]ける</span>, s'absenter de chez soi.</li>
+    </ul>
+    <h3>2. [明|あ]ける&nbsp;: et après, le jour</h3>
+    <p>Le sujet est la période qui finit&nbsp;: <span class="jp">[夜|よ]</span>, <span class="jp">[年|とし]</span>, <span class="jp">[梅雨|つゆ]</span>, <span class="jp">[休|やす]み</span>. En nom, <span class="jp">〜[明|あ]け</span> veut dire «&nbsp;juste après&nbsp;»&nbsp;: <span class="jp">[休|やす]み[明|あ]け</span>, à la reprise.</p>
+    <div class="drill" data-topic="vo" data-n="12" data-title="Application : libre, vide, terminé"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Le même son, ou presque</h3>
+    <div class="paire">
+      <div><span class="jp">[部屋|へや]が[開|あ]いています。</span><span class="fr">La pièce est ouverte.</span></div>
+      <div><span class="jp">[部屋|へや]が[空|あ]いています。</span><span class="fr">La chambre est libre.</span></div>
+    </div>
+    <p class="diff">Les deux se disent <b>あいています</b>. À l'écrit, le kanji décide&nbsp;; à l'oral, la situation&nbsp;: à la réception d'un hôtel, on parle de chambres libres.</p>
+    <div class="paire">
+      <div><span class="jp">あの[店|みせ]、[開|あ]いてるよ。</span><span class="fr">Ce restaurant est ouvert.</span></div>
+      <div><span class="jp">あの[店|みせ]、[空|す]いてるよ。</span><span class="fr">Il n'y a pas grand monde dans ce restaurant.</span></div>
+    </div>
+    <p class="diff">Ici, le son change&nbsp;: <b>あいてる</b>, <b>すいてる</b>. Pour une foule qui s'éclaircit, un train, une route, un magasin&nbsp;: すく.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Au café, une chaise vide près de quelqu'un</div><div class="dit">すみません、ここ、[空|あ]いていますか。</div><div class="pourquoi">Une place sans occupant&nbsp;: あく.</div></div>
+      <div class="sit"><div class="quand">Au bureau, il te faut un coup de main</div><div class="dit">[今|いま]、[手|て]、[空|あ]いてますか。</div><div class="pourquoi">«&nbsp;Les mains vides&nbsp;»&nbsp;: être disponible.</div></div>
+      <div class="sit"><div class="quand">Minuit passé, le 1er janvier, un message à tes amis</div><div class="dit">[明|あ]けましておめでとう！</div><div class="pourquoi">L'année a commencé. Avant&nbsp;: <span class="jp">よいお[年|とし]を</span>. Plus poli&nbsp;: ajoute <span class="jp">ございます</span>.</div></div>
+      <div class="sit"><div class="quand">On hésite sur l'heure du départ</div><div class="dit">[十時|じゅうじ]ごろなら、[電車|でんしゃ]も[空|す]いてるよ。</div><div class="pourquoi">Peu de monde&nbsp;: すく.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">お[腹|なか]が[空|す]いた</span> se lit すいた, jamais あいた. <span class="jp">×[夜|よ]が[開|あ]ける</span>&nbsp;: la nuit s'achève, <span class="jp">[明|あ]ける</span>. Pour un trou, les deux écritures sont admises&nbsp;: <span class="jp">[穴|あな]が[開|あ]く</span>, <span class="jp">[穴|あな]が[空|あ]く</span>.</p></div>
+
+    <div class="drill" data-topic="vo" data-mode="nuance" data-n="8" data-title="Nuances : le bon kanji, la bonne lecture"></div>
+  </div>
+</section>
+
+<section id="autrement" data-t="fr">
+  <div class="kicker">Thème 6</div>
+  <h2>«&nbsp;Ouvrir&nbsp;» autrement</h2>
+  <div class="cours">
+    <p>Le français «&nbsp;ouvre&nbsp;» aussi l'eau, une enquête ou l'appétit. Demande-toi <b>ce qui se passe vraiment</b>&nbsp;: l'eau sort, l'enquête commence, l'appétit vient.</p>
+    <div class="tw"><table>
+      <tr><th>En français</th><th>En japonais</th><th>L'idée</th></tr>
+      <tr><td>ouvrir son parapluie, il pleut</td><td class="jp">[傘|かさ]をさす</td><td>le tenir au-dessus de soi</td></tr>
+      <tr><td>ouvrir l'eau</td><td class="jp">[水|みず]を[出|だ]す</td><td>la faire sortir</td></tr>
+      <tr><td>ouvrir la séance, une enquête</td><td class="jp">[会議|かいぎ]、[調査|ちょうさ]を[始|はじ]める</td><td>commencer</td></tr>
+      <tr><td>ouvrir les inscriptions</td><td class="jp">[申|もう]し[込|こ]みを[受|う]け[付|つ]ける</td><td>accepter les demandes</td></tr>
+      <tr><td>s'ouvrir à quelqu'un</td><td class="jp">[悩|なや]みを[打|う]ち[明|あ]ける</td><td>confier ce qu'on gardait pour soi</td></tr>
+      <tr><td>s'ouvrir le doigt</td><td class="jp">[指|ゆび]を[切|き]る</td><td>se couper</td></tr>
+      <tr><td>ouvrir l'appétit</td><td class="jp">[食欲|しょくよく]が[出|で]る</td><td>l'appétit «&nbsp;sort&nbsp;»</td></tr>
+      <tr><td>ouvrir une session</td><td class="jp">ログインする</td><td>entrer dans le système</td></tr>
+      <tr><td>ouvrir l'œil</td><td class="jp">[気|き]をつける</td><td>faire attention</td></tr>
+      <tr><td>ouvrir grand les oreilles</td><td class="jp">[耳|みみ]を[澄|す]ます</td><td>écouter en silence</td></tr>
+      <tr><td>une route s'ouvre à la circulation</td><td class="jp">[道路|どうろ]が[開通|かいつう]する</td><td>entrer en service</td></tr>
+    </table></div>
+    <h3>1. La bouteille et le robinet</h3>
+    <p><span class="jp">ワインを[開|あ]ける</span> suffit pour une bouteille. Si tu parles du bouchon, on le tire&nbsp;: <span class="jp">[栓|せん]を[抜|ぬ]く</span>. Le robinet, on le tourne&nbsp;: <span class="jp">[蛇口|じゃぐち]をひねる</span>. L'eau, elle, on la fait sortir&nbsp;: <span class="jp">[水|みず]を[出|だ]す</span>.</p>
+    <h3>2. «&nbsp;Ouvert&nbsp;», l'adjectif</h3>
+    <div class="tw"><table>
+      <tr><th>Ouvert…</th><th>Japonais</th><th>Ce que tu dis</th></tr>
+      <tr><td>un magasin</td><td class="jp">[開|あ]いている[店|みせ]、やっている[店|みせ]</td><td>un état, donc 〜ている</td></tr>
+      <tr><td>quelqu'un de chaleureux</td><td class="jp">[気|き]さくな[人|ひと]</td><td>d'un abord facile, sans façons</td></tr>
+      <tr><td>quelqu'un de franc</td><td class="jp">オープンな[人|ひと]</td><td>qui ne cache rien</td></tr>
+      <tr><td>un esprit ouvert</td><td class="jp">[考|かんが]え[方|かた]が[柔軟|じゅうなん]な[人|ひと]</td><td>quelqu'un qui accepte les idées nouvelles</td></tr>
+    </table></div>
+    <div class="drill" data-topic="fr" data-n="12" data-title="Application : l'idée derrière « ouvrir »"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Le geste, puis l'usage</h3>
+    <div class="paire">
+      <div><span class="jp">[駅|えき]を[出|で]て、[傘|かさ]を[開|ひら]いた。</span><span class="fr">En sortant de la gare, j'ai déployé mon parapluie.</span></div>
+      <div><span class="jp">[傘|かさ]をさして[帰|かえ]った。</span><span class="fr">J'ai fait le chemin du retour sous mon parapluie.</span></div>
+    </div>
+    <p class="diff">ひらく dure une seconde&nbsp;: le mécanisme. さす dure tout le trajet&nbsp;: on marche dessous. Pour «&nbsp;il pleut, ouvre ton parapluie&nbsp;», pense さす.</p>
+    <div class="paire">
+      <div><span class="jp">[来週|らいしゅう]、[会議|かいぎ]を[開|ひら]きます。</span><span class="fr">Nous tiendrons une réunion la semaine prochaine.</span></div>
+      <div><span class="jp">では、[会議|かいぎ]を[始|はじ]めます。</span><span class="fr">Bien, la séance est ouverte.</span></div>
+    </div>
+    <p class="diff">ひらく&nbsp;: organiser la réunion, la tenir. <b>[始|はじ]める</b>&nbsp;: lancer la discussion, à l'heure dite. Dans une assemblée, la présidence dit aussi <span class="jp">これより[会議|かいぎ]を[開|ひら]きます</span>.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Il pleut, et la personne à côté de toi garde son parapluie fermé</div><div class="dit">[傘|かさ]、さしたら？</div><div class="pourquoi">S'abriter&nbsp;: さす. 〜たら&nbsp;? suggère.</div></div>
+      <div class="sit"><div class="quand">La douche met du temps à chauffer</div><div class="dit">お[湯|ゆ]、[出|だ]しておいて。</div><div class="pourquoi">«&nbsp;Ouvre l'eau chaude&nbsp;», à l'avance&nbsp;: 〜ておく.</div></div>
+      <div class="sit"><div class="quand">Quelqu'un de proche a l'air triste</div><div class="dit">[何|なに]かあったら、いつでも[話|はな]してね。</div><div class="pourquoi">«&nbsp;Ouvre-toi à moi&nbsp;» se dit avec <span class="jp">[話|はな]す</span>.</div></div>
+      <div class="sit"><div class="quand">Tu animes la réunion, c'est l'heure</div><div class="dit">[時間|じかん]になりましたので、[始|はじ]めたいと[思|おも]います。</div><div class="pourquoi">Ouvrir la séance, poliment.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> Pour «&nbsp;ouvrir l'eau chaude&nbsp;», <span class="jp">×お[湯|ゆ]をあける</span> sonne faux, comme <span class="jp">×[調査|ちょうさ]をひらく</span> pour une enquête. <span class="jp">[空|あ]ける</span> existe, mais veut dire «&nbsp;vider&nbsp;»&nbsp;: <span class="jp">[水筒|すいとう]の[水|みず]をバケツに[空|あ]ける</span>. Au figuré, <span class="jp">[水|みず]をあける</span>&nbsp;: distancer un rival. Et <span class="jp">パソコンを[開|ひら]く</span>, c'est soulever l'écran d'un portable&nbsp;: pour la session, <span class="jp">ログインする</span>.</p></div>
+
+    <div class="drill" data-topic="fr" data-mode="nuance" data-n="8" data-title="Nuances : quand « ouvrir » change de verbe"></div>
+  </div>
+</section>
+
+<section id="synthese" data-nav="Vue d'ensemble" style="--c:var(--c8)">
+  <div class="kicker">Synthèse</div>
+  <h2>Vue d'ensemble&nbsp;: lequel prendre&nbsp;?</h2>
+  <div class="tw"><table>
+    <tr><th>Tu veux dire…</th><th>Verbe</th><th>Exemple</th></tr>
+    <tr><td>j'ouvre une porte, un couvercle, une serrure</td><td class="jp">[開|あ]ける</td><td class="jp">ドアを[開|あ]ける。</td></tr>
+    <tr><td>la porte s'ouvre</td><td class="jp">[開|あ]く</td><td class="jp">ドアが[開|あ]く。</td></tr>
+    <tr><td>c'est ouvert</td><td class="jp">[開|あ]いている</td><td class="jp">[窓|まど]が[開|あ]いている。</td></tr>
+    <tr><td>c'est ouvert exprès</td><td class="jp">[開|あ]けてある</td><td class="jp">[窓|まど]が[開|あ]けてある。</td></tr>
+    <tr><td>j'ouvre un parapluie, un livre, la main</td><td class="jp">[開|ひら]く</td><td class="jp">[傘|かさ]を[開|ひら]く。</td></tr>
+    <tr><td>la fleur s'ouvre, l'écart se creuse</td><td class="jp">[開|ひら]く</td><td class="jp">[花|はな]が[開|ひら]く。</td></tr>
+    <tr><td>j'organise, je crée</td><td class="jp">[開|ひら]く</td><td class="jp">[口座|こうざ]を[開|ひら]く。</td></tr>
+    <tr><td>le magasin ouvre, il est ouvert</td><td class="jp">[開|あ]く、やっている</td><td class="jp">[店|みせ]は[十時|じゅうじ]に[開|あ]く。</td></tr>
+    <tr><td>la place est libre, je me libère</td><td class="jp">[空|あ]く、[空|あ]ける</td><td class="jp">[席|せき]が[空|あ]いている。</td></tr>
+    <tr><td>il y a peu de monde, j'ai faim</td><td class="jp">[空|す]く</td><td class="jp">[電車|でんしゃ]が[空|す]いている。</td></tr>
+    <tr><td>la nuit, l'année, la saison des pluies s'achève</td><td class="jp">[明|あ]ける</td><td class="jp">[夜|よ]が[明|あ]ける。</td></tr>
+    <tr><td>j'ouvre l'eau, la séance, mon parapluie sous la pluie</td><td class="jp">[出|だ]す、[始|はじ]める、さす</td><td class="jp">[傘|かさ]をさす。</td></tr>
+  </table></div>
+  <div class="note"><p><b>Pour retenir.</b> あける dégage, ひらく déploie, あく se passe d'auteur. Pour lire&nbsp;: un け, c'est presque toujours あける&nbsp;; un objet en を, c'est ひらく&nbsp;; avec が, demande-toi si la chose se débouche (あく) ou se déplie (ひらく). Et pour fermer&nbsp;: <span class="jp">[閉|し]まる</span>, <span class="jp">[閉|し]める</span>, ou <span class="jp">[閉|と]じる</span> pour ce qui se replie.</p></div>
+</section>
+
+</PageEntrainement>

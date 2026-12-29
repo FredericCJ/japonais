@@ -1,0 +1,546 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Page d'entraînement « Tous les usages de する ».
+   Texte de la leçon ci-dessous ; données et générateurs d'exercices : src/lecons/usages-suru/donnees.js. */
+import PageEntrainement from "../layouts/PageEntrainement.astro";
+import script from "../entrees/lecon.js?lecon=usages-suru&paquet";
+
+const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse complète : la page se lit aussi hors du site
+---
+<PageEntrainement
+  id="usages-suru"
+  titre={"Tous les usages de する : faire, porter, coûter, choisir, sentir"}
+  description={"Page d'entraînement en français sur tous les usages de する : activités et « faire » français sans する (写真を撮る, 並ぶ), accidents et mots d'état (けがをする, びっくりする), perceptions (音がする, 気がする), apparence et accessoires (青い目をしている, マスクをする), changer et choisir (短くする, コーヒーにする), demander, décider et essayer (どうする, ことにする, ようとする), prix et grammaire (三万円する, お〜する). Exercices corrigés, nuances, carte de maîtrise."}
+  h1={"Tous les usages de する&nbsp;: faire, porter, coûter, choisir, sentir"}
+  chapeau={"する veut dire « faire », mais aussi mettre une bague (<span class=\"jp\">[指輪|ゆびわ]をする</span>), coûter 50 000 yens (<span class=\"jp\">[五万円|ごまんえん]する</span>), choisir un plat (<span class=\"jp\">カレーにする</span>) ou sentir bon (<span class=\"jp\">いいにおいがする</span>). Cette page range tous ces emplois en sept thèmes. Elle te montre aussi les « faire » français qui se disent sans する : une photo, la queue, un rêve."}
+  debut="#principe"
+  script={script}
+  refonte={{ titreCourt: "Usages de する" }}
+  voisine={{ href: site + "usages-yaru/", texte: "Tous les usages de やる" }}
+>
+
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>Comment t'en servir sur plusieurs jours</h2>
+  <ul>
+    <li><b>Jour 1.</b> Lis «&nbsp;Le principe&nbsp;», puis le thème 1&nbsp;: les activités, et les «&nbsp;faire&nbsp;» français qui se disent sans する.</li>
+    <li><b>Jour 2.</b> Thème 2 (ce qui t'arrive, les mots d'état) et thème 3 (〜がする, les expressions avec [気|き]).</li>
+    <li><b>Jour 3.</b> Thème 4 (décrire, porter) et thème 5 (changer, choisir).</li>
+    <li><b>Jour 4.</b> Thème 6 (que faire, décider, essayer) et thème 7 (prix, durée, grammaire).</li>
+    <li><b>Jours suivants.</b> Va dans «&nbsp;S'entraîner&nbsp;»&nbsp;: tout y est mélangé, comme dans une vraie conversation. «&nbsp;Progression&nbsp;» montre tes points faibles&nbsp;; un clic sur une case de la carte lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Dans «&nbsp;Affichage&nbsp;», passe «&nbsp;Aide (début et fin de phrase)&nbsp;» sur «&nbsp;masquée&nbsp;»&nbsp;: tu écris alors la phrase entière.</li>
+  </ul>
+  <p>Réponds en kana ou en kanji. Quand le début de la phrase est déjà écrit, écris seulement la suite.</p>
+</section>
+
+<section id="principe" data-nav="Le principe" style="--c:var(--c8)">
+  <div class="kicker">Avant de commencer</div>
+  <h2>Le principe&nbsp;: regarde ce qu'il y a devant する</h2>
+  <p>Tout seul, する ne dit presque rien&nbsp;: il <b>donne une conjugaison au mot qui le précède</b>. Le sens vient de ce mot, et de la petite particule placée entre les deux.</p>
+  <div class="tw"><table>
+    <tr><th>Devant する</th><th>Ce que ça veut dire</th><th>Exemple</th></tr>
+    <tr><td>un nom, avec ou sans を</td><td>faire une activité, mettre un accessoire</td><td class="jp">テニスをする</td></tr>
+    <tr><td>un bruit, une odeur, une sensation + が</td><td>ça se perçoit, personne n'agit</td><td class="jp">[音|おと]がする</td></tr>
+    <tr><td>〜く, 〜に</td><td>changer, choisir, traiter d'une certaine façon</td><td class="jp">[短|みじか]くする</td></tr>
+    <tr><td>ことに, ように</td><td>décider, veiller à</td><td class="jp">[行|い]くことにする</td></tr>
+    <tr><td>volitif + と</td><td>tenter, être sur le point de</td><td class="jp">[開|あ]けようとする</td></tr>
+    <tr><td>どう, そう, こう</td><td>quoi faire, faire ainsi, faire comme ceci</td><td class="jp">どうする？</td></tr>
+    <tr><td>un prix, une durée, sans を ni が</td><td>coûter&nbsp;; le temps passe</td><td class="jp">[五万円|ごまんえん]する</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Du japonais au français</b>, lis la particule avant de traduire&nbsp;: <span class="jp">コーヒーにする</span> n'est pas «&nbsp;faire du café&nbsp;», c'est «&nbsp;prendre un café&nbsp;».</li>
+    <li><b>Du français au japonais</b>, un nom d'<b>action</b> ([勉強|べんきょう], [掃除|そうじ], コピー) accepte presque toujours する. Un nom de <b>chose</b> ([写真|しゃしん], ケーキ) demande en général son propre verbe.</li>
+  </ul>
+  <p>する est irrégulier&nbsp;: <span class="jp">しない、します、して、した、すれば、しよう</span>. Le thème 7 présente <span class="jp">できる</span>, <span class="jp">させる</span> et <span class="jp">される</span>.</p>
+  <div class="note"><p><b>Et やる&nbsp;?</b> Il veut aussi dire «&nbsp;faire&nbsp;», mais surtout ce qu'on fait exprès. Pour choisir entre les deux, va voir <a href={site + "suru-yaru/"}>する ou やる</a>. Ici, on s'occupe de tout ce que する sait faire.</p></div>
+</section>
+
+<section id="activites" data-t="fa">
+  <div class="kicker">Thème 1</div>
+  <h2>Faire une activité, et les «&nbsp;faire&nbsp;» sans する</h2>
+  <div class="cours">
+    <p>する transforme un nom d'action en verbe. C'est son emploi le plus courant.</p>
+    <div class="tw"><table>
+      <tr><th>Famille</th><th>Exemples</th><th>Français</th></tr>
+      <tr><td>Études, travail</td><td class="jp">[勉強|べんきょう]する、[練習|れんしゅう]する、[予約|よやく]する</td><td>étudier, s'exercer, réserver</td></tr>
+      <tr><td>Maison, loisirs</td><td class="jp">[掃除|そうじ]をする、[料理|りょうり]をする、[散歩|さんぽ]をする</td><td>faire le ménage, la cuisine, une promenade</td></tr>
+      <tr><td>Mots anglais</td><td class="jp">コピーする、チェックする、キャンセルする</td><td>photocopier, vérifier, annuler</td></tr>
+      <tr><td>Métier&nbsp;: している, car il dure</td><td class="jp">[教師|きょうし]をしている、[料理人|りょうりにん]をしている</td><td>enseigner, travailler comme cuisinier</td></tr>
+    </table></div>
+    <h3>1. La place de を</h3>
+    <ul>
+      <li>Sans objet&nbsp;: <span class="jp">[勉強|べんきょう]する</span> ou <span class="jp">[勉強|べんきょう]をする</span>.</li>
+      <li>Avec un objet&nbsp;: <span class="jp">[漢字|かんじ]を[練習|れんしゅう]する</span> ou <span class="jp">[漢字|かんじ]の[練習|れんしゅう]をする</span>. Un seul を par verbe.</li>
+      <li>Si le nom est décrit, を est nécessaire à l'écrit&nbsp;: <span class="jp">[簡単|かんたん]な[料理|りょうり]をする</span>.</li>
+    </ul>
+    <h3>2. Les «&nbsp;faire&nbsp;» qui se disent sans する</h3>
+    <div class="tw"><table>
+      <tr><th>En français</th><th>En japonais</th><th>L'idée</th></tr>
+      <tr><td>faire un gâteau, un meuble</td><td class="jp">ケーキを[作|つく]る</td><td>fabriquer</td></tr>
+      <tr><td>faire une photo</td><td class="jp">[写真|しゃしん]を[撮|と]る</td><td>prendre une image</td></tr>
+      <tr><td>faire du café</td><td class="jp">コーヒーをいれる</td><td>verser l'eau</td></tr>
+      <tr><td>faire un rêve</td><td class="jp">[夢|ゆめ]を[見|み]る</td><td>le voir</td></tr>
+      <tr><td>faire la queue</td><td class="jp">[並|なら]ぶ</td><td>se mettre en rang</td></tr>
+      <tr><td>faire du vélo</td><td class="jp">[自転車|じてんしゃ]に[乗|の]る</td><td>monter dessus</td></tr>
+      <tr><td>faire la vaisselle</td><td class="jp">お[皿|さら]を[洗|あら]う</td><td>laver&nbsp;; on dit aussi <span class="jp">[洗|あら]い[物|もの]をする</span></td></tr>
+      <tr><td>faire du piano</td><td class="jp">ピアノを[弾|ひ]く、ピアノをやる</td><td>jouer, pratiquer</td></tr>
+      <tr><td>faire attention à</td><td class="jp">〜に[気|き]をつける</td><td>y attacher son esprit&nbsp;; on dit aussi <span class="jp">〜に[注意|ちゅうい]する</span></td></tr>
+      <tr><td>faire du bruit</td><td class="jp">[音|おと]を[立|た]てる、うるさい</td><td>le produire&nbsp;; être bruyant</td></tr>
+      <tr><td>il fait froid, ça fait mal</td><td class="jp">[寒|さむ]い、[痛|いた]い</td><td>un adjectif suffit</td></tr>
+      <tr><td>ça fait mille yens</td><td class="jp">[千円|せんえん]です</td><td>です suffit</td></tr>
+    </table></div>
+    <h3>3. Avec quelqu'un&nbsp;: に, と ou を&nbsp;?</h3>
+    <p>«&nbsp;Appeler un ami&nbsp;», «&nbsp;épouser quelqu'un&nbsp;»&nbsp;: le français ne met rien devant la personne, le japonais choisit une particule.</p>
+    <div class="tw"><table>
+      <tr><th>La personne…</th><th>Particule</th><th>Exemples</th></tr>
+      <tr><td>reçoit ce que tu fais</td><td class="jp">に</td><td class="jp">[友達|ともだち]に[電話|でんわ]する、[先生|せんせい]に[質問|しつもん]する</td></tr>
+      <tr><td>le fait avec toi, à deux</td><td class="jp">と</td><td class="jp">[彼女|かのじょ]と[結婚|けっこん]する、[弟|おとうと]とけんかする</td></tr>
+      <tr><td>est l'objet de ton geste</td><td class="jp">を</td><td class="jp">[友達|ともだち]を[招待|しょうたい]する、お[客|きゃく]さんを[案内|あんない]する</td></tr>
+    </table></div>
+    <p><span class="jp">[友達|ともだち]と[電話|でんわ]する</span> se dit aussi&nbsp;: vous parlez au téléphone, peu importe qui a appelé.</p>
+    <div class="drill" data-topic="fa" data-n="14" data-title="Application : する, ou un autre verbe ?"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>です ou をしている&nbsp;?</h3>
+    <div class="paire">
+      <div><span class="jp">[母|はは]は[教師|きょうし]です。</span><span class="fr">Ma mère est professeure.</span></div>
+      <div><span class="jp">[母|はは]は[教師|きょうし]をしています。</span><span class="fr">Ma mère enseigne.</span></div>
+    </div>
+    <p class="diff"><b>です</b> dit ce qu'elle est, <b>をしている</b> le métier qu'elle exerce. D'où la question <span class="jp">お[仕事|しごと]は[何|なに]をしていますか</span>, «&nbsp;vous faites quoi dans la vie&nbsp;?&nbsp;».</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Tu appelles un restaurant</div><div class="dit">[今晩|こんばん]の[予約|よやく]をしたいんですが。</div><div class="pourquoi">Un nom d'action&nbsp;: [予約|よやく](を)する.</div></div>
+      <div class="sit"><div class="quand">Une file devant une boutique, tu hésites</div><div class="dit">ここに[並|なら]べばいいですか。</div><div class="pourquoi">Faire la queue&nbsp;: [並|なら]ぶ, sans する.</div></div>
+      <div class="sit"><div class="quand">Devant un temple, tu tends ton téléphone</div><div class="dit">[写真|しゃしん]を[撮|と]ってもらえますか。</div><div class="pourquoi">Une photo se «&nbsp;prend&nbsp;»&nbsp;: [撮|と]る.</div></div>
+      <div class="sit"><div class="quand">Au bureau, il te faut une copie</div><div class="dit">これ、コピーしてもらえますか。</div><div class="pourquoi">Mot anglais + する.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[写真|しゃしん]をする</span>, <span class="jp">×[夢|ゆめ]をする</span>, <span class="jp">×[列|れつ]をする</span>&nbsp;: calques du français. <span class="jp">×[漢字|かんじ]を[練習|れんしゅう]をする</span>&nbsp;: deux を pour un seul verbe. <span class="jp">×[寒|さむ]いをする</span>&nbsp;: le temps qu'il fait est un adjectif. <span class="jp">×[友達|ともだち]を[電話|でんわ]する</span>&nbsp;: 〜に[電話|でんわ]する.</p></div>
+
+    <div class="drill" data-topic="fa" data-mode="nuance" data-n="8" data-title="Nuances : faire, mais avec quel mot ?"></div>
+  </div>
+</section>
+
+<section id="arrive" data-t="ev">
+  <div class="kicker">Thème 2</div>
+  <h2>Ce qui t'arrive, ce que tu ressens</h2>
+  <div class="cours">
+    <p>On ne fait pas tout exprès. する sert aussi pour un accident, un raté, un bâillement. Mais quelques mots gardent leur propre verbe.</p>
+    <div class="tw"><table>
+      <tr><th>Ce qui arrive</th><th>Avec する</th><th>Avec un autre verbe</th></tr>
+      <tr><td>Santé</td><td class="jp">けがをする、やけどをする</td><td class="jp">[風邪|かぜ]をひく、[熱|ねつ]が[出|で]る</td></tr>
+      <tr><td>Le corps</td><td class="jp">くしゃみをする、せきをする、あくびをする</td><td class="jp">[汗|あせ]をかく、いびきをかく</td></tr>
+      <tr><td>Ratés</td><td class="jp">[寝坊|ねぼう]する、[忘|わす]れ[物|もの]をする、[損|そん]をする</td><td class="jp">[乗|の]り[遅|おく]れる、[恥|はじ]をかく</td></tr>
+      <tr><td>Un moment vécu</td><td class="jp">[怖|こわ]い[思|おも]いをする、いやな[思|おも]いをする</td><td class="jp">ひどい[目|め]にあう</td></tr>
+    </table></div>
+    <p>くしゃみ et せき «&nbsp;sortent&nbsp;» aussi tout seuls&nbsp;: <span class="jp">くしゃみが[出|で]る</span>, <span class="jp">せきが[出|で]る</span>. C'est ce qu'on dit d'un symptôme.</p>
+    <p><span class="jp">[怖|こわ]い[思|おも]いをする</span>&nbsp;: vivre un moment effrayant. <span class="jp">いやな[思|おも]いをする</span>&nbsp;: un moment désagréable. <span class="jp">ひどい[目|め]にあう</span>&nbsp;: passer un sale quart d'heure.</p>
+    <h3>Les mots d'état + する, sans を</h3>
+    <div class="tw"><table>
+      <tr><th>Mot</th><th>Sens</th><th>Quand le dire</th></tr>
+      <tr><td class="jp">びっくりする</td><td>sursauter, être surpris</td><td>on surgit derrière toi</td></tr>
+      <tr><td class="jp">がっかりする</td><td>être déçu</td><td>ton équipe a perdu</td></tr>
+      <tr><td class="jp">ほっとする</td><td>être soulagé</td><td>tu retrouves tes clés</td></tr>
+      <tr><td class="jp">ドキドキする</td><td>avoir le cœur qui bat</td><td>juste avant un examen</td></tr>
+      <tr><td class="jp">わくわくする</td><td>avoir hâte</td><td>la veille d'un voyage</td></tr>
+      <tr><td class="jp">いらいらする</td><td>s'énerver</td><td>l'ordinateur rame</td></tr>
+      <tr><td class="jp">うんざりする</td><td>en avoir assez</td><td>encore la même réunion</td></tr>
+      <tr><td class="jp">すっきりする</td><td>se sentir mieux, l'esprit clair</td><td>après un bon rangement</td></tr>
+      <tr><td class="jp">ぼうっとする</td><td>être dans la lune</td><td>le matin, avant le café</td></tr>
+      <tr><td class="jp">しっかりしている</td><td>être sérieux, fiable</td><td>à propos de quelqu'un sur qui on peut compter</td></tr>
+    </table></div>
+    <ul>
+      <li>Une émotion <b>soudaine</b> se dit au passé&nbsp;: <span class="jp">びっくりした！</span> ou <span class="jp">ほっとした</span>.</li>
+      <li>Un état qui <b>dure</b> se dit au présent&nbsp;: <span class="jp">ドキドキする</span>, <span class="jp">いらいらする</span>.</li>
+      <li>Devant un nom, した&nbsp;: <span class="jp">しっかりした[人|ひと]</span>, une personne sérieuse.</li>
+    </ul>
+    <h3>À dire à quelqu'un</h3>
+    <div class="tw"><table>
+      <tr><th>Tu dis</th><th>En français</th><th>Quand</th></tr>
+      <tr><td class="jp">しっかりして！</td><td>Tiens bon&nbsp;! Ressaisis-toi&nbsp;!</td><td>quelqu'un panique ou se trouve mal</td></tr>
+      <tr><td class="jp">じっとしていて。</td><td>Ne bouge pas.</td><td>tu retires une écharde</td></tr>
+      <tr><td class="jp">ちゃんとしなさい。</td><td>Tiens-toi bien.</td><td>un enfant fait le fou à table</td></tr>
+      <tr><td class="jp">そっとしておいて。</td><td>Laisse-moi tranquille.</td><td>tu as besoin d'être seul</td></tr>
+    </table></div>
+    <div class="drill" data-topic="ev" data-n="12" data-title="Application : accidents, ratés, émotions"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Trois façons de se reposer</h3>
+    <div class="tw"><table>
+      <tr><th>Mot</th><th>Ce qu'il dit</th><th>Exemple</th></tr>
+      <tr><td class="jp">[休|やす]む</td><td>on s'arrête&nbsp;: de marcher, de travailler</td><td class="jp">[少|すこ]し[休|やす]みましょう。</td></tr>
+      <tr><td class="jp">ゆっくりする</td><td>on prend son temps, rien ne presse</td><td class="jp">[連休|れんきゅう]は[家|いえ]でゆっくりする。</td></tr>
+      <tr><td class="jp">のんびりする</td><td>on ne fait rien de précis, l'esprit léger</td><td class="jp">[川|かわ]のそばでのんびりする。</td></tr>
+    </table></div>
+    <p class="diff"><b>ゆっくり + verbe</b>&nbsp;: lentement (<span class="jp">ゆっくり[歩|ある]く</span>), ou à son aise (<span class="jp">ゆっくり[休|やす]む</span>). Sans autre verbe, <b>ゆっくりする</b>&nbsp;: prendre du repos.</p>
+    <div class="paire">
+      <div><span class="jp">ああ、びっくりした。</span><span class="fr">Oh, ça m'a fait sursauter.</span></div>
+      <div><span class="jp">みんな、びっくりしている。</span><span class="fr">Tout le monde est stupéfait.</span></div>
+    </div>
+    <p class="diff"><b>した</b>&nbsp;: l'émotion vient de naître. <b>している</b>&nbsp;: elle dure, ou tu la lis sur le visage des autres.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Des amis arrivent chez toi</div><div class="dit">どうぞ、ゆっくりしていってね。</div><div class="pourquoi">«&nbsp;Prenez votre temps, restez un peu.&nbsp;»</div></div>
+      <div class="sit"><div class="quand">Au guichet des objets trouvés</div><div class="dit">[電車|でんしゃ]に[忘|わす]れ[物|もの]をしたんですが。</div><div class="pourquoi">[忘|わす]れ[物|もの]&nbsp;: l'objet laissé derrière soi.</div></div>
+      <div class="sit"><div class="quand">Tu attrapes le dernier train</div><div class="dit">[間|ま]に[合|あ]った。ほっとした。</div><div class="pourquoi">Le soulagement vient de naître&nbsp;: au passé.</div></div>
+      <div class="sit"><div class="quand">Tu arrives en retard au travail</div><div class="dit">すみません、[寝坊|ねぼう]しました。</div><div class="pourquoi">Une panne de réveil&nbsp;: [寝坊|ねぼう](を)する.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[風邪|かぜ]をする</span>&nbsp;: [風邪|かぜ]をひく. <span class="jp">×[汗|あせ]をする</span>&nbsp;: [汗|あせ]をかく. <span class="jp">×びっくりをした</span>&nbsp;: pas de を. Et ne mélange pas びっくり (surprise), ゆっくり (sans se presser) et しっかり (solide).</p></div>
+
+    <div class="drill" data-topic="ev" data-mode="nuance" data-n="8" data-title="Nuances : émotions et petits accidents"></div>
+  </div>
+</section>
+
+<section id="perceptions" data-t="se">
+  <div class="kicker">Thème 3</div>
+  <h2>〜がする&nbsp;: ça s'entend, ça se sent, ça se goûte</h2>
+  <div class="cours">
+    <p>Avec <b>が</b>, する veut dire «&nbsp;se percevoir&nbsp;». Personne n'agit&nbsp;: le bruit, l'odeur, le goût viennent jusqu'à toi.</p>
+    <div class="tw"><table>
+      <tr><th>Tu le perçois par…</th><th>Exemples</th><th>Français</th></tr>
+      <tr><td>l'oreille</td><td class="jp">[音|おと]がする、[声|こえ]がする、[足音|あしおと]がする</td><td>il y a un bruit, une voix, des pas</td></tr>
+      <tr><td>le nez</td><td class="jp">いいにおいがする、[変|へん]なにおいがする</td><td>ça sent bon, ça sent bizarre</td></tr>
+      <tr><td>la langue</td><td class="jp">レモンの[味|あじ]がする</td><td>ça a un goût de citron</td></tr>
+      <tr><td>le corps</td><td class="jp">[寒気|さむけ]がする、[吐|は]き[気|け]がする、めまいがする</td><td>avoir des frissons, la nausée, des vertiges</td></tr>
+      <tr><td>l'esprit</td><td class="jp">[気|き]がする、いやな[予感|よかん]がする</td><td>avoir l'impression, un mauvais pressentiment</td></tr>
+    </table></div>
+    <p>L'endroit d'où ça vient prend から&nbsp;: <span class="jp">[台所|だいどころ]からいいにおいがする</span>. L'endroit où ça se passe prend で&nbsp;: <span class="jp">[外|そと]で[音|おと]がする</span>. La chose qu'on goûte prend は&nbsp;: <span class="jp">このアイスは[桃|もも]の[味|あじ]がする</span>.</p>
+    <h3>Quatre expressions avec [気|き]</h3>
+    <div class="tw"><table>
+      <tr><th>Expression</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">phrase + [気|き]がする</td><td>avoir l'impression que</td><td class="jp">[前|まえ]に[来|き]た[気|き]がする。</td></tr>
+      <tr><td class="jp">〜が[気|き]になる</td><td>ça m'intrigue, ça me tracasse</td><td class="jp">[値段|ねだん]が[気|き]になる。</td></tr>
+      <tr><td class="jp">〜を[気|き]にする</td><td>se faire du souci pour</td><td class="jp">[人|ひと]の[目|め]を[気|き]にする。</td></tr>
+      <tr><td class="jp">〜に[気|き]をつける</td><td>faire attention à</td><td class="jp">[車|くるま]に[気|き]をつける。</td></tr>
+    </table></div>
+    <div class="drill" data-topic="se" data-n="12" data-title="Application : bruits, odeurs, impressions"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>がする, [聞|き]こえる ou [聞|き]く&nbsp;?</h3>
+    <div class="tw"><table>
+      <tr><th>Verbe</th><th>Ce qu'il dit</th><th>Exemple</th></tr>
+      <tr><td class="jp">[音|おと]がする</td><td>il y a un bruit&nbsp;: tu le signales</td><td class="jp">[外|そと]で[大|おお]きな[音|おと]がした。</td></tr>
+      <tr><td class="jp">[聞|き]こえる</td><td>le son arrive à ton oreille, assez fort</td><td class="jp">もしもし、[聞|き]こえますか。</td></tr>
+      <tr><td class="jp">[聞|き]く</td><td>tu écoutes, exprès</td><td class="jp">ラジオを[聞|き]いている。</td></tr>
+    </table></div>
+    <p class="diff">Pour de la <b>musique</b> au loin, dis plutôt <span class="jp">[音楽|おんがく]が[聞|き]こえる</span>.</p>
+
+    <h3>[気|き]になる ou [気|き]にする&nbsp;?</h3>
+    <div class="paire">
+      <div><span class="jp">[結果|けっか]が[気|き]になる。</span><span class="fr">Le résultat me trotte dans la tête.</span></div>
+      <div><span class="jp">[結果|けっか]を[気|き]にしすぎだよ。</span><span class="fr">Tu te fais trop de souci pour le résultat.</span></div>
+    </div>
+    <p class="diff"><b>[気|き]になる</b> vient tout seul, comme une curiosité ou une gêne. <b>[気|き]にする</b> est une attitude&nbsp;: on peut donc demander de l'arrêter, <span class="jp">[気|き]にしないで</span>.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Chez le médecin</div><div class="dit">[今朝|けさ]から[吐|は]き[気|け]がするんです。</div><div class="pourquoi">Un malaise que tu ressens&nbsp;: がする.</div></div>
+      <div class="sit"><div class="quand">Un visage te dit quelque chose</div><div class="dit">[前|まえ]に[会|あ]ったような[気|き]がします。</div><div class="pourquoi">ような ajoute un doute&nbsp;: c'est plus prudent.</div></div>
+      <div class="sit"><div class="quand">La nuit, un bruit dans le couloir</div><div class="dit">ねえ、[今|いま]、[変|へん]な[音|おと]がしなかった？</div><div class="pourquoi">«&nbsp;Il n'y a pas eu un drôle de bruit&nbsp;?&nbsp;»</div></div>
+      <div class="sit"><div class="quand">Un ami s'excuse pour cinq minutes de retard</div><div class="dit">[大丈夫|だいじょうぶ]、[気|き]にしないで。</div><div class="pourquoi">«&nbsp;Ne t'en fais pas&nbsp;»&nbsp;: [気|き]にする.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×いいにおいをする</span>&nbsp;: avec を, quelqu'un agirait. <span class="jp">×[車|くるま]が[変|へん]な[音|おと]をする</span> sonne faux&nbsp;: [車|くるま]から[変|へん]な[音|おと]がする. <span class="jp">×[気|き]にならないで</span>, pour rassurer quelqu'un&nbsp;: dis <span class="jp">[気|き]にしないで</span>. Et pour la tête, <span class="jp">[頭|あたま]が[痛|いた]い</span> est plus courant que [頭痛|ずつう]がする.</p></div>
+
+    <div class="drill" data-topic="se" data-mode="nuance" data-n="8" data-title="Nuances : percevoir, s'inquiéter, faire attention"></div>
+  </div>
+</section>
+
+<section id="apparence" data-t="ap">
+  <div class="kicker">Thème 4</div>
+  <h2>Décrire et porter&nbsp;: 〜をしている</h2>
+  <div class="cours">
+    <p>Pour décrire un corps, une voix, une mine, une forme ou une couleur, le japonais dit <b>mot qui décrit + nom + をしている</b>, là où le français dit souvent «&nbsp;avoir&nbsp;».</p>
+    <div class="tw"><table>
+      <tr><th>Ce que tu décris</th><th>Exemple</th><th>Français</th></tr>
+      <tr><td>le corps, la voix</td><td class="jp">[猫|ねこ]は[青|あお]い[目|め]をしている。</td><td>Le chat a les yeux bleus.</td></tr>
+      <tr><td>la mine, l'air</td><td class="jp">[疲|つか]れた[顔|かお]をしている。</td><td>avoir une mine fatiguée</td></tr>
+      <tr><td>la forme, la couleur</td><td class="jp">[星|ほし]の[形|かたち]をしている。</td><td>être en forme d'étoile</td></tr>
+    </table></div>
+    <ul>
+      <li>Un trait dure&nbsp;: している en fin de phrase. Devant un nom, した suffit&nbsp;: <span class="jp">[青|あお]い[目|め]をした[猫|ねこ]</span>.</li>
+      <li>Il faut un mot qui décrit&nbsp;: <span class="jp">×[目|め]をしている</span>, tout court, ne veut rien dire.</li>
+    </ul>
+    <h3>Mettre et enlever</h3>
+    <div class="tw"><table>
+      <tr><th>Quoi</th><th>Mettre</th><th>Enlever</th></tr>
+      <tr><td>chemise, manteau, robe, kimono</td><td class="jp">[着|き]る</td><td class="jp">[脱|ぬ]ぐ</td></tr>
+      <tr><td>pantalon, jupe, chaussures, chaussettes</td><td class="jp">はく</td><td class="jp">[脱|ぬ]ぐ</td></tr>
+      <tr><td>chapeau, casque</td><td class="jp">かぶる</td><td class="jp">[脱|ぬ]ぐ、[取|と]る</td></tr>
+      <tr><td>lunettes</td><td class="jp">かける</td><td class="jp">[外|はず]す、[取|と]る</td></tr>
+      <tr><td>cravate, ceinture de sécurité</td><td class="jp"><b>する</b>、[締|し]める</td><td class="jp">[外|はず]す、[取|と]る</td></tr>
+      <tr><td>masque, gants, bague, montre</td><td class="jp"><b>する</b>、つける</td><td class="jp">[外|はず]す、[取|と]る</td></tr>
+      <tr><td>écharpe</td><td class="jp"><b>する</b>、[巻|ま]く</td><td class="jp">[取|と]る、[外|はず]す</td></tr>
+      <tr><td>couvercle</td><td class="jp"><b>する</b>、[閉|し]める</td><td class="jp">[取|と]る、[開|あ]ける</td></tr>
+    </table></div>
+    <p><b>Mettre</b>, c'est する. <b>Porter</b>, en ce moment, c'est している&nbsp;: <span class="jp">[指輪|ゆびわ]をしている</span>, <span class="jp">コートを[着|き]ている</span>. Ne pas porter&nbsp;: <span class="jp">ネクタイをしていない</span>.</p>
+    <div class="drill" data-topic="ap" data-n="14" data-title="Application : faire un portrait, s'habiller"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Deux façons de décrire</h3>
+    <div class="paire">
+      <div><span class="jp">この[猫|ねこ]は[目|め]が[青|あお]い。</span><span class="fr">Ce chat a les yeux bleus.</span></div>
+      <div><span class="jp">この[猫|ねこ]は[青|あお]い[目|め]をしている。</span><span class="fr">C'est un chat aux yeux bleus.</span></div>
+    </div>
+    <p class="diff"><b>は〜が</b>&nbsp;: la phrase de tous les jours. <b>をしている</b>&nbsp;: tu décris une allure, à l'oral comme à l'écrit.</p>
+    <div class="paire">
+      <div><span class="jp">[変|へん]な[顔|かお]をする。</span><span class="fr">Faire une grimace, une drôle de tête.</span></div>
+      <div><span class="jp">[変|へん]な[顔|かお]をしている。</span><span class="fr">Avoir une drôle de tête.</span></div>
+    </div>
+    <p class="diff"><b>する</b>&nbsp;: la tête change à un moment, par jeu ou par réaction. <b>している</b>&nbsp;: la tête qu'on a en ce moment.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">À la gare, quelqu'un te cherche</div><div class="dit">[赤|あか]いマフラーをしています。</div><div class="pourquoi">Porter, en ce moment&nbsp;: している.</div></div>
+      <div class="sit"><div class="quand">Un ami a l'air épuisé</div><div class="dit">[疲|つか]れた[顔|かお]してるね。[大丈夫|だいじょうぶ]？</div><div class="pourquoi">Entre amis, を tombe et している devient してる.</div></div>
+      <div class="sit"><div class="quand">Chez le dentiste</div><div class="dit">マスクを[外|はず]してもいいですか。</div><div class="pourquoi">Ce qui est fixé sur toi&nbsp;: [外|はず]す, pas [脱|ぬ]ぐ.</div></div>
+      <div class="sit"><div class="quand">Au bureau, en plein été</div><div class="dit">[夏|なつ]はネクタイをしていません。</div><div class="pourquoi">Beaucoup d'entreprises s'en passent l'été&nbsp;: c'est le クールビズ.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[青|あお]い[目|め]があります</span>&nbsp;: calque de «&nbsp;avoir&nbsp;». <span class="jp">×マスクを[着|き]る</span>, <span class="jp">×[靴|くつ]をする</span>&nbsp;: chaque famille a son verbe. Tu entendras <span class="jp">[眼鏡|めがね]をする</span>&nbsp;; かける reste la forme la plus sûre.</p></div>
+
+    <div class="drill" data-topic="ap" data-mode="nuance" data-n="8" data-title="Nuances : l'air qu'on a, ce qu'on porte"></div>
+  </div>
+</section>
+
+<section id="changer" data-t="ch">
+  <div class="kicker">Thème 5</div>
+  <h2>Changer, choisir, traiter&nbsp;: 〜くする, 〜にする</h2>
+  <div class="cours">
+    <p>Devant する, <b>く</b> ou <b>に</b> annonce un résultat&nbsp;: tu rends la chose ainsi, ou tu te décides pour elle.</p>
+    <div class="tw"><table>
+      <tr><th>Devant する</th><th>Exemple</th><th>Français</th></tr>
+      <tr><td>adjectif en い → 〜く</td><td class="jp">[部屋|へや]を[明|あか]るくする</td><td>éclairer la pièce</td></tr>
+      <tr><td>adjectif en な → 〜に</td><td class="jp">[説明|せつめい]を[簡単|かんたん]にする</td><td>simplifier l'explication</td></tr>
+      <tr><td>nom → 〜に</td><td class="jp">ピザを[半分|はんぶん]にする</td><td>couper la pizza en deux</td></tr>
+      <tr><td>A を B に, faire de A un B</td><td class="jp">[漫画|まんが]を[映画|えいが]にする</td><td>tirer un film d'un manga</td></tr>
+      <tr><td>ton choix → 〜に</td><td class="jp">カレーにする</td><td>prendre le curry</td></tr>
+    </table></div>
+    <p>いい fait <span class="jp">よくする</span>. きれい et [嫌|きら]い finissent en い, mais ce sont des adjectifs en な&nbsp;: <span class="jp">きれいにする</span>.</p>
+    <h3>する agit, なる change</h3>
+    <div class="tw"><table>
+      <tr><th></th><th>する</th><th>なる</th></tr>
+      <tr><td>L'idée</td><td>quelqu'un change la chose</td><td>la chose change, sans qu'on dise à cause de qui</td></tr>
+      <tr><td>Exemple</td><td class="jp">[音|おと]<b>を</b>[小|ちい]さくする</td><td class="jp">[音|おと]<b>が</b>[小|ちい]さくなる</td></tr>
+      <tr><td>Français</td><td>baisser le son</td><td>le son baisse</td></tr>
+    </table></div>
+    <h3>Traiter quelqu'un ou quelque chose&nbsp;: 〜にする</h3>
+    <div class="tw"><table>
+      <tr><th>Expression</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">[大切|たいせつ]にする、[大事|だいじ]にする</td><td>prendre soin de</td><td class="jp">[家族|かぞく]を[大切|たいせつ]にする。</td></tr>
+      <tr><td class="jp">[楽|たの]しみにする</td><td>attendre avec plaisir</td><td class="jp">[旅行|りょこう]を[楽|たの]しみにしている。</td></tr>
+      <tr><td class="jp">ばかにする</td><td>se moquer de, mépriser</td><td class="jp">ばかにしないで。</td></tr>
+      <tr><td class="jp">[静|しず]かにする</td><td>faire silence</td><td class="jp">[静|しず]かにしてください。</td></tr>
+      <tr><td class="jp">[自由|じゆう]にする</td><td>faire comme on veut</td><td class="jp">ご[自由|じゆう]にどうぞ。</td></tr>
+    </table></div>
+    <h3>Formules en 〜にする</h3>
+    <div class="tw"><table>
+      <tr><th>Formule</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">いい[加減|かげん]にする</td><td>arrêter d'exagérer</td><td class="jp">いい[加減|かげん]にしなさい！</td></tr>
+      <tr><td class="jp">[好|す]きにする</td><td>faire à son idée</td><td class="jp">[好|す]きにしていいよ。</td></tr>
+      <tr><td class="jp">あとにする</td><td>remettre à plus tard</td><td class="jp">その[話|はなし]はあとにしよう。</td></tr>
+      <tr><td class="jp">[一人|ひとり]にする</td><td>laisser seul</td><td class="jp">[一人|ひとり]にしないで。</td></tr>
+      <tr><td class="jp">[本気|ほんき]にする</td><td>prendre au sérieux</td><td class="jp">[冗談|じょうだん]だよ。[本気|ほんき]にしないで。</td></tr>
+      <tr><td class="jp">[耳|みみ]にする、[目|め]にする</td><td>entendre, entendre parler de&nbsp;; voir</td><td class="jp">よく[耳|みみ]にする[名前|なまえ]だ。</td></tr>
+      <tr><td class="jp">[口|くち]にする</td><td>dire&nbsp;; manger</td><td class="jp">その[言葉|ことば]は[口|くち]にしないで。</td></tr>
+    </table></div>
+    <div class="drill" data-topic="ch" data-n="14" data-title="Application : rendre, devenir, choisir"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Une particule, et tout change</h3>
+    <div class="paire">
+      <div><span class="jp">[何|なに]にする？</span><span class="fr">Tu prends quoi&nbsp;?</span></div>
+      <div><span class="jp">[何|なに]をする？</span><span class="fr">On fait quoi&nbsp;?</span></div>
+    </div>
+    <p class="diff"><b>に</b>&nbsp;: choisir parmi plusieurs choses. <b>を</b>&nbsp;: faire une activité.</p>
+    <div class="paire">
+      <div><span class="jp">そろそろお[茶|ちゃ]にしようか。</span><span class="fr">On fait une pause, avec un thé&nbsp;?</span></div>
+      <div><span class="jp">このあと、お[茶|ちゃ]しない？</span><span class="fr">On va prendre un café, après&nbsp;?</span></div>
+    </div>
+    <p class="diff"><b>お[茶|ちゃ]にする</b>&nbsp;: choisir le thé, ou la pause. <b>お[茶|ちゃ]する</b>, familier&nbsp;: se poser dans un café avec quelqu'un.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Au restaurant, au moment de commander</div><div class="dit">[私|わたし]は[天|てん]ぷらそばにします。</div><div class="pourquoi">Ton choix est fait&nbsp;: 〜にします.</div></div>
+      <div class="sit"><div class="quand">Chez le coiffeur</div><div class="dit">[前髪|まえがみ]をもう[少|すこ]し[短|みじか]くしてください。</div><div class="pourquoi">[短|みじか]い → [短|みじか]くする.</div></div>
+      <div class="sit"><div class="quand">Tu quittes un ami malade</div><div class="dit">お[大事|だいじ]に。</div><div class="pourquoi">[大事|だいじ]にする, sans le verbe&nbsp;: «&nbsp;Soigne-toi bien.&nbsp;»</div></div>
+      <div class="sit"><div class="quand">Dans le train, ton enfant parle fort</div><div class="dit">[静|しず]かにしようね。</div><div class="pourquoi">«&nbsp;On fait moins de bruit, d'accord&nbsp;?&nbsp;»</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[短|みじか]いにする</span>&nbsp;: [短|みじか]くする. <span class="jp">×きれくなる</span>&nbsp;: きれいになる. <span class="jp">×[部屋|へや]をきれいになる</span>&nbsp;: なる ne prend pas を. <span class="jp">×コーヒーをする</span>&nbsp;: pour choisir, に&nbsp;; pour en préparer, コーヒーをいれる.</p></div>
+
+    <div class="drill" data-topic="ch" data-mode="nuance" data-n="8" data-title="Nuances : choisir, agir, constater"></div>
+  </div>
+</section>
+
+<section id="decider" data-t="de">
+  <div class="kicker">Thème 6</div>
+  <h2>Que faire, décider, essayer</h2>
+  <div class="cours">
+    <p>Après un verbe, <b>こと</b>, <b>よう</b> ou le volitif, する parle de tes projets. La logique du thème 5 tient toujours&nbsp;: <b>する</b>, c'est toi qui décides&nbsp;; <b>なる</b>, ça se décide, ça devient.</p>
+    <div class="tw"><table>
+      <tr><th>Construction</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td class="jp">〜ことにする</td><td>décider de</td><td class="jp">[毎朝|まいあさ][走|はし]ることにした。</td></tr>
+      <tr><td class="jp">〜ことにしている</td><td>avoir pour règle de</td><td class="jp">[夜|よる]は[食|た]べないことにしている。</td></tr>
+      <tr><td class="jp">〜ことになる</td><td>il est décidé que</td><td class="jp">[転勤|てんきん]することになった。</td></tr>
+      <tr><td class="jp">〜ことになっている</td><td>la règle veut que&nbsp;; il est prévu que</td><td class="jp">[十時|じゅうじ]に[閉|し]めることになっている。</td></tr>
+      <tr><td class="jp">〜ようにする</td><td>veiller à, faire en sorte que</td><td class="jp">[遅刻|ちこく]しないようにする。</td></tr>
+      <tr><td class="jp">〜ようにしている</td><td>faire l'effort de, régulièrement</td><td class="jp">[野菜|やさい]を[食|た]べるようにしている。</td></tr>
+      <tr><td class="jp">potentiel + ようになる</td><td>en arriver à pouvoir</td><td class="jp">やっと[泳|およ]げるようになった。</td></tr>
+      <tr><td class="jp">volitif + とする</td><td>tenter de&nbsp;; être sur le point de</td><td class="jp">ドアを[開|あ]けようとした。</td></tr>
+    </table></div>
+    <ul>
+      <li>Devant ことに et ように&nbsp;: la forme du dictionnaire ou la forme ない. Devant とする&nbsp;: le volitif, <span class="jp">[開|あ]けよう</span>, <span class="jp">[飲|の]もう</span>.</li>
+      <li>〜ようとしない, à propos de quelqu'un d'autre, veut dire «&nbsp;refuser de, ne même pas essayer&nbsp;»&nbsp;: <span class="jp">[猫|ねこ]が[薬|くすり]を[飲|の]もうとしない</span>.</li>
+    </ul>
+    <h3>どう, そう, こう + する</h3>
+    <div class="tw"><table>
+      <tr><th>Tu dis</th><th>Idée</th><th>Exemple</th></tr>
+      <tr><td class="jp">どうする？</td><td>on fait quoi&nbsp;? un choix à faire</td><td class="jp">[雨|あめ]だね。どうする？</td></tr>
+      <tr><td class="jp">どうした？、どうしたの？</td><td>qu'est-ce qui t'arrive&nbsp;?</td><td class="jp">[顔色|かおいろ]が[悪|わる]いよ。どうしたの？</td></tr>
+      <tr><td class="jp">どうしよう</td><td>que faire&nbsp;? pris au dépourvu</td><td class="jp">どうしよう、[鍵|かぎ]がない。</td></tr>
+      <tr><td class="jp">どうすればいい？</td><td>comment faire&nbsp;?</td><td class="jp">[切符|きっぷ]を[買|か]うには、どうすればいいですか。</td></tr>
+      <tr><td class="jp">どうしてる？</td><td>comment vas-tu, que deviens-tu&nbsp;?</td><td class="jp">[久|ひさ]しぶり。[最近|さいきん]、どうしてる？</td></tr>
+      <tr><td class="jp">そうする</td><td>faire ce qu'on vient de dire</td><td class="jp">いいね。そうしよう。</td></tr>
+      <tr><td class="jp">こうする</td><td>faire comme ceci, en montrant</td><td class="jp">こうすると、[簡単|かんたん]に[開|あ]くよ。</td></tr>
+    </table></div>
+    <p><b>どうする</b> regarde devant&nbsp;: un choix. <b>どうした</b> regarde derrière&nbsp;: il s'est passé quelque chose. Dans un récit, <span class="jp">それで、どうしたの？</span> demande aussi «&nbsp;et alors, qu'as-tu fait&nbsp;?&nbsp;» <b>どうして</b>, seul ou devant une phrase, veut dire «&nbsp;pourquoi&nbsp;»&nbsp;: <span class="jp">どうして[来|き]たの？</span></p>
+    <div class="drill" data-topic="de" data-n="14" data-title="Application : décisions, efforts, tentatives"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Trois paires à ne pas confondre</h3>
+    <div class="paire">
+      <div><span class="jp">[引|ひ]っ[越|こ]すことにした。</span><span class="fr">J'ai décidé de déménager.</span></div>
+      <div><span class="jp">[引|ひ]っ[越|こ]すことになった。</span><span class="fr">Je vais déménager, c'est décidé.</span></div>
+    </div>
+    <p class="diff"><b>した</b>&nbsp;: ta décision. <b>なった</b>&nbsp;: elle vient d'ailleurs, ou tu ne dis pas de qui. Pour annoncer un mariage, 〜ことになりました sonne plus modeste, même si vous l'avez choisi.</p>
+    <div class="paire">
+      <div><span class="jp">お[酒|さけ]は[飲|の]まないことにしている。</span><span class="fr">Je ne bois pas d'alcool, c'est ma règle.</span></div>
+      <div><span class="jp">お[酒|さけ]は[飲|の]まないようにしている。</span><span class="fr">J'évite de boire de l'alcool.</span></div>
+    </div>
+    <p class="diff"><b>ことに</b>&nbsp;: c'est tranché. <b>ように</b>&nbsp;: tu fais de ton mieux&nbsp;; un écart reste possible.</p>
+    <div class="paire">
+      <div><span class="jp">[納豆|なっとう]を[食|た]べてみた。</span><span class="fr">J'ai goûté le nattô, pour voir.</span></div>
+      <div><span class="jp">[納豆|なっとう]を[食|た]べようとした。</span><span class="fr">J'ai voulu manger le nattô… (en vain)</span></div>
+    </div>
+    <p class="diff"><b>てみる</b>&nbsp;: on le fait vraiment, pour découvrir. <b>ようとする</b>&nbsp;: on s'y met, souvent sans aller au bout.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Ton entreprise t'envoie ailleurs</div><div class="dit">[来月|らいげつ]から[札幌|さっぽろ]の[支店|してん]に[移|うつ]ることになりました。</div><div class="pourquoi">La décision vient de l'entreprise&nbsp;: ことになる.</div></div>
+      <div class="sit"><div class="quand">Le médecin te demande de dormir plus</div><div class="dit">はい、[早|はや]く[寝|ね]るようにします。</div><div class="pourquoi">Une promesse d'effort&nbsp;: ようにします.</div></div>
+      <div class="sit"><div class="quand">Bonne résolution du Nouvel An</div><div class="dit">[今年|ことし]は[日記|にっき]を[書|か]くことにした。</div><div class="pourquoi">Ta décision&nbsp;: ことにする.</div></div>
+      <div class="sit"><div class="quand">Le médecin te reçoit</div><div class="dit">[今日|きょう]はどうしましたか。</div><div class="pourquoi">«&nbsp;Qu'est-ce qui vous amène&nbsp;?&nbsp;»&nbsp;: どうした, poli.</div></div>
+      <div class="sit"><div class="quand">Tu racontes ta journée</div><div class="dit">[出|で]かけようとしたら、[雨|あめ]が[降|ふ]ってきた。</div><div class="pourquoi">Sur le point de sortir&nbsp;: ようとした.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[行|い]くにする</span>&nbsp;: il faut こと, [行|い]くことにする. <span class="jp">×[話|はな]せるようにした</span> pour «&nbsp;j'arrive à parler&nbsp;»&nbsp;: le résultat, c'est [話|はな]せるようになった. <span class="jp">×[開|あ]けるとした</span>&nbsp;: [開|あ]けようとした.</p></div>
+
+    <div class="drill" data-topic="de" data-mode="nuance" data-n="8" data-title="Nuances : qui décide, et avec quelle fermeté"></div>
+  </div>
+</section>
+
+<section id="grammaire" data-t="pt">
+  <div class="kicker">Thème 7</div>
+  <h2>Prix, durée, et le する de la grammaire</h2>
+  <div class="cours">
+    <p>Un prix ou une durée se place devant する <b>sans を ni が</b>. Les autres emplois sont des tournures à apprendre en bloc.</p>
+    <div class="tw"><table>
+      <tr><th>Emploi</th><th>Exemple</th><th>Français</th></tr>
+      <tr><td>Prix</td><td class="jp">この[時計|とけい]は[五万円|ごまんえん]した。</td><td>Cette montre a coûté 50&nbsp;000 yens.</td></tr>
+      <tr><td>Durée, avec すると ou したら</td><td class="jp">しばらくすると、[雨|あめ]がやんだ。</td><td>Au bout d'un moment, la pluie a cessé.</td></tr>
+      <tr><td>Exemples&nbsp;: 〜たり〜たりする</td><td class="jp">[歌|うた]ったり[踊|おど]ったりする。</td><td>On chante, on danse…</td></tr>
+      <tr><td>Humble&nbsp;: お〜する, ご〜する</td><td class="jp">かばんをお[持|も]ちします。</td><td>Je vous porte votre sac.</td></tr>
+      <tr><td>Hypothèse&nbsp;: 〜とする, 〜としたら</td><td class="jp">それが[本当|ほんとう]だとしたら…</td><td>Supposons que ce soit vrai…</td></tr>
+      <tr><td>Faire semblant&nbsp;: 〜ふりをする</td><td class="jp">[寝|ね]たふりをする。</td><td>Faire semblant de dormir.</td></tr>
+      <tr><td>En tant que&nbsp;: 〜として</td><td class="jp">[通訳|つうやく]として[働|はたら]く。</td><td>Travailler comme interprète.</td></tr>
+      <tr><td>On n'y peut rien&nbsp;: しょうがない</td><td class="jp">[雨|あめ]だから、しょうがない。</td><td>Il pleut, on n'y peut rien.</td></tr>
+    </table></div>
+    <p><span class="jp">しょうがない</span> vient de <span class="jp">しようがない</span>&nbsp;: «&nbsp;il n'y a pas moyen de faire&nbsp;». On dit aussi <span class="jp">[仕方|しかた]がない</span>.</p>
+    <h3>À reconnaître</h3>
+    <div class="tw"><table>
+      <tr><th>Tournure</th><th>Exemple</th><th>Français</th></tr>
+      <tr><td>radical + もしない&nbsp;: ne même pas</td><td class="jp">[読|よ]みもしないで[捨|す]てた。</td><td>Il l'a jeté sans même le lire.</td></tr>
+      <tr><td>radical + さえすれば&nbsp;: il suffit de</td><td class="jp">[急|いそ]ぎさえすれば、[間|ま]に[合|あ]う。</td><td>Il suffit de se dépêcher pour être à l'heure.</td></tr>
+      <tr><td>nom + にしては&nbsp;: compte tenu de</td><td class="jp">[冬|ふゆ]にしては[暖|あたた]かい。</td><td>Il fait doux, pour l'hiver.</td></tr>
+      <tr><td>〜としても&nbsp;: même si</td><td class="jp">[行|い]くとしても、[来月|らいげつ]だ。</td><td>Même si j'y vais, ce sera le mois prochain.</td></tr>
+      <tr><td>〜としている, dans la presse&nbsp;: affirmer</td><td class="jp">[会社|かいしゃ]は「[問題|もんだい]ない」としている。</td><td>L'entreprise affirme qu'il n'y a pas de problème.</td></tr>
+    </table></div>
+    <h3>Trois formes à part</h3>
+    <ul>
+      <li><b>できる</b>, pouvoir faire&nbsp;: <span class="jp">[一人|ひとり]でできる</span>.</li>
+      <li><b>させる</b>, faire faire ou laisser faire&nbsp;: <span class="jp">[子供|こども]に[掃除|そうじ]をさせる</span>. S'il y a déjà un を, celui qui agit prend に.</li>
+      <li><b>される</b>, subir&nbsp;: <span class="jp">[変|へん]な[質問|しつもん]をされた</span>, on m'a posé une drôle de question. C'est aussi une marque de respect&nbsp;: <span class="jp">お[仕事|しごと]は[何|なに]をされていますか</span>.</li>
+    </ul>
+    <div class="drill" data-topic="pt" data-n="14" data-title="Application : prix, durée, tournures"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Le prix et le temps</h3>
+    <div class="paire">
+      <div><span class="jp">このかばんは[三万円|さんまんえん]です。</span><span class="fr">Ce sac est à 30&nbsp;000 yens.</span></div>
+      <div><span class="jp">このかばん、[三万円|さんまんえん]もするの？</span><span class="fr">Quoi, 30&nbsp;000 yens, ce sac&nbsp;?</span></div>
+    </div>
+    <p class="diff"><b>です</b> lit l'étiquette. <b>する</b> dit ce que la chose coûte ou a coûté&nbsp;; avec <b>も</b>, c'est plus que tu ne pensais.</p>
+    <div class="paire">
+      <div><span class="jp">[三十分|さんじゅっぷん]すると、バスが[来|き]た。</span><span class="fr">Au bout d'une demi-heure, le bus est arrivé.</span></div>
+      <div><span class="jp">[駅|えき]まで[三十分|さんじゅっぷん]かかる。</span><span class="fr">Il faut une demi-heure pour aller à la gare.</span></div>
+    </div>
+    <p class="diff"><b>する</b>&nbsp;: le temps passe. <b>かかる</b>&nbsp;: le temps, ou l'argent, que quelque chose te demande.</p>
+
+    <h3>お〜する ou お〜になる&nbsp;?</h3>
+    <div class="tw"><table>
+      <tr><th>Qui agit</th><th>Forme</th><th>Exemple</th></tr>
+      <tr><td>moi, pour l'autre&nbsp;: je m'abaisse</td><td class="jp">お[持|も]ちする</td><td class="jp">[荷物|にもつ]をお[持|も]ちします。</td></tr>
+      <tr><td>l'autre&nbsp;: je l'honore</td><td class="jp">お[持|も]ちになる</td><td class="jp">[先生|せんせい]がお[持|も]ちになります。</td></tr>
+      <tr><td>moi, entre amis</td><td class="jp">[持|も]つ</td><td class="jp">それ、[持|も]つよ。</td></tr>
+    </table></div>
+    <p class="diff">En général, <b>お</b> devant un verbe japonais ([持|も]ち, [送|おく]り), <b>ご</b> devant un nom d'origine chinoise ([案内|あんない], [説明|せつめい]). Et cette forme humble ne sert que si ton geste touche l'autre.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Une personne âgée peine avec sa valise</div><div class="dit">よろしければ、お[持|も]ちしましょうか。</div><div class="pourquoi">Ton geste est pour elle&nbsp;: お〜する.</div></div>
+      <div class="sit"><div class="quand">Une amie porte une veste superbe</div><div class="dit">それ、いくらした？</div><div class="pourquoi">Entre proches seulement&nbsp;: sinon, la question est indiscrète.</div></div>
+      <div class="sit"><div class="quand">On te demande ce que tu as fait dimanche</div><div class="dit">[部屋|へや]を[片付|かたづ]けたり、[本|ほん]を[読|よ]んだりしました。</div><div class="pourquoi">Deux exemples parmi d'autres&nbsp;: 〜たり〜たりする.</div></div>
+      <div class="sit"><div class="quand">Un démarcheur a sonné, tu n'as pas ouvert</div><div class="dit">いないふりをしたよ。</div><div class="pourquoi">«&nbsp;J'ai fait comme si je n'étais pas là.&nbsp;»</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[三万円|さんまんえん]をする</span>&nbsp;: ni を ni が après un prix. <span class="jp">×[本|ほん]を[読|よ]みたり</span>&nbsp;: forme た + り, [読|よ]んだり. <span class="jp">×[私|わたし]がお[持|も]ちになります</span>&nbsp;: tu t'honores toi-même. <span class="jp">×しられる</span> pour «&nbsp;pouvoir faire&nbsp;»&nbsp;: できる.</p></div>
+
+    <div class="drill" data-topic="pt" data-mode="nuance" data-n="8" data-title="Nuances : le ton du prix, la politesse"></div>
+  </div>
+</section>
+
+<section id="synthese" data-nav="Vue d'ensemble" style="--c:var(--c8)">
+  <div class="kicker">Synthèse</div>
+  <h2>Vue d'ensemble&nbsp;: quel する pour quelle idée&nbsp;?</h2>
+  <div class="tw"><table>
+    <tr><th>Tu veux dire…</th><th>Construction</th><th>Exemple</th></tr>
+    <tr><td>faire une activité</td><td class="jp">〜(を)する</td><td class="jp">[予約|よやく]をする。</td></tr>
+    <tr><td>il m'est arrivé quelque chose</td><td class="jp">〜をする</td><td class="jp">けがをした。</td></tr>
+    <tr><td>être surpris, se détendre</td><td class="jp">mot d'état + する</td><td class="jp">びっくりした。</td></tr>
+    <tr><td>ça s'entend, ça se sent</td><td class="jp">〜がする</td><td class="jp">[変|へん]な[音|おと]がする。</td></tr>
+    <tr><td>avoir les yeux bleus, porter une bague</td><td class="jp">〜をしている</td><td class="jp">[指輪|ゆびわ]をしている。</td></tr>
+    <tr><td>rendre, transformer</td><td class="jp">〜く／〜にする</td><td class="jp">[短|みじか]くする。</td></tr>
+    <tr><td>choisir</td><td class="jp">〜にする</td><td class="jp">これにします。</td></tr>
+    <tr><td>demander que faire, ou ce qui arrive</td><td class="jp">どうする、どうした</td><td class="jp">どうしたの？</td></tr>
+    <tr><td>décider&nbsp;; faire un effort</td><td class="jp">〜ことにする、〜ようにする</td><td class="jp">やめることにした。</td></tr>
+    <tr><td>tenter</td><td class="jp">〜ようとする</td><td class="jp">[開|あ]けようとした。</td></tr>
+    <tr><td>coûter</td><td class="jp">prix + する</td><td class="jp">[三万円|さんまんえん]もする。</td></tr>
+    <tr><td>rendre service, avec modestie</td><td class="jp">お〜する</td><td class="jp">お[持|も]ちします。</td></tr>
+    <tr><td>faire une photo, la queue, un rêve</td><td>un autre verbe</td><td class="jp">[撮|と]る、[並|なら]ぶ、[見|み]る</td></tr>
+  </table></div>
+  <div class="note"><p><b>Pour retenir.</b> Regarde ce qu'il y a devant する. <b>を</b>&nbsp;: on fait, on met. <b>が</b>&nbsp;: on perçoit. <b>に</b> ou <b>く</b>&nbsp;: on change, on choisit. <b>Un prix ou une durée</b>, sans を ni が&nbsp;: ça coûte, ou le temps passe. Et quand le français dit «&nbsp;faire&nbsp;» devant une chose, cherche d'abord le verbe de cette chose.</p></div>
+</section>
+
+</PageEntrainement>

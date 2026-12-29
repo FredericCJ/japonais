@@ -1,0 +1,365 @@
+---
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+/* Page d'entraînement « する ou やる ».
+   Texte de la leçon ci-dessous ; données et générateurs d'exercices : src/lecons/suru-yaru/donnees.js. */
+import PageEntrainement from "../layouts/PageEntrainement.astro";
+import script from "../entrees/lecon.js?lecon=suru-yaru&paquet";
+
+const site = new URL(import.meta.env.BASE_URL, Astro.site).href; // adresse complète : la page se lit aussi hors du site
+---
+<PageEntrainement
+  id="suru-yaru"
+  titre={"する ou やる : deux verbes pour « faire »"}
+  description={"Page d'entraînement en français sur le choix entre する et やる : activités où les deux marchent (宿題をする／やる), emplois réservés à する (結婚する, けがをする, 音がする, 〜にする, 五万円する), emplois réservés à やる (水をやる, ギターをやっている, 映画をやっている, やった), paires dont le sens change (どうする／どうやる, しすぎ／やりすぎ, 仕方／やり方, やってみる, やり直す), registre et politesse (やる, します, いたします, なさいます, 行う). Exercices corrigés, nuances, carte de maîtrise."}
+  h1={"する ou やる&nbsp;: deux verbes pour «&nbsp;faire&nbsp;»"}
+  chapeau={"Les deux se traduisent par « faire », et pourtant on dit <span class=\"jp\">[結婚|けっこん]する</span>, <span class=\"jp\">[水|みず]をやる</span>, et <span class=\"jp\">[宿題|しゅくだい]をする</span> comme <span class=\"jp\">[宿題|しゅくだい]をやる</span>. Cette page te donne un test simple pour choisir, puis les cas où un seul des deux est possible, les paires où le choix change le sens, et le ton que chacun donne à ta phrase."}
+  debut="#principe"
+  script={script}
+  refonte={{ titreCourt: "する ou やる" }}
+  voisine={{ href: site + "usages-suru/", texte: "Tous les usages de する" }}
+>
+
+<section id="mode-emploi" style="border-top:0;margin-top:0">
+  <h2>Comment t'en servir sur plusieurs jours</h2>
+  <ul>
+    <li><b>Jour 1.</b> Lis «&nbsp;Le principe&nbsp;», puis le thème 1&nbsp;: les activités où les deux verbes marchent, et la conjugaison de やる.</li>
+    <li><b>Jour 2.</b> Thèmes 2 et 3, l'un après l'autre&nbsp;: する seulement, puis やる seulement. C'est là que se font les vraies fautes. Refais les séries jusqu'à répondre sans réfléchir.</li>
+    <li><b>Jour 3.</b> Thème 4 (les paires qui changent de sens) et thème 5 (le ton&nbsp;: amis, bureau, clients).</li>
+    <li><b>Jours suivants.</b> Va dans «&nbsp;S'entraîner&nbsp;»&nbsp;: tout y est mélangé, comme dans une vraie conversation. «&nbsp;Progression&nbsp;» montre tes points faibles&nbsp;; un clic sur une case de la carte lance une série ciblée.</li>
+    <li><b>Quand ça devient facile.</b> Dans «&nbsp;Affichage&nbsp;», passe «&nbsp;Aide (début et fin de phrase)&nbsp;» sur «&nbsp;masquée&nbsp;»&nbsp;: tu écris alors la phrase entière.</li>
+  </ul>
+  <p>Réponds en kana ou en kanji. Quand le début de la phrase est déjà écrit, écris seulement la suite.</p>
+</section>
+
+<section id="principe" data-nav="Le principe" style="--c:var(--c8)">
+  <div class="kicker">Avant de commencer</div>
+  <h2>Le principe&nbsp;: する constate, やる s'y met</h2>
+  <p><b>する</b> est le verbe neutre&nbsp;: une chose se fait, se passe, se ressent, coûte, devient. <b>やる</b> est plus étroit&nbsp;: il faut <b>quelqu'un qui s'y met, exprès, comme à une tâche</b>. À l'origine, やる veut dire «&nbsp;envoyer&nbsp;»&nbsp;: d'où «&nbsp;donner&nbsp;» (à une plante, à un animal, à un plus jeune), puis «&nbsp;faire&nbsp;», avec de l'élan.</p>
+  <h3>Trois questions, dans cet ordre</h3>
+  <ol>
+    <li><b>Est-ce que je donne, est-ce que je joue d'un instrument, est-ce que «&nbsp;ça passe&nbsp;» ou «&nbsp;c'est ouvert&nbsp;»&nbsp;?</b> Alors やる&nbsp;: <span class="jp">[花|はな]に[水|みず]をやる</span>, <span class="jp">ピアノをやっている</span>, <span class="jp">[映画|えいが]をやっている</span>.</li>
+    <li><b>Sinon, est-ce que quelqu'un le fait exprès, comme une activité&nbsp;?</b> Si non, する seulement&nbsp;: <span class="jp">くしゃみをする</span>, <span class="jp">[音|おと]がする</span>, <span class="jp">[結婚|けっこん]する</span>.</li>
+    <li><b>Si oui, les deux marchent</b>, et tu choisis le ton&nbsp;: する neutre, やる parlé et plus énergique&nbsp;: <span class="jp">[宿題|しゅくだい]をする／やる</span>.</li>
+  </ol>
+  <div class="tw"><table>
+    <tr><th>Ce que tu dis</th><th>する</th><th>やる</th></tr>
+    <tr><td>Une activité faite exprès</td><td class="jp">○ テニスをする</td><td class="jp">○ テニスをやる</td></tr>
+    <tr><td>Ce qui arrive, ce qu'on ressent</td><td class="jp">○ くしゃみをする</td><td class="jp">×</td></tr>
+    <tr><td>Changer, choisir, décider</td><td class="jp">○ コーヒーにする</td><td class="jp">×</td></tr>
+    <tr><td>Donner à plus petit que soi</td><td class="jp">×</td><td class="jp">○ [犬|いぬ]にえさをやる</td></tr>
+    <tr><td>Ce qui passe, ce qui est ouvert</td><td class="jp">×</td><td class="jp">○ [映画|えいが]をやっている</td></tr>
+    <tr><td>Un instrument</td><td>peu naturel</td><td class="jp">○ ギターをやっている</td></tr>
+  </table></div>
+  <div class="note"><p><b>Dans le doute.</b> Avec un nom d'activité, prends する&nbsp;: il n'est jamais déplacé, à l'oral comme à l'écrit. やる peut sonner trop familier devant un client ou à l'écrit.</p></div>
+</section>
+
+<section id="les-deux" data-t="co">
+  <div class="kicker">Thème 1</div>
+  <h2>Les deux marchent&nbsp;: seul le ton change</h2>
+  <div class="cours">
+    <p>Avec une <b>activité concrète, faite exprès</b>, tu peux prendre l'un ou l'autre. Le sens ne change pas&nbsp;: <span class="jp">[宿題|しゅくだい]をする</span> et <span class="jp">[宿題|しゅくだい]をやる</span>, c'est «&nbsp;faire ses devoirs&nbsp;».</p>
+    <div class="tw"><table>
+      <tr><th>Famille</th><th>Exemples avec する ou やる</th></tr>
+      <tr><td>Tâches</td><td class="jp">[宿題|しゅくだい]、[仕事|しごと]、[掃除|そうじ]、[洗濯|せんたく]、[料理|りょうり]</td></tr>
+      <tr><td>Sports et jeux</td><td class="jp">テニス、サッカー、ヨガ、ゲーム、トランプ</td></tr>
+      <tr><td>Rendez-vous</td><td class="jp">パーティー、[会議|かいぎ]、[試合|しあい]</td></tr>
+      <tr><td>Rôle, métier</td><td class="jp">アルバイト、[司会|しかい]、[先生|せんせい]、[花屋|はなや]</td></tr>
+      <tr><td>Études</td><td class="jp">[勉強|べんきょう]、[練習|れんしゅう]</td></tr>
+    </table></div>
+    <p>Quelques activités gardent pourtant する&nbsp;: <span class="jp">[買|か]い[物|もの]</span>, <span class="jp">[散歩|さんぽ]</span>, <span class="jp">[旅行|りょこう]</span>, <span class="jp">[食事|しょくじ]</span>. Elles s'apprennent une à une.</p>
+    <h3>1. やる se conjugue comme [取|と]る</h3>
+    <p>する est irrégulier. やる est un <b>godan en る</b>, comme tous les verbes qui finissent en «&nbsp;-aru&nbsp;»&nbsp;: ら, り, る, れ, ろ, et って.</p>
+    <div class="tw"><table>
+      <tr><th>Forme</th><th>する</th><th>やる</th><th>Sens</th></tr>
+      <tr><td>négatif</td><td class="jp">しない</td><td class="jp">やらない</td><td>ne pas faire</td></tr>
+      <tr><td>poli</td><td class="jp">します</td><td class="jp">やります</td><td>faire (poli)</td></tr>
+      <tr><td>て, た</td><td class="jp">して、した</td><td class="jp">やって、やった</td><td>fais, j'ai fait</td></tr>
+      <tr><td>envie</td><td class="jp">したい</td><td class="jp">やりたい</td><td>vouloir faire</td></tr>
+      <tr><td>condition</td><td class="jp">すれば</td><td class="jp">やれば</td><td>si on fait</td></tr>
+      <tr><td>élan</td><td class="jp">しよう</td><td class="jp">やろう</td><td>faisons, je vais faire</td></tr>
+      <tr><td>possible</td><td class="jp">できる</td><td class="jp">やれる</td><td>pouvoir faire</td></tr>
+    </table></div>
+    <h3>2. La place de を</h3>
+    <ul>
+      <li>する peut se coller au nom&nbsp;: <span class="jp">[日本語|にほんご]を[勉強|べんきょう]する</span>.</li>
+      <li>やる veut un nom avec を&nbsp;: <span class="jp">[日本語|にほんご]の[勉強|べんきょう]をやる</span>. Entre amis, を tombe souvent&nbsp;: <span class="jp">[勉強|べんきょう]、やった？</span></li>
+      <li>Un seul を par verbe&nbsp;: jamais <span class="jp">×[日本語|にほんご]を[勉強|べんきょう]をする</span>.</li>
+    </ul>
+    <div class="drill" data-topic="co" data-n="14" data-title="Application : する ou やる, à toutes les formes"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Le ton de chacun</h3>
+    <div class="tw"><table>
+      <tr><th></th><th>する</th><th>やる</th></tr>
+      <tr><td>Ton</td><td>neutre, oral et écrit</td><td>parlé, vivant</td></tr>
+      <tr><td>Image</td><td>l'action, vue de loin</td><td>quelqu'un s'y met, retrousse ses manches</td></tr>
+      <tr><td>Typique</td><td>description, mail, fiche, récit</td><td>se proposer, encourager, parler de ce qu'on a à faire</td></tr>
+      <tr><td>Sans objet</td><td class="jp">どうする？</td><td class="jp">よし、やろう！</td></tr>
+    </table></div>
+
+    <h3>Deux phrases qui se ressemblent</h3>
+    <div class="paire">
+      <div><span class="jp">[私|わたし]がします。</span><span class="fr">C'est moi qui le fais.</span></div>
+      <div><span class="jp">[私|わたし]がやります。</span><span class="fr">Je m'en charge&nbsp;!</span></div>
+    </div>
+    <p class="diff">Les deux sont polis. <b>やります</b> est un peu plus parlé, et montre ta volonté&nbsp;: c'est la réponse habituelle quand on cherche un volontaire.</p>
+    <div class="paire">
+      <div><span class="jp">[日曜日|にちようび]は[掃除|そうじ]をした。</span><span class="fr">Dimanche, j'ai fait le ménage. (récit, journal)</span></div>
+      <div><span class="jp">[日曜日|にちようび]は[掃除|そうじ]をやった。</span><span class="fr">Dimanche, j'ai fait le ménage. (à un ami)</span></div>
+    </div>
+    <p class="diff">Les faits sont les mêmes. <b>やる</b> rend la tâche plus concrète&nbsp;: on y a passé du temps.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Au bureau, on cherche quelqu'un pour préparer la salle</div><div class="dit">はい、[私|わたし]がやります。</div><div class="pourquoi">Volontaire et poli à la fois.</div></div>
+      <div class="sit"><div class="quand">Juste avant un match</div><div class="dit">よし、やるぞ！</div><div class="pourquoi">Pour se lancer, sans objet&nbsp;: toujours やる.</div></div>
+      <div class="sit"><div class="quand">Tu te présentes par écrit</div><div class="dit">[趣味|しゅみ]はテニスをすることです。</div><div class="pourquoi">À l'écrit, する.</div></div>
+      <div class="sit"><div class="quand">Un ami te demande si tu as fini tes devoirs</div><div class="dit">ごめん、まだやってない。</div><div class="pourquoi">Entre amis, やる vient tout seul.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×やない</span>, <span class="jp">×やます</span>&nbsp;: やる n'est pas un ichidan, c'est やらない, やります. Et ne remplace pas する par やる partout «&nbsp;pour faire naturel&nbsp;»&nbsp;: le thème 2 montre tout ce que やる refuse.</p></div>
+
+    <div class="drill" data-topic="co" data-mode="nuance" data-n="8" data-title="Nuances : le ton de する et de やる"></div>
+  </div>
+</section>
+
+<section id="suru-seul" data-t="se">
+  <div class="kicker">Thème 2</div>
+  <h2>する seulement&nbsp;: quand ce n'est pas une tâche</h2>
+  <div class="cours">
+    <p>やる demande <b>une tâche, une activité à laquelle on se met exprès</b>. Dès que ce n'en est plus une, il faut する, et son domaine est très large.</p>
+    <div class="tw"><table>
+      <tr><th>Famille</th><th>Avec する</th><th>Pourquoi pas やる</th></tr>
+      <tr><td>Événements</td><td class="jp">[結婚|けっこん]する、[卒業|そつぎょう]する、[到着|とうちゃく]する</td><td>on ne les «&nbsp;pratique&nbsp;» pas</td></tr>
+      <tr><td>Le corps</td><td class="jp">くしゃみをする、けがをする、やけどをする</td><td>cela arrive tout seul</td></tr>
+      <tr><td>Sentiments</td><td class="jp">[心配|しんぱい]する、[安心|あんしん]する、びっくりする</td><td>un état, pas une tâche</td></tr>
+      <tr><td>Sensations</td><td class="jp">[音|おと]がする、においがする、[寒気|さむけ]がする</td><td>personne n'agit</td></tr>
+      <tr><td>Messages</td><td class="jp">[電話|でんわ]する、[連絡|れんらく]する、[約束|やくそく]する</td><td>un geste bref vers quelqu'un, pas une tâche</td></tr>
+      <tr><td>Apparence</td><td class="jp">[青|あお]い[目|め]をしている、ネクタイをする</td><td>ce qu'on voit, ce qu'on porte</td></tr>
+      <tr><td>Changer, choisir</td><td class="jp">[短|みじか]くする、きれいにする、お[茶|ちゃ]にする</td><td>〜く, 〜に + する, figé</td></tr>
+      <tr><td>Prix, durée</td><td class="jp">[五万円|ごまんえん]する、[一時間|いちじかん]もすると</td><td>rien n'agit</td></tr>
+    </table></div>
+    <p>Chacune de ces familles est détaillée dans la page <a href={site + "usages-suru/"}>Tous les usages de する</a>. Ici, l'essentiel est de sentir la frontière.</p>
+    <h3>Le test&nbsp;: est-ce une tâche&nbsp;?</h3>
+    <ul>
+      <li><span class="jp">[練習|れんしゅう]</span>&nbsp;: on s'y met, on y passe du temps. <span class="jp">[練習|れんしゅう]をする／やる</span>.</li>
+      <li><span class="jp">くしゃみ</span>&nbsp;: personne n'éternue exprès. <span class="jp">くしゃみをする</span> seulement.</li>
+      <li><span class="jp">[結婚|けっこん]</span>&nbsp;: on le veut, bien sûr, mais ce n'est pas une tâche qu'on exécute. <span class="jp">[結婚|けっこん]する</span> seulement.</li>
+      <li><span class="jp">[連絡|れんらく]</span>&nbsp;: prévenir quelqu'un, c'est <span class="jp">[連絡|れんらく]する</span>. Mais si on se répartit le travail, <span class="jp">[連絡|れんらく]は[私|わたし]がやります</span> se dit&nbsp;: c'est devenu une tâche.</li>
+    </ul>
+    <div class="drill" data-topic="se" data-n="12" data-title="Application : quand やる est impossible"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>Tout seul, ou à cause de quelqu'un&nbsp;?</h3>
+    <div class="paire">
+      <div><span class="jp">[大|おお]きい[音|おと]がした。</span><span class="fr">Il y a eu un grand bruit.</span></div>
+      <div><span class="jp">[大|おお]きい[音|おと]を[立|た]てた。</span><span class="fr">Il ou elle a fait un grand bruit.</span></div>
+    </div>
+    <p class="diff"><b>がする</b> ne désigne pas de responsable. Le français «&nbsp;faire du bruit&nbsp;» devient [音|おと]<b>を[立|た]てる</b> (ou を[出|だ]す) quand quelqu'un le fait&nbsp;: ni する ni やる ne conviennent.</p>
+    <div class="paire">
+      <div><span class="jp">[部屋|へや]をきれいにする。</span><span class="fr">Je rends la pièce propre.</span></div>
+      <div><span class="jp">[部屋|へや]の[掃除|そうじ]をやる。</span><span class="fr">Je fais le ménage de la pièce.</span></div>
+    </div>
+    <p class="diff">Même geste, deux constructions. Avec un <b>résultat</b> (きれいに, [明|あか]るく)&nbsp;: する. Avec un <b>nom d'activité</b> ([掃除|そうじ])&nbsp;: する ou やる.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Chez le médecin</div><div class="dit">[昨日|きのう]から[寒気|さむけ]がします。</div><div class="pourquoi">Une sensation&nbsp;: がする, comme [吐|は]き[気|け]がする (nausée).</div></div>
+      <div class="sit"><div class="quand">Au café, au moment de commander</div><div class="dit">アイスコーヒーにします。</div><div class="pourquoi">Choisir&nbsp;: 〜にする.</div></div>
+      <div class="sit"><div class="quand">Tu annonces ton mariage à tes collègues</div><div class="dit">[春|はる]に[結婚|けっこん]することになりました。</div><div class="pourquoi">することになった présente la nouvelle avec modestie.</div></div>
+      <div class="sit"><div class="quand">Tu quittes une amie à la gare</div><div class="dit">[着|つ]いたら[連絡|れんらく]するね。</div><div class="pourquoi">[連絡|れんらく]する, [電話|でんわ]する&nbsp;: un geste vers l'autre, pas une tâche.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[結婚|けっこん]をやる</span>, <span class="jp">×くしゃみをやる</span>, <span class="jp">×[電話|でんわ]をやる</span>, <span class="jp">×ネクタイをやる</span> (pour «&nbsp;porter&nbsp;»). Tu entendras pourtant <span class="jp">[腰|こし]をやった</span> («&nbsp;je me suis bousillé le dos&nbsp;»)&nbsp;: un emploi très familier, pour une blessure ou une maladie. À comprendre&nbsp;; toi, dis <span class="jp">[腰|こし]を[痛|いた]めました</span>.</p></div>
+
+    <div class="drill" data-topic="se" data-mode="nuance" data-n="8" data-title="Nuances : exprès ou pas"></div>
+  </div>
+</section>
+
+<section id="yaru-seul" data-t="ya">
+  <div class="kicker">Thème 3</div>
+  <h2>やる seulement&nbsp;: donner, jouer, être à l'affiche</h2>
+  <div class="cours">
+    <p>Dans ces emplois, する est impossible, ou bien moins naturel. Beaucoup viennent du sens ancien&nbsp;: envoyer vers quelqu'un, faire avancer.</p>
+    <div class="tw"><table>
+      <tr><th>Sens</th><th>Exemple</th><th>Français</th></tr>
+      <tr><td>Donner à une plante, un animal, un plus jeune</td><td class="jp">[花|はな]に[水|みず]をやる。</td><td>J'arrose les fleurs.</td></tr>
+      <tr><td>Rendre service à un plus jeune</td><td class="jp">[弟|おとうと]を[手伝|てつだ]ってやる。</td><td>J'aide mon petit frère.</td></tr>
+      <tr><td>Jouer d'un instrument, d'une musique</td><td class="jp">バンドをやっています。</td><td>Je joue dans un groupe.</td></tr>
+      <tr><td>Être à l'affiche, à l'antenne</td><td class="jp">[今|いま]、[何|なに]をやってる？</td><td>Il y a quoi, là (à la télé)&nbsp;?</td></tr>
+      <tr><td>Être ouvert (un magasin, un restaurant)</td><td class="jp">[今日|きょう]はやっていますか。</td><td>Vous êtes ouverts aujourd'hui&nbsp;?</td></tr>
+      <tr><td>Boire un verre</td><td class="jp">[一杯|いっぱい]やろう。</td><td>Allons boire un verre.</td></tr>
+      <tr><td>Réussir&nbsp;; rater</td><td class="jp">やった！／やっちゃった。</td><td>Youpi&nbsp;! / Oups, la gaffe.</td></tr>
+      <tr><td>S'en sortir, vivre</td><td class="jp">なんとかやっています。</td><td>Je me débrouille.</td></tr>
+    </table></div>
+    <p>La page <a href={site + "usages-yaru/"}>Tous les usages de やる</a> reprend chacun de ces sens avec ses propres exercices.</p>
+    <div class="drill" data-topic="ya" data-n="12" data-title="Application : quand する est impossible"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>[水|みず]をやる ou [水|みず]をあげる&nbsp;?</h3>
+    <p>En principe, あげる va vers un égal, et やる vers plus bas que soi. Mais beaucoup trouvent やる un peu rude. Une enquête officielle du début de 2026 (Agence pour les affaires culturelles, 3&nbsp;777 réponses) a demandé ce que les gens disent d'habitude&nbsp;:</p>
+    <div class="tw"><table>
+      <tr><th>Situation</th><th>やる</th><th>あげる</th><th>Ce que ça montre</th></tr>
+      <tr><td>Arroser une plante</td><td>61&nbsp;%</td><td>38&nbsp;%</td><td>les deux se disent, やる reste devant</td></tr>
+      <tr><td>Acheter un jouet à son enfant</td><td>31&nbsp;%</td><td>67&nbsp;%</td><td>pour un proche, on préfère la douceur de あげる</td></tr>
+      <tr><td>«&nbsp;Je ne laisserai plus un seul point à l'adversaire&nbsp;»</td><td>75&nbsp;%</td><td>23&nbsp;%</td><td>aucune gentillesse à exprimer&nbsp;: やる</td></tr>
+    </table></div>
+    <p class="diff"><b>À retenir&nbsp;:</b> les deux sont corrects pour une plante ou un animal. Pour une personne, même jeune, あげる est plus doux.</p>
+
+    <h3>Le geste ou l'activité&nbsp;?</h3>
+    <div class="paire">
+      <div><span class="jp">[姉|あね]はピアノを[弾|ひ]いている。</span><span class="fr">Ma sœur est en train de jouer du piano.</span></div>
+      <div><span class="jp">[姉|あね]はピアノをやっている。</span><span class="fr">Ma sœur fait du piano.</span></div>
+    </div>
+    <p class="diff">[弾|ひ]く (cordes et clavier), [吹|ふ]く (on souffle), たたく (on frappe) décrivent <b>le geste</b>. やる décrit <b>l'activité</b>, comme «&nbsp;faire du piano&nbsp;».</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Tu appelles un restaurant</div><div class="dit">[今日|きょう]は[何時|なんじ]までやっていますか。</div><div class="pourquoi">やっている = être ouvert, courant et poli avec ます.</div></div>
+      <div class="sit"><div class="quand">Tu pars en voyage, tu confies tes plantes à ta voisine</div><div class="dit">[花|はな]に[水|みず]をあげてもらえませんか。</div><div class="pourquoi">Avec une voisine, あげる sonne plus doux que やる.</div></div>
+      <div class="sit"><div class="quand">Un ami regarde les horaires du cinéma</div><div class="dit">[今|いま]、[何|なに]かいいのやってる？</div><div class="pourquoi">Un film «&nbsp;passe&nbsp;»&nbsp;: やっている.</div></div>
+      <div class="sit"><div class="quand">Tu vois ton numéro sur la liste des reçus</div><div class="dit">やった！[合格|ごうかく]だ！</div><div class="pourquoi">Cri de joie, toujours au passé.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[花|はな]に[水|みず]をする</span>&nbsp;: する ne veut jamais dire «&nbsp;donner&nbsp;». <span class="jp">×[先生|せんせい]に[本|ほん]をやった</span>&nbsp;: très impoli vers un supérieur, on dit [差|さ]し[上|あ]げました. <span class="jp">×[友達|ともだち]が[私|わたし]にやった</span>&nbsp;: vers moi, c'est くれた.</p></div>
+
+    <div class="drill" data-topic="ya" data-mode="nuance" data-n="8" data-title="Nuances : やる, あげる, [弾|ひ]く"></div>
+  </div>
+</section>
+
+<section id="paires" data-t="di">
+  <div class="kicker">Thème 4</div>
+  <h2>Quand le choix change le sens</h2>
+  <div class="cours">
+    <p>Ici, remplacer l'un par l'autre ne change pas seulement le ton&nbsp;: tu dis <b>autre chose</b>.</p>
+    <div class="tw"><table>
+      <tr><th>Avec する</th><th>Avec やる</th></tr>
+      <tr><td><span class="jp">どうする？</span> Que fait-on&nbsp;? (décider)</td><td><span class="jp">どうやる？</span> Comment s'y prend-on&nbsp;? (méthode)</td></tr>
+      <tr><td><span class="jp">そうする</span> faire cela, suivre ce conseil</td><td><span class="jp">そうやる</span> le faire de cette manière</td></tr>
+      <tr><td><span class="jp">[仕方|しかた]がない</span> on n'y peut rien</td><td><span class="jp">やり[方|かた]が[分|わ]からない</span> je ne sais pas comment faire</td></tr>
+      <tr><td><span class="jp">しっかりする</span> tenir bon, être solide</td><td><span class="jp">しっかりやる</span> faire son travail avec sérieux</td></tr>
+      <tr><td><span class="jp">できる</span> c'est possible, j'en suis capable</td><td><span class="jp">やれる</span> je me sens de taille à le faire</td></tr>
+      <tr><td><span class="jp">する[気|き]がない</span> n'avoir aucune intention de…</td><td><span class="jp">やる[気|き]がない</span> ne pas être motivé</td></tr>
+    </table></div>
+    <h3>Sans nom devant, les mots composés se font avec やる</h3>
+    <ul>
+      <li><span class="jp">やってみる</span> essayer. Avec un nom&nbsp;: <span class="jp">[電話|でんわ]してみる</span>, essayer d'appeler.</li>
+      <li><span class="jp">やり[直|なお]す</span> recommencer. Avec un nom&nbsp;: <span class="jp">[計算|けいさん]し[直|なお]す</span>, recalculer.</li>
+      <li><span class="jp">やりすぎる</span> aller trop loin. Avec un nom&nbsp;: <span class="jp">[勉強|べんきょう]しすぎる</span>, trop étudier.</li>
+      <li><span class="jp">やり[方|かた]</span> la manière. Avec un nom&nbsp;: <span class="jp">[勉強|べんきょう]の[仕方|しかた]</span> ou <span class="jp">やり[方|かた]</span>, comment étudier.</li>
+    </ul>
+    <div class="drill" data-topic="di" data-n="12" data-title="Application : paires et mots en やり"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>La même question, deux intentions</h3>
+    <div class="paire">
+      <div><span class="jp">[何|なに]してるの？</span><span class="fr">Qu'est-ce que tu fais&nbsp;? (curiosité)</span></div>
+      <div><span class="jp">[何|なに]やってるの！</span><span class="fr">Mais qu'est-ce que tu fabriques&nbsp;! (reproche)</span></div>
+    </div>
+    <p class="diff">Dites doucement, les deux posent la même question. D'un ton sec, les deux grondent, et <b>[何|なに]やってるの</b> bien plus souvent.</p>
+    <div class="paire">
+      <div><span class="jp">しっかりして！</span><span class="fr">Tiens bon&nbsp;! Ressaisis-toi&nbsp;!</span></div>
+      <div><span class="jp">しっかりやって！</span><span class="fr">Fais-le sérieusement&nbsp;!</span></div>
+    </div>
+    <p class="diff">する parle de <b>l'état de la personne</b>, やる de <b>son travail</b>.</p>
+    <div class="paire">
+      <div><span class="jp">[一人|ひとり]でできます。</span><span class="fr">Je sais le faire tout seul.</span></div>
+      <div><span class="jp">まだやれます！</span><span class="fr">Je peux encore tenir&nbsp;!</span></div>
+    </div>
+    <p class="diff">できる&nbsp;: la capacité. やれる&nbsp;: la volonté d'y arriver, souvent sous l'effort.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Tu ne comprends pas la machine à billets</div><div class="dit">すみません、これ、どうやるんですか。</div><div class="pourquoi">Tu demandes le geste&nbsp;: どうやる.</div></div>
+      <div class="sit"><div class="quand">Il pleut, le pique-nique est à l'eau</div><div class="dit">[雨|あめ]だね。どうする？</div><div class="pourquoi">Il faut décider&nbsp;: どうする.</div></div>
+      <div class="sit"><div class="quand">Un ami n'ose pas se lancer</div><div class="dit">[大丈夫|だいじょうぶ]。やってみなよ。</div><div class="pourquoi">Sans nom&nbsp;: やってみる.</div></div>
+      <div class="sit"><div class="quand">Une farce a fait pleurer quelqu'un</div><div class="dit">それはちょっとやりすぎだよ。</div><div class="pourquoi">Dépasser la limite&nbsp;: やりすぎ.</div></div>
+    </div>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">してみて！</span> tout seul sonne incomplet&nbsp;: dis やってみて！ <span class="jp">×やるみる</span>&nbsp;: みる suit la forme て. <span class="jp">×やる[方|かた]</span> pour «&nbsp;la manière&nbsp;», <span class="jp">×やるすぎる</span>&nbsp;: [方|かた], すぎる et [直|なお]す suivent le radical やり, mais [気|き] suit la forme du dictionnaire, やる[気|き].</p></div>
+
+    <div class="drill" data-topic="di" data-mode="nuance" data-n="8" data-title="Nuances : le sens des paires"></div>
+  </div>
+</section>
+
+<section id="registre" data-t="re">
+  <div class="kicker">Thème 5</div>
+  <h2>Registre&nbsp;: de やる à いたします</h2>
+  <div class="cours">
+    <p>Plus la situation est formelle, plus on s'éloigne de やる. する a ses propres formes de politesse&nbsp;: une pour <b>s'abaisser</b>, une pour <b>honorer</b> l'autre.</p>
+    <ol class="echelle">
+      <li><span class="jp">やる</span><small>amis, famille</small></li>
+      <li><span class="jp">する</span><small>neutre, écrit simple</small></li>
+      <li><span class="jp">します／やります</span><small>poli de tous les jours</small></li>
+      <li><span class="jp">いたします</span><small>moi, devant un client</small></li>
+      <li><span class="jp">なさいます</span><small>l'autre, avec respect</small></li>
+    </ol>
+    <div class="tw"><table>
+      <tr><th>Qui agit</th><th>Verbe</th><th>Exemple</th></tr>
+      <tr><td>Moi, humble</td><td class="jp">いたす → いたします</td><td class="jp">[私|わたし]がご[案内|あんない]いたします。</td></tr>
+      <tr><td>L'autre, respect</td><td class="jp">なさる → なさいます</td><td class="jp">ゴルフはなさいますか。</td></tr>
+      <tr><td>L'autre, respect plus léger</td><td class="jp">される → されます</td><td class="jp">お[仕事|しごと]は[何|なに]をされていますか。</td></tr>
+      <tr><td>Une organisation, à l'écrit</td><td class="jp">[行|おこな]う → [行|おこな]います</td><td class="jp">[説明会|せつめいかい]を[行|おこな]います。</td></tr>
+    </table></div>
+    <ul>
+      <li>なさる est un godan un peu spécial&nbsp;: <span class="jp">なさいます</span>, avec い.</li>
+      <li><span class="jp">[行|おこな]う</span> se lit おこなう. Ne le confonds pas avec <span class="jp">[行|い]く</span>.</li>
+      <li>やる a aussi une forme respectueuse, <span class="jp">おやりになる</span>. On entend beaucoup <span class="jp">やられる</span>, mais certains la critiquent, car elle évoque «&nbsp;se faire avoir&nbsp;». Le plus sûr reste なさいます ou されます.</li>
+    </ul>
+    <div class="drill" data-topic="re" data-n="12" data-title="Application : choisir le bon niveau"></div>
+  </div>
+
+  <div class="nuances">
+    <h3>やります ou いたします&nbsp;?</h3>
+    <div class="paire">
+      <div><span class="jp">それは[私|わたし]がやります。</span><span class="fr">Je m'en occupe. (à ton chef, à des collègues)</span></div>
+      <div><span class="jp">それは[私|わたし]がいたします。</span><span class="fr">Je m'en charge. (à un client, à un invité)</span></div>
+    </div>
+    <p class="diff"><b>やります</b> est bien reçu au bureau&nbsp;: il montre de l'énergie. Avec un client, on attend <b>いたします</b>.</p>
+
+    <h3>させていただきます</h3>
+    <p>Mot à mot, «&nbsp;je me permets de faire, avec votre accord&nbsp;»&nbsp;: <span class="jp">[本日|ほんじつ]は[休業|きゅうぎょう]させていただきます</span> (nous sommes fermés aujourd'hui). En principe, il faut cet accord, et que l'action te profite. Sinon, la phrase s'alourdit&nbsp;: pour une simple annonce, <span class="jp">[休業|きゅうぎょう]いたします</span> suffit.</p>
+
+    <h3>Quand utiliser quoi</h3>
+    <div class="situations">
+      <div class="sit"><div class="quand">Entretien d'embauche&nbsp;: «&nbsp;Que faisiez-vous avant&nbsp;?&nbsp;»</div><div class="dit">[営業|えいぎょう]の[仕事|しごと]をしておりました。</div><div class="pourquoi">する + ておりました&nbsp;: humble, le ton attendu en entretien.</div></div>
+      <div class="sit"><div class="quand">Mail à un client</div><div class="dit">すぐに[確認|かくにん]いたします。</div><div class="pourquoi">Nom + いたします&nbsp;: la formule de base au travail.</div></div>
+      <div class="sit"><div class="quand">Tu fais connaissance avec quelqu'un</div><div class="dit">お[仕事|しごと]は[何|なに]をされていますか。</div><div class="pourquoi">されています est respectueux sans être raide.</div></div>
+      <div class="sit"><div class="quand">Une affiche à la mairie</div><div class="dit">[日曜日|にちようび]に[防災訓練|ぼうさいくんれん]を[行|おこな]います。</div><div class="pourquoi">Écrit officiel&nbsp;: [行|おこな]う, ou [実施|じっし]する, encore plus administratif.</div></div>
+    </div>
+
+    <h3>やる avec une personne&nbsp;: nomme toujours l'activité</h3>
+    <p>Sans activité précisée, やる peut prendre un sens violent («&nbsp;frapper, tuer&nbsp;») ou sexuel. <span class="jp">[田中|たなか]さんとやった</span> met tout le monde mal à l'aise&nbsp;; <span class="jp">[田中|たなか]さんとテニスをした</span> ne pose aucun problème.</p>
+
+    <div class="note piege"><p><b>Pièges.</b> <span class="jp">×[私|わたし]がなさいます</span>&nbsp;: なさる n'est jamais pour soi. <span class="jp">×[社長|しゃちょう]がいたします</span>, en parlant à ton directeur&nbsp;: いたす l'abaisserait. <span class="jp">×なさります</span>&nbsp;: なさいます. <span class="jp">×[先生|せんせい]、[教|おし]えてやります</span>&nbsp;: 〜てやる va du haut vers le bas.</p></div>
+
+    <div class="drill" data-topic="re" data-mode="nuance" data-n="8" data-title="Nuances : à qui tu parles"></div>
+  </div>
+</section>
+
+<section id="synthese" data-nav="Vue d'ensemble" style="--c:var(--c8)">
+  <div class="kicker">Synthèse</div>
+  <h2>Vue d'ensemble&nbsp;: lequel prendre&nbsp;?</h2>
+  <div class="tw"><table>
+    <tr><th>Tu veux dire…</th><th>Verbe</th><th>Exemple</th></tr>
+    <tr><td>faire une activité</td><td class="jp">する／やる</td><td class="jp">[宿題|しゅくだい]をする。</td></tr>
+    <tr><td>je m'en charge, allons-y</td><td class="jp">やる</td><td class="jp">[私|わたし]がやります。</td></tr>
+    <tr><td>il m'arrive quelque chose</td><td class="jp">する</td><td class="jp">けがをした。</td></tr>
+    <tr><td>ça s'entend, ça se sent</td><td class="jp">がする</td><td class="jp">いいにおいがする。</td></tr>
+    <tr><td>rendre, choisir</td><td class="jp">〜く／〜にする</td><td class="jp">これにします。</td></tr>
+    <tr><td>arroser, nourrir</td><td class="jp">やる (あげる)</td><td class="jp">[花|はな]に[水|みず]をやる。</td></tr>
+    <tr><td>faire du piano</td><td class="jp">やる</td><td class="jp">ピアノをやっている。</td></tr>
+    <tr><td>ça passe, c'est ouvert</td><td class="jp">やっている</td><td class="jp">まだやっていますか。</td></tr>
+    <tr><td>essayer, refaire, exagérer</td><td class="jp">やってみる…</td><td class="jp">もう[一度|いちど]やり[直|なお]す。</td></tr>
+    <tr><td>je le fais (à un client)</td><td class="jp">いたします</td><td class="jp">ご[案内|あんない]いたします。</td></tr>
+  </table></div>
+  <div class="note"><p><b>Pour retenir.</b> やる a besoin de quelqu'un qui s'y met exprès (seules exceptions, très familières&nbsp;: la gaffe, <span class="jp">やっちゃった</span>, et la blessure, <span class="jp">[腰|こし]をやった</span>). Pour donner, pour ce qui passe ou ce qui est ouvert, やる seul&nbsp;; pour un instrument, やる de loin. Avec un nom d'activité, する est toujours sûr, et やる plus vivant. Sans nom, garde やる&nbsp;: <span class="jp">やってみる</span>, <span class="jp">やり[直|なお]す</span>, <span class="jp">やり[方|かた]</span>.</p></div>
+</section>
+
+</PageEntrainement>

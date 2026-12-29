@@ -8,8 +8,9 @@
      la classe suite, qui écarte un peu les deux lectures (base.css) ;
    - ailleurs, chaque suite de caractères japonais est mise dans <span lang="ja"> (classe ja-mot si elle est courte : elle
      ne se coupe alors pas dans un titre, un bouton ou un onglet, voir base.css) ;
-   - « 〜 » et le début du mot qui le suit, et はい devant une virgule, vont dans un <span class="ja-lie"> : le navigateur
-     coupe sinon après « 〜 » et au milieu de はい.
+   - « 〜 » ou « × » (phrase fautive) et le début du mot qui suit, et はい devant une virgule, vont dans un
+     <span class="ja-lie"> : le navigateur coupe sinon après ces signes et au milieu de はい. Un « × » resté seul en fin de
+     ligne laisserait lire la phrase fautive comme une phrase juste.
    Un élément [data-brut] et son contenu sont laissés tels quels (longues listes de données : titres de vidéos).
    Le texte lui-même ne change pas (textContent identique). Un parent en flex ou en grille reçoit le texte entier dans un
    seul <span>, pour que ses morceaux ne deviennent pas des éléments séparés. */
@@ -18,7 +19,7 @@ const A_DU_JAPONAIS=/[\u3041-\u30fa\u3400-\u9fff]/;
 const IGNORES="script,style,textarea,input,select,option,svg,rt,rp,ruby,[lang|=ja],.jp,.ctx";
 const COURT=12; // caractères : au-delà, c'est une phrase, qui doit pouvoir passer à la ligne
 const MOT=8;    // jusque-là, un mot reste entier aussi dans le texte courant (classe ja-court)
-const LIES=/〜[\u3041-\u30ff\u3400-\u9fff]{1,10}|はい(?=、)/g; // 10 caractères tiennent dans l'écran le plus étroit
+const LIES=/[〜×][\u3041-\u30ff\u3400-\u9fff]{1,10}|はい(?=、)/g; // 10 caractères tiennent dans l'écran le plus étroit
 const SANS_ESPACES="script,style,textarea,code,pre,kbd,svg";
 
 /* Espaces insécables du français, à l'affichage seulement (les données ne changent pas) : après « et avant » : %,
@@ -78,8 +79,12 @@ function marquerTexte(t){
 
 // un morceau de texte et ce qui ne doit pas en être séparé à la ligne
 function lier(t){
-  const p=t.parentElement,s=t.nodeValue;
-  if(!p||!/〜|はい、/.test(s)||p.closest("rt,rp,.ja-lie,"+SANS_ESPACES)||/flex|grid/.test(getComputedStyle(p).display)) return;
+  const p=t.parentElement,mot=t.nextSibling;let s=t.nodeValue;
+  if(!p||!/[〜×]|はい、/.test(s)||p.closest("rt,rp,.ja-lie,"+SANS_ESPACES)||/flex|grid/.test(getComputedStyle(p).display)) return;
+  if(/[〜×]$/.test(s)&&mot&&mot.tagName==="RUBY"){ // le signe, puis un mot à furigana
+    const span=document.createElement("span");span.className="ja-lie";mot.before(span);span.append(s.slice(-1),mot);
+    s=t.nodeValue=s.slice(0,-1);
+  }
   const morceaux=document.createDocumentFragment();let fin=0;
   for(const m of s.matchAll(LIES)){
     const span=document.createElement("span");span.className="ja-lie";span.textContent=m[0];

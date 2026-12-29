@@ -3,7 +3,7 @@
 
 // Accueil : première visite, ordre des blocs, accords, « à revoir » qui mène droit à la révision.
 import { fileURLToPath } from "node:url";
-import { activerClavier, EXERCICES, expect, ouvrir, test } from "./donnees/commun.js";
+import { activerClavier, expect, ouvrir, test } from "./donnees/commun.js";
 
 const SAUVEGARDE = fileURLToPath(new URL("./donnees/progression-site.json", import.meta.url));
 const MAINTENANT = new Date("2026-12-27T13:00:00Z"); // le jour de la sauvegarde
@@ -56,11 +56,11 @@ test("après import : reprise, accords, et la barre mène à la page qui a le pl
   await expect(page.locator("#g-revoir-sub")).toHaveText("exercices ratés, sur 7 pages");
   await expect(page.locator("#barre-revoir")).toHaveText("172 à revoir");
   await expect(page.locator("#barre-revoir")).toHaveAttribute("href", /\/indefinis-n5\/#reviser$/);
-  for (const id of EXERCICES)
+  for (const id of Object.keys(REVOIR))
     await expect(page.locator(`.fiche[data-id="${id}"] .suivi-revoir`)).toHaveAttribute("href", new RegExp(`/${id}/#reviser$`));
 });
 
-for (const id of EXERCICES) {
+for (const id of Object.keys(REVOIR)) {
   test(`« à revoir » ouvre la révision : ${id}`, async ({ page }) => {
     await importer(page);
     await page.locator(`.fiche[data-id="${id}"]`).getByRole("link", { name: `${REVOIR[id]} à revoir` }).click();

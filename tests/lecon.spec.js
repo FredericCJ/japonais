@@ -15,7 +15,7 @@ const ID = "comparaison-yori", CLE = `gram-${ID}-v1`;
 // tableaux de chaque leçon, écrits en dur : une page qui en perd un doit faire échouer les tests
 const TABLEAUX_ATTENDUS = {
   "conjugaison-n5": 11, "modalites-n5": 7, "mada-mou-n5": 10, "indefinis-n5": 9, "questions-reponses-n5": 14, "comparaison-yori": 15,
-  [DEMO]: 11,
+  "suru-yaru": 10, "usages-suru": 23, "usages-yaru": 16, "ouvrir-aku-hiraku": 14, "usages-kekkou": 12, [DEMO]: 11,
 };
 const SAUVEGARDE = fileURLToPath(new URL("./donnees/progression-site.json", import.meta.url));
 
@@ -160,7 +160,7 @@ const COUPURES = async () => {
         const a = lettres[i - 1], b = lettres[i];
         if (!a.y || !b.y || b.y.top < a.y.bottom - 2) continue; // même ligne, ou coupure à une espace
         const suite = lettres.slice(i, i + 2).map((x) => x.c).join("");
-        if (a.c === "〜" || /[」』）。、？！ょゃゅっー]/.test(b.c) || (a.c === "は" && suite === "い、"))
+        if (/[〜×]/.test(a.c) || /[」』）。、？！ょゃゅっー]/.test(b.c) || (a.c === "は" && suite === "い、"))
           fautes.push(`${t} : ${lettres.slice(Math.max(0, i - 8), i).map((x) => x.c).join("")} | ${lettres.slice(i, i + 8).map((x) => x.c).join("")}`);
       }
     }
@@ -173,6 +173,8 @@ const REGLAGE = {
   [DEMO]: "発音記号",
   "conjugaison-n5": "Terminaison demandée", "modalites-n5": "Forme demandée", "mada-mou-n5": "Forme demandée", "indefinis-n5": "Forme du verbe",
   "questions-reponses-n5": "Traduction française", "comparaison-yori": "Aide (amorce, traduction)",
+  // leçons d'usage : même réglage partout
+  ...Object.fromEntries(["suru-yaru", "usages-suru", "usages-yaru", "ouvrir-aku-hiraku", "usages-kekkou"].map((id) => [id, "Aide (début et fin de phrase)"])),
 };
 
 for (const [affichage, width, height, sw, sh, echelle] of affichages.AFFICHAGES) {
@@ -269,7 +271,7 @@ for (const id of LECONS) {
     await tableauxTenus(page, id);
   });
 
-  // le navigateur couperait après « 〜 », au milieu de はい, ou devant une ponctuation quand un mot dépasse sa colonne
+  // le navigateur couperait après « 〜 », après le « × » d'une phrase fautive, au milieu de はい, ou devant une ponctuation quand un mot dépasse sa colonne
   test(`${id} : le japonais de la leçon ne se coupe pas n'importe où`, async ({ page }) => {
     test.slow();
     for (const [width, screen] of [[1920, "24"], [1440, "14 à 150 %"], [703, "demi-écran"]]) {

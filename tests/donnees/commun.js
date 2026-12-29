@@ -11,16 +11,19 @@ export { expect };
 // Les pages du site, écrites en dur : une page qui disparaît ou change d'adresse doit faire échouer les tests.
 export const PAGES = [
   "", "conjugaison-n5", "conjugaison-n5-rapidite", "modalites-n5", "mada-mou-n5", "indefinis-n5",
-  "questions-reponses-n5", "comparaison-yori", "demo-combinaisons-lettres", "ecoute-extensive",
+  "questions-reponses-n5", "comparaison-yori", "suru-yaru", "usages-suru", "usages-yaru", "ouvrir-aku-hiraku", "usages-kekkou",
+  "demo-combinaisons-lettres", "ecoute-extensive",
 ];
 export const EXERCICES = [
   "conjugaison-n5", "modalites-n5", "mada-mou-n5", "indefinis-n5",
-  "questions-reponses-n5", "comparaison-yori", "demo-combinaisons-lettres",
+  "questions-reponses-n5", "comparaison-yori", "suru-yaru", "usages-suru", "usages-yaru", "ouvrir-aku-hiraku", "usages-kekkou",
+  "demo-combinaisons-lettres",
 ];
 // Pages déjà passées à la nouvelle page de leçon (src/layouts/PageLecon.astro) : un thème et un exercice à la fois.
 // Ce qui supposait toutes les cartes à l'écran les ouvre d'abord : voir pourChaqueVue().
 export const LECONS = [
   "conjugaison-n5", "modalites-n5", "mada-mou-n5", "indefinis-n5", "questions-reponses-n5", "comparaison-yori",
+  "suru-yaru", "usages-suru", "usages-yaru", "ouvrir-aku-hiraku", "usages-kekkou",
   "demo-combinaisons-lettres",
 ];
 // la démonstration est en japonais : ses libellés, là où une page française a les siens
